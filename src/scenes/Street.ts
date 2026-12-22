@@ -39,7 +39,8 @@ const OCTANTS: { d: OwDir; flip: boolean }[] = [
 const FALLBACK: Record<OwDir, OwDir[]> = { s: ['s', 'se'], se: ['se', 's'], e: ['e', 'se', 'ne'], ne: ['ne', 'n', 'e', 'se'], n: ['n', 'ne', 'se'] };
 
 interface Building { x: number; y: number; w: number; d: number; obj: Phaser.GameObjects.GameObject & { setDepth(v: number): unknown }; }
-interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; }
+interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne'; }
+const NPC_POSES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
 
 export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x + y) * T / 4 - z * T / 2 });
 
@@ -71,6 +72,12 @@ export class StreetScene extends Phaser.Scene {
   preload() {
     this.load.json('buildings', 'art/world/buildings.json');
     this.load.json('props', 'art/world/props.json');
+    this.load.json('npcs', 'art/npc/npcs.json');
+    this.load.on('filecomplete-json-npcs', (_k: string, _t: string, data: Record<string, { dirs: string[] }>) => {
+      for (const [k, b] of Object.entries(data)) for (const d of b.dirs) for (const p of NPC_POSES) {
+        const key = `${k}-${d}-${p}`; if (!this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
+      }
+    });
     this.load.on('filecomplete-json-props', (_k: string, _t: string, data: Record<string, { url: string }>) => {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
@@ -125,11 +132,22 @@ export class StreetScene extends Phaser.Scene {
     this.flame = this.add.container(0, 0, [glow, body]);
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
 
-    for (let i = 0; i < 8; i++) {
-      const far = i >= 4, x = 4 + Math.random() * 40, y = far ? 18 + Math.random() * 5 : 6 + Math.random() * 5;
-      const col = [0x5a7bb0, 0x6a9a7a, 0xb08a5a, 0x8a6aa0][i % 4];
-      const obj = this.add.container(0, 0, [this.add.ellipse(0, 0, 30, 11, 0x000000, 0.4), this.add.rectangle(0, -40, 22, 78, col).setStrokeStyle(2, 0x111111), this.add.circle(0, -84, 10, 0xe8c9a8).setStrokeStyle(2, 0x111111)]);
-      this.npcs.push({ obj, x, y, tx: x, ty: y, speed: 0.8 + Math.random() * 0.6 });
+    // generic background NPCs (sheets cut by tools/slice_npc.py); capsules stand in until art exists
+    const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, { dirs: string[] }>;
+    const types = Object.keys(npcDefs).filter(k => this.textures.exists(`${k}-se-idle`));
+    for (let i = 0; i < 10; i++) {
+      const far = i >= 5, x = 4 + Math.random() * (MAP.w - 8), y = far ? 18 + Math.random() * 5 : 7 + Math.random() * 3.5;
+      const type = types.length ? types[i % types.length] : undefined;
+      let obj: Phaser.GameObjects.Container, img: Phaser.GameObjects.Image | undefined;
+      if (type) {
+        img = this.add.image(0, 2, `${type}-se-idle`).setOrigin(0.5, 0.994);
+        img.setScale(HERO_PX * (0.94 + Math.random() * 0.1) / (img.height * 0.985));
+        obj = this.add.container(0, 0, [this.add.ellipse(0, 0, 36, 13, 0x000000, 0.4), img]);
+      } else {
+        const col = [0x5a7bb0, 0x6a9a7a, 0xb08a5a, 0x8a6aa0][i % 4];
+        obj = this.add.container(0, 0, [this.add.ellipse(0, 0, 30, 11, 0x000000, 0.4), this.add.rectangle(0, -40, 22, 78, col).setStrokeStyle(2, 0x111111), this.add.circle(0, -84, 10, 0xe8c9a8).setStrokeStyle(2, 0x111111)]);
+      }
+      this.npcs.push({ obj, x, y, tx: x, ty: y, speed: 0.8 + Math.random() * 0.6, img, type, walkT: Math.random() * 4, dir: 'se' });
     }
 
     const cam = this.cameras.main;
@@ -468,10 +486,21 @@ export class StreetScene extends Phaser.Scene {
 
     for (const n of this.npcs) { // ordinary people walk on, unaware
       const d = Math.hypot(n.tx - n.x, n.ty - n.y);
-      if (d < 0.1) { n.tx = Phaser.Math.Clamp(n.x + (Math.random() - 0.5) * 10, 1, MAP.w - 1); n.ty = n.y < CANAL.y0 ? 6 + Math.random() * 5 : 17 + Math.random() * 6; continue; }
+      if (d < 0.1) { if (n.img && n.type) n.img.setTexture(`${n.type}-${this.textures.exists(`${n.type}-${n.dir}-idle`) ? n.dir : 'se'}-idle`); n.tx = Phaser.Math.Clamp(n.x + (Math.random() - 0.5) * 10, 1, MAP.w - 1); n.ty = n.y < CANAL.y0 ? 6 + Math.random() * 5 : 17 + Math.random() * 6; continue; }
       const step = Math.min(d, n.speed * dt);
       const nx = n.x + (n.tx - n.x) / d * step, ny = n.y + (n.ty - n.y) / d * step;
-      if (!this.blocked(nx, ny, 0.25)) { n.x = nx; n.y = ny; } else { n.tx = n.x; n.ty = n.y; }
+      if (!this.blocked(nx, ny, 0.25)) {
+        // face the way they walk: toward the camera (se) or away (ne), mirrored when heading left
+        const sx = (nx - n.x) - (ny - n.y), sy = (nx - n.x) + (ny - n.y);
+        n.x = nx; n.y = ny; n.walkT += dt * 6;
+        if (n.img && n.type) {
+          n.dir = sy >= 0 ? 'se' : 'ne';
+          const d = this.textures.exists(`${n.type}-${n.dir}-idle`) ? n.dir : 'se';
+          const key = `${n.type}-${d}-${NPC_POSES[1 + (Math.floor(n.walkT) % 4)]}`;
+          if (n.img.texture.key !== key) n.img.setTexture(key);
+          n.img.setFlipX(sx < 0);
+        }
+      } else { n.tx = n.x; n.ty = n.y; }
     }
     this.place();
 
