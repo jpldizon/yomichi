@@ -37,6 +37,8 @@ const HERO_POSES = {
   wave:  { key: 'hero-wave',  url: 'art/hero/wave.webp',  ox: 0.28, oy: 0.99, s: 1.24 },
   break: { key: 'hero-break', url: 'art/hero/break.webp', ox: 0.33, oy: 0.99, s: 1.2 },
   voice: { key: 'hero-voice', url: 'art/hero/voice.webp', ox: 0.44, oy: 0.97, s: 1.12 },
+  parry: { key: 'hero-parry', url: 'art/hero/parry.webp', ox: 0.42, oy: 0.99, s: 1.02 },
+  hit:   { key: 'hero-hit',   url: 'art/hero/hit.webp',   ox: 0.47, oy: 0.985, s: 1 },
   vocab: { key: 'hero-vocab', url: 'art/hero/vocab.webp', ox: 0.36, oy: 0.98, s: 1.24 },
 } as const;
 type HeroPose = keyof typeof HERO_POSES;
@@ -570,6 +572,7 @@ export class CombatScene extends Phaser.Scene {
     const shot = this.add.circle(this.enemy.x, this.enemy.y, (atk.heavy ? 26 : 16) * U, 0xff7a1a).setDepth(24);
     this.tweens.add({ targets: this.enemy, scale: this.positions().eScale, duration: 120 });
     this.core.setFillStyle(0xfff1c8);
+    if (r !== 'fail') this.time.delayedCall(atk.heavy ? 160 : 110, () => this.pose('parry')); // blade comes up as the shot arrives
     await this.tween({ targets: shot, x: P.x, y: P.y, duration: atk.heavy ? 320 : 240, ease: 'Quad.easeIn' });
     const dmg = damageTaken(atk.damage, r);
     if (r === 'parry') {
@@ -578,7 +581,14 @@ export class CombatScene extends Phaser.Scene {
       this.exposed = 0.25;
       this.popNumber(P.x, P.y - 60 * U, 'PARRY', '#7fe3ff', true);
       this.ui.toast('Parried. The flame is briefly vulnerable (next hit +25%)');
+      this.cameras.main.flash(70, 200, 240, 255);
     } else {
+      if (r === 'fail') this.pose('hit');
+      if (this.heroImg) {
+        this.heroImg.setTint(r === 'fail' ? 0xff8080 : 0xc8d0ff); this.time.delayedCall(180, () => this.heroImg?.clearTint());
+        const home = this.player.x; // knocked back, then recovers
+        this.tweens.add({ targets: this.player, x: home - (r === 'fail' ? 34 : 14) * U, duration: 90, yoyo: true, hold: r === 'fail' ? 260 : 80, ease: 'Quad.easeOut' });
+      }
       this.playerHp -= dmg;
       this.cameras.main.shake(r === 'fail' ? 160 : 80, r === 'fail' ? 0.012 : 0.005);
       if (r === 'fail') this.cameras.main.flash(120, 255, 60, 60);
@@ -586,6 +596,7 @@ export class CombatScene extends Phaser.Scene {
       this.ui.hp('player', this.playerHp, PLAYER_MAX);
     }
     shot.destroy();
+    this.time.delayedCall(r === 'fail' ? 520 : 380, () => this.pose('idle'));
   }
 
   // ----- endings -----
