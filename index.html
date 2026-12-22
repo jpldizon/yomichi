@@ -122,6 +122,9 @@
 
   /* ---- HUD ornaments (ChatGPT art) ---- */
   #banner { background: none; border: 0; padding: 16px 64px 18px; isolation: isolate; }
+  /* centred with left:50% the box only gets half the screen to wrap in; size it to its text instead */
+  #banner { width: max-content; max-width: min(90vw, 640px); box-sizing: border-box; text-align: center; }
+  @media (max-width: 520px) { #banner { padding: 14px 30px 16px; } }
   #banner::before { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; top: 18%; bottom: 14%; background: rgba(10,7,10,.88); border-radius: 40px; filter: blur(4px); }
   #banner::after { content: ""; position: absolute; z-index: -1; inset: -6px -10px; background: url(art/ui/banner-frame.webp) center / 100% 100% no-repeat; }
   .pip::before { inset: 9px; border: 0; box-shadow: none; background: color-mix(in srgb, var(--c) 30%, #0d0a0d); }

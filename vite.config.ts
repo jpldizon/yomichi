@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   }
   if (new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.endsWith('/version.json')) return; // update check always asks the server
-  if (/\/audio\/.+\.(m4a|mp3|ogg|wav)$/.test(new URL(req.url).pathname)) { // voice clips: fetched on first play, kept offline
+  if (/\\/audio\\/.+\\.(m4a|mp3|ogg|wav)$/.test(new URL(req.url).pathname)) { // voice clips: fetched on first play, kept offline
     e.respondWith(caches.open('yomichi-audio').then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
@@ -41,6 +41,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); return res; })));
 });
 `;
+      // a syntax error here silently breaks offline play and updates on every phone: refuse to build one
+      try { new Function(sw); } catch (err) { throw new Error(`generated sw.js is not valid JavaScript: ${(err as Error).message}`); }
       writeFileSync(join(root, 'sw.js'), sw);
       writeFileSync(join(root, 'version.json'), JSON.stringify({ build: BUILD }));
       console.log(`offline: sw.js precaches ${list.length} files`);
