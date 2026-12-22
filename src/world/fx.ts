@@ -171,3 +171,54 @@ export function makeSeal(scene: Phaser.Scene, U: number, text: string, color: nu
   c.setData('label', t);
   return c;
 }
+
+// ---------- painted background plates (ChatGPT art, first asset pack) ----------
+export interface Plate {
+  key: string; url: string; w: number; h: number;
+  focusX: number; focusY: number;         // which part of the painting to keep when the screen crops it
+  lamps: [number, number][];              // the four lamps Abura-akago steals light from (normalized)
+}
+export const PLATES: Plate[] = [
+  { key: 'plate-lanterns', url: 'art/plates/dotonbori-night-lanterns.webp', w: 1672, h: 941, focusX: 0.55, focusY: 0.75,
+    lamps: [[0.305, 0.17], [0.485, 0.275], [0.888, 0.13], [0.985, 0.06]] },
+  { key: 'plate-neon', url: 'art/plates/dotonbori-night-neon.webp', w: 1672, h: 941, focusX: 0.5, focusY: 0.75,
+    lamps: [[0.37, 0.27], [0.526, 0.3], [0.79, 0.09], [0.98, 0.36]] },
+];
+
+/** A painted plate scaled to cover the screen, with lamp glows that flicker and can be stolen, and drifting petals. */
+export function buildPlateBackdrop(scene: Phaser.Scene, U: number, plate: Plate): Backdrop {
+  const img = scene.add.image(0, 0, plate.key).setOrigin(0).setDepth(0);
+  const lanterns = plate.lamps.map(() => {
+    const glow = scene.add.image(0, 0, 'soft').setTint(0xffa04a).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.35);
+    return scene.add.container(0, 0, [glow]).setDepth(1);
+  });
+  lanterns.forEach((l, i) => scene.tweens.add({ targets: l.list[0], scale: '+=0.06', yoyo: true, repeat: -1, duration: 900 + i * 230, ease: 'Sine.easeInOut' }));
+  const petals = scene.add.particles(0, 0, 'soft', {
+    x: { min: 0, max: 1 }, y: -10, speedY: { min: 18 * U, max: 40 * U }, speedX: { min: -25 * U, max: 10 * U },
+    scale: { min: 0.03 * U, max: 0.06 * U }, tint: [0xffc4d6, 0xff9fbf], alpha: { start: 0.9, end: 0.2 },
+    lifespan: 9000, frequency: 420, rotate: { min: 0, max: 360 },
+  }).setDepth(6);
+  let light = 4, W = 0, H = 0;
+  const layout = (w: number, h: number) => {
+    W = w; H = h;
+    const s = Math.max(W / plate.w, H / plate.h);
+    const ox = (W - plate.w * s) * plate.focusX, oy = (H - plate.h * s) * plate.focusY;
+    img.setScale(s).setPosition(ox, oy);
+    lanterns.forEach((l, i) => {
+      const [nx, ny] = plate.lamps[i];
+      l.setPosition(ox + nx * plate.w * s, oy + ny * plate.h * s);
+      (l.list[0] as Phaser.GameObjects.Image).setScale(0.9 * s * 1.6);
+    });
+    petals.setPosition(0, 0);
+    petals.ops.x.loadConfig({ x: { min: 0, max: W } });
+    setLight(light);
+  };
+  const setLight = (level: number) => {
+    light = level;
+    lanterns.forEach((l, i) => (l.list[0] as Phaser.GameObjects.Image).setAlpha(i < level ? 0.35 : 0));
+    // stolen light darkens the whole painting a step at a time
+    const v = Math.round(255 * (0.55 + 0.45 * (level / 4)));
+    img.setTint(Phaser.Display.Color.GetColor(v, v, Math.min(255, v + 12)));
+  };
+  return { layout: (w, h) => layout(w, h), setLight, lanterns };
+}

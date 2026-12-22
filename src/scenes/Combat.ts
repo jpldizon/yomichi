@@ -5,7 +5,7 @@ import { Director } from '../combat/director';
 import { ABILITIES, CHALLENGES, DEFENSE_KANJI, type Challenge } from '../combat/content';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
 import { BRANCHES } from '../combat/branches';
-import { ensureTextures, buildBackdrop, makeInkFlame, makeProtagonist, makeSeal, type Backdrop } from '../world/fx';
+import { ensureTextures, buildBackdrop, buildPlateBackdrop, PLATES, makeInkFlame, makeProtagonist, makeSeal, type Backdrop } from '../world/fx';
 import { settings } from '../core/settings';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
@@ -54,6 +54,14 @@ export class CombatScene extends Phaser.Scene {
 
   constructor() { super('combat'); }
 
+  private static encounters = 0;
+  private plate = PLATES[0];
+
+  preload() {
+    this.plate = PLATES[CombatScene.encounters % PLATES.length]; // alternate the two night plates for now
+    for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
+  }
+
   init() {
     this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
@@ -70,7 +78,8 @@ export class CombatScene extends Phaser.Scene {
 
     const W = this.scale.width, H = this.scale.height;
     ensureTextures(this);
-    this.backdrop = buildBackdrop(this, this.U);
+    CombatScene.encounters++;
+    this.backdrop = this.textures.exists(this.plate.key) ? buildPlateBackdrop(this, this.U, this.plate) : buildBackdrop(this, this.U);
     this.player = makeProtagonist(this, this.U);
     this.enemy = makeInkFlame(this, this.U, true);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
@@ -101,8 +110,8 @@ export class CombatScene extends Phaser.Scene {
     // Pokémon / Expedition 33 staging: the player is near the camera on the left, seen from behind;
     // the enemy stands across the field, further away.
     return portrait
-      ? { player: { x: W * 0.3, y: H * 0.76 }, enemy: { x: W * 0.68, y: H * 0.42 }, horizon: H * 0.33, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.58 }, pScale: 1.15, eScale: 0.85 }
-      : { player: { x: W * 0.27, y: H * 0.74 }, enemy: { x: W * 0.68, y: H * 0.42 }, horizon: H * 0.36, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.35, eScale: 0.8 };
+      ? { player: { x: W * 0.28, y: H * 0.8 }, enemy: { x: W * 0.62, y: H * 0.5 }, horizon: H * 0.42, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.6 }, pScale: 1.25, eScale: 0.8 }
+      : { player: { x: W * 0.22, y: H * 0.8 }, enemy: { x: W * 0.63, y: H * 0.52 }, horizon: H * 0.45, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.45, eScale: 0.85 };
   }
 
   private layout() {
@@ -159,11 +168,13 @@ export class CombatScene extends Phaser.Scene {
   /** Random, non-overlapping spots across the open field (avoids the HUD, the prompt and the player). */
   private randomSpots(n: number, minDist: number): { x: number; y: number }[] {
     const W = this.scale.width, H = this.scale.height, portrait = H > W, P = this.player;
-    const box = portrait ? { x0: W * 0.1, x1: W * 0.9, y0: H * 0.36, y1: H * 0.66 } : { x0: W * 0.36, x1: W * 0.93, y0: H * 0.34, y1: H * 0.86 };
+    const box = portrait ? { x0: W * 0.1, x1: W * 0.9, y0: H * 0.36, y1: H * 0.7 } : { x0: W * 0.34, x1: W * 0.93, y0: H * 0.3, y1: H * 0.8 };
+    // keep clear of the prompt banner (top centre) and the branch diamonds (bottom right)
+    const blocked = (x: number, y: number) => (y < H * (portrait ? 0.24 : 0.46) && Math.abs(x - W / 2) < W * (portrait ? 0.4 : 0.15)) || (x > W * 0.6 && y > H - 90 * this.U);
     const spots: { x: number; y: number }[] = [];
     for (let tries = 0; spots.length < n && tries < 400; tries++) {
       const x = box.x0 + Math.random() * (box.x1 - box.x0), y = box.y0 + Math.random() * (box.y1 - box.y0);
-      if (Math.hypot(x - P.x, y - P.y) < 110 * this.U) continue;
+      if (Math.hypot(x - P.x, y - P.y) < 110 * this.U || blocked(x, y)) continue;
       if (spots.every(s => Math.hypot(s.x - x, s.y - y) >= minDist)) spots.push({ x, y });
     }
     while (spots.length < n) spots.push({ x: box.x0 + Math.random() * (box.x1 - box.x0), y: box.y0 + Math.random() * (box.y1 - box.y0) });
