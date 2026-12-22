@@ -252,7 +252,11 @@ export class StreetScene extends Phaser.Scene {
   private dir: OwDir = 's';
   private setHeroFrame(f: string) {
     const key = `ow-${this.dir}-${f}`;
-    if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) this.heroImg.setTexture(key);
+    if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) {
+      this.heroImg.setTexture(key);
+      // each direction's canvas is cropped to the figure, so scaling by canvas height keeps him the same size
+      this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985));
+    }
   }
 
   private depthOf(x: number, y: number) { return (x + y) * 100; }
