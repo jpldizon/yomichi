@@ -42,6 +42,7 @@ const onResize = () => {
     game.scale.setZoom(1 / dpr);
   });
 };
+if (location.search.includes('test')) (window as unknown as { yomichiGame: unknown }).yomichiGame = game;
 window.addEventListener('resize', onResize);
 window.visualViewport?.addEventListener('resize', onResize);
 

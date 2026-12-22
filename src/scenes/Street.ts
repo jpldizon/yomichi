@@ -92,7 +92,7 @@ export class StreetScene extends Phaser.Scene {
     this.load.on('filecomplete-json-buildings', (_k: string, _t: string, data: Record<string, BuildingDef>) => {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
-    for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    for (const t of ['bridge-red', 'bridge-red-front', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     for (const tree of this.treeKeys()) if (!this.textures.exists(tree)) this.load.image(tree, `art/world/${tree}.webp`); // only this season's art
     if (!this.textures.exists('rail-canal')) this.load.image('rail-canal', 'art/world/rail-canal.webp');
     for (const t of ['tex-paving', 'tex-water']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
@@ -260,6 +260,9 @@ export class StreetScene extends Phaser.Scene {
         // painted bridge (sheared to 2:1 by the asset step), anchored at the near-end front post's foot
         const a = iso(b.x1, CANAL.y1 + 1.5);
         this.add.image(a.x, a.y, 'bridge-red').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(-990);
+        // front railing as its own layer, in front of anyone on the deck (they're always west of it)
+        if (this.textures.exists('bridge-red-front'))
+          this.add.image(a.x, a.y, 'bridge-red-front').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(this.depthOf(b.x1 + 0.3, CANAL.y1 + 1.5));
         this.blockers.push({ x: b.x0 - 0.2, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 }, { x: b.x1 - 0.05, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 });
         continue;
       }
@@ -284,7 +287,7 @@ export class StreetScene extends Phaser.Scene {
    */
   private railRun(x0: number, x1: number) {
     const R = RAIL, y = CANAL.y0 - 0.05;
-    for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    for (const t of ['bridge-red', 'bridge-red-front', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     for (const tree of this.treeKeys()) if (!this.textures.exists(tree)) this.load.image(tree, `art/world/${tree}.webp`); // only this season's art
     if (!this.textures.exists('rail-canal')) { this.rail(x0, y, x1, y, 0x2a2430, 1); return; }
     for (let x = x0; x < x1 - 0.3; x += R.period) {
