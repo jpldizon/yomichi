@@ -79,7 +79,8 @@ export interface Heard { text: string; reading: string; seconds: number; ms: num
 
 // The mic opens when a fight starts (permission is asked then, never mid-challenge) and closes when it ends.
 let held: MediaStream | null = null;
-const getMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+// raw mic, like the speech test: noise suppression and echo cancellation distort speech for Whisper
+const getMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
 let micGen = 0;   // a close that happens while the mic is still opening wins
 export async function openMic(): Promise<boolean> {
   if (held?.active) return true;

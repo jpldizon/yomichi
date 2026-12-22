@@ -196,7 +196,8 @@ export class UI {
             mic.disabled = false; mic.textContent = '🎤 Tap, speak, tap again'; return;
           }
           heard.classList.add(g.ok ? 'right' : 'wrong');
-          if (!g.ok) heard.innerHTML = `「${h.text}」<br><small lang="ja">${ja(c.accepted[0])}</small>`;
+          const pct = `<small>${Math.round(g.similarity * 100)}% match</small>`;
+          heard.innerHTML = g.ok ? `「${h.text}」<br>${pct}` : `「${h.text}」 ${pct}<br><small lang="ja">${ja(c.accepted[0])}</small>`;
           window.setTimeout(() => finish(g.ok, true), g.ok ? 600 : 1600);
         } catch (err) {
           heard.textContent = (err as Error)?.message?.startsWith('Recognition') || (err as Error)?.message?.startsWith('The speech')
@@ -288,14 +289,20 @@ export class UI {
 }
 
 /** Placeholder listening audio via the phone's Japanese voice. Final game uses pre-generated clips. */
+// iOS quirks: an utterance with no live reference can be garbage-collected mid-sentence, and speak()
+// straight after cancel() gets cut off. Keep a reference and leave a short gap after cancelling.
+let current: SpeechSynthesisUtterance | null = null;
 export function speak(text: string): void {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP'; u.rate = 0.92;
     const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ja'));
     if (v) u.voice = v;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    u.onend = u.onerror = () => { if (current === u) current = null; };
+    current = u;
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (busy) speechSynthesis.cancel();
+    window.setTimeout(() => { if (current !== u) return; speechSynthesis.resume(); speechSynthesis.speak(u); }, busy ? 150 : 0);
   } catch { /* no speech synthesis */ }
 }
 
