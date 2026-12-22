@@ -4,43 +4,53 @@
 // First use downloads the engine (~80 MB) and dictionary (~17 MB); after that everything works offline.
 
 import { gradeSpeech, type SpeechGrade } from './grade';
-import { loadReadingDictionary, toKanaReading } from './reading';
+import { toKanaReading } from './reading';
 
-const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
-const MODEL = 'onnx-community/whisper-base';
-
-type Asr = (pcm: Float32Array, o: object) => Promise<{ text?: string }>;
-let asr: Asr | null = null, loading: Promise<void> | null = null;
+// recognition runs in a worker so the game stays responsive while the engine loads (~80 MB) or listens
+let worker: Worker | null = null, ready = false, loading: Promise<void> | null = null, nextId = 1;
+const pending = new Map<number, (r: { text?: string; reading?: string | null; ms?: number; error?: string }) => void>();
+const progressFns = new Set<(f: number) => void>();
 
 export type SpeechState = 'idle' | 'loading' | 'ready' | 'failed';
-let state: SpeechState = 'idle', lastError = '';
+let state: SpeechState = 'idle', lastError = '', lastProgress = 0;
 export const speechState = () => state;
 export const speechError = () => lastError;
-export const speechSupported = () => typeof navigator.mediaDevices?.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined';
+export const speechProgress = () => lastProgress;
+export const speechSupported = () => typeof navigator.mediaDevices?.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined' && typeof Worker !== 'undefined';
 
-/** Load the recognizer and reading dictionary. onProgress gets 0–1 while downloading. */
+function getWorker(): Worker {
+  if (worker) return worker;
+  worker = new Worker(new URL('./speech.worker.ts', import.meta.url), { type: 'module' });
+  worker.onmessage = (e: MessageEvent) => {
+    const m = e.data;
+    if (m.type === 'progress') { lastProgress = m.f; progressFns.forEach(f => f(m.f)); }
+    else if (m.type === 'result') { pending.get(m.id)?.(m); pending.delete(m.id); }
+  };
+  return worker;
+}
+
+/** Start (or join) loading the recognizer in the background. Never blocks the game. */
 export function loadSpeech(onProgress?: (f: number) => void): Promise<void> {
-  if (asr) return Promise.resolve();
-  return loading ??= (async () => {
+  if (onProgress) progressFns.add(onProgress);
+  if (ready) return Promise.resolve();
+  return loading ??= new Promise<void>((resolve, reject) => {
     state = 'loading';
-    try {
-      const lib = await import(/* @vite-ignore */ LIB);
-      lib.env.allowLocalModels = false;
-      const files: Record<string, [number, number]> = {};
-      const [pipe] = await Promise.all([
-        lib.pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm',
-          progress_callback: (p: { status: string; file: string; loaded: number; total: number }) => {
-            if (p.status !== 'progress' || !p.total) return;
-            files[p.file] = [p.loaded, p.total];
-            const v = Object.values(files); onProgress?.(v.reduce((a, x) => a + x[0], 0) / v.reduce((a, x) => a + x[1], 0));
-          } }),
-        loadReadingDictionary().catch(() => undefined), // optional: curriculum readings are the fallback
-      ]);
-      asr = pipe as Asr; state = 'ready';
-    } catch (e) {
-      state = 'failed'; lastError = String((e as Error)?.message ?? e); loading = null; throw e;
-    }
-  })();
+    const w = getWorker();
+    const onMsg = (e: MessageEvent) => {
+      if (e.data.type === 'ready') { ready = true; state = 'ready'; w.removeEventListener('message', onMsg); resolve(); }
+      if (e.data.type === 'error') { state = 'failed'; lastError = e.data.message; loading = null; w.removeEventListener('message', onMsg); reject(new Error(e.data.message)); }
+    };
+    w.addEventListener('message', onMsg);
+    w.postMessage({ type: 'load' });
+  });
+}
+
+function transcribe(pcm: Float32Array): Promise<{ text: string; reading: string; ms: number }> {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, r => r.error ? reject(new Error(r.error)) : resolve({ text: r.text ?? '', reading: r.reading ?? toKanaReading(r.text ?? ''), ms: r.ms ?? 0 }));
+    getWorker().postMessage({ type: 'transcribe', id, pcm }, [pcm.buffer]);
+  });
 }
 
 async function toPcm16k(blob: Blob): Promise<Float32Array> {
@@ -68,11 +78,10 @@ export async function startRecording(maxSeconds = 8): Promise<Recording> {
       await new Promise(r => window.setTimeout(r, 250));      // keep the tail of the last word
       window.clearTimeout(cap); if (rec.state === 'recording') rec.stop();
       const pcm = await toPcm16k(await done);
-      if (!asr) await loadSpeech();
-      const t0 = performance.now();
-      const out = await asr!(pcm, { language: 'japanese', task: 'transcribe' });
-      const text = (out.text ?? '').trim();
-      return { text, reading: toKanaReading(text), seconds: pcm.length / 16000, ms: performance.now() - t0 };
+      const seconds = pcm.length / 16000;
+      await loadSpeech();
+      const r = await transcribe(pcm);
+      return { text: r.text, reading: r.reading, seconds, ms: r.ms };
     },
   };
 }

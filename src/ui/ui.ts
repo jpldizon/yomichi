@@ -1,6 +1,6 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { loadSpeech, speechState, speechSupported, startRecording, gradeHeard, type Recording } from '../speech/service';
+import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
@@ -168,17 +168,18 @@ export class UI {
       tiles();
       return;
     }
+    // never wait on the engine mid-fight: until it's downloaded, use tiles and keep loading in the background
+    if (speechState() !== 'ready') {
+      if (speechState() === 'failed') this.toast('Speech engine couldn’t download. Connect to Wi-Fi once; using tiles');
+      else { void loadSpeech().catch(() => undefined); this.toast(`Speech engine downloading (${Math.round(speechProgress() * 100)}%), using tiles for now`); }
+      tiles();
+      return;
+    }
     // Speaking Mode on: offline Whisper via the speech service. Temporary UI: the Speaking minigame isn't designed yet.
     panel.innerHTML = `${head}<div class="cprompt small" lang="ja">${ja(c.situation)}</div>
       <button class="mic">🎤 Tap, speak, tap again</button><div class="heard dim" lang="ja"></div><button class="undo">Use tiles instead</button>`;
     const heard = panel.querySelector('.heard') as HTMLElement, mic = panel.querySelector('.mic') as HTMLButtonElement;
     panel.querySelector('.undo')!.addEventListener('click', tiles);
-    if (speechState() !== 'ready') {
-      mic.disabled = true; heard.textContent = 'Preparing offline speech…';
-      loadSpeech(f => { heard.textContent = `Downloading speech engine ${Math.round(f * 100)}% (first time only)`; })
-        .then(() => { mic.disabled = false; heard.textContent = ''; })
-        .catch(() => { heard.textContent = 'Speech engine couldn’t load. Connect once to download it, or use tiles.'; });
-    }
     let rec: Recording | null = null, tries = 0;
     mic.addEventListener('click', async () => {
       if (rec) {
@@ -213,19 +214,32 @@ export class UI {
         <option value="romaji">Romaji → slice the kana (ra → ら)</option>
         <option value="reverse">Kana → slice the romaji (ら → ra)</option>
         <option value="script">Katakana → slice the hiragana (ラ → ら)</option></select></label>
-      ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}
+      ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}<div id="s-speech" class="note"></div>
       ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
       <button id="s-close">Back</button>`;
     const bind = (id: string, fn: (v: boolean) => void) =>
       ($('#' + id) as HTMLInputElement).addEventListener('change', e => { fn((e.target as HTMLInputElement).checked); saveSettings(); onChange(); });
     bind('s-ja', v => settings.instructions = v ? 'ja' : 'en');
-    bind('s-speak', v => settings.speakingMode = v);
+    bind('s-speak', v => { settings.speakingMode = v; if (v) this.prepareSpeech(); });
+    if (settings.speakingMode) this.prepareSpeech();
     bind('s-left', v => settings.leftHanded = v);
     const sel = $('#s-kana') as HTMLSelectElement;
     sel.value = settings.kanaPrompt;
     sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });
     $('#s-close').addEventListener('click', () => box.classList.remove('open'));
     $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); if (box.classList.contains('open')) this.renderProficiency(); });
+  }
+
+  /** Download the offline speech engine in the background, showing progress under the setting. */
+  private prepareSpeech() {
+    const note = () => document.getElementById('s-speech');
+    const show = (t: string) => { const n = note(); if (n) n.textContent = t; };
+    if (!speechSupported()) return show('The microphone isn’t available in this browser.');
+    if (speechState() === 'ready') return show('Offline speech ready.');
+    show('Downloading the offline speech engine (about 97 MB, first time only; Wi-Fi recommended)…');
+    loadSpeech(f => show(`Downloading the offline speech engine: ${Math.round(f * 100)}% (first time only)`))
+      .then(() => show('Offline speech ready. Works without internet from now on.'))
+      .catch(() => show('Download failed. Check the connection and toggle Speaking Mode again.'));
   }
 
   /** N2 readiness per domain and B1 communication, shown separately; speed is listed apart. */
