@@ -2,6 +2,7 @@
 // saved to IndexedDB. Gameplay reports every answer here.
 
 import { Learner, newLearnerState, type LearnerState, type AnswerMode, type EvidenceContext } from './learner';
+import type { ChallengeOutcome } from './outcome';
 import { Generator, type GenChallenge, type DefenseChallenge } from './generator';
 import { loadSlot, saveSlot, requestPersistence } from '../save/db';
 import { CURRICULUM } from '../content/curriculum';
@@ -35,11 +36,22 @@ export function recordDefense(d: DefenseChallenge, outcome: 'correct' | 'wrong' 
 export function saveNow() { window.clearTimeout(saveTimer); return saveSlot(SLOT, learner.state); }
 function saveSoon() { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(() => void saveNow(), 600); }
 
-/** Report an answer from anywhere in the game. */
-export function recordAnswer(c: GenChallenge, r: { correct: boolean; ms: number; spoken: boolean }, ctx: EvidenceContext = 'combat') {
-  const mode: AnswerMode = c.kind === 'speak' ? (r.spoken ? 'spoken' : 'tiles') : c.mode;
-  learner.review(c.key, { ok: r.correct, ms: r.ms, ctx, mode, sig: c.sig });
+/**
+ * Report any activity's language result (combat, dialogue, arena). Each part is graded on its own;
+ * unclear speech is not graded at all (the player retries). Execution scores never reach the learner model.
+ */
+export function recordOutcome(o: ChallengeOutcome, ctx: EvidenceContext) {
+  const L = o.language;
+  if (L.uncertain) return;
+  const each = L.ms / Math.max(1, L.parts.length);
+  for (const p of L.parts) learner.review(p.key, { ok: p.ok, score: p.score, hinted: L.assisted, ms: each, ctx, mode: L.mode, sig: p.sig });
   saveSoon();
+}
+
+/** Combat's single-answer challenges, reported through the shared outcome. */
+export function recordAnswer(c: GenChallenge, r: { correct: boolean; ms: number; spoken: boolean; assisted?: boolean }, ctx: EvidenceContext = 'combat') {
+  const mode: AnswerMode = c.kind === 'speak' ? (r.spoken ? 'spoken' : 'tiles') : c.mode;
+  recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode, assisted: !!r.assisted, ms: r.ms } }, ctx);
 }
 
 // adaptive furigana: hide the reading over a kanji run once a word written with it is learned
@@ -54,4 +66,4 @@ export function knowsKanjiRun(run: string): boolean {
 }
 
 // test hook for scripted playthroughs
-(window as unknown as { yomichiLearning: unknown }).yomichiLearning = { getLearner: () => learner, challengeFor, recordAnswer, saveNow };
+(window as unknown as { yomichiLearning: unknown }).yomichiLearning = { getLearner: () => learner, challengeFor, recordAnswer, recordOutcome, saveNow };

@@ -92,3 +92,23 @@ describe('kanji defense from the learner model', () => {
     expect(L.state.evidence.length).toBe(2);
   });
 });
+
+import { languageScore, fullyCorrect, kindOf } from '../src/learning/outcome';
+describe('shared outcomes and evidence kinds', () => {
+  it('scores multi-part answers with partial credit', () => {
+    const r = { parts: [{ key: 'a|1', ok: true }, { key: 'a|2', ok: false, score: 0.5 }], mode: 'typed' as const, assisted: false, ms: 4000 };
+    expect(languageScore(r)).toBe(0.75); expect(fullyCorrect(r)).toBe(false);
+  });
+  it('tells recognition, production, spoken and assisted answers apart', () => {
+    expect(kindOf('choice', false)).toBe('recognition'); expect(kindOf('typed', false)).toBe('production');
+    expect(kindOf('spoken', false)).toBe('spoken'); expect(kindOf('typed', true)).toBe('assisted'); expect(kindOf('tiles', false)).toBe('assisted');
+    const L = new Learner(undefined, () => 0);
+    L.review('k|1', { ok: true, ctx: 'combat', mode: 'typed' }); L.review('k|2', { ok: true, ctx: 'combat', mode: 'typed', hinted: true });
+    expect(L.state.evidence.map(e => e.kind)).toEqual(['production', 'assisted']);
+  });
+  it('a half-right answer is graded hard, not as a lapse', () => {
+    const L = new Learner(undefined, () => 0);
+    expect(L.review('k|x', { ok: false, score: 0.5, ctx: 'combat', mode: 'typed' })).toBe(2);
+    expect(L.review('k|y', { ok: false, score: 0.2, ctx: 'combat', mode: 'typed' })).toBe(1);
+  });
+});

@@ -21,7 +21,12 @@ export interface ItemMem {
   spoken: number;              // correct answers given by voice (spoken-mastery evidence only)
 }
 
-export interface Evidence { t: number; key: string; ctx: EvidenceContext; mode: AnswerMode; ok: boolean; ms: number; note?: 'timeout' }
+export interface Evidence {
+  t: number; key: string; ctx: EvidenceContext; mode: AnswerMode; ok: boolean; ms: number;
+  kind?: 'recognition' | 'production' | 'spoken' | 'assisted'; // how the answer was produced
+  score?: number;   // partial credit 0..1 when not simply right or wrong
+  note?: 'timeout';
+}
 
 export interface LearnerState {
   v: 1;
@@ -68,12 +73,12 @@ export class Learner {
    * Record one answer. Correctness and hints set the grade; speed never does (it goes to fluency).
    * Returns the FSRS grade used.
    */
-  review(key: string, o: { ok: boolean; hinted?: boolean; ms?: number; ctx: EvidenceContext; mode: AnswerMode; sig?: string; t?: number }): Grade {
+  review(key: string, o: { ok: boolean; hinted?: boolean; ms?: number; ctx: EvidenceContext; mode: AnswerMode; sig?: string; t?: number; score?: number }): Grade {
     const t = o.t ?? this.clock();
     let it = this.state.items[key];
     const firstSight = !it || it.reps === 0;
     if (!it) it = this.state.items[key] = { S: 0, D: 0, last: t, first: t, reps: 0, lapses: 0, hist: '', ctx: [], spoken: 0 };
-    let g: Grade = o.ok ? 3 : 1;
+    let g: Grade = o.ok ? 3 : (o.score ?? 0) >= 0.5 ? 2 : 1;   // half right or better is 'hard', not a lapse
     if (o.hinted && g > 2) g = 2;
     const S = it.S, D = it.D;
     let nS: number, nD: number, r = 1;
@@ -98,7 +103,8 @@ export class Learner {
       f.push(Math.round(Math.min(o.ms, 120000))); if (f.length > 50) f.shift();
     }
     if (firstSight) this.state.streak[d] = o.ok ? (this.state.streak[d] ?? 0) + 1 : 0;
-    this.state.evidence.push({ t, key, ctx: o.ctx, mode: o.mode, ok: o.ok, ms: Math.round(o.ms ?? 0) });
+    const kind = o.hinted || o.mode === 'tiles' ? 'assisted' : o.mode === 'spoken' ? 'spoken' : o.mode === 'typed' ? 'production' : 'recognition';
+    this.state.evidence.push({ t, key, ctx: o.ctx, mode: o.mode, ok: o.ok, ms: Math.round(o.ms ?? 0), kind, ...(o.score !== undefined && o.score !== (o.ok ? 1 : 0) ? { score: o.score } : {}) });
     if (this.state.evidence.length > EVIDENCE_MAX) this.state.evidence.splice(0, this.state.evidence.length - EVIDENCE_MAX);
     return g;
   }
