@@ -12,7 +12,7 @@ import { settings } from '../core/settings';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
-import { openMic, closeMic, loadSpeech, speechSupported } from '../speech/service';
+import { closeMic, loadSpeech, speechSupported } from '../speech/service';
 
 // Combat prototype v1: staged encounter (design hand-off, Expedition 33 reference).
 // Intro → kana one at a time → ATTACK → Japanese challenge → ability → enemy
@@ -128,8 +128,9 @@ export class CombatScene extends Phaser.Scene {
     this.layout();
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); });
-    // Speaking Mode: open the mic as the fight starts, so permission is never asked mid-challenge
-    if (settings.speakingMode && speechSupported()) { void openMic(); void loadSpeech().catch(() => undefined); }
+    // Speaking Mode: get the speech engine ready in the background (the mic itself opens only for speaking
+    // challenges: on iPhone an open mic switches audio to call mode and cuts off the listening audio)
+    if (settings.speakingMode && speechSupported()) void loadSpeech().catch(() => undefined);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.strokes.set(p.id, [{ x: p.x, y: p.y }]));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));

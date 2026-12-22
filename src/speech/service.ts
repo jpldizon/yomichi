@@ -80,11 +80,17 @@ export interface Heard { text: string; reading: string; seconds: number; ms: num
 // The mic opens when a fight starts (permission is asked then, never mid-challenge) and closes when it ends.
 let held: MediaStream | null = null;
 const getMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+let micGen = 0;   // a close that happens while the mic is still opening wins
 export async function openMic(): Promise<boolean> {
   if (held?.active) return true;
-  try { held = await getMic(); return true; } catch { held = null; return false; }
+  const gen = ++micGen;
+  try {
+    const s = await getMic();
+    if (gen !== micGen) { s.getTracks().forEach(t => t.stop()); return false; }
+    held = s; return true;
+  } catch { held = null; return false; }
 }
-export function closeMic() { held?.getTracks().forEach(t => t.stop()); held = null; }
+export function closeMic() { micGen++; held?.getTracks().forEach(t => t.stop()); held = null; }
 
 export async function startRecording(maxSeconds = 8): Promise<Recording> {
   const own = !held?.active;

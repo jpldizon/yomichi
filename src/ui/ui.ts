@@ -1,6 +1,6 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, type Recording } from '../speech/service';
+import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
@@ -102,6 +102,7 @@ export class UI {
 
     return new Promise(resolve => {
       const finish = (correct: boolean, spoken = false) => {
+        closeMic();                                   // mic only stays open during a speaking challenge
         panel.classList.remove('open');
         panel.innerHTML = '';
         resolve({ correct, ms: performance.now() - started, spoken });
@@ -138,6 +139,7 @@ export class UI {
 
   private speakChallenge(panel: HTMLElement, head: string, c: Extract<Challenge, { kind: 'speak' }>, finish: (ok: boolean, spoken?: boolean) => void) {
     const tiles = () => {
+      closeMic();
       // Speaking Mode off: build the same response from tiles (tests the same knowledge, silently)
       const picked: number[] = [];
       panel.innerHTML = `${head}<div class="cprompt small" lang="ja">${ja(c.situation)}</div>
@@ -180,6 +182,7 @@ export class UI {
       <button class="mic">🎤 Tap, speak, tap again</button><div class="heard dim" lang="ja"></div><button class="undo">Use tiles instead</button>`;
     const heard = panel.querySelector('.heard') as HTMLElement, mic = panel.querySelector('.mic') as HTMLButtonElement;
     panel.querySelector('.undo')!.addEventListener('click', tiles);
+    void openMic();                                   // open now so the first tap records instantly
     let rec: Recording | null = null, tries = 0;
     mic.addEventListener('click', async () => {
       if (rec) {
