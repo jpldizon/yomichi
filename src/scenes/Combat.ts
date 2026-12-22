@@ -34,6 +34,8 @@ export class CombatScene extends Phaser.Scene {
   private core!: Phaser.GameObjects.Arc;
   private afterimages: Phaser.GameObjects.Container[] = [];
   private backdrop!: Backdrop;
+  private heroArt = false;
+  private heroH = 1;
   private seqBranch: BranchId | null = null; // established by the first correct slice of a sequence
   private dark!: Phaser.GameObjects.Rectangle;
   private bars: Phaser.GameObjects.Rectangle[] = [];
@@ -60,6 +62,7 @@ export class CombatScene extends Phaser.Scene {
   preload() {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
+    if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
   }
 
   init() {
@@ -80,7 +83,17 @@ export class CombatScene extends Phaser.Scene {
     ensureTextures(this);
     CombatScene.encounters++;
     this.backdrop = this.textures.exists(this.plate.key) ? buildPlateBackdrop(this, this.U, this.plate) : buildBackdrop(this, this.U);
-    this.player = makeProtagonist(this, this.U);
+    this.heroArt = this.textures.exists('hero-idle');
+    if (this.heroArt) {
+      // ChatGPT art: protagonist idle, back three-quarter view; feet at the container origin
+      const tex = this.textures.get('hero-idle').getSourceImage() as HTMLImageElement;
+      this.heroH = tex.height;
+      const rim = this.add.image(-tex.width * 0.1, -tex.height * 0.55, 'soft').setTint(0x9a5cff).setBlendMode(Phaser.BlendModes.ADD).setScale(tex.height / 128 * 0.9, tex.height / 128 * 1.2).setAlpha(0.18);
+      const shadow = this.add.ellipse(0, -tex.height * 0.01, tex.width * 0.8, tex.height * 0.08, 0x000000, 0.45);
+      const img = this.add.image(0, 0, 'hero-idle').setOrigin(0.5, 1);
+      this.player = this.add.container(0, 0, [rim, shadow, img]).setDepth(4);
+      this.tweens.add({ targets: img, scaleY: 1.012, yoyo: true, repeat: -1, duration: 1700, ease: 'Sine.easeInOut' }); // breathing
+    } else this.player = makeProtagonist(this, this.U);
     this.enemy = makeInkFlame(this, this.U, true);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
     this.dark = this.add.rectangle(0, 0, W * 3, H * 3, 0x000000, 0).setOrigin(0).setDepth(5);
@@ -109,9 +122,15 @@ export class CombatScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height, portrait = H > W;
     // Pokémon / Expedition 33 staging: the player is near the camera on the left, seen from behind;
     // the enemy stands across the field, further away.
-    return portrait
+    const base = portrait
       ? { player: { x: W * 0.28, y: H * 0.8 }, enemy: { x: W * 0.62, y: H * 0.56 }, horizon: H * 0.42, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.6 }, pScale: 1.25, eScale: 0.8 }
       : { player: { x: W * 0.22, y: H * 0.8 }, enemy: { x: W * 0.64, y: H * 0.58 }, horizon: H * 0.45, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.45, eScale: 0.85 };
+    if (this.heroArt) {
+      // big foreground figure, feet near the bottom edge, as in the concept combat frame
+      base.player = portrait ? { x: W * 0.26, y: H * 0.95 } : { x: W * 0.19, y: H * 1.0 };
+      base.pScale = (portrait ? H * 0.38 : H * 0.7) / this.heroH;
+    }
+    return base;
   }
 
   private layout() {
@@ -130,6 +149,12 @@ export class CombatScene extends Phaser.Scene {
     // as light fades, afterimages and the true body become harder to tell apart
     const dim = 0.35 + 0.15 * this.light;
     this.afterimages.forEach(a => a.setAlpha(Math.min(0.95, dim + 0.25)));
+  }
+
+  /** Where effects leave from and land on the player. */
+  private chest() {
+    const h = this.heroArt ? this.heroH * this.player.scaleY : 80 * this.U;
+    return { x: this.player.x + (this.heroArt ? h * 0.1 : 0), y: this.player.y - (this.heroArt ? h * 0.55 : 20 * this.U) };
   }
 
   private wait(ms: number) { return new Promise<void>(r => this.time.delayedCall(ms, () => r())); }
@@ -167,14 +192,15 @@ export class CombatScene extends Phaser.Scene {
 
   /** Random, non-overlapping spots across the open field (avoids the HUD, the prompt and the player). */
   private randomSpots(n: number, minDist: number): { x: number; y: number }[] {
-    const W = this.scale.width, H = this.scale.height, portrait = H > W, P = this.player;
+    const W = this.scale.width, H = this.scale.height, portrait = H > W;
     const box = portrait ? { x0: W * 0.1, x1: W * 0.9, y0: H * 0.36, y1: H * 0.7 } : { x0: W * 0.34, x1: W * 0.93, y0: H * 0.3, y1: H * 0.8 };
     // keep clear of the prompt banner (top centre) and the branch diamonds (bottom right)
     const blocked = (x: number, y: number) => (y < H * (portrait ? 0.24 : 0.46) && Math.abs(x - W / 2) < W * (portrait ? 0.4 : 0.15)) || (x > W * 0.6 && y > H - 90 * this.U);
     const spots: { x: number; y: number }[] = [];
     for (let tries = 0; spots.length < n && tries < 400; tries++) {
       const x = box.x0 + Math.random() * (box.x1 - box.x0), y = box.y0 + Math.random() * (box.y1 - box.y0);
-      if (Math.hypot(x - P.x, y - P.y) < 110 * this.U || blocked(x, y)) continue;
+      const C = this.chest();
+      if (Math.hypot(x - C.x, y - C.y) < (this.heroArt ? Math.min(W, H) * 0.24 : 110 * this.U) || blocked(x, y)) continue;
       if (spots.every(s => Math.hypot(s.x - x, s.y - y) >= minDist)) spots.push({ x, y });
     }
     while (spots.length < n) spots.push({ x: box.x0 + Math.random() * (box.x1 - box.x0), y: box.y0 + Math.random() * (box.y1 - box.y0) });
@@ -328,10 +354,10 @@ export class CombatScene extends Phaser.Scene {
 
   private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge) {
     const ab = ABILITIES[branch], col = branchById(branch).color, U = this.U;
-    const P = { x: this.player.x, y: this.player.y - 20 * U }, E = { x: this.enemy.x, y: this.enemy.y };
+    const P = this.chest(), E = { x: this.enemy.x, y: this.enemy.y };
     if (branch === 'reading') { // Character Slash: dash in, slash, return
       const home = { x: this.player.x, y: this.player.y };
-      await this.tween({ targets: this.player, x: E.x - (E.x > P.x ? 70 : -70) * U, y: E.y + 20 * U, duration: 160, ease: 'Cubic.easeIn' });
+      await this.tween({ targets: this.player, x: home.x + 70 * U, y: home.y - 10 * U, duration: 140, ease: 'Cubic.easeIn' });
       const g = this.add.graphics().setDepth(25).lineStyle(8 * U, 0xffffff, 1).lineBetween(E.x - 60 * U, E.y - 50 * U, E.x + 60 * U, E.y + 50 * U);
       this.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
       await this.tween({ targets: this.player, x: home.x, y: home.y, duration: 220, ease: 'Cubic.easeOut' });
@@ -471,7 +497,7 @@ export class CombatScene extends Phaser.Scene {
 
   private async landAttack(kind: EnemyAttack, r: DefenseResult) {
     const atk = ATTACKS[kind], U = this.U;
-    const P = { x: this.player.x, y: this.player.y - 20 * U };
+    const P = this.chest();
     const shot = this.add.circle(this.enemy.x, this.enemy.y, (atk.heavy ? 26 : 16) * U, 0xff7a1a).setDepth(24);
     this.tweens.add({ targets: this.enemy, scale: this.positions().eScale, duration: 120 });
     this.core.setFillStyle(0xfff1c8);

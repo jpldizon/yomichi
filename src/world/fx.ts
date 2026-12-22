@@ -150,22 +150,41 @@ export function makeProtagonist(scene: Phaser.Scene, U: number): Phaser.GameObje
   return scene.add.container(0, 0, [rim, g]).setDepth(4);
 }
 
-/** Target seal: dark disc, brushed coloured ring, soft glow, glyph, and the branch mark so colour is never the only cue. */
+/**
+ * Target seal in the "Lanternlit Osaka Fantasy" style: translucent dark disc, thin hand-brushed double ring
+ * with small ticks, soft glow, brush-serif glyph. The ring and glow carry the branch colour; a small outlined
+ * badge carries the branch mark, so colour is never the only cue.
+ */
 export function makeSeal(scene: Phaser.Scene, U: number, text: string, color: number, opts: { size?: number; kanji?: boolean; mark?: string; label?: boolean } = {}) {
   const r = (opts.size ?? 25) * U;
-  const glow = scene.add.image(0, 0, 'soft').setTint(color).setBlendMode(Phaser.BlendModes.ADD).setScale((r / 64) * 2.4).setAlpha(0.5);
-  const disc = scene.add.circle(0, 0, r, 0x0f0a0e, 0.82).setStrokeStyle(2.5 * U, color, 0.95);
-  const inner = scene.add.circle(0, 0, r * 0.84).setStrokeStyle(1 * U, color, 0.45);
-  const size = opts.label ? r * 0.44 : text.length > 2 ? r * 0.6 : text.length > 1 ? r * 0.78 : r * 1.05;
+  const tint = Phaser.Display.Color.IntegerToColor(color);
+  const light = Phaser.Display.Color.Interpolate.ColorWithColor(tint, Phaser.Display.Color.IntegerToColor(0xf3e9d6), 100, 40);
+  const ring = Phaser.Display.Color.GetColor(light.r, light.g, light.b);
+  const glow = scene.add.image(0, 0, 'soft').setTint(color).setBlendMode(Phaser.BlendModes.ADD).setScale((r / 64) * 2.2).setAlpha(0.32);
+  const disc = scene.add.circle(0, 0, r, 0x0b0709, 0.5);
+  const g = scene.add.graphics();
+  // brushed outer ring: a few slightly offset strokes of varying weight
+  const strokes: [number, number, number, number, number][] = [[0, 1.0, 2.2, 0.95, 0], [0.6, 0.98, 1.2, 0.55, 0.4], [-0.5, 1.02, 0.9, 0.35, 1.3]];
+  for (const [off, k, w, a, rot] of strokes) {
+    g.lineStyle(w * U, ring, a).beginPath();
+    g.arc(off * U * 0.4, 0, r * k, rot, rot + Math.PI * 1.92, false);
+    g.strokePath();
+  }
+  g.lineStyle(0.8 * U, ring, 0.35).strokeCircle(0, 0, r * 0.82);
+  for (let i = 0; i < 4; i++) { // small ticks just outside the ring
+    const ang = i * Math.PI / 2 + Math.PI / 4;
+    g.lineStyle(1.2 * U, ring, 0.6).lineBetween(Math.cos(ang) * r * 1.06, Math.sin(ang) * r * 1.06, Math.cos(ang) * r * 1.18, Math.sin(ang) * r * 1.18);
+  }
+  const size = opts.label ? r * 0.44 : text.length > 2 ? r * 0.6 : text.length > 1 ? r * 0.78 : r * 1.02;
   const t = scene.add.text(0, 1 * U, text, {
-    fontFamily: opts.kanji ? '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif' : '"Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Sans", serif',
+    fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif',
     fontSize: `${Math.round(size)}px`, color: '#f6efe2', fontStyle: 'bold',
-  }).setOrigin(0.5).setShadow(0, 0, '#' + color.toString(16).padStart(6, '0'), 8 * U, false, true);
-  const items: Phaser.GameObjects.GameObject[] = [glow, disc, inner, t];
+  }).setOrigin(0.5).setShadow(0, 0, '#' + color.toString(16).padStart(6, '0'), 10 * U, false, true);
+  const items: Phaser.GameObjects.GameObject[] = [glow, disc, g, t];
   if (opts.mark) {
-    const badge = scene.add.circle(r * 0.78, -r * 0.78, r * 0.36, color, 1).setStrokeStyle(1.5 * U, 0x0f0a0e);
-    const bt = scene.add.text(r * 0.78, -r * 0.78, opts.mark, { fontFamily: '"Hiragino Sans", sans-serif', fontSize: `${Math.round(r * 0.42)}px`, color: '#0f0a0e', fontStyle: 'bold' }).setOrigin(0.5);
-    items.push(badge, bt);
+    const bx = r * 0.74, by = -r * 0.74;
+    items.push(scene.add.circle(bx, by, r * 0.3, 0x0b0709, 0.92).setStrokeStyle(1.2 * U, color, 1),
+      scene.add.text(bx, by, opts.mark, { fontFamily: '"Shippori Mincho", "Hiragino Sans", serif', fontSize: `${Math.round(r * 0.36)}px`, color: '#' + ring.toString(16).padStart(6, '0'), fontStyle: 'bold' }).setOrigin(0.5));
   }
   const c = scene.add.container(0, 0, items).setDepth(20);
   c.setData('label', t);
