@@ -3,6 +3,7 @@ import { overlaps, type Rect } from '../world/street';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
+import { sakuraState } from '../core/season';
 
 // Overworld: 2:1 isometric (dimetric), camera follows the protagonist, free 8-direction joystick movement.
 // Game logic runs in flat "world" coordinates measured in grid squares (1 square ≈ one stride);
@@ -77,6 +78,8 @@ export class StreetScene extends Phaser.Scene {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
     for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    const tree = `tree-sakura-${sakuraState()}`;  // only this season's art is loaded
+    if (!this.textures.exists(tree)) this.load.image(tree, `art/world/${tree}.webp`);
     if (!this.textures.exists('rail-canal')) this.load.image('rail-canal', 'art/world/rail-canal.webp');
     for (const t of ['tex-paving', 'tex-water']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
@@ -100,6 +103,7 @@ export class StreetScene extends Phaser.Scene {
     this.buildRow();
     this.buildProps();
     this.buildFurniture();
+    this.buildTrees();
 
     // protagonist: placeholder uses the combat idle art until the overworld walk sprites arrive
     const shadow = this.add.ellipse(0, 0, 44, 16, 0x000000, 0.45);
@@ -255,6 +259,8 @@ export class StreetScene extends Phaser.Scene {
   private railRun(x0: number, x1: number) {
     const R = RAIL, y = CANAL.y0 - 0.05;
     for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    const tree = `tree-sakura-${sakuraState()}`;  // only this season's art is loaded
+    if (!this.textures.exists(tree)) this.load.image(tree, `art/world/${tree}.webp`);
     if (!this.textures.exists('rail-canal')) { this.rail(x0, y, x1, y, 0x2a2430, 1); return; }
     for (let x = x0; x < x1 - 0.3; x += R.period) {
       const p = iso(x, y), len = Math.min(R.period, x1 - x);
@@ -347,6 +353,19 @@ export class StreetScene extends Phaser.Scene {
       const img = this.add.image(p.x, p.y, key).setOrigin(d.ox, d.oy).setDepth(this.depthOf(x, y)).setFlipX(!!flip);
       img.setScale(d.h / img.height);
       this.blockers.push({ x: x - d.r, y: y - d.r * 0.6, w: d.r * 2, h: d.r * 1.2 });
+    }
+  }
+
+  /** Cherry trees along the south bank, in whatever state the Japanese calendar says. */
+  private buildTrees() {
+    const key = `tree-sakura-${sakuraState()}`;
+    if (!this.textures.exists(key)) return;
+    for (let x = 5; x < MAP.w - 2; x += 9) {
+      if (BRIDGES.some(b => x > b.x0 - 2 && x < b.x1 + 2)) continue;
+      const y = 18.2 + ((x * 7) % 3) * 0.4, p = iso(x, y);
+      const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
+      img.setScale(210 / img.height);
+      this.blockers.push({ x: x - 0.35, y: y - 0.25, w: 0.7, h: 0.5 });
     }
   }
 

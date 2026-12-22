@@ -117,3 +117,15 @@ describe('branch steering', () => {
     expect(steerBranch('grammar', 'vocab', () => 0.9)).not.toBe('vocab');
   });
 });
+
+import { sakuraState } from '../src/core/season';
+describe('seasons (JST calendar)', () => {
+  it('cherry trees follow the Japanese calendar', () => {
+    expect(sakuraState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
+    expect(sakuraState(new Date('2027-04-01T03:00:00Z'))).toBe('spring');
+    expect(sakuraState(new Date('2027-07-15T03:00:00Z'))).toBe('summer');
+    expect(sakuraState(new Date('2027-11-10T03:00:00Z'))).toBe('autumn');
+    // 23:00 UTC on 24 March is already 25 March in Japan
+    expect(sakuraState(new Date('2027-03-24T23:00:00Z'))).toBe('spring');
+  });
+});
