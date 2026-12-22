@@ -2,8 +2,8 @@ import * as Phaser from 'phaser';
 import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
-import { ABILITIES, DEFENSE_KANJI, type Challenge } from '../combat/content';
-import { challengeFor, recordAnswer } from '../learning/session';
+import { ABILITIES, type Challenge } from '../combat/content';
+import { challengeFor, recordAnswer, defenseFor, recordDefense } from '../learning/session';
 import type { GenChallenge } from '../learning/generator';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
 import { BRANCHES } from '../combat/branches';
@@ -555,10 +555,11 @@ export class CombatScene extends Phaser.Scene {
 
   /** Kanji defense: the target and look-alike decoys appear together; slice the one the prompt names. */
   private kanjiDefense(decoys: number): Promise<DefenseResult> {
-    const item = DEFENSE_KANJI[Math.floor(Math.random() * DEFENSE_KANJI.length)];
-    const set = Phaser.Utils.Array.Shuffle([item.kanji, ...Phaser.Utils.Array.Shuffle([...item.decoys]).slice(0, decoys)]);
-    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7, 1300, 2600);
-    this.ui.banner(`🛡 ${this.ui.sliceKanjiText(item.reading, item.meaning)}`, 0xf2efe6);
+    // content from the learner model; the window still adapts to measured reaction time, separately
+    const item = defenseFor(decoys);
+    const set = Phaser.Utils.Array.Shuffle([item.target, ...item.decoys]);
+    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7, 1300, 2600) + (item.target.length > 1 ? 300 : 0);
+    this.ui.banner(`🛡 ${this.ui.sliceKanjiText(item.reading, item.meaning, item.by)}`, 0xf2efe6);
     const W = this.scale.width, U = this.U;
     const legibility = 0.45 + 0.55 * (this.light / 4); // stolen light makes kanji harder to read
     const size = 28;
@@ -567,7 +568,11 @@ export class CombatScene extends Phaser.Scene {
       let done = false;
       const cards: Target[] = [];
       const clear = () => { for (const c of cards) { c.alive = false; this.tweens.killTweensOf(c.obj); if (c.obj.active) c.obj.destroy(); } this.targets = this.targets.filter(t => !cards.includes(t)); };
-      const finish = (r: DefenseResult) => { if (done) return; done = true; timer.remove(); bar.destroy(); clear(); resolve(r); };
+      const finish = (r: DefenseResult, outcome: 'correct' | 'wrong' | 'timeout', ms: number) => {
+        if (done) return; done = true; timer.remove(); bar.destroy(); clear();
+        recordDefense(item, outcome, ms);   // defense answers are learning evidence too
+        resolve(r);
+      };
       const shownAt = this.time.now + 120;
       set.forEach((k, i) => {
         const { x, y } = spots[i];
@@ -576,10 +581,10 @@ export class CombatScene extends Phaser.Scene {
         this.tweens.add({ targets: obj, y: y + 8 * U, yoyo: true, repeat: -1, duration: 700 + i * 90, ease: 'Sine.easeInOut' });
         const t: Target = { obj, r: size * 1.25 * U, alive: true, onCut: () => {
           const elapsed = Math.max(0, this.time.now - shownAt);
-          const isTarget = k === item.kanji;
+          const isTarget = k === item.target;
           if (isTarget) this.kanjiDirector.recordResponse(elapsed);
           this.cutBurst(obj.x, obj.y, isTarget ? 0xffffff : 0xff3355);
-          finish(resolveDefense(isTarget, !isTarget, elapsed / windowMs));
+          finish(resolveDefense(isTarget, !isTarget, elapsed / windowMs), isTarget ? 'correct' : 'wrong', elapsed);
         } };
         cards.push(t); this.targets.push(t);
       });
@@ -587,7 +592,7 @@ export class CombatScene extends Phaser.Scene {
       const bar = this.add.rectangle(W / 2, 150 * U, Math.min(W * 0.5, 300 * U), 6 * U, 0x7fe3ff).setDepth(21);
       this.tweens.add({ targets: bar, scaleX: 0, duration: windowMs, ease: 'Linear',
         onUpdate: () => bar.setFillStyle(bar.scaleX > 0.5 ? 0x7fe3ff : 0xc8d0ff) });
-      const timer = this.time.delayedCall(windowMs + 120, () => finish('fail'));
+      const timer = this.time.delayedCall(windowMs + 120, () => finish('fail', 'timeout', windowMs));
     });
   }
 

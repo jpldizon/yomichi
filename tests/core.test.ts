@@ -3,7 +3,8 @@ import { Selection } from '../src/combat/selection';
 import { segmentHitsCircle } from '../src/input/geometry';
 import { Director } from '../src/combat/director';
 import { resolveDefense, damageTaken, displayDamage, nextBranch } from '../src/combat/defense';
-import { spokenMatches, normJa } from '../src/combat/content';
+import { matchAnswer } from '../src/language/match';
+import { normJa } from '../src/language/kana';
 
 describe('kana selection', () => {
   it('arms a branch after three matching slashes', () => {
@@ -75,8 +76,8 @@ describe('kana stream', () => {
 
 describe('spoken answers', () => {
   it('matches kanji or kana transcripts', () => {
-    expect(spokenMatches('いいえ、大丈夫です', ['いいえだいじょうぶです'])).toBe(true);
-    expect(spokenMatches('ラーメンを一つください', ['らーめんをひとつください'])).toBe(true);
+    expect(matchAnswer('いいえ、大丈夫です', ['いいえ、大丈夫{だいじょうぶ}です'], { contains: true }).ok).toBe(true);
+    expect(matchAnswer('らーめんをひとつください', ['ラーメンを一{ひと}つください'], { contains: true }).ok).toBe(true);
     expect(normJa('カタカナ')).toBe('かたかな');
   });
 });

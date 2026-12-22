@@ -21,7 +21,7 @@ export interface ItemMem {
   spoken: number;              // correct answers given by voice (spoken-mastery evidence only)
 }
 
-export interface Evidence { t: number; key: string; ctx: EvidenceContext; mode: AnswerMode; ok: boolean; ms: number }
+export interface Evidence { t: number; key: string; ctx: EvidenceContext; mode: AnswerMode; ok: boolean; ms: number; note?: 'timeout' }
 
 export interface LearnerState {
   v: 1;
@@ -101,6 +101,16 @@ export class Learner {
     this.state.evidence.push({ t, key, ctx: o.ctx, mode: o.mode, ok: o.ok, ms: Math.round(o.ms ?? 0) });
     if (this.state.evidence.length > EVIDENCE_MAX) this.state.evidence.splice(0, this.state.evidence.length - EVIDENCE_MAX);
     return g;
+  }
+
+  /**
+   * Log an attempt that says nothing about knowledge (the defense window ran out before any answer):
+   * kept in the evidence log, but memory and difficulty are untouched, so physical reaction speed
+   * never makes Japanese look weaker.
+   */
+  note(key: string, o: { ctx: EvidenceContext; mode: AnswerMode; ms?: number; t?: number }) {
+    this.state.evidence.push({ t: o.t ?? this.clock(), key, ctx: o.ctx, mode: o.mode, ok: false, ms: Math.round(o.ms ?? 0), note: 'timeout' });
+    if (this.state.evidence.length > EVIDENCE_MAX) this.state.evidence.splice(0, this.state.evidence.length - EVIDENCE_MAX);
   }
 
   /** Items under the retention target, weakest first. */

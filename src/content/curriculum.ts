@@ -7,7 +7,7 @@ export interface GrammarPoint { id: string; pat: string; lv: number; conn: strin
 export interface Sentence { id: string; ja: string; en: string; lv: number; scene: string; reg: string; g?: string }
 export interface Reading { id: string; title: string; text: string; en: string; lv: number; questions: unknown[] }
 
-export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[] };
+export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[]; kanjiLook: Record<string, string[]> };
 
 export const LEVELS = [5, 4, 3, 2] as const;
 export const levelName = (lv: number) => `N${lv}`;

@@ -2,7 +2,7 @@
 // saved to IndexedDB. Gameplay reports every answer here.
 
 import { Learner, newLearnerState, type LearnerState, type AnswerMode, type EvidenceContext } from './learner';
-import { Generator, type GenChallenge } from './generator';
+import { Generator, type GenChallenge, type DefenseChallenge } from './generator';
 import { loadSlot, saveSlot, requestPersistence } from '../save/db';
 import { CURRICULUM } from '../content/curriculum';
 import type { BranchId } from '../combat/branches';
@@ -23,6 +23,14 @@ export async function loadLearning(): Promise<void> {
 
 export const getLearner = () => learner;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
+export const defenseFor = (nDecoys: number): DefenseChallenge => generator.forDefense(nDecoys);
+
+/** Report a kanji defense: a correct slice (parry or block) is knowledge, a decoy is a miss, a timeout is neither. */
+export function recordDefense(d: DefenseChallenge, outcome: 'correct' | 'wrong' | 'timeout', ms: number) {
+  if (outcome === 'timeout') learner.note(d.key, { ctx: 'combat', mode: 'choice', ms });
+  else learner.review(d.key, { ok: outcome === 'correct', ms, ctx: 'combat', mode: 'choice', sig: d.sig });
+  saveSoon();
+}
 
 export function saveNow() { window.clearTimeout(saveTimer); return saveSlot(SLOT, learner.state); }
 function saveSoon() { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(() => void saveNow(), 600); }

@@ -16,6 +16,7 @@ import type { BranchId } from '../combat/branches';
 import type { Challenge } from '../combat/content';
 
 export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode };
+export interface DefenseChallenge { key: string; sig: 'reading' | 'meaning'; target: string; reading: string; meaning: string; by: 'reading' | 'meaning'; decoys: string[]; level: string }
 
 type Rand = () => number;
 const pick = <T>(xs: T[], rand: Rand) => xs[Math.floor(rand() * xs.length)];
@@ -26,6 +27,10 @@ const byId = new Map<string, Vocab | Sentence | GrammarPoint>([...VOCAB, ...GRAM
 const VERBS = VOCAB.filter(v => v.cls && v.cls !== 'i-adj' && v.cls !== 'na-adj');
 const KANJI_WORDS = VOCAB.filter(v => hasKanji(v.w) && v.r.length >= 2);
 const MEANINGFUL = VOCAB.filter(v => v.m && v.pos !== 'other' && v.w.length <= 8);
+const LOOK = CURRICULUM.kanjiLook;
+// kanji defense targets: single-kanji words, and two-kanji words (which reach N3–N2)
+const KANJI_TARGETS = VOCAB.filter(v => /^[\u4e00-\u9fff]{1,2}$/.test(v.w) && v.m && v.r.length <= 6);
+const VOCAB_WRITTEN = new Set(VOCAB.map(v => v.w));
 
 // conjugation forms introduced by level
 const FORMS_BY_LEVEL: Record<number, VerbForm[]> = {
@@ -48,6 +53,7 @@ function pool(d: Domain, lv: number): string[] {
     case 'listening': return SENT.filter(s => s.lv === lv).map(s => s.id);
     case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= 22).map(s => s.id);
     case 'grammar': return GRAMMAR.filter(g => g.lv === lv && g.exPlain.includes(g.target)).map(g => g.id);
+    case 'kanji': return KANJI_TARGETS.filter(v => v.lv === lv).map(v => v.id);
     case 'conj': return VERBS.filter(v => v.lv >= Math.max(lv, 4)).flatMap(v => (FORMS_BY_LEVEL[lv] ?? []).map(f => `${v.id}|${f}`));
     default: return [];
   }
@@ -102,6 +108,29 @@ export class Generator {
       if (c) { this.last = [...this.last, key].slice(-8); return c; }
     }
     throw new Error(`no challenge could be built for ${branch}`);
+  }
+
+  /**
+   * A kanji defense: the target word, the prompt (its reading or its meaning, never both) and decoys that
+   * look like it. Two-kanji decoys swap one character for a look-alike (待合 → 持合), so careless reading
+   * fails while careful reading succeeds. Chosen by the learner model like any other challenge.
+   */
+  forDefense(nDecoys: number): DefenseChallenge {
+    const key = this.chooseKey('kanji');
+    this.last = [...this.last, key].slice(-8);
+    const v = byId.get(key.split('|')[1]) as Vocab;
+    const recent = this.learner.recentContexts(key);
+    const by: 'reading' | 'meaning' = recent.at(-1) === 'reading' ? 'meaning' : recent.at(-1) === 'meaning' ? 'reading' : this.rand() < 0.5 ? 'reading' : 'meaning';
+    const decoys = new Set<string>();
+    const chars = [...v.w];
+    for (const pass of [0, 1, 2]) for (let i = 0; i < chars.length && decoys.size < nDecoys; i++) {
+      const alts = LOOK[chars[i]] ?? [];
+      const alt = alts[pass]; if (!alt) continue;
+      const fake = chars.map((c, j) => j === i ? alt : c).join('');
+      // a decoy that is itself a word with the same reading would be a second right answer
+      if (fake !== v.w && !(VOCAB_WRITTEN.has(fake) && VOCAB.find(x => x.w === fake)?.r === v.r)) decoys.add(fake);
+    }
+    return { key, sig: by, target: v.w, reading: v.r, meaning: v.m.split(/[;,]/)[0].trim(), by, decoys: shuffle([...decoys], this.rand).slice(0, nDecoys), level: levelName(v.lv) };
   }
 
   /** Pick a format this item hasn't been shown in recently. */

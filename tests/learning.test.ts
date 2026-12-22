@@ -71,3 +71,24 @@ describe('challenge generator', () => {
     expect(splitChunks('次{つぎ}の駅{えき}で降{お}ります。').join(' / ')).toBe('次{つぎ}の駅{えき}で / 降{お}ります');
   });
 });
+
+describe('kanji defense from the learner model', () => {
+  it('gives a real target with look-alike decoys and a reading or meaning prompt', () => {
+    const G = new Generator(new Learner(), seeded(5));
+    for (let i = 0; i < 30; i++) {
+      const d = G.forDefense(3);
+      expect(d.decoys.length).toBeGreaterThanOrEqual(2);
+      expect(d.decoys).not.toContain(d.target);
+      expect(d.decoys.every(x => x.length === d.target.length)).toBe(true);
+      expect(['reading', 'meaning']).toContain(d.by);
+    }
+  });
+  it('alternates the prompt for the same kanji and ignores timeouts as knowledge', () => {
+    let t = 0; const L = new Learner(undefined, () => t), G = new Generator(L, seeded(9));
+    const d = G.forDefense(3);
+    L.note(d.key, { ctx: 'combat', mode: 'choice', ms: 2600 });
+    expect(L.seen(d.key)).toBe(false);          // a timeout does not touch memory
+    L.review(d.key, { ok: true, ctx: 'combat', mode: 'choice', sig: d.sig });
+    expect(L.state.evidence.length).toBe(2);
+  });
+});

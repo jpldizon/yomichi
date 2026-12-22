@@ -45,10 +45,12 @@ export class UI {
     return settings.instructions === 'ja' ? `「<b lang="ja">${kana}</b>」を<ruby>斬<rt>き</rt></ruby>れ` : `Slice <b lang="ja">${kana}</b>`;
   }
   /** Kanji defense prompt: the reading OR the meaning, never both, never in parentheses. */
-  sliceKanjiText(reading: string, meaning: string) {
-    const byMeaning = settings.instructions === 'en' && Math.random() < 0.5;
-    if (settings.instructions === 'ja') return `「<b lang="ja">${reading}</b>」を<ruby>斬<rt>き</rt></ruby>れ`;
-    return byMeaning ? `Slice <b>${meaning}</b>` : `Slice <b lang="ja">${reading}</b>`;
+  /** The defense prompt names the reading OR the meaning (the learner model alternates them), never both. */
+  sliceKanjiText(reading: string, meaning: string, by: 'reading' | 'meaning' = Math.random() < 0.5 ? 'reading' : 'meaning') {
+    if (settings.instructions === 'ja') return by === 'reading'
+      ? `「<b lang="ja">${reading}</b>」を<ruby>斬<rt>き</rt></ruby>れ`
+      : `「<b>${meaning}</b>」の<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>斬<rt>き</rt></ruby>れ`;
+    return by === 'meaning' ? `Slice <b>${meaning}</b>` : `Slice <b lang="ja">${reading}</b>`;
   }
 
   progress(counts: Record<BranchId, number>, armed: BranchId | null) {

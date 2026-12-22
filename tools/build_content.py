@@ -111,8 +111,30 @@ sentences = [{'id': f's:{i}', 'ja': s['ja'], 'en': s['en'], 'lv': s['lv'], 'scen
              for i, s in enumerate(data['shadow'])]
 readings = [{'id': f'r:{r["id"]}', 'title': r['title'], 'text': r['text'], 'en': r['en'], 'lv': r['lv'], 'questions': r['questions']} for r in data['readings']]
 
+# ---------- kanji look-alikes (for the kanji defense's decoys) ----------
+# Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
+# cosine similarity. Decoys are drawn from kanji the curriculum teaches, so they are real characters.
+def kanji_lookalikes(chars, top=6):
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 56, index=0)  # JP face
+    chars = sorted(chars); vecs = []
+    for ch in chars:
+        im = Image.new('L', (64, 64), 0); d = ImageDraw.Draw(im)
+        d.text((32, 34), ch, font=font, fill=255, anchor='mm')
+        a = np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)), dtype=np.float32).ravel()
+        a -= a.mean(); n = np.linalg.norm(a); vecs.append(a / n if n else a)
+    M = np.stack(vecs); S = M @ M.T; np.fill_diagonal(S, -1)
+    out = {}
+    for i, ch in enumerate(chars):
+        idx = np.argsort(-S[i])[:top]
+        out[ch] = [chars[j] for j in idx]
+    return out
+KCH = sorted({ch for v in vocab for ch in v['w'] if re.match(r'[\u4e00-\u9fff]', ch)})
+look = kanji_lookalikes(KCH)
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings, 'kanjiLook': look}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 def count(xs, k='lv'):
     c = {}
@@ -121,6 +143,7 @@ def count(xs, k='lv'):
 print('vocab', len(vocab), count(vocab), '| with conjugation class', sum(1 for v in vocab if 'cls' in v))
 print('grammar', len(grammar), count(grammar))
 print('sentences', len(sentences), count(sentences), '| readings', len(readings))
+print('kanji look-alikes for', len(look), 'kanji, e.g.', {k: look[k][:4] for k in ['駅', '雨', '待', '晴', '話'] if k in look})
 print('size', os.path.getsize(OUT) // 1024, 'KB')
 print(f'{len(issues)} issues')
 for s in issues[:60]: print('  ', s)
