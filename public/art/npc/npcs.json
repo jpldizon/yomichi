@@ -10,5 +10,17 @@
    "se",
    "ne"
   ]
+ },
+ "older-local": {
+  "dirs": [
+   "se",
+   "ne"
+  ]
+ },
+ "tourist": {
+  "dirs": [
+   "se",
+   "ne"
+  ]
  }
 }
