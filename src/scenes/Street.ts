@@ -355,9 +355,9 @@ export class StreetScene extends Phaser.Scene {
   }
 
   /** This season's art for each tree type (from the Japanese calendar). */
-  private treeKeys() { return [`tree-sakura-${sakuraState()}`, `tree-ginkgo-${ginkgoState()}`]; }
+  private treeKeys() { return [`tree-sakura-${sakuraState()}`, 'tree-pine-evergreen', `tree-ginkgo-${ginkgoState()}`]; }
 
-  /** Cherry and ginkgo trees alternate along the south bank, each in its current seasonal state. */
+  /** Cherry, pine and ginkgo alternate along the south bank; the deciduous ones follow the season, the pine stays green. */
   private buildTrees() {
     const keys = this.treeKeys().filter(k => this.textures.exists(k));
     if (!keys.length) return;
@@ -367,7 +367,7 @@ export class StreetScene extends Phaser.Scene {
       const key = keys[i++ % keys.length], ginkgo = key.includes('ginkgo');
       const y = 18.2 + ((x * 7) % 3) * 0.4, p = iso(x, y);
       const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
-      img.setScale((ginkgo ? 250 : 210) / img.height);   // ginkgo grow taller than cherry
+      img.setScale((ginkgo ? 250 : key.includes('pine') ? 190 : 210) / img.height);   // ginkgo tallest, pine low and wide
       this.blockers.push({ x: x - 0.35, y: y - 0.25, w: 0.7, h: 0.5 });
     }
   }
