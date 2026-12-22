@@ -14,5 +14,13 @@
   "ox": 0.5965,
   "oy": 0.9983,
   "scale": 0.5241
+ },
+ "konbini-lawson": {
+  "url": "art/world/konbini-lawson.webp",
+  "w": 2.79,
+  "d": 1.95,
+  "ox": 0.5877,
+  "oy": 0.9974,
+  "scale": 0.7812
  }
 }
