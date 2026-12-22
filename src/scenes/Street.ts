@@ -369,10 +369,13 @@ export class StreetScene extends Phaser.Scene {
       if (BRIDGES.some(b => x > b.x0 - 3 && x < b.x1 + 4.5)) continue; // keep bridge ends clear
       const key = keys[i++ % keys.length], ginkgo = key.includes('ginkgo');
       const y = 18.2 + ((x * 7) % 3) * 0.4, p = iso(x, y);
-      const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
+      // city trees: the root flare is cut off and the trunk goes straight down into the pit
+      const cut = key.includes('pine') ? 0.855 : ginkgo ? 0.87 : 0.885;
+      const img = this.add.image(p.x, p.y, key).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
+      img.setCrop(0, 0, img.width, img.height * cut).setOrigin(0.5, cut);
       this.treePit(x, y, 0.75);
-      this.shadowAt(x, y, 0.9, 0.9, 0.35);
-      img.setScale((ginkgo ? 250 : key.includes('pine') ? 190 : 210) / img.height);   // ginkgo tallest, pine low and wide
+      this.shadowAt(x, y, 0.9, 0.9, 0.3);
+      img.setScale((ginkgo ? 230 : key.includes('pine') ? 170 : 190) / (img.height * cut));   // ginkgo tallest, pine low and wide
       this.blockers.push({ x: x - 0.35, y: y - 0.25, w: 0.7, h: 0.5 });
     }
   }
@@ -384,11 +387,18 @@ export class StreetScene extends Phaser.Scene {
     this.add.ellipse(p.x, p.y, (rx + ry) * T / 3.2, (rx + ry) * T / 6.4, 0x000000, alpha * 0.8).setDepth(-996);
   }
 
-  /** A square stone tree pit with dark soil, the way street trees are planted in Japan. */
+  /** A city tree pit: stone curb, iron tree grate (樹木保護板) with slots, the trunk going down through the middle. */
   private treePit(x: number, y: number, r: number) {
     const g = this.add.graphics().setDepth(-997);
-    this.quad(g, [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], 0x5a5258);
-    this.quad(g, [[x - r * 0.75, y - r * 0.75], [x + r * 0.75, y - r * 0.75], [x + r * 0.75, y + r * 0.75], [x - r * 0.75, y + r * 0.75]], 0x221a1c);
+    const sq = (k: number, c: number, a = 1) => this.quad(g, [[x - r * k, y - r * k], [x + r * k, y - r * k], [x + r * k, y + r * k], [x - r * k, y + r * k]], c, a);
+    sq(1, 0x6a6268); sq(0.86, 0x2c2729);
+    g.lineStyle(1.5, 0x4a4347, 1);
+    for (let i = -3; i <= 3; i++) {   // the grate's slots, in two directions
+      if (Math.abs(i) < 1) continue;
+      const k = i / 4 * r * 0.86, a = iso(x + k, y - r * 0.8), b = iso(x + k, y + r * 0.8), c = iso(x - r * 0.8, y + k), d = iso(x + r * 0.8, y + k);
+      g.lineBetween(a.x, a.y, b.x, b.y); g.lineBetween(c.x, c.y, d.x, d.y);
+    }
+    sq(0.22, 0x120e10);               // the opening around the trunk
   }
 
   /** Darkening where buildings meet the street (ambient occlusion), fading outward from the storefront line. */
