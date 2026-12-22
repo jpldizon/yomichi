@@ -99,7 +99,7 @@ describe('spoken answers', () => {
   });
 });
 
-import { kanaRound } from '../src/combat/defense';
+import { kanaRound, kanaLabels } from '../src/combat/defense';
 describe('kana rounds', () => {
   it('always include the target among distinct look-alike options', () => {
     for (let i = 0; i < 200; i++) {
@@ -107,6 +107,22 @@ describe('kana rounds', () => {
       expect(r.options).toContain(r.target);
       expect(new Set(r.options).size).toBe(r.options.length);
       expect(r.options.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe('kana prompts never ask for a plain match', () => {
+  it('romaji prompt, kana pieces; reverse; katakana to hiragana', () => {
+    const opts = ['ら', 'る', 'ろ'];
+    expect(kanaLabels('romaji', 'ら', opts)).toEqual({ prompt: 'ra', labels: opts });
+    expect(kanaLabels('reverse', 'ら', opts)).toEqual({ prompt: 'ら', labels: ['ra', 'ru', 'ro'] });
+    expect(kanaLabels('script', 'ら', opts).prompt).toBe('ラ');
+    for (let i = 0; i < 100; i++) {
+      const r = kanaRound(3);
+      for (const m of ['romaji', 'reverse', 'script'] as const) {
+        const l = kanaLabels(m, r.target, r.options);
+        expect(l.labels).not.toContain(l.prompt); // the prompt never appears verbatim on a piece
+      }
     }
   });
 });

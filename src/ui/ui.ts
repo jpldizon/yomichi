@@ -183,6 +183,10 @@ export class UI {
     box.innerHTML = `<h3>Yomichi · combat prototype v1</h3>
       <p class="note">Grey box. Tests the staged combat flow, kana and kanji slicing, and the five starter abilities against Abura-akago.</p>
       ${row('s-ja', 'Instructions in Japanese (「は」を斬れ)', settings.instructions === 'ja')}
+      <label>Kana prompt <select id="s-kana">
+        <option value="romaji">Romaji → slice the kana (ra → ら)</option>
+        <option value="reverse">Kana → slice the romaji (ら → ra)</option>
+        <option value="script">Katakana → slice the hiragana (ラ → ら)</option></select></label>
       ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}
       ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
       <button id="s-close">Back</button>`;
@@ -191,6 +195,9 @@ export class UI {
     bind('s-ja', v => settings.instructions = v ? 'ja' : 'en');
     bind('s-speak', v => settings.speakingMode = v);
     bind('s-left', v => settings.leftHanded = v);
+    const sel = $('#s-kana') as HTMLSelectElement;
+    sel.value = settings.kanaPrompt;
+    sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });
     $('#s-close').addEventListener('click', () => box.classList.remove('open'));
     $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); });
   }

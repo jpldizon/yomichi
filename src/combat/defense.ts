@@ -44,3 +44,24 @@ export function kanaRound(size = 3, rand: () => number = Math.random): { target:
   const target = pool[Math.floor(rand() * pool.length)];
   return { target, options: pool };
 }
+
+const ROMAJI: Record<string, string> = {
+  は: 'ha', ほ: 'ho', ば: 'ba', け: 'ke', あ: 'a', お: 'o', め: 'me', ぬ: 'nu', ね: 'ne', れ: 're', わ: 'wa', さ: 'sa', ち: 'chi', き: 'ki',
+  る: 'ru', ろ: 'ro', ら: 'ra', い: 'i', り: 'ri', こ: 'ko', の: 'no', う: 'u', つ: 'tsu', た: 'ta', な: 'na', に: 'ni', ま: 'ma', よ: 'yo',
+  シ: 'shi', ツ: 'tsu', ソ: 'so', ン: 'n', ク: 'ku', ワ: 'wa', ケ: 'ke', ウ: 'u', ラ: 'ra', リ: 'ri',
+};
+export const romaji = (k: string) => ROMAJI[k] ?? k;
+/** Hiragana ⇄ katakana. */
+export const flipKana = (k: string) => {
+  const c = k.charCodeAt(0);
+  if (c >= 0x3041 && c <= 0x3096) return String.fromCharCode(c + 0x60);
+  if (c >= 0x30a1 && c <= 0x30f6) return String.fromCharCode(c - 0x60);
+  return k;
+};
+export type KanaPrompt = 'romaji' | 'reverse' | 'script';
+/** What the prompt says and what each flying piece shows, so the player must recognize, not match. */
+export function kanaLabels(mode: KanaPrompt, target: string, options: string[]) {
+  if (mode === 'reverse') return { prompt: target, labels: options.map(romaji) };
+  if (mode === 'script') return { prompt: flipKana(target), labels: options };
+  return { prompt: romaji(target), labels: options };
+}

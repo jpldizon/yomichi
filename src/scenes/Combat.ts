@@ -3,7 +3,8 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, CHALLENGES, DEFENSE_KANJI, type Challenge } from '../combat/content';
-import { resolveDefense, damageTaken, displayDamage, nextBranch, kanaRound, type DefenseResult } from '../combat/defense';
+import { resolveDefense, damageTaken, displayDamage, nextBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
+import { settings } from '../core/settings';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
@@ -191,7 +192,7 @@ export class CombatScene extends Phaser.Scene {
       : this.add.circle(0, 0, r, color, 0.95).setStrokeStyle(4 * U, 0xffffff, 0.9);
     const t = this.add.text(0, 0, text, {
       fontFamily: opts.kanji ? '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif' : '"Hiragino Sans", "Noto Sans JP", sans-serif',
-      fontSize: `${Math.round(opts.label ? r * 0.42 : r * 1.1)}px`, color: opts.label ? '#111' : '#fff', fontStyle: 'bold',
+      fontSize: `${Math.round(opts.label ? r * 0.42 : text.length > 2 ? r * 0.62 : text.length > 1 ? r * 0.8 : r * 1.1)}px`, color: opts.label ? '#111' : '#fff', fontStyle: 'bold',
     }).setOrigin(0.5);
     return this.add.container(0, 0, [bg, t]).setDepth(20);
   }
@@ -261,7 +262,8 @@ export class CombatScene extends Phaser.Scene {
         last = branch;
         const b = branchById(branch);
         const { target, options } = kanaRound(3);
-        this.ui.banner(this.ui.sliceKanaText(target), b.color);
+        const { prompt, labels } = kanaLabels(settings.kanaPrompt, target, options);
+        this.ui.banner(this.ui.sliceKanaText(prompt), b.color);
         const W = this.scale.width, H = this.scale.height, f = this.positions().field;
         const apex = H * (H > W ? 0.4 : 0.3), y0 = H + 60 * this.U;
         let resolved = false;
@@ -275,7 +277,8 @@ export class CombatScene extends Phaser.Scene {
         options.forEach((kana, i) => {
           const spread = (i - (options.length - 1) / 2) * W * (H > W ? 0.26 : 0.15);
           const x0 = f.x + spread + (Math.random() - 0.5) * 30 * this.U, x1 = x0 + (Math.random() - 0.5) * W * 0.06;
-          const obj = this.makeTarget(kana, b.color).setPosition(x0, y0);
+          const label = labels[i];
+          const obj = this.makeTarget(label, b.color, { size: label.length > 1 ? 50 : 46 }).setPosition(x0, y0).setData('id', kana).setData('target', kana === target);
           const prog = { t: 0 };
           const t: Target = { obj, r: 48 * this.U, alive: true, onCut: () => {
             if (resolved) return;
