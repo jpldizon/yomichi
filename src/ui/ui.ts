@@ -1,6 +1,6 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { matchAnswer } from '../language/match';
+import { loadSpeech, speechState, speechSupported, startRecording, gradeHeard, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
@@ -26,6 +26,7 @@ export class UI {
   private toastTimer = 0;
 
   constructor(onSettingsChange: () => void) {
+    if (location.search.includes("test")) (window as unknown as { yomichiUI: UI }).yomichiUI = this;
     $('#pips').innerHTML = BRANCHES.map(b =>
       `<div class="pip" data-b="${b.id}" style="--c:${hex(b.color)}"><span>${b.mark}</span><i></i><i></i><i></i></div>`).join('');
     this.buildSettings(onSettingsChange);
@@ -136,8 +137,6 @@ export class UI {
   }
 
   private speakChallenge(panel: HTMLElement, head: string, c: Extract<Challenge, { kind: 'speak' }>, finish: (ok: boolean, spoken?: boolean) => void) {
-    const Rec = (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec; SpeechRecognition?: new () => SpeechRec });
-    const RecCtor = Rec.SpeechRecognition ?? Rec.webkitSpeechRecognition;
     const tiles = () => {
       // Speaking Mode off: build the same response from tiles (tests the same knowledge, silently)
       const picked: number[] = [];
@@ -164,28 +163,42 @@ export class UI {
         draw();
       });
     };
-    if (!settings.speakingMode || !RecCtor) {
-      if (settings.speakingMode && !RecCtor) this.toast('Speech recognition isn’t available here, so using tiles');
+    if (!settings.speakingMode || !speechSupported()) {
+      if (settings.speakingMode) this.toast('The microphone isn’t available here, so using tiles');
       tiles();
       return;
     }
-    // Speaking Mode on: online Web Speech for now; the offline recognizer is the M2 spike.
+    // Speaking Mode on: offline Whisper via the speech service. Temporary UI: the Speaking minigame isn't designed yet.
     panel.innerHTML = `${head}<div class="cprompt small" lang="ja">${ja(c.situation)}</div>
-      <button class="mic">🎤 Tap and speak</button><div class="heard dim" lang="ja"></div><button class="undo">Use tiles instead</button>`;
-    const heard = panel.querySelector('.heard') as HTMLElement;
+      <button class="mic">🎤 Tap, speak, tap again</button><div class="heard dim" lang="ja"></div><button class="undo">Use tiles instead</button>`;
+    const heard = panel.querySelector('.heard') as HTMLElement, mic = panel.querySelector('.mic') as HTMLButtonElement;
     panel.querySelector('.undo')!.addEventListener('click', tiles);
-    panel.querySelector('.mic')!.addEventListener('click', () => {
-      const r = new RecCtor();
-      r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
-      heard.textContent = 'Listening…';
-      r.onresult = (e: SpeechRecEvent) => {
-        const alts = Array.from(e.results[0]).map(a => a.transcript);
-        heard.textContent = alts[0] ?? '';
-        const ok = alts.some(t => matchAnswer(t, c.accepted, { contains: true }).ok);
-        window.setTimeout(() => finish(ok, true), 500);
-      };
-      r.onerror = () => { heard.textContent = 'Couldn’t hear that. Try again, or use tiles.'; };
-      r.start();
+    if (speechState() !== 'ready') {
+      mic.disabled = true; heard.textContent = 'Preparing offline speech…';
+      loadSpeech(f => { heard.textContent = `Downloading speech engine ${Math.round(f * 100)}% (first time only)`; })
+        .then(() => { mic.disabled = false; heard.textContent = ''; })
+        .catch(() => { heard.textContent = 'Speech engine couldn’t load. Connect once to download it, or use tiles.'; });
+    }
+    let rec: Recording | null = null, tries = 0;
+    mic.addEventListener('click', async () => {
+      if (rec) {
+        const r = rec; rec = null; mic.disabled = true; heard.textContent = 'Recognising…';
+        try {
+          const h = await r.stop(), g = gradeHeard(h, c.accepted);
+          heard.textContent = h.text || '…';
+          if (g.uncertain) {                          // unclear audio is never graded: retry, then fall back to tiles
+            if (++tries >= 3) { this.toast('Couldn’t hear clearly, so switching to tiles'); tiles(); return; }
+            heard.innerHTML = `「${h.text || '…'}」<br><small>Didn’t catch that clearly. Try again.</small>`;
+            mic.disabled = false; mic.textContent = '🎤 Tap, speak, tap again'; return;
+          }
+          heard.classList.add(g.ok ? 'right' : 'wrong');
+          if (!g.ok) heard.innerHTML = `「${h.text}」<br><small lang="ja">${ja(c.accepted[0])}</small>`;
+          window.setTimeout(() => finish(g.ok, true), g.ok ? 600 : 1600);
+        } catch { heard.textContent = 'Something went wrong with the microphone. Try again, or use tiles.'; mic.disabled = false; }
+        return;
+      }
+      try { rec = await startRecording(); mic.textContent = '■ Tap when done'; heard.textContent = 'Listening…'; }
+      catch { heard.textContent = 'Microphone permission is needed for Speaking Mode.'; }
     });
   }
 
@@ -258,8 +271,3 @@ export function unlockSpeechOnFirstTap() {
   window.addEventListener('click', unlock);
 }
 
-interface SpeechRecEvent { results: ArrayLike<ArrayLike<{ transcript: string }>>; }
-interface SpeechRec {
-  lang: string; interimResults: boolean; maxAlternatives: number;
-  onresult: (e: SpeechRecEvent) => void; onerror: () => void; start(): void;
-}
