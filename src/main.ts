@@ -1,4 +1,8 @@
 import * as Phaser from 'phaser';
+import '@fontsource/shippori-mincho/600.css';
+import '@fontsource/shippori-mincho/700.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
 import { StreetScene } from './scenes/Street';
 import { CombatScene } from './scenes/Combat';
 
@@ -7,6 +11,9 @@ import { CombatScene } from './scenes/Combat';
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });
 const s = size();
+
+// wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)
+await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() => null), new Promise(r => setTimeout(r, 1500))]);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

@@ -65,3 +65,15 @@ export function kanaLabels(mode: KanaPrompt, target: string, options: string[]) 
   if (mode === 'script') return { prompt: flipKana(target), labels: options };
   return { prompt: romaji(target), labels: options };
 }
+
+/**
+ * Branch steering (playtest decision B): once the first correct slice of a
+ * sequence establishes a branch, 60% of rounds offer that branch; the rest
+ * offer another branch so off-branch progress is still possible.
+ */
+export function steerBranch(established: BranchId, last: BranchId | null, rand: () => number = Math.random): BranchId {
+  if (rand() < 0.6) return established;
+  const ids: BranchId[] = ['reading', 'listening', 'grammar', 'speaking', 'vocab'];
+  const others = ids.filter(b => b !== established && b !== last);
+  return others[Math.floor(rand() * others.length)] ?? established;
+}

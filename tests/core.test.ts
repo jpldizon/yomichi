@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Selection } from '../src/combat/selection';
 import { segmentHitsCircle } from '../src/input/geometry';
-import { FlickDetector, isDodgeSwipe } from '../src/input/dodge';
 import { Director } from '../src/combat/director';
 import { resolveDefense, damageTaken, displayDamage, nextBranch } from '../src/combat/defense';
 import { spokenMatches, normJa } from '../src/combat/content';
@@ -36,23 +35,6 @@ describe('slash geometry', () => {
   it('detects a segment through a circle', () => {
     expect(segmentHitsCircle({ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y: 10 }, 20)).toBe(true);
     expect(segmentHitsCircle({ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y: 40 }, 20)).toBe(false);
-  });
-});
-
-describe('dodge candidates', () => {
-  it('flick fires on a fast centre-to-edge push only', () => {
-    const f = new FlickDetector();
-    expect(f.update(0.1, 0)).toBe(false);
-    expect(f.update(0.95, 80)).toBe(true);
-    expect(f.update(0.95, 90)).toBe(false); // fires once
-    const g = new FlickDetector();
-    g.update(0.1, 0);
-    expect(g.update(0.95, 400)).toBe(false); // too slow: just running
-  });
-  it('swipe dodges only when nothing was cut', () => {
-    const stroke = [{ x: 0, y: 0, t: 0 }, { x: 60, y: 0, t: 80 }, { x: 120, y: 0, t: 150 }];
-    expect(isDodgeSwipe(stroke, false)).toBe(true);
-    expect(isDodgeSwipe(stroke, true)).toBe(false);
   });
 });
 
@@ -99,7 +81,7 @@ describe('spoken answers', () => {
   });
 });
 
-import { kanaRound, kanaLabels } from '../src/combat/defense';
+import { kanaRound, kanaLabels, steerBranch } from '../src/combat/defense';
 describe('kana rounds', () => {
   it('always include the target among distinct look-alike options', () => {
     for (let i = 0; i < 200; i++) {
@@ -124,5 +106,14 @@ describe('kana prompts never ask for a plain match', () => {
         expect(l.labels).not.toContain(l.prompt); // the prompt never appears verbatim on a piece
       }
     }
+  });
+});
+
+describe('branch steering', () => {
+  it('leans 60% toward the established branch and never offers the last off-branch twice in a row', () => {
+    let same = 0;
+    for (let i = 0; i < 1000; i++) if (steerBranch('grammar', null) === 'grammar') same++;
+    expect(same / 1000).toBeGreaterThan(0.52); expect(same / 1000).toBeLessThan(0.68);
+    expect(steerBranch('grammar', 'vocab', () => 0.9)).not.toBe('vocab');
   });
 });

@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Yomichi · combat prototype v1</title>
+
 <meta name="claude:search" content="A grey-box combat prototype for Yomichi, a Japanese-learning adventure game. Walk up to a strange flame in a night street to start a staged battle: slice kana one at a time to choose an ability, slice ATTACK, answer a short Japanese challenge, then defend by slicing the right kanji as the enemy attacks.">
 <style>
   :root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
@@ -64,13 +65,51 @@
   #settings label { display: flex; gap: 10px; align-items: center; padding: 10px 0; } #settings input { width: 22px; height: 22px; } #settings select { font: inherit; font-size: 15px; padding: 6px; border-radius: 8px; margin-left: 6px; max-width: 70vw; }
   #settings button { margin-top: 18px; font: inherit; padding: 12px 20px; border-radius: 12px; border: 0; background: #f2efe6; color: #111; font-weight: 700; }
   @media (max-width: 520px) { .pip { padding: 2px 4px; } .pip span { font-size: 11px; } .pip i { width: 5px; height: 5px; } .cprompt { font-size: 22px; } }
+
+  /* ---- style pass from the approved concept boards: ink, lantern gold, serif ---- */
+  :root { --gold: #d9b26a; --ink: #0d0a0d; --paper: #f3e9d6; --serif: "Cormorant Garamond", Georgia, serif; --jserif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  body { font-family: var(--serif); }
+  #pips { position: fixed; z-index: 5; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 16px);
+    display: flex; gap: 12px; pointer-events: none; flex-direction: row; gap: 10px; }
+  .pip { position: relative; width: 38px; height: 38px; padding: 0; border: 0; background: none; display: block; }
+  .pip::before { content: ""; position: absolute; inset: 5px; transform: rotate(45deg); background: rgba(13,10,13,.85); border: 2px solid var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+  .pip span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--jserif); font-size: 15px; color: var(--paper); font-weight: 700; }
+  .pip i { position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.2); }
+  .pip i:nth-of-type(1) { left: 9px; } .pip i:nth-of-type(2) { left: 16.5px; } .pip i:nth-of-type(3) { left: 24px; }
+  .pip i.on { background: var(--c); box-shadow: 0 0 6px var(--c); }
+  .pip.armed::before { background: var(--c); box-shadow: 0 0 14px var(--c); } .pip.armed span { color: var(--ink); }
+  #banner { border: 0; border-radius: 0; padding: 10px 46px; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: .02em; color: var(--paper);
+    background: linear-gradient(90deg, transparent, rgba(10,7,10,.92) 18%, rgba(10,7,10,.92) 82%, transparent);
+    border-top: 1px solid rgba(217,178,106,.55); border-bottom: 1px solid rgba(217,178,106,.55); box-shadow: none; }
+  #banner b { font-family: var(--jserif); font-size: 1.3em; color: var(--c); text-shadow: 0 0 10px var(--c); }
+  #banner .build { display: block; font-size: 13px; letter-spacing: .08em; color: var(--gold); margin-top: 2px; font-weight: 600; }
+  #banner .enemy { color: #ff9a6a; font-family: var(--serif); letter-spacing: .06em; }
+  .hpbar .name { font-family: var(--jserif); font-weight: 700; font-size: 16px; color: var(--paper); }
+  .hpbar .name .dim { font-family: var(--serif); font-size: 15px; }
+  .hpbar .track { height: 6px; border-radius: 0; background: rgba(255,255,255,.08); border: 1px solid rgba(217,178,106,.5); }
+  #ehp .fill { background: linear-gradient(90deg, #7a1a18, #d8402a); } #php .fill { background: linear-gradient(90deg, #8a6a2a, var(--gold)); }
+  .hpbar .num { font-family: var(--serif); font-size: 13px; }
+  #php { padding-left: 58px; } #php .portrait { position: absolute; left: 0; top: -6px; width: 48px; height: 48px; border-radius: 50%;
+    border: 2px solid var(--gold); background: radial-gradient(circle at 50% 35%, #3a2a2a, #120c10); display: grid; place-items: center;
+    font-family: var(--jserif); font-size: 20px; color: var(--paper); }
+  .cprompt { font-family: var(--jserif); background: rgba(13,10,13,.94); border: 1px solid rgba(217,178,106,.6); border-radius: 4px; }
+  .copts button, .tiles button, .play, .mic, .undo { font-family: var(--jserif); border-radius: 4px; border-width: 1px; background: rgba(13,10,13,.94); }
+  .ctag { font-family: var(--serif); font-size: 18px; letter-spacing: .04em; } .cq { font-family: var(--serif); font-size: 16px; }
+  #card .title { font-family: var(--jserif); } #card .sub, #card p { font-family: var(--serif); font-size: 17px; }
+  #card button { font-family: var(--serif); font-size: 18px; border-radius: 2px; background: var(--paper); }
+  #toast { font-family: var(--serif); font-size: 16px; border: 1px solid rgba(217,178,106,.4); border-radius: 2px; }
+  body[data-mode=street] #pips { display: none; }
+  @media (max-width: 520px) { #pips { gap: 4px; } .pip { width: 32px; height: 32px; } .pip span { font-size: 13px; }
+    .pip i:nth-of-type(1) { left: 7px; } .pip i:nth-of-type(2) { left: 13.5px; } .pip i:nth-of-type(3) { left: 20px; }
+    #banner { font-size: 19px; padding: 8px 30px; } #php { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
 </style>
 </head>
 <body data-mode="street">
   <div id="game"></div>
-  <div id="top"><div id="pips"></div><button id="gear" aria-label="Settings">⚙︎</button></div>
+  <div id="top"><button id="gear" aria-label="Settings">⚙︎</button></div>
+  <div id="pips"></div>
   <div class="hpbar" id="ehp"><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
-  <div class="hpbar" id="php"><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
+  <div class="hpbar" id="php"><div class="portrait">主</div><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
   <div id="banner"></div>
   <div id="toast"></div>
   <div id="challenge"></div>
