@@ -195,7 +195,12 @@ export class UI {
           heard.classList.add(g.ok ? 'right' : 'wrong');
           if (!g.ok) heard.innerHTML = `「${h.text}」<br><small lang="ja">${ja(c.accepted[0])}</small>`;
           window.setTimeout(() => finish(g.ok, true), g.ok ? 600 : 1600);
-        } catch { heard.textContent = 'Something went wrong with the microphone. Try again, or use tiles.'; mic.disabled = false; }
+        } catch (err) {
+          heard.textContent = (err as Error)?.message?.startsWith('Recognition') || (err as Error)?.message?.startsWith('The speech')
+            ? `${(err as Error).message} Or use tiles.` : 'Something went wrong with the microphone. Try again, or use tiles.';
+          mic.disabled = false; mic.textContent = '🎤 Tap, speak, tap again';
+          if (speechState() !== 'ready') { this.toast('Speech engine restarting, using tiles'); tiles(); }
+        }
         return;
       }
       try { rec = await startRecording(); mic.textContent = '■ Tap when done'; heard.textContent = 'Listening…'; }

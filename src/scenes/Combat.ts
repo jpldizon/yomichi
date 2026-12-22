@@ -12,6 +12,7 @@ import { settings } from '../core/settings';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
+import { openMic, closeMic, loadSpeech, speechSupported } from '../speech/service';
 
 // Combat prototype v1: staged encounter (design hand-off, Expedition 33 reference).
 // Intro → kana one at a time → ATTACK → Japanese challenge → ability → enemy
@@ -126,7 +127,9 @@ export class CombatScene extends Phaser.Scene {
 
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); });
+    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); });
+    // Speaking Mode: open the mic as the fight starts, so permission is never asked mid-challenge
+    if (settings.speakingMode && speechSupported()) { void openMic(); void loadSpeech().catch(() => undefined); }
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.strokes.set(p.id, [{ x: p.x, y: p.y }]));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -569,14 +572,26 @@ export class CombatScene extends Phaser.Scene {
       const cards: Target[] = [];
       const clear = () => { for (const c of cards) { c.alive = false; this.tweens.killTweensOf(c.obj); if (c.obj.active) c.obj.destroy(); } this.targets = this.targets.filter(t => !cards.includes(t)); };
       const finish = (r: DefenseResult, outcome: 'correct' | 'wrong' | 'timeout', ms: number) => {
-        if (done) return; done = true; timer.remove(); bar.destroy(); clear();
+        if (done) return; done = true; timer.remove(); bar.destroy();
         recordDefense(item, outcome, ms);   // defense answers are learning evidence too
-        resolve(r);
+        if (outcome === 'correct') { clear(); resolve(r); return; }
+        // a miss teaches: fade the decoys, blink the right kanji with its reading and meaning, then the hit lands
+        const right = cards.find(c => c.obj.active && c.obj.getData('word') === item.target) ?? cards.find(c => c.obj.active);
+        for (const c of cards) { c.alive = false; if (c !== right && c.obj.active) { this.tweens.killTweensOf(c.obj); this.tweens.add({ targets: c.obj, alpha: 0, duration: 200 }); } }
+        this.ui.banner(`${outcome === 'timeout' ? 'Too slow' : 'Wrong one'}: 「${item.target}」 ${item.reading} · ${item.meaning}`, 0xffc96b);
+        let ring: Phaser.GameObjects.Arc | null = null;
+        if (right) {
+          this.tweens.killTweensOf(right.obj);
+          right.obj.setAlpha(1).setScale(1.25);
+          ring = this.add.circle(right.obj.x, right.obj.y, right.r * 1.15).setStrokeStyle(4 * U, 0xffc96b).setDepth(right.obj.depth - 1);
+          this.tweens.add({ targets: [right.obj, ring], alpha: 0.25, duration: 160, yoyo: true, repeat: 3 });
+        }
+        this.time.delayedCall(1300, () => { ring?.destroy(); clear(); resolve(r); });
       };
       const shownAt = this.time.now + 120;
       set.forEach((k, i) => {
         const { x, y } = spots[i];
-        const obj = this.makeTarget(k, 0xf2e2c0, { kanji: true, size }).setPosition(x, y).setScale(0.6).setAlpha(0).setData('kind', 'kanji');
+        const obj = this.makeTarget(k, 0xf2e2c0, { kanji: true, size }).setPosition(x, y).setScale(0.6).setAlpha(0).setData('kind', 'kanji').setData('word', k);
         this.tweens.add({ targets: obj, scale: 1, alpha: legibility, duration: 120 });
         this.tweens.add({ targets: obj, y: y + 8 * U, yoyo: true, repeat: -1, duration: 700 + i * 90, ease: 'Sine.easeInOut' });
         const t: Target = { obj, r: size * 1.25 * U, alive: true, onCut: () => {

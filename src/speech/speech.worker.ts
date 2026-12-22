@@ -1,25 +1,13 @@
 // Runs speech recognition off the main thread so the game never freezes while the engine loads or listens.
-// Whisper (Transformers.js) and the kuromoji reading dictionary both load here from the CDN, then work offline.
+// Whisper (Transformers.js) loads here from the CDN, then works offline. No dictionary: iPhones kill workers that
+// use too much memory, so transcript readings come from the curriculum on the main thread instead.
 
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
 const MODEL = 'onnx-community/whisper-base';
-const KUROMOJI = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js';
-const DICT = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
 
 type Asr = (pcm: Float32Array, o: object) => Promise<{ text?: string }>;
-interface Tok { tokenize(s: string): { surface_form: string; reading?: string }[] }
-let asr: Asr | null = null, tok: Tok | null = null, loading = false;
+let asr: Asr | null = null, loading = false;
 const post = (m: unknown) => (self as unknown as Worker).postMessage(m);
-const toHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
-
-async function loadDictionary() {
-  try {
-    const src = await (await fetch(KUROMOJI)).text();
-    (0, eval)(src);                                   // UMD build: defines self.kuromoji
-    const k = (self as unknown as { kuromoji: { builder(o: { dicPath: string }): { build(cb: (e: unknown, t: Tok) => void): void } } }).kuromoji;
-    k.builder({ dicPath: DICT }).build((e, t) => { if (!e) tok = t; });
-  } catch { /* optional: the main thread falls back to curriculum readings */ }
-}
 
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
@@ -38,8 +26,9 @@ self.onmessage = async (e: MessageEvent) => {
           const v = Object.values(files);
           post({ type: 'progress', f: v.reduce((a, x) => a + x[0], 0) / v.reduce((a, x) => a + x[1], 0) });
         } }) as Asr;
+      // warm-up on half a second of silence, so the first real answer isn't slowed by compiling
+      try { await asr(new Float32Array(8000), { language: 'japanese', task: 'transcribe' }); } catch { /* fine */ }
       post({ type: 'ready' });
-      void loadDictionary();
     } catch (err) {
       loading = false;
       post({ type: 'error', message: String((err as Error)?.message ?? err) });
@@ -49,8 +38,7 @@ self.onmessage = async (e: MessageEvent) => {
       const t0 = performance.now();
       const out = await asr!(m.pcm, { language: 'japanese', task: 'transcribe' });
       const text = (out.text ?? '').trim();
-      const reading = tok ? toHira(tok.tokenize(text).map(t => t.reading && t.reading !== '*' ? t.reading : t.surface_form).join('')) : null;
-      post({ type: 'result', id: m.id, text, reading, ms: performance.now() - t0 });
+      post({ type: 'result', id: m.id, text, ms: performance.now() - t0 });
     } catch (err) {
       post({ type: 'result', id: m.id, error: String((err as Error)?.message ?? err) });
     }

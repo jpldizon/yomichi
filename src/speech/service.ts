@@ -8,7 +8,7 @@ import { toKanaReading } from './reading';
 
 // recognition runs in a worker so the game stays responsive while the engine loads (~80 MB) or listens
 let worker: Worker | null = null, ready = false, loading: Promise<void> | null = null, nextId = 1;
-const pending = new Map<number, (r: { text?: string; reading?: string | null; ms?: number; error?: string }) => void>();
+const pending = new Map<number, (r: { text?: string; ms?: number; error?: string }) => void>();
 const progressFns = new Set<(f: number) => void>();
 
 export type SpeechState = 'idle' | 'loading' | 'ready' | 'failed';
@@ -26,7 +26,16 @@ function getWorker(): Worker {
     if (m.type === 'progress') { lastProgress = m.f; progressFns.forEach(f => f(m.f)); }
     else if (m.type === 'result') { pending.get(m.id)?.(m); pending.delete(m.id); }
   };
+  worker.onerror = () => resetWorker('The speech engine stopped. It will restart; try again.');
   return worker;
+}
+
+/** If the worker dies or hangs (iOS can kill it), fail anything waiting and start fresh next time. */
+function resetWorker(reason: string) {
+  for (const done of pending.values()) done({ error: reason });
+  pending.clear();
+  worker?.terminate(); worker = null; ready = false; loading = null; state = 'idle';
+  void loadSpeech().catch(() => undefined);     // reload in the background (from cache: a few seconds)
 }
 
 /** Start (or join) loading the recognizer in the background. Never blocks the game. */
@@ -48,8 +57,11 @@ export function loadSpeech(onProgress?: (f: number) => void): Promise<void> {
 function transcribe(pcm: Float32Array): Promise<{ text: string; reading: string; ms: number }> {
   return new Promise((resolve, reject) => {
     const id = nextId++;
-    pending.set(id, r => r.error ? reject(new Error(r.error)) : resolve({ text: r.text ?? '', reading: r.reading ?? toKanaReading(r.text ?? ''), ms: r.ms ?? 0 }));
-    getWorker().postMessage({ type: 'transcribe', id, pcm }, [pcm.buffer]);
+    // the speech test took ~1.7 s per phrase; anything near 20 s means the engine is stuck
+    const timer = window.setTimeout(() => resetWorker('Recognition took too long. Try again.'), 20000);
+    pending.set(id, r => { window.clearTimeout(timer); if (r.error) reject(new Error(r.error)); else resolve({ text: r.text ?? '', reading: toKanaReading(r.text ?? ''), ms: r.ms ?? 0 }); });
+    const copy = new Float32Array(pcm);           // audio buffers can't always be transferred on iOS
+    getWorker().postMessage({ type: 'transcribe', id, pcm: copy }, [copy.buffer]);
   });
 }
 
@@ -65,11 +77,21 @@ async function toPcm16k(blob: Blob): Promise<Float32Array> {
 export interface Recording { stop(): Promise<Heard> }
 export interface Heard { text: string; reading: string; seconds: number; ms: number }
 
+// The mic opens when a fight starts (permission is asked then, never mid-challenge) and closes when it ends.
+let held: MediaStream | null = null;
+const getMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+export async function openMic(): Promise<boolean> {
+  if (held?.active) return true;
+  try { held = await getMic(); return true; } catch { held = null; return false; }
+}
+export function closeMic() { held?.getTracks().forEach(t => t.stop()); held = null; }
+
 export async function startRecording(maxSeconds = 8): Promise<Recording> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const own = !held?.active;
+  const stream = own ? await getMic() : held!;
   const rec = new MediaRecorder(stream), chunks: Blob[] = [];
   rec.ondataavailable = e => chunks.push(e.data);
-  const done = new Promise<Blob>(res => { rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); res(new Blob(chunks, { type: rec.mimeType })); }; });
+  const done = new Promise<Blob>(res => { rec.onstop = () => { if (own) stream.getTracks().forEach(t => t.stop()); res(new Blob(chunks, { type: rec.mimeType })); }; });
   // short pause after starting so the first syllable isn't clipped (the spike lost one that way)
   rec.start();
   const cap = window.setTimeout(() => rec.state === 'recording' && rec.stop(), maxSeconds * 1000);
