@@ -4,5 +4,11 @@
    "se",
    "ne"
   ]
+ },
+ "young-local": {
+  "dirs": [
+   "se",
+   "ne"
+  ]
  }
 }
