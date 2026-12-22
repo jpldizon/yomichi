@@ -19,3 +19,11 @@ export function sakuraState(now?: Date): TreeState {
   if (v > md(10, 20) && v <= md(11, 30)) return 'autumn';
   return 'winter';
 }
+
+/** Ginkgo: green from April, brilliant gold mid November to early December (Midōsuji), bare in winter. */
+export function ginkgoState(now?: Date): TreeState {
+  const { m, d } = jstMonthDay(now), v = md(m, d);
+  if (v >= md(4, 1) && v <= md(11, 10)) return 'summer';
+  if (v > md(11, 10) && v <= md(12, 10)) return 'autumn';
+  return 'winter';
+}

@@ -118,7 +118,7 @@ describe('branch steering', () => {
   });
 });
 
-import { sakuraState } from '../src/core/season';
+import { sakuraState, ginkgoState } from '../src/core/season';
 describe('seasons (JST calendar)', () => {
   it('cherry trees follow the Japanese calendar', () => {
     expect(sakuraState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
@@ -127,5 +127,8 @@ describe('seasons (JST calendar)', () => {
     expect(sakuraState(new Date('2027-11-10T03:00:00Z'))).toBe('autumn');
     // 23:00 UTC on 24 March is already 25 March in Japan
     expect(sakuraState(new Date('2027-03-24T23:00:00Z'))).toBe('spring');
+    expect(ginkgoState(new Date('2026-11-25T03:00:00Z'))).toBe('autumn');
+    expect(ginkgoState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
+    expect(ginkgoState(new Date('2027-06-01T03:00:00Z'))).toBe('summer');
   });
 });
