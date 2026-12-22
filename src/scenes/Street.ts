@@ -69,6 +69,10 @@ export class StreetScene extends Phaser.Scene {
 
   preload() {
     this.load.json('buildings', 'art/world/buildings.json');
+    this.load.json('props', 'art/world/props.json');
+    this.load.on('filecomplete-json-props', (_k: string, _t: string, data: Record<string, { url: string }>) => {
+      for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
+    });
     this.load.on('filecomplete-json-buildings', (_k: string, _t: string, data: Record<string, BuildingDef>) => {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
@@ -95,6 +99,7 @@ export class StreetScene extends Phaser.Scene {
     this.buildCanal();
     this.buildRow();
     this.buildProps();
+    this.buildFurniture();
 
     // protagonist: placeholder uses the combat idle art until the overworld walk sprites arrive
     const shadow = this.add.ellipse(0, 0, 44, 16, 0x000000, 0.45);
@@ -325,6 +330,23 @@ export class StreetScene extends Phaser.Scene {
       this.heroImg.setTexture(key);
       // each direction's canvas is cropped to the figure, so scaling by canvas height keeps him the same size
       this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985));
+    }
+  }
+
+  /** Street furniture from the props sheet (cut by the asset step): image, height on screen, footprint. */
+  private buildFurniture() {
+    const defs = (this.cache.json.get('props') ?? {}) as Record<string, { h: number; r: number; ox: number; oy: number }>;
+    const place: [string, number, number, boolean?][] = [
+      ['prop-vending', 8.3, 6.5], ['prop-bicycle', 20.4, 6.8], ['prop-bicycle', 42.5, 6.7, true], ['prop-bins', 53.2, 6.5],
+      ['prop-plant', 63.2, 6.5], ['prop-menuboard', 64.6, 7.0], ['prop-pole', 30.4, 6.4], ['prop-pole', 83.0, 6.4],
+      ['prop-bench', 6, 10.6], ['prop-bench', 25.5, 10.6], ['prop-bench', 47.5, 10.6], ['prop-bench', 67, 10.6],
+    ];
+    for (const [key, x, y, flip] of place) {
+      const d = defs[key]; if (!d || !this.textures.exists(key)) continue;
+      const p = iso(x, y);
+      const img = this.add.image(p.x, p.y, key).setOrigin(d.ox, d.oy).setDepth(this.depthOf(x, y)).setFlipX(!!flip);
+      img.setScale(d.h / img.height);
+      this.blockers.push({ x: x - d.r, y: y - d.r * 0.6, w: d.r * 2, h: d.r * 1.2 });
     }
   }
 
