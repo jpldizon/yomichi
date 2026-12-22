@@ -81,6 +81,7 @@ export class CombatScene extends Phaser.Scene {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
     for (const pose of Object.values(HERO_POSES)) if (!this.textures.exists(pose.key)) this.load.image(pose.key, pose.url);
+    for (const n of ['idle', 'charge', 'lunge']) if (!this.textures.exists(`abura-${n}`)) this.load.image(`abura-${n}`, `art/enemy/abura-${n}.webp`);
     if (!this.textures.exists('talisman')) this.load.image('talisman', 'art/hero/talisman.webp');
     if (!this.textures.exists('seal-ring')) this.load.image('seal-ring', 'art/ui/seal-ring.webp');
   }
@@ -115,7 +116,8 @@ export class CombatScene extends Phaser.Scene {
       this.player = this.add.container(0, 0, [rim, shadow, img]).setDepth(4);
       this.breathe();
     } else this.player = makeProtagonist(this, this.U);
-    this.enemy = makeInkFlame(this, this.U, true);
+    this.enemyArt = this.textures.exists('abura-idle');
+    this.enemy = this.enemyArt ? this.makeAbura(false) : makeInkFlame(this, this.U, true);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
     this.dark = this.add.rectangle(0, 0, W * 3, H * 3, 0x000000, 0).setOrigin(0).setDepth(5);
     this.trail = this.add.graphics().setDepth(30);
@@ -151,7 +153,32 @@ export class CombatScene extends Phaser.Scene {
       base.player = portrait ? { x: W * 0.26, y: H * 0.95 } : { x: W * 0.19, y: H * 1.0 };
       base.pScale = (portrait ? H * 0.38 : H * 0.7) / this.heroH;
     }
+    if (this.enemyArt) base.enemy = portrait ? { x: W * 0.68, y: H * 0.5 } : { x: W * 0.68, y: H * 0.5 };
     return base;
+  }
+
+  private enemyArt = false;
+  /** Abura-akago from ChatGPT art: warm glow behind, the body image, and an invisible 'core' kept for older effects. */
+  private makeAbura(ghost: boolean) {
+    const glow = this.add.image(0, 0, 'soft').setTint(0xff6a1a).setBlendMode(Phaser.BlendModes.ADD).setAlpha(ghost ? 0 : 0.35).setName('glow');
+    const body = this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.55).setName('body');
+    if (ghost) body.setTint(0x9a8ab0);
+    const core = this.add.circle(0, 0, 10, 0xffffff, 0).setName('core');
+    const c = this.add.container(0, 0, [glow, body, core]).setDepth(3);
+    this.sizeAbura(c);
+    this.tweens.add({ targets: body, angle: { from: -1.2, to: 1.2 }, yoyo: true, repeat: -1, duration: 1300 + Math.random() * 400, ease: 'Sine.easeInOut' });
+    if (!ghost) this.tweens.add({ targets: glow, alpha: 0.2, yoyo: true, repeat: -1, duration: 420, ease: 'Sine.easeInOut' });
+    return c;
+  }
+  private sizeAbura(c: Phaser.GameObjects.Container) {
+    const H = this.scale.height, W = this.scale.width, p = this.positions();
+    const k = ((H > W ? H * 0.3 : H * 0.58) / 1448) / p.eScale;
+    (c.getByName('body') as Phaser.GameObjects.Image).setScale(k);
+    (c.getByName('glow') as Phaser.GameObjects.Image).setScale(k * 1448 / 128 * 0.7);
+  }
+  private enemyPose(n: 'idle' | 'charge' | 'lunge') {
+    if (!this.enemyArt) return;
+    for (const c of [this.enemy, ...this.afterimages]) (c.getByName('body') as Phaser.GameObjects.Image | null)?.setTexture(`abura-${n}`);
   }
 
   private layout() {
@@ -159,6 +186,7 @@ export class CombatScene extends Phaser.Scene {
     this.backdrop.layout(W, H, p.horizon);
     this.player.setPosition(p.player.x, p.player.y).setScale(p.pScale);
     this.enemy.setPosition(p.enemy.x, p.enemy.y).setScale(p.eScale);
+    if (this.enemyArt) this.sizeAbura(this.enemy);
     this.dark.setSize(W, H);
     this.bars[0].setSize(W, this.bars[0].height); this.bars[1].setSize(W, this.bars[1].height).setY(H - this.bars[1].height);
     this.applyLight();
@@ -504,6 +532,7 @@ export class CombatScene extends Phaser.Scene {
 
   private async telegraph(kind: EnemyAttack) {
     const U = this.U;
+    this.enemyPose('charge');
     if (kind === 'ember') { // compresses and brightens
       await this.tween({ targets: this.enemy, scale: this.positions().eScale * 0.7, duration: 500, ease: 'Sine.easeIn' });
       this.core.setFillStyle(0xffffff);
@@ -512,8 +541,8 @@ export class CombatScene extends Phaser.Scene {
       this.applyLight();
     } else if (kind === 'false') { // afterimages appear
       for (const dx of [-90, 90]) {
-        const a = makeInkFlame(this, U, false).setPosition(this.enemy.x, this.enemy.y).setScale(this.enemy.scaleX).setAlpha(0);
-        this.afterimages.push(a);
+        const a = (this.enemyArt ? this.makeAbura(true) : makeInkFlame(this, U, false)).setPosition(this.enemy.x, this.enemy.y).setScale(this.enemy.scaleX).setAlpha(0);
+        this.afterimages.push(a); if (this.enemyArt) (a.getByName('body') as Phaser.GameObjects.Image).setTexture('abura-charge');
         this.tweens.add({ targets: a, x: this.enemy.x + dx * U, y: this.enemy.y + (Math.random() - 0.5) * 50 * U, alpha: 0.8, duration: 450 });
       }
       await this.wait(500); this.applyLight();
@@ -570,6 +599,8 @@ export class CombatScene extends Phaser.Scene {
     const atk = ATTACKS[kind], U = this.U;
     const P = this.chest();
     const shot = this.add.circle(this.enemy.x, this.enemy.y, (atk.heavy ? 26 : 16) * U, 0xff7a1a).setDepth(24);
+    this.enemyPose('lunge');
+    if (this.enemyArt) { const ex = this.enemy.x; this.tweens.add({ targets: this.enemy, x: ex - 40 * U, duration: 140, yoyo: true, hold: 200, ease: 'Cubic.easeOut' }); }
     this.tweens.add({ targets: this.enemy, scale: this.positions().eScale, duration: 120 });
     this.core.setFillStyle(0xfff1c8);
     if (r !== 'fail') this.time.delayedCall(atk.heavy ? 160 : 110, () => this.pose('parry')); // blade comes up as the shot arrives
@@ -597,6 +628,7 @@ export class CombatScene extends Phaser.Scene {
     }
     shot.destroy();
     this.time.delayedCall(r === 'fail' ? 520 : 380, () => this.pose('idle'));
+    this.time.delayedCall(500, () => this.enemyPose('idle'));
   }
 
   // ----- endings -----
