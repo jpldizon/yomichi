@@ -2,7 +2,9 @@ import * as Phaser from 'phaser';
 import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
-import { ABILITIES, CHALLENGES, DEFENSE_KANJI, type Challenge } from '../combat/content';
+import { ABILITIES, DEFENSE_KANJI, type Challenge } from '../combat/content';
+import { challengeFor, recordAnswer } from '../learning/session';
+import type { GenChallenge } from '../learning/generator';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
 import { BRANCHES } from '../combat/branches';
 import { ensureTextures, buildBackdrop, buildPlateBackdrop, PLATES, makeInkFlame, makeProtagonist, makeSeal, type Backdrop } from '../world/fx';
@@ -68,7 +70,6 @@ export class CombatScene extends Phaser.Scene {
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
-  private lastChallenge = new Map<BranchId, string>();
   private over = false;
   private stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
 
@@ -325,6 +326,7 @@ export class CombatScene extends Phaser.Scene {
     const c = this.pickChallenge(branch);
     this.ui.banner(null);
     const res = await this.ui.challenge(c);
+    recordAnswer(c, res, 'combat');   // every answer is evidence for the learner model
     const ab = ABILITIES[branch];
     if (!res.correct) {
       this.stats.wrong++;
@@ -428,14 +430,8 @@ export class CombatScene extends Phaser.Scene {
     });
   }
 
-  private pickChallenge(branch: BranchId): Challenge {
-    const pool = CHALLENGES.filter(c => c.branch === branch);
-    const key = (c: Challenge) => JSON.stringify(c).slice(0, 60);
-    const fresh = pool.filter(c => key(c) !== this.lastChallenge.get(branch));
-    const c = fresh[Math.floor(Math.random() * fresh.length)] ?? pool[0];
-    this.lastChallenge.set(branch, key(c));
-    return c;
-  }
+  /** Gameplay asks, learning answers: the challenge comes from the learner model's generator. */
+  private pickChallenge(branch: BranchId): GenChallenge { return challengeFor(branch); }
 
   private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge) {
     const ab = ABILITIES[branch], col = branchById(branch).color, U = this.U;

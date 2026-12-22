@@ -1,5 +1,7 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
-import { ABILITIES, spokenMatches, type Challenge } from '../combat/content';
+import { ABILITIES, type Challenge } from '../combat/content';
+import { matchAnswer } from '../language/match';
+import { knowsKanjiRun } from '../learning/session';
 import { settings, saveSettings } from '../core/settings';
 
 // HTML layer over the canvas: Japanese text, prompts, challenge panels,
@@ -13,7 +15,8 @@ const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 export function ja(s: string): string {
   return esc(s)
     .replace(/\[([^\]]+)\]/g, (_, w) => `<mark>${w.replace(/\{[^}]*\}/g, '')}</mark>`)
-    .replace(/([\u4e00-\u9fff々]+)\{([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+    // furigana fades over words you have learned
+    .replace(/([\u4e00-\u9fff々]+)\{([^}]+)\}/g, (_, k: string, r: string) => knowsKanjiRun(k) ? k : `<ruby>${k}<rt>${r}</rt></ruby>`);
 }
 
 export interface ChallengeResult { correct: boolean; ms: number; spoken: boolean; }
@@ -106,7 +109,10 @@ export class UI {
           btn.addEventListener('click', () => {
             const ok = Number(btn.dataset.i) === answer;
             btn.classList.add(ok ? 'right' : 'wrong');
-            window.setTimeout(() => finish(ok), 260);
+            // a wrong answer shows the right one before moving on, so the miss teaches something
+            if (!ok) panel.querySelector<HTMLButtonElement>(`.copts button[data-i="${answer}"]`)?.classList.add('right');
+            panel.querySelectorAll<HTMLButtonElement>('.copts button').forEach(b => b.disabled = true);
+            window.setTimeout(() => finish(ok), ok ? 260 : 1300);
           }, { once: true }));
 
       if (c.kind === 'choice') {
@@ -145,7 +151,8 @@ export class UI {
         if (picked.length === c.order.length) {
           const ok = picked.every((p, k) => p === c.order[k]);
           built.classList.add(ok ? 'right' : 'wrong');
-          window.setTimeout(() => finish(ok), 380);
+          if (!ok) built.innerHTML = c.order.map(i => ja(c.tiles[i])).join(' ');
+          window.setTimeout(() => finish(ok), ok ? 380 : 1500);
         }
       }));
       panel.querySelector('.undo')!.addEventListener('click', () => {
@@ -171,7 +178,7 @@ export class UI {
       r.onresult = (e: SpeechRecEvent) => {
         const alts = Array.from(e.results[0]).map(a => a.transcript);
         heard.textContent = alts[0] ?? '';
-        const ok = alts.some(t => spokenMatches(t, c.accepted));
+        const ok = alts.some(t => matchAnswer(t, c.accepted, { contains: true }).ok);
         window.setTimeout(() => finish(ok, true), 500);
       };
       r.onerror = () => { heard.textContent = 'Couldn’t hear that. Try again, or use tiles.'; };

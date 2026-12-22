@@ -1,0 +1,126 @@
+"""Build Yomichi's curriculum from source data into src/content/curriculum.json.
+
+Sources (tools/data):
+  jlpt_n5_words.json, jlpt_n4_words.json  N5/N4 vocabulary (word, reading, meaning)
+  vocab_n3_n2.txt                         N3/N2 vocabulary written for Yomichi (readings cross-checked)
+  grammar_331.txt                         330 grammar points N5–N2 with an example each
+  practice.js                             graded sentences with furigana (shadowing lines)
+
+UniDic (fugashi) gives part of speech, verb class for the conjugator, and furigana for the grammar
+examples. Anything it cannot align or that disagrees with a written reading is reported, never guessed.
+Run: python3 tools/build_content.py
+"""
+import json, re, sys, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from jacheck import T, hira, has_kanji, build  # noqa: E402
+
+D = os.path.join(HERE, 'data')
+OUT = os.path.join(HERE, '..', 'src', 'content', 'curriculum.json')
+issues = []
+
+def word_class(w):
+    """conjugation class for the in-game conjugator, from UniDic"""
+    toks = list(T(w))
+    if w.endswith('する') and len(w) > 2: return 'suru'
+    if w in ('する', '為る'): return 'suru'
+    if w.endswith('来る') or w == 'くる': return 'kuru'
+    if not toks: return None
+    f = toks[-1].feature if len(toks) > 1 else toks[0].feature
+    pos = f.pos1; ct = f.cType or ''
+    if pos == '動詞':
+        if ct.startswith('五段'): return 'godan'
+        if ct.startswith('上一段') or ct.startswith('下一段'): return 'ichidan'
+        if ct.startswith('サ行'): return 'suru'
+        if ct.startswith('カ行'): return 'kuru'
+    if pos == '形容詞' and len(toks) == 1: return 'i-adj'
+    if pos == '形状詞' and len(toks) == 1: return 'na-adj'
+    return None
+
+def pos_of(w):
+    toks = list(T(w))
+    if not toks: return 'other'
+    p = toks[-1].feature.pos1 if w.endswith(('する', 'い', 'る', 'う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む')) else toks[0].feature.pos1
+    return {'名詞': 'noun', '動詞': 'verb', '形容詞': 'adj', '形状詞': 'adj', '副詞': 'adverb',
+            '感動詞': 'expression', '代名詞': 'noun', '連体詞': 'adj', '接続詞': 'conj'}.get(p, 'other')
+
+def unidic_reading(w):
+    return ''.join(hira(t.feature.kana) if t.feature.kana and t.feature.kana != '*' else hira(t.surface) for t in T(w))
+
+def word_markup(w, r):
+    """furigana markup for a single word given its full reading (okurigana aligned)"""
+    if not has_kanji(w): return w
+    fur, kana, *_rest = build(w, {})
+    if hira(kana) == hira(r): return fur
+    # tokenizer read it differently: fall back to whole-word ruby with the list's reading
+    m = re.match(r'^(.*?)([ぁ-ん]*)$', w); stem, oku = m.group(1), m.group(2)
+    if oku and r.endswith(oku): return f'{stem}{{{r[:-len(oku)]}}}{oku}'
+    return f'{w}{{{r}}}'
+
+vocab, seen = [], {}
+def add_word(w, r, m, lv, src):
+    w = re.sub(r'[（(].*?[)）]', '', w).strip()
+    w = re.split(r'[、,/・]', w)[0].strip().lstrip('～〜~')
+    r = re.split(r'[、,/・]', r)[0].strip().lstrip('～〜~') if r else ''
+    if not w or re.search(r'[A-Za-z0-9]', w): return
+    if not r: r = hira(w)
+    key = w
+    if key in seen:  # keep the lower (official) level
+        return
+    senses = [x.strip() for x in re.split(r'[;]', m) if x.strip() and '--' not in x]
+    meaning = '; '.join(senses[:2]) or re.sub(r'\s*--.*?--\s*', ' ', m).strip(' ,')
+    meaning = re.sub(r'\s*,?\s*--.*$', '', meaning)
+    meaning = re.sub(r'\s+', ' ', meaning)[:60].rstrip(', ')
+    if not meaning: meaning = re.sub(r'\s+', ' ', m.replace('--', '')).strip()[:60]
+    item = {'id': f'v:{w}', 'w': w, 'r': hira(r), 'm': meaning, 'lv': lv, 'pos': pos_of(w), 'fur': word_markup(w, hira(r))}
+    c = word_class(w)
+    if c: item['cls'] = c
+    seen[key] = item; vocab.append(item)
+
+for lv, f in ((5, 'jlpt_n5_words.json'), (4, 'jlpt_n4_words.json')):
+    for x in json.load(open(os.path.join(D, f))):
+        add_word(x['w'], x['r'], x['m'], lv, f)
+for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
+    line = line.strip()
+    if not line or line.startswith('#'): continue
+    w, r, m, lv = line.split('|')
+    ur = unidic_reading(w)
+    if hira(ur) != hira(r): issues.append(f'reading check: {w} written {r}, UniDic {ur}')
+    add_word(w, r, m, int(lv), 'vocab_n3_n2')
+
+# ---------- grammar ----------
+grammar = []
+for i, line in enumerate(open(os.path.join(D, 'grammar_331.txt'), encoding='utf8')):
+    p = line.rstrip('\n').split('|')
+    if len(p) < 7: continue
+    pat, lv, conn, fn, en, ex, exen = p[:7]
+    m = re.search(r'【(.+?)】', ex)
+    if not m: issues.append(f'grammar without target: {pat}'); continue
+    target = m.group(1)
+    plain = ex.replace('【', '').replace('】', '')
+    fur, kana, plain2, toks, spans, iss, tokread = build(plain, {})
+    for s in iss: issues.append(f'grammar {pat}: {s}')
+    # mark the target inside the furigana markup by locating its text
+    grammar.append({'id': f'g:{pat}', 'pat': pat, 'lv': int(lv), 'conn': conn, 'fn': fn, 'en': en,
+                    'ex': fur, 'exPlain': plain, 'target': target, 'exEn': exen})
+
+# ---------- sentences ----------
+src = open(os.path.join(D, 'practice.js'), encoding='utf8').read()
+data = json.loads(src[src.index('{'):src.rstrip().rstrip(';').rindex('}') + 1])
+sentences = [{'id': f's:{i}', 'ja': s['ja'], 'en': s['en'], 'lv': s['lv'], 'scene': s.get('scene', ''), 'reg': s.get('reg', ''), **({'g': s['g']} if s.get('g') else {})}
+             for i, s in enumerate(data['shadow'])]
+readings = [{'id': f'r:{r["id"]}', 'title': r['title'], 'text': r['text'], 'en': r['en'], 'lv': r['lv'], 'questions': r['questions']} for r in data['readings']]
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+
+def count(xs, k='lv'):
+    c = {}
+    for x in xs: c[x[k]] = c.get(x[k], 0) + 1
+    return dict(sorted(c.items(), reverse=True))
+print('vocab', len(vocab), count(vocab), '| with conjugation class', sum(1 for v in vocab if 'cls' in v))
+print('grammar', len(grammar), count(grammar))
+print('sentences', len(sentences), count(sentences), '| readings', len(readings))
+print('size', os.path.getsize(OUT) // 1024, 'KB')
+print(f'{len(issues)} issues')
+for s in issues[:60]: print('  ', s)

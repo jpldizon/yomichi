@@ -1,0 +1,331 @@
+～たい|5|V:m|wi|want to|水が飲み【たい】です。|I want to drink some water.
+～ましょう|5|V:m|wi|let's|一緒に行き【ましょう】。|Let's go together.
+～ましょうか|5|V:m|wi|shall I / shall we|窓を開け【ましょうか】。|Shall I open the window?
+～ませんか|5|V:m|wi|won't you… (invitation)|映画を見に行き【ませんか】。|Won't you come see a movie?
+～に行く|5|V:m|ti|go (somewhere) to do|パンを買い【に行く】。|I'm going to buy bread.
+～ながら|5|V:m|ti|while (doing two things at once)|音楽を聞き【ながら】勉強する。|I study while listening to music.
+～てください|5|V:te|wi|please do|ここに名前を書いて【ください】。|Please write your name here.
+～てもいい|5|V:te|wi|may, it's OK to|ここで写真を撮って【もいい】ですか。|May I take pictures here?
+～てはいけない|5|V:te|wi|must not|ここでたばこを吸って【はいけない】。|You must not smoke here.
+～ている|5|V:te|ti|is doing / ongoing state|今、雨が降って【いる】。|It's raining now.
+～てから|5|V:te|ti|after doing|ご飯を食べて【から】出かける。|I'll go out after I eat.
+～たことがある|5|V:ta|li|have done before|日本に行った【ことがある】。|I have been to Japan.
+～たり～たりする|5|V:tari|li|do things like A and B|週末は本を読ん【だり】、映画を見たりする。|On weekends I do things like read books and watch movies.
+～ないでください|5|V:nai|wi|please don't|ここに座らない【でください】。|Please don't sit here.
+～前に|5|V:d,N:no|ti|before|寝る【前に】歯を磨く。|I brush my teeth before I sleep.
+～後で|5|V:ta,N:no|ti|after|授業が終わった【後で】、図書館へ行く。|After class ends, I'll go to the library.
+～とき|5|V:p,A:d,N:no|ti|when|子どもの【とき】、よく川で泳いだ。|When I was a child, I often swam in the river.
+～から（理由）|5|V:p,A:d,N:da|ca|because (reason)|雨が降っている【から】、傘を持っていく。|It's raining, so I'll take an umbrella.
+～が（逆接）|5|V:p,A:d,N:da|cn|but|日本語は難しい【が】、面白い。|Japanese is hard, but it's interesting.
+～でしょう|5|V:p,A:d,N:n|gu|probably|明日は雨【でしょう】。|It will probably rain tomorrow.
+～より～のほうが|5|N:no|de|(B) is more … than (A)|バスより電車の【ほうが】速い。|The train is faster than the bus.
+～がほしい|5|N:n|wi|want (a thing)|新しい靴【がほしい】。|I want new shoes.
+～くなる|5|A:ku|ti|become (い-adjective)|部屋が暖かく【なった】。|The room got warm.
+～になる|5|N:n|ti|become (noun)|もうすぐ春【になる】。|It will soon be spring.
+～だけ|5|N:n,V:d|de|only, just|水【だけ】飲んだ。|I only drank water.
+～ないで|4|V:nai|li|without doing|朝ご飯を食べない【で】学校へ行った。|I went to school without eating breakfast.
+～なければならない|4|V:n|wi|must, have to|明日は早く起き【なければならない】。|I have to get up early tomorrow.
+～ないといけない|4|V:n|wi|have to (spoken)|もう帰ら【ないといけない】。|I have to go home now.
+～なくてもいい|4|V:n|wi|don't have to|明日は来【なくてもいい】。|You don't have to come tomorrow.
+～ほうがいい|4|V:ta,V:nai|wi|had better|早く寝た【ほうがいい】。|You'd better go to bed early.
+～すぎる|4|V:m,A:s|de|too much|食べ【すぎる】と、おなかが痛くなる。|If you eat too much, your stomach will hurt.
+～やすい|4|V:m|de|easy to|このペンは書き【やすい】。|This pen is easy to write with.
+～にくい|4|V:m|de|hard to|この字は読み【にくい】。|This handwriting is hard to read.
+～方|4|V:m|li|how to, way of doing|漢字の読み【方】を教えてください。|Please teach me how to read the kanji.
+～始める|4|V:m|ti|start doing|雨が降{ふ}り【始めた】。|It started to rain.
+～終わる|4|V:m|ti|finish doing|この本はもう読み【終わった】。|I've already finished reading this book.
+～続ける|4|V:m|ti|keep doing|二時間も歩き【続けた】。|I kept walking for two whole hours.
+～なさい|4|V:m|wi|do it (command, parent/teacher)|早く寝【なさい】。|Go to bed now.
+～たら|4|V:tara|co|if / when (after)|駅に着い【たら】、電話してください。|When you get to the station, please call me.
+～ば|4|V:e,A:ke|co|if|もっと練習すれ【ば】、上手になる。|If you practice more, you'll get better.
+～と（条件）|4|V:d|co|when / if (natural result)|このボタンを押す【と】、ドアが開く。|When you press this button, the door opens.
+～なら|4|V:p,N:n|co|if (that's the case)|京都へ行く【なら】、新幹線が便利だ。|If you're going to Kyoto, the shinkansen is convenient.
+～ても|4|V:te,A:kute,N:de|cn|even if|雨が降って【も】、試合はある。|Even if it rains, the game is on.
+～のに|4|V:p,A:d,N:na|cn|even though|薬を飲んだ【のに】、まだ熱がある。|Even though I took medicine, I still have a fever.
+～ので|4|V:p,A:d,N:na|ca|because, so|道が混んでいた【ので】、遅れた。|The roads were crowded, so I was late.
+～ために（目的）|4|V:d,N:no|wi|in order to|日本で働く【ために】、日本語を勉強している。|I'm studying Japanese in order to work in Japan.
+～ように（目的）|4|V:nai,V:d|wi|so that|忘れない【ように】、メモする。|I take notes so that I don't forget.
+～ようにする|4|V:d|wi|make a point of doing|毎日野菜を食べる【ようにしている】。|I make a point of eating vegetables every day.
+～ようになる|4|V:d|ti|come to (be able to) do|日本語の新聞が読める【ようになった】。|I've become able to read Japanese newspapers.
+～ことにする|4|V:d|wi|decide to|毎朝走る【ことにした】。|I decided to run every morning.
+～ことになる|4|V:d|ti|it has been decided that|来月、大阪に転勤する【ことになった】。|It's been decided that I'll transfer to Osaka next month.
+～ことができる|4|V:d|li|can, be able to|彼はピアノを弾く【ことができる】。|He can play the piano.
+～ことがある（時々）|4|V:d|ti|sometimes (does)|時々、会社まで歩く【ことがある】。|Sometimes I walk to the office.
+～そうだ（様子）|4|V:m,A:s|gu|looks like, seems about to|今にも雨が降{ふ}り【そうだ】。|It looks like it's about to rain.
+～そうだ（伝聞）|4|V:p,A:d,N:da|gu|I hear that|明日は雪が降る【そうだ】。|I hear it will snow tomorrow.
+～ようだ|4|V:p,A:d,N:no|gu|it seems (judging from evidence)|誰か来た【ようだ】。|It seems someone came.
+～みたいだ|4|V:p,A:d,N:n|gu|seems; like (casual)|あの人は先生【みたいだ】。|That person seems to be a teacher.
+～らしい（推量）|4|V:p,A:d,N:n|gu|apparently, I gather|山田さんは結婚した【らしい】。|Apparently Yamada got married.
+～かもしれない|4|V:p,A:d,N:n|gu|might, maybe|明日は雨【かもしれない】。|It might rain tomorrow.
+～はずだ|4|V:p,A:d,N:no|gu|should be, I expect|彼はもう着いた【はずだ】。|He should have arrived by now.
+～と思う|4|V:p,A:d,N:da|gu|I think that|彼は来ない【と思う】。|I don't think he'll come.
+～だろう|4|V:p,A:d,N:n|gu|probably (plain)|彼はもう寝た【だろう】。|He's probably already asleep.
+～かな|4|V:p,A:d,N:n|gu|I wonder|明日は晴れる【かな】。|I wonder if it'll be sunny tomorrow.
+～てしまう|4|V:te|ti|end up doing / do completely|財布をなくして【しまった】。|I went and lost my wallet.
+～ておく|4|V:te|wi|do in advance|旅行の前に、ホテルを予約して【おく】。|I'll book the hotel before the trip.
+～てみる|4|V:te|li|try doing|一度、納豆を食べて【みた】。|I tried eating natto once.
+～てある|4|V:te|ti|has been done (and stays so)|壁に地図が貼って【ある】。|A map has been put up on the wall.
+～てあげる|4|V:te|li|do (something) for someone|弟に本を読んで【あげた】。|I read a book to my little brother.
+～てもらう|4|V:te|li|have someone do (for me)|友達に駅まで送って【もらった】。|My friend drove me to the station.
+～てくれる|4|V:te|li|someone does (something) for me|母がお弁当を作って【くれた】。|My mom made me a lunch box.
+～ていく|4|V:te|ti|go on doing / change going forward|これからもっと寒くなって【いく】。|It will keep getting colder from here.
+～てくる|4|V:te|ti|come to / start to (change)|だんだん暖かくなって【きた】。|It's gradually gotten warmer.
+～ところだ（直前）|4|V:d|ti|about to|今から出かける【ところだ】。|I'm just about to go out.
+～ているところだ|4|V:te|ti|in the middle of doing|今、ご飯を食べて【いるところだ】。|I'm in the middle of eating right now.
+～たところだ|4|V:ta|ti|just did|今、家に着いた【ところだ】。|I just got home.
+～たばかりだ|4|V:ta|ti|just did (recently)|日本に来た【ばかりだ】。|I only just came to Japan.
+～し|4|V:p,A:d,N:da|li|and also (listing reasons)|この店は安い【し】、おいしい。|This place is cheap, and it's tasty too.
+～かどうか|4|V:p,A:d,N:n|li|whether or not|明日行ける【かどうか】、わからない。|I don't know whether I can go tomorrow.
+～のが好きだ|4|V:d|li|like doing|絵を描く【のが好きだ】。|I like drawing pictures.
+～のが上手だ|4|V:d|li|good at doing|彼は料理を作る【のが上手だ】。|He's good at cooking.
+～のを忘れる|4|V:d|li|forget to do|電気を消す【のを忘れた】。|I forgot to turn off the light.
+～つもりだ|4|V:d,V:nai|wi|intend to|来年、日本へ行く【つもりだ】。|I intend to go to Japan next year.
+～(よ)うと思う|4|V:v|wi|thinking of doing|夏休みに北海道へ行こう【と思う】。|I'm thinking of going to Hokkaido for summer break.
+～までに|4|N:n,V:d|ti|by (a deadline)|金曜日【までに】レポートを出す。|I'll hand in the report by Friday.
+～間に|4|V:d,N:no|ti|while, during (at some point)|母が寝ている【間に】、部屋を掃除した。|While Mom was asleep, I cleaned the room.
+～と言う|4|V:p,N:da|li|say that|母は明日帰る【と言った】。|Mom said she'd come home tomorrow.
+～という|4|N:n|li|called, named|「さくら」【という】店で会った。|We met at a shop called Sakura.
+～くする|4|A:ku|wi|make (something) more…|音を小さく【して】ください。|Please turn the sound down.
+～にする|4|N:n|wi|decide on, choose|飲み物はコーヒー【にします】。|I'll have coffee to drink.
+～ばいい|4|V:e|wi|you just need to|わからなければ、先生に聞け【ばいい】。|If you don't understand, just ask the teacher.
+～たらいい|4|V:tara|wi|what should (I) do / it'd be good to|どうし【たらいい】ですか。|What should I do?
+～しか～ない|4|N:n|de|only (nothing but)|財布に百円【しか】ない。|I only have 100 yen in my wallet.
+～ほど～ない|4|N:n|de|not as … as|今年は去年【ほど】寒くない。|This year isn't as cold as last year.
+～とか|4|N:n|li|things like (casual listing)|りんご【とか】バナナとかが好きだ。|I like things like apples and bananas.
+～など|4|N:n|li|such as, and so on|ペンやノート【など】を買った。|I bought pens, notebooks and so on.
+～のです・んです|4|V:p,A:d,N:na|li|(explaining a situation)|頭が痛い【んです】。|It's that I have a headache.
+～まだ～ていない|4|V:te|ti|haven't … yet|まだ宿題をして【いない】。|I haven't done my homework yet.
+～さ|4|A:s|li|-ness (turns い-adj into a noun)|この山の高【さ】は三千メートルだ。|This mountain's height is 3,000 meters.
+～はずがない|3|V:p,A:d,N:no|gu|there's no way that|あの真面目な人が嘘をつく【はずがない】。|There's no way that honest person would lie.
+～ずに|3|V:z|li|without doing|辞書を使わ【ずに】読んだ。|I read it without using a dictionary.
+～うちに|3|V:nai,V:d,A:d,N:no|ti|while (before it changes)|暗くならない【うちに】帰ろう。|Let's go home before it gets dark.
+～ようとする|3|V:v|wi|try to / be about to|ドアを開けよう【とした】が、開かなかった。|I tried to open the door, but it wouldn't open.
+～ために（原因）|3|V:p,N:no|ca|because of, due to|大雪の【ために】、電車が止まった。|The trains stopped because of the heavy snow.
+～によると|3|N:n|gu|according to|天気予報【によると】、明日は晴れるそうだ。|According to the forecast, tomorrow will be sunny.
+～について|3|N:n|li|about, concerning|日本の歴史【について】調べている。|I'm researching Japanese history.
+～に対して|3|N:n|li|toward, against, in contrast to|目上の人【に対して】、失礼なことを言ってはいけない。|You mustn't be rude toward your superiors.
+～によって|3|N:n|li|depending on; by means of|国【によって】習慣が違う。|Customs differ from country to country.
+～として|3|N:n|li|as (a role or status)|通訳【として】働いている。|I work as an interpreter.
+～にとって|3|N:n|li|for, from the viewpoint of|私【にとって】、家族は一番大切だ。|For me, family is the most important thing.
+～おかげで|3|N:no,V:ta|ca|thanks to|先生の【おかげで】合格できた。|Thanks to my teacher, I passed.
+～せいで|3|N:no,V:ta|ca|because of (blame)|雨の【せいで】、試合が中止になった。|Because of the rain, the game was canceled.
+～わけだ|3|V:p,N:na|gu|that's why, no wonder|三年も住んでいたのだから、日本語が話せる【わけだ】。|He lived there three years, so no wonder he speaks Japanese.
+～わけがない|3|V:p,A:d|gu|there's no way that|こんな難しい問題、子どもに解ける【わけがない】。|There's no way a child could solve a problem this hard.
+～わけではない|3|V:p,A:d|cn|it doesn't mean that|肉を全然食べない【わけではない】。|It's not that I never eat meat.
+～わけにはいかない|3|V:d|wi|can't (for social or moral reasons)|大事な試験なので、休む【わけにはいかない】。|It's an important exam, so I can't skip it.
+～ことはない|3|V:d|wi|there's no need to|そんなに心配する【ことはない】。|There's no need to worry so much.
+～べきだ|3|V:d|wi|should, ought to|約束は守る【べきだ】。|You should keep your promises.
+～べきではない|3|V:d|wi|should not|人の悪口を言う【べきではない】。|You shouldn't speak ill of others.
+～ば～ほど|3|-|de|the more … the more|考えれば考える【ほど】わからなくなる。|The more I think about it, the less I understand.
+～ほど（程度）|3|V:d,N:n|de|to the extent that|涙が出る【ほど】笑った。|I laughed so hard I cried.
+～くらい|3|V:d,N:n|de|about; so … that|声が出なくなる【くらい】歌った。|I sang until I nearly lost my voice.
+～さえ|3|N:n|de|even|ひらがな【さえ】書けない。|I can't even write hiragana.
+～さえ～ば|3|N:n|co|if only, as long as|時間【さえあれば】、旅行に行ける。|As long as I have time, I can travel.
+～こそ|3|N:n|de|precisely, (this) for sure|今度【こそ】合格したい。|This time for sure, I want to pass.
+～だらけ|3|N:n|de|full of, covered in (bad)|この作文は間違い【だらけ】だ。|This essay is full of mistakes.
+～っぽい|3|V:m,N:n|gu|-ish, tends to|最近、忘れ【っぽく】なった。|Lately I've become forgetful.
+～がち|3|V:m,N:n|gu|tend to (usually bad)|冬は風邪をひき【がち】だ。|I tend to catch colds in winter.
+～気味|3|V:m,N:n|gu|a bit, slightly (unwelcome)|最近、疲れ【気味】だ。|I've been feeling a bit tired lately.
+～向き|3|N:n|li|suited to|この料理は子ども【向き】だ。|This dish is suited to children.
+～向け|3|N:n|li|made for, aimed at|これは留学生【向け】の本だ。|This book is made for international students.
+～最中に|3|N:no|ti|right in the middle of|会議の【最中に】電話が鳴った。|The phone rang right in the middle of the meeting.
+～たびに|3|V:d,N:no|ti|every time|この歌を聞く【たびに】、国を思い出す。|Every time I hear this song, I think of home.
+～とたん(に)|3|V:ta|ti|the moment, just as|立ち上がった【とたん】、めまいがした。|The moment I stood up, I got dizzy.
+～ついでに|3|V:d,N:no|ti|while (you're at it)|買い物に行く【ついでに】、郵便局に寄った。|While I was out shopping, I stopped by the post office.
+～ばかりでなく|3|N:n,V:p|de|not only … but also|彼は勉強【ばかりでなく】、スポーツもできる。|He's good not only at studying but at sports too.
+～だけでなく|3|A:d,V:p,N:n|de|not only … but also|この店は安い【だけでなく】、おいしい。|This place is not only cheap but tasty.
+～によっては|3|N:n|li|depending on (in some cases)|人【によっては】、この味が苦手だ。|Some people don't like this taste.
+～ものだ（当然）|3|V:d|wi|one should (it's natural to)|人の話は最後まで聞く【ものだ】。|You should listen to people until they finish.
+～ものだ（回想）|3|V:ta|ti|used to (nostalgic)|子どもの頃、よくこの川で泳いだ【ものだ】。|As a kid, I used to swim in this river a lot.
+～ものだから|3|V:p|ca|because (giving an excuse)|道が混んでいた【ものだから】、遅れてしまった。|The roads were so crowded, so I ended up late.
+～ことだ（忠告）|3|V:d,V:nai|wi|you should (advice)|上手になりたければ、毎日練習する【ことだ】。|If you want to get good, practice every day.
+～ように言う|3|V:d,V:nai|wi|tell (someone) to|医者にたばこをやめる【ように言われた】。|The doctor told me to quit smoking.
+～ような・ように（比況）|3|N:no|li|like, similar to|夢の【ような】話だ。|It's like a dream.
+～わりに(は)|3|V:p,A:d,N:no|cn|considering, for|この店は値段の【わりに】おいしい。|This place is tasty considering the price.
+～に比べて|3|N:n|li|compared to|去年【に比べて】、今年は雨が多い。|Compared to last year, there's more rain this year.
+～ことにしている|3|V:d|wi|make it a rule to|毎晩日記を書く【ことにしている】。|I make it a rule to keep a diary every night.
+～ことになっている|3|V:d|li|it's the rule that|この寮では十時までに帰る【ことになっている】。|In this dorm, the rule is to be back by ten.
+～とおりに|3|V:ta,N:no|li|just as, in the way that|説明書の【とおりに】組み立てた。|I assembled it just as the manual said.
+～どおり|3|N:n|li|as (planned/expected)|予定【どおり】、出発した。|We left as planned.
+～ばよかった|3|V:e|wi|should have, I wish I had|もっと早く来れ【ばよかった】。|I should have come earlier.
+～な（禁止）|3|V:d|wi|don't! (blunt prohibition)|ここで泳ぐ【な】。|Don't swim here!
+～てほしい|3|V:te|wi|want (someone) to do|もっと話を聞いて【ほしい】。|I want you to listen to me more.
+～ていただけませんか|3|V:te|wi|could you please (polite)|窓を開けて【いただけませんか】。|Could you please open the window?
+～てもかまわない|3|V:te|wi|don't mind if, it's fine to|ここで食べて【もかまわない】。|It's fine to eat here.
+～てばかりいる|3|V:te|de|do nothing but|弟はゲームをして【ばかりいる】。|My brother does nothing but play games.
+～はもちろん|3|N:n|li|not to mention, of course|彼は英語【はもちろん】、フランス語も話せる。|He speaks French, not to mention English.
+～なんか|3|N:n|li|things like (casual, often dismissive)|私【なんか】、まだまだだ。|Someone like me still has a long way to go.
+～なんて|3|N:n,V:p|de|things like (surprise/disdain)|彼が来る【なんて】、思わなかった。|I never thought he'd actually come.
+～って（話題）|3|N:n|li|speaking of, (casual topic)|田中さん【って】、どんな人？|What's Tanaka like?
+～ということだ|3|N:n,V:p|gu|I hear that; that means|明日は休み【ということだ】。|I hear tomorrow is a day off.
+～というのは|3|N:n|li|what (X) means is|「DIY」【というのは】、自分で作ることだ。|"DIY" means making things yourself.
+～に違いない|3|N:n,V:p|gu|must be, no doubt|あの人が犯人【に違いない】。|That person must be the culprit.
+～しかない|3|V:d|wi|have no choice but to|終電がないので、歩いて帰る【しかない】。|There's no last train, so I have no choice but to walk home.
+～まま|3|V:ta,N:no|ti|as is, unchanged|靴をはいた【まま】、部屋に入らないでください。|Please don't come in with your shoes on.
+～たがる|3|V:m|wi|(someone else) wants to|子どもは何でも知り【たがる】。|Kids want to know everything.
+～ところだった|3|V:d|ti|almost (happened)|もう少しで電車に遅れる【ところだった】。|I almost missed the train.
+～気がする|3|V:p|gu|have a feeling that|どこかで会った【気がする】。|I feel like we've met somewhere.
+～だろうか|3|V:p|gu|I wonder if|彼は本当に来る【だろうか】。|I wonder if he'll really come.
+～のに（用途）|3|V:d|li|for (the purpose of / used for)|このはさみは紙を切る【のに】使う。|These scissors are used for cutting paper.
+～だって|3|N:n|de|even (casual)|先生【だって】間違えることがある。|Even teachers make mistakes sometimes.
+～かわりに|3|V:d,N:no|li|instead of; in exchange|映画を見る【かわりに】、本を読んだ。|Instead of watching a movie, I read a book.
+～ふりをする|3|V:nai,V:p|li|pretend to|聞こえない【ふりをした】。|I pretended not to hear.
+～に代わって|3|N:n|li|in place of, on behalf of|社長【に代わって】、部長が挨拶した。|The manager gave a speech on behalf of the president.
+～に向かって|3|N:n|li|facing, toward|山【に向かって】叫んだ。|I shouted toward the mountain.
+～に関して|3|N:n|li|regarding|この件【に関して】、質問がある。|I have a question regarding this matter.
+～まで（極端）|3|N:n|de|even (to the extreme)|子ども【まで】、そのことを知っている。|Even children know that.
+～らしい（典型）|3|N:n|li|typical of, like a true|今日は春【らしい】天気だ。|Today's weather is truly spring-like.
+～的|3|N:n|li|-ic, -al (makes na-adjectives)|彼は積極【的】に発言する。|He speaks up proactively.
+～中|3|N:n|ti|during, in the middle of|会議【中】は静かにしてください。|Please be quiet during the meeting.
+～がる|3|A:s|gu|(someone) shows signs of feeling|子どもが寂し【がって】いる。|The child is acting lonely.
+～合う|3|V:m|li|do to each other|困った時は助け【合おう】。|Let's help each other when we're in trouble.
+～直す|3|V:m|ti|redo, do over|もう一度書き【直して】ください。|Please write it over again.
+～出す|3|V:m|ti|suddenly start|急に雨が降{ふ}り【出した】。|It suddenly started to rain.
+～ぶり|3|N:n|ti|for the first time in (a period)|三年【ぶり】に国へ帰った。|I went home for the first time in three years.
+～おきに|3|-|ti|every other, at intervals of|二日【おきに】ジムに行く。|I go to the gym every third day.
+お～になる|3|-|li|(respectful: someone does)|先生はもうお帰り【になりました】。|The teacher has already gone home.
+お～する|3|-|li|(humble: I do for you)|荷物をお持ち【します】。|Let me carry your bags.
+～させていただく|3|-|wi|(humble: allow me to)|明日、休ま【せていただけませんか】。|Could you allow me to take tomorrow off?
+～っけ|3|-|gu|was it? (trying to recall)|会議は何時からだった【っけ】。|What time was the meeting again?
+～ずつ|3|-|li|each, at a time|一人二つ【ずつ】取ってください。|Please take two each.
+～ばかりか|2|N:n,V:p|de|not only … but even|彼は英語【ばかりか】、中国語も話せる。|He speaks not only English but even Chinese.
+～ものの|2|V:p|cn|although|大学は卒業した【ものの】、仕事が見つからない。|Although I graduated, I can't find a job.
+～ものなら|2|V:d|co|if (one could)|行ける【ものなら】、今すぐ行きたい。|If I could go, I'd go right now.
+～ことか|2|V:p|de|how (very much)!|何度注意した【ことか】。|How many times have I warned you!
+～ことから|2|V:p|ca|from the fact that|富士山が見える【ことから】、この町は富士見町と呼ばれる。|Because Mt. Fuji can be seen from it, this town is called Fujimi.
+～ことに|2|V:ta,A:d|de|to my (surprise etc.)|驚いた【ことに】、彼は全部知っていた。|To my surprise, he knew everything.
+～ことなく|2|V:d|li|without (ever) doing|彼は一日も休む【ことなく】働いた。|He worked without taking a single day off.
+～ないことには|2|V:nai|co|unless|実際に見ない【ことには】、何とも言えない。|Unless I actually see it, I can't say anything.
+～ことだから|2|N:no|gu|knowing (someone), surely|真面目な田中さんの【ことだから】、きっと時間通りに来る。|Knowing how serious Tanaka is, he'll surely be on time.
+～ことは～が|2|V:d|cn|it's true that … but|読める【ことは】読めるが、意味がわからない。|I can read it, sure, but I don't get the meaning.
+～ようがない|2|V:m|de|there's no way to|連絡先がわからないので、連絡し【ようがない】。|I don't have their contact info, so there's no way to reach them.
+～かのようだ|2|V:p|gu|as if|彼はまるで何も知らない【かのように】振る舞った。|He acted as if he knew nothing.
+～にしては|2|N:n,V:p|cn|for (unexpectedly)|初めて作った【にしては】、上手にできた。|For a first try, it came out well.
+～くせに|2|V:p,A:d,N:no|cn|even though (critical)|知っている【くせに】、教えてくれない。|He knows, yet he won't tell me.
+～にもかかわらず|2|N:n,V:p|cn|despite|雨【にもかかわらず】、多くの人が集まった。|Despite the rain, many people gathered.
+～ながらも|2|A:d,V:m|cn|although, while|狭い【ながらも】、居心地のいい部屋だ。|It's small, but it's a cozy room.
+～つつ|2|V:m|cn|while; although|悪いと思い【つつ】、うそをついてしまった。|Although I knew it was wrong, I ended up lying.
+～つつある|2|V:m|ti|is in the process of|景気は回復し【つつある】。|The economy is recovering.
+～一方だ|2|V:d|de|keeps (increasing/worsening)|物価は上がる【一方だ】。|Prices just keep going up.
+～一方で|2|V:p|cn|on the other hand, while|仕事が増える【一方で】、給料は変わらない。|While the work increases, the pay stays the same.
+～に反して|2|N:n|cn|contrary to|予想【に反して】、試合に負けた。|Contrary to expectations, we lost the game.
+～に加えて|2|N:n|li|in addition to|雨【に加えて】、風も強くなった。|On top of the rain, the wind got stronger too.
+～にかけて|2|N:n|ti|over, through (a period/area)|夜から朝【にかけて】雪が降る。|Snow will fall from night through morning.
+～にわたって|2|N:n|ti|throughout, spanning|三日間【にわたって】会議が行われた。|The conference was held over three days.
+～をはじめ|2|N:n|li|starting with, including|東京【をはじめ】、多くの都市で雨が降った。|It rained in many cities, starting with Tokyo.
+～を中心に|2|N:n|li|centered on|駅【を中心に】、町が広がっている。|The town spreads out around the station.
+～をもとに|2|N:n|li|based on (as a source)|この映画は実話【をもとに】作られた。|This movie was made based on a true story.
+～に基づいて|2|N:n|li|based on (grounds)|調査の結果【に基づいて】、計画を立てた。|We made the plan based on the survey results.
+～を通じて|2|N:n|li|through, via|友人【を通じて】彼女と知り合った。|I met her through a friend.
+～を問わず|2|N:n|li|regardless of|この仕事は年齢【を問わず】、誰でもできる。|Anyone can do this job, regardless of age.
+～にかかわらず|2|N:n|li|regardless of|天気【にかかわらず】、試合は行われる。|The game will be held regardless of the weather.
+～もかまわず|2|N:n|li|without caring about|人目【もかまわず】、泣き出した。|She started crying without caring who saw.
+～に限らず|2|N:n|li|not only, not limited to|この歌は若者【に限らず】、お年寄りにも人気だ。|This song is popular not only with young people but with the elderly too.
+～に限って|2|N:n|de|(of all times) only when|急いでいる時【に限って】、電車が遅れる。|Of all times, the train is late when I'm in a hurry.
+～に限る|2|V:d,N:n|wi|nothing beats|疲れた時は寝る【に限る】。|When you're tired, nothing beats sleep.
+～限り|2|V:d,N:no|co|as long as, as far as|私が知っている【限り】、彼は正直な人だ。|As far as I know, he's an honest person.
+～ない限り|2|V:nai|co|unless|練習しない【限り】、上手にならない。|Unless you practice, you won't improve.
+～上で|2|V:ta,N:no|ti|after (doing), upon|よく考えた【上で】、決めてください。|Please decide after thinking it over carefully.
+～上は|2|V:ta,V:d|wi|now that, since|約束した【上は】、守らなければならない。|Now that I've promised, I have to keep it.
+～以上(は)|2|V:p|wi|since, now that|引き受けた【以上】、最後までやる。|Since I took it on, I'll see it through.
+～からには|2|V:p|wi|since, now that (resolve)|試合に出る【からには】、勝ちたい。|Since I'm in the match, I want to win.
+～うえに|2|V:p,A:d,N:no|li|on top of, besides|この部屋は狭い【うえに】、暗い。|This room is small, and dark on top of that.
+～ばかりに|2|V:ta|ca|simply because (bad result)|一言言った【ばかりに】、けんかになった。|Just because I said one thing, it turned into a fight.
+～あまり|2|V:p,N:no|de|so much … that|緊張の【あまり】、何も言えなかった。|I was so nervous I couldn't say anything.
+～せいか|2|N:no,V:p|ca|perhaps because|年の【せいか】、最近疲れやすい。|Maybe because of my age, I tire easily lately.
+～につれて|2|V:d,N:n|ti|as (one changes, so does the other)|年をとる【につれて】、体が弱くなる。|As you get older, your body gets weaker.
+～にしたがって|2|V:d,N:n|ti|as; in accordance with|上に登る【にしたがって】、寒くなる。|The higher you climb, the colder it gets.
+～とともに|2|V:d,N:n|ti|along with, as|時代【とともに】、言葉も変わる。|Language changes along with the times.
+～次第（すぐ）|2|V:m|ti|as soon as|資料が届き【次第】、お送りします。|We'll send it as soon as the materials arrive.
+～次第だ|2|N:n|li|depends on|合格できるかどうかは、努力【次第だ】。|Whether you pass depends on your effort.
+～か～ないかのうちに|2|-|ti|no sooner than, just as|ベルが鳴るか鳴らない【かのうちに】、学生たちは教室を出た。|The students left the room the instant the bell rang.
+～てからでないと|2|V:te|co|not until (after)|よく調べて【からでないと】、決められない。|I can't decide until I've looked into it carefully.
+～ないことはない|2|V:nai|cn|it's not that (one) can't|頑張れば、できない【ことはない】。|If you try hard, it's not impossible.
+～ずにはいられない|2|V:z|de|can't help doing|その話を聞いて、笑わ【ずにはいられなかった】。|Hearing that story, I couldn't help laughing.
+～ないではいられない|2|V:nai|de|can't help doing|彼のことを心配しない【ではいられない】。|I can't help worrying about him.
+～ざるを得ない|2|V:z|wi|have no choice but to|雨なので、中止せ【ざるを得ない】。|It's raining, so we have no choice but to cancel.
+～ほかない|2|V:d|wi|have no choice but to|バスが来ないので、待つ【ほかない】。|The bus isn't coming, so all we can do is wait.
+～に決まっている|2|N:n,V:p|gu|is definitely, is bound to|そんな話、うそ【に決まっている】。|A story like that is definitely a lie.
+～おそれがある|2|V:d,N:no|gu|there's a risk that|台風が来る【おそれがある】。|There's a risk a typhoon will come.
+～かねない|2|V:m|gu|could well (something bad)|そんな運転をしたら、事故を起こし【かねない】。|Driving like that, you could cause an accident.
+～かねる|2|V:m|wi|can't (politely decline)|その質問にはお答えし【かねます】。|I'm afraid I can't answer that question.
+～得る|2|V:m|gu|can, is possible|それは十分あり【得る】ことだ。|That's entirely possible.
+～っこない|2|V:m|gu|there's no way|言っても分かり【っこない】。|Even if I tell them, there's no way they'll understand.
+～まい|2|V:d|wi|will not; probably won't|二度とうそはつく【まい】と決めた。|I decided I'll never lie again.
+～っぱなし|2|V:m|ti|leave on; keep (doing)|電気をつけ【っぱなし】にしないで。|Don't leave the lights on.
+～きる|2|V:m|ti|do completely, to the end|一晩でこの本を読み【きった】。|I read this whole book in one night.
+～きれない|2|V:m|de|can't finish; too many to|こんなにたくさん食べ【きれない】。|I can't eat this much.
+～抜く|2|V:m|ti|do through to the end|最後まで走り【抜いた】。|I ran all the way to the finish.
+～かける|2|V:m|ti|half-done, start to|読み【かけ】の本がある。|There's a book I'm halfway through.
+～がたい|2|V:m|de|hard to (emotionally)|信じ【がたい】話だ。|It's a hard story to believe.
+～づらい|2|V:m|de|hard to (uncomfortable)|この靴は歩き【づらい】。|These shoes are hard to walk in.
+～通す|2|V:m|ti|keep doing to the end|最後まで意見を言い【通した】。|I stuck to my opinion to the end.
+～込む|2|V:m|ti|into; thoroughly|部屋に駆け【込んだ】。|I ran into the room.
+～たて|2|V:m|ti|freshly done|焼き【たて】のパンはおいしい。|Freshly baked bread is delicious.
+～み|2|A:s|li|-ness (a sense of)|この料理は甘【み】が強い。|This dish has a strong sweetness.
+～ものがある|2|V:d,A:d|de|there's something (truly) …|彼の歌には心を打つ【ものがある】。|There's something truly moving about his songs.
+～に過ぎない|2|N:n,V:p|de|merely, nothing more than|それはうわさ【に過ぎない】。|That's nothing more than a rumor.
+～に越したことはない|2|V:d,N:n|wi|it's best to, nothing's better than|早く行く【に越したことはない】。|It's best to go early.
+～ばかりだ|2|V:d|de|keeps getting (worse)|病気は悪くなる【ばかりだ】。|The illness just keeps getting worse.
+～かと思ったら|2|V:ta|ti|just when I thought|雨がやんだ【かと思ったら】、また降{ふ}り出した。|Just when I thought the rain had stopped, it started again.
+～ところに|2|V:p|ti|just as (something interrupts)|出かけようとした【ところに】、電話が来た。|Just as I was about to leave, the phone rang.
+～ところを|2|A:d,V:p|ti|at a time when (thanks/apology)|お忙しい【ところを】、ありがとうございます。|Thank you for coming when you're so busy.
+～たところで|2|V:ta|cn|even if (it's no use)|今から行った【ところで】、間に合わない。|Even if I go now, I won't make it.
+～ほど～はない|2|N:n|de|nothing is as … as|富士山【ほど】美しい山はない。|No mountain is as beautiful as Mt. Fuji.
+～だけあって|2|V:p,N:n|ca|as you'd expect from|一流のホテル【だけあって】、サービスがいい。|As you'd expect of a top hotel, the service is great.
+～だけに|2|V:p,N:n|ca|all the more because|期待していた【だけに】、がっかりした。|I'd been looking forward to it, so I was all the more let down.
+～てまで|2|V:te|de|go so far as to|借金して【まで】、車を買いたくない。|I don't want a car so badly that I'd go into debt for it.
+～てたまらない|2|A:kute,V:te|de|unbearably, dying to|暑くて【たまらない】。|It's unbearably hot.
+～てしかたがない|2|A:kute,V:te|de|can't help feeling, extremely|眠くて【しかたがない】。|I'm so sleepy I can't stand it.
+～てならない|2|V:te,A:kute|de|can't help feeling|将来のことが気になって【ならない】。|I can't stop worrying about the future.
+～てこそ|2|V:te|de|only by (doing)|努力して【こそ】、成功できる。|Only by working hard can you succeed.
+～てはじめて|2|V:te|ti|not until, only after|病気になって【はじめて】、健康の大切さがわかった。|Only after getting sick did I understand the value of health.
+～て以来|2|V:te|ti|ever since|日本に来て【以来】、ずっとこの町に住んでいる。|Ever since I came to Japan, I've lived in this town.
+～ずにすむ|2|V:z|li|get by without having to|友達が手伝ってくれたので、徹夜せ【ずにすんだ】。|My friend helped, so I didn't have to stay up all night.
+～ても仕方がない|2|V:te|wi|it's no use doing|今さら後悔して【も仕方がない】。|There's no use regretting it now.
+～くらいなら|2|V:d|wi|if (I'd have to) … I'd rather|あんな人に頼む【くらいなら】、自分でやる。|Rather than ask someone like that, I'll do it myself.
+～きり|2|V:ta|ti|only (that once), since then|彼とは一度会った【きり】だ。|I've only met him that one time.
+～をきっかけに|2|N:n|ti|triggered by, taking (X) as a chance|留学【をきっかけに】、料理を始めた。|Studying abroad was what got me cooking.
+～に応じて|2|N:n|li|according to, in response to|季節【に応じて】、メニューが変わる。|The menu changes with the seasons.
+～に沿って|2|N:n|li|along; in line with|川【に沿って】歩いた。|I walked along the river.
+～にこたえて|2|N:n|li|in response to (wishes)|ファンの声【にこたえて】、もう一曲歌った。|In response to the fans, they sang one more song.
+～をめぐって|2|N:n|li|over, concerning (dispute)|遺産【をめぐって】、兄弟が争った。|The siblings fought over the inheritance.
+～における|2|N:n|li|in, at (formal, before a noun)|日本【における】外国人の数は増えている。|The number of foreigners in Japan is growing.
+～において|2|N:n|li|in, at (formal)|式は本館【において】行われる。|The ceremony will be held in the main building.
+～に先立って|2|N:n|ti|prior to|開会【に先立って】、挨拶があった。|There was a greeting before the opening.
+～際(に)|2|N:no,V:d|ti|when, on the occasion of (formal)|お帰りの【際に】、鍵を返してください。|Please return the key when you leave.
+～にあたって|2|V:d,N:n|ti|on the occasion of, when starting|新しい仕事を始める【にあたって】、準備をした。|I prepared before starting the new job.
+～に際して|2|N:n|ti|on the occasion of|出発【に際して】、注意事項を説明する。|Before departure, I'll explain the precautions.
+～につき|2|N:n|ca|due to (on notices)|工事中【につき】、通行止め。|Road closed due to construction.
+～に伴って|2|N:n,V:d|ti|along with, as|人口の増加【に伴って】、問題も増えた。|Problems grew along with the population.
+～を除いて|2|N:n|li|except for|日曜日【を除いて】、毎日営業している。|We're open every day except Sunday.
+～抜きで|2|N:n|li|without, leaving out|朝ご飯【抜きで】、会社へ行った。|I went to work without breakfast.
+～はともかく|2|N:n|li|leaving aside|味【はともかく】、量が多い。|Taste aside, the portions are big.
+～はもとより|2|N:n|li|let alone, not to mention|彼は英語【はもとより】、中国語もできる。|He can do Chinese, not to mention English.
+～上（観点）|2|N:n|li|from the standpoint of|健康【上】、たばこはよくない。|From a health standpoint, smoking is bad.
+～を込めて|2|N:n|li|with (feeling) put into it|心【を込めて】手紙を書いた。|I wrote the letter with all my heart.
+～というより|2|N:n,V:p|li|rather than|彼は友達【というより】、家族のような存在だ。|He's less a friend than family to me.
+～といっても|2|V:p,N:n|cn|even though I say … (actually)|料理ができる【といっても】、簡単なものだけだ。|I say I can cook, but only simple things.
+～といえば|2|N:n|li|speaking of|日本【といえば】、富士山だ。|Speaking of Japan, there's Mt. Fuji.
+～とすれば|2|V:p|co|if we assume, if|今出発する【とすれば】、何時に着くだろう。|If we leave now, what time would we arrive?
+～としたら|2|V:p|co|if (hypothetically)|もし百万円あった【としたら】、何をしますか。|If you had a million yen, what would you do?
+～としても|2|V:p|cn|even if, even supposing|今から急いだ【としても】、間に合わない。|Even if I hurry now, I won't make it.
+～にしても|2|N:n,V:p|cn|even if, even granting|冗談【にしても】、言いすぎだ。|Even as a joke, that's going too far.
+～にしろ～にしろ|2|V:d|li|whether … or …|行く【にしろ】行かないにしろ、連絡してください。|Whether you go or not, let me know.
+～ものか|2|V:d|wi|no way (will I)!|あんな店、二度と行く【ものか】。|No way I'm ever going to that place again!
+～ではないか|2|V:v|wi|let's (rallying call)|一緒にがんばろう【ではないか】。|Let's do our best together!
+～とは|2|V:p,N:n|de|(surprise) to think that|こんな所で会う【とは】、思わなかった。|I never imagined we'd meet in a place like this.
+～のではないだろうか|2|A:d,V:p|gu|isn't it the case that, I suspect|この計画は難しい【のではないだろうか】。|I suspect this plan may be difficult.
+～ねばならない|2|V:n|wi|must (formal/written)|約束は守ら【ねばならない】。|Promises must be kept.
+～とは限らない|2|A:d,V:p|cn|not necessarily|高い物がいい【とは限らない】。|Expensive things aren't necessarily good.
+～からといって|2|V:p|cn|just because … (doesn't mean)|お金がある【からといって】、幸せとは限らない。|Just because you have money doesn't mean you're happy.
+～からすると|2|N:n|gu|judging from|あの表情【からすると】、何かあったようだ。|Judging from that expression, something happened.
+～から見ると|2|N:n|gu|seen from, from the perspective of|子ども【から見ると】、大人は不思議だ。|From a child's perspective, adults are strange.
+～までもない|2|V:d|wi|needless to, no need to even|そんな簡単なことは、説明する【までもない】。|Something that simple doesn't even need explaining.
+～の末(に)|2|N:no,V:ta|ti|after (a long process), finally|長い話し合いの【末に】、結論が出た。|After a long discussion, a conclusion was reached.
+～あげく|2|V:ta,N:no|ti|after all that (bad end)|さんざん迷った【あげく】、何も買わなかった。|After agonizing for ages, I didn't buy anything.
+～に向けて|2|N:n|wi|toward (a goal)|試験【に向けて】、毎日勉強している。|I'm studying every day for the exam.
+～ようとしない|2|V:v|wi|won't (even) try to|息子は全然勉強しよう【としない】。|My son won't even try to study.
+～わけだから|2|V:p|ca|since (it's a given that)|彼は十年も住んでいる【わけだから】、町に詳しい。|He's lived here ten years, so naturally he knows the town.
+～につけ|2|V:d|ti|whenever|この写真を見る【につけ】、昔を思い出す。|Whenever I see this photo, I remember the old days.
+～ことになる（結果）|2|V:p|gu|it amounts to, it means that|毎日一時間なら、一年で三百六十五時間勉強する【ことになる】。|An hour a day means you'll study 365 hours in a year.

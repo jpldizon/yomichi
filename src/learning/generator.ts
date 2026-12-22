@@ -1,0 +1,264 @@
+// Challenge generator: gameplay asks, learning answers. Combat (and later dialogue, the arena and the
+// tower battle) request a challenge for a branch and report the result back to the learner model.
+//
+// Selection: items that are due come back first (weakest first); otherwise new material is introduced
+// at the learner's frontier level for that domain, which moves up quickly when first-sight answers keep
+// being right (placement, so N2 learners aren't drilled on N5). Variety: each item has several formats
+// and sentence contexts, and the last ones used for that item are avoided, so material reappears in a
+// different context instead of as the identical question.
+
+import { CURRICULUM, levelName, type Vocab, type Sentence, type GrammarPoint } from '../content/curriculum';
+import { Learner, type Domain, type AnswerMode } from './learner';
+import { conjugateVerb, FORM_LABEL, type VerbForm } from '../language/conjugate';
+import { toReading, toWritten, parseFurigana } from '../language/furigana';
+import { hasKanji } from '../language/kana';
+import type { BranchId } from '../combat/branches';
+import type { Challenge } from '../combat/content';
+
+export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode };
+
+type Rand = () => number;
+const pick = <T>(xs: T[], rand: Rand) => xs[Math.floor(rand() * xs.length)];
+function shuffle<T>(xs: T[], rand: Rand): T[] { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const { vocab: VOCAB, grammar: GRAMMAR, sentences: SENT } = CURRICULUM;
+const byId = new Map<string, Vocab | Sentence | GrammarPoint>([...VOCAB, ...GRAMMAR, ...SENT].map(x => [x.id, x]));
+const VERBS = VOCAB.filter(v => v.cls && v.cls !== 'i-adj' && v.cls !== 'na-adj');
+const KANJI_WORDS = VOCAB.filter(v => hasKanji(v.w) && v.r.length >= 2);
+const MEANINGFUL = VOCAB.filter(v => v.m && v.pos !== 'other' && v.w.length <= 8);
+
+// conjugation forms introduced by level
+const FORMS_BY_LEVEL: Record<number, VerbForm[]> = {
+  5: ['masu', 'masen', 'mashita', 'te', 'ta', 'nai'],
+  4: ['nakatta', 'tai', 'potential', 'volitional', 'ba', 'tara'],
+  3: ['passive', 'causative', 'imperative'],
+  2: ['passive', 'causative'],
+};
+
+/** Which domain feeds each combat branch, and the formats it can ask. */
+const BRANCH_DOMAINS: Record<BranchId, Domain[]> = {
+  reading: ['reading'], listening: ['listening'], grammar: ['grammar', 'conj'], speaking: ['speaking'], vocab: ['vocab'],
+};
+
+/** The pool of item ids a domain draws new material from, by level. */
+function pool(d: Domain, lv: number): string[] {
+  switch (d) {
+    case 'vocab': return MEANINGFUL.filter(v => v.lv === lv).map(v => v.id);
+    case 'reading': return [...KANJI_WORDS.filter(v => v.lv === lv).map(v => v.id), ...SENT.filter(s => s.lv === lv).map(s => s.id)];
+    case 'listening': return SENT.filter(s => s.lv === lv).map(s => s.id);
+    case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= 22).map(s => s.id);
+    case 'grammar': return GRAMMAR.filter(g => g.lv === lv && g.exPlain.includes(g.target)).map(g => g.id);
+    case 'conj': return VERBS.filter(v => v.lv >= Math.max(lv, 4)).flatMap(v => (FORMS_BY_LEVEL[lv] ?? []).map(f => `${v.id}|${f}`));
+    default: return [];
+  }
+}
+/** Lowest level with any material for the domain (listening and speaking sentences exist for N5–N4 only). */
+const maxLevel = (d: Domain) => [2, 3, 4, 5].find(lv => pool(d, lv).length) ?? 5;
+
+export class Generator {
+  private last: string[] = [];
+  constructor(private learner: Learner, private rand: Rand = Math.random) {}
+
+  frontier(d: Domain): number {
+    const f = this.learner.state.frontier[d] ?? 5;
+    return Math.max(f, maxLevel(d));
+  }
+
+  /** Move the frontier up when placement shows the learner already knows the level. */
+  private updateFrontier(d: Domain) {
+    const f = this.frontier(d);
+    if (f <= maxLevel(d)) return;
+    const streak = this.learner.state.streak[d] ?? 0;
+    const items = pool(d, f).map(id => `${d}|${id}`);
+    const learned = items.filter(k => this.learner.isLearned(k)).length;
+    if (streak >= 6 || (items.length && learned / items.length >= 0.5)) {
+      this.learner.state.frontier[d] = f - 1; this.learner.state.streak[d] = 0;
+    }
+  }
+
+  /** Choose the item to ask next in a domain. */
+  private chooseKey(d: Domain): string {
+    this.updateFrontier(d);
+    const prefix = `${d}|`;
+    const seen = Object.keys(this.learner.state.items).filter(k => k.startsWith(prefix));
+    // missed items come back within the session (a relearning step), then FSRS takes over
+    const missed = seen.filter(k => this.learner.state.items[k].hist.endsWith('1'));
+    const due = [...new Set([...missed, ...this.learner.due(seen)])].filter(k => !this.last.includes(k));
+    const f = this.frontier(d);
+    const fresh = pool(d, f).map(id => prefix + id).filter(k => !this.learner.seen(k) && !this.last.includes(k));
+    if (due.length && (this.rand() < 0.7 || !fresh.length)) return pick(due.slice(0, 3), this.rand);
+    if (fresh.length) return pick(fresh, this.rand);
+    // everything at this level seen and nothing due: practise the least-stable seen item
+    const weakest = seen.filter(k => !this.last.includes(k)).sort((a, b) => this.learner.recall(a) - this.learner.recall(b));
+    return weakest[0] ?? prefix + pick(pool(d, f), this.rand);
+  }
+
+  /** A challenge for a combat branch. */
+  forBranch(branch: BranchId): GenChallenge {
+    const d = pick(BRANCH_DOMAINS[branch], this.rand);
+    for (let tries = 0; tries < 6; tries++) {
+      const key = this.chooseKey(d);
+      const c = this.build(branch, d, key);
+      if (c) { this.last = [...this.last, key].slice(-8); return c; }
+    }
+    throw new Error(`no challenge could be built for ${branch}`);
+  }
+
+  /** Pick a format this item hasn't been shown in recently. */
+  private format(key: string, formats: string[]): string {
+    const recent = this.learner.recentContexts(key);
+    const fresh = formats.filter(f => !recent.some(r => r.startsWith(f)));
+    if (fresh.length) return pick(fresh, this.rand);
+    return formats.sort((a, b) => recent.findIndex(r => r.startsWith(a)) - recent.findIndex(r => r.startsWith(b)))[0];
+  }
+
+  private distractors<T>(answer: T, candidates: T[], text: (x: T) => string, n = 3): T[] {
+    const seen = new Set([text(answer)]); const out: T[] = [];
+    for (const c of shuffle(candidates, this.rand)) { const t = text(c); if (!seen.has(t)) { seen.add(t); out.push(c); } if (out.length >= n) break; }
+    return out;
+  }
+
+  private choice(branch: BranchId, key: string, sig: string, lv: number, prompt: string, question: string, answer: string, wrong: string[]): GenChallenge {
+    const options = shuffle([answer, ...wrong], this.rand);
+    return { kind: 'choice', branch, level: levelName(lv), prompt, question, options, answer: options.indexOf(answer), key, sig, mode: 'choice' } as GenChallenge;
+  }
+
+  private build(branch: BranchId, d: Domain, key: string): GenChallenge | null {
+    const parts = key.split('|'), id = parts[1], facet = parts[2];
+    const item = byId.get(id);
+    if (!item) return null;
+
+    if (d === 'vocab' && 'w' in item) {
+      const v = item as Vocab;
+      const near = MEANINGFUL.filter(x => x.id !== v.id && Math.abs(x.lv - v.lv) <= 1 && x.pos === v.pos);
+      // sentences that use the word as a word, not inside a longer one (そこ inside あそこ)
+      const ctx = SENT.filter(s => { const w = toWritten(s.ja), at = w.indexOf(v.w); if (at < 0) return false;
+        return hasKanji(v.w) || (v.w.length >= 3 && (at === 0 || !/[\u3040-\u30ff]/.test(w[at - 1]))); });
+      const fmt = this.format(key, ctx.length ? ['meaning', 'reverse', 'cloze'] : ['meaning', 'reverse']);
+      if (fmt === 'meaning') return this.choice(branch, key, 'meaning', v.lv, v.fur, 'What does it mean?', v.m, this.distractors(v, near, x => x.m).map(x => x.m));
+      if (fmt === 'reverse') return this.choice(branch, key, 'reverse', v.lv, v.m, 'Choose the Japanese', v.fur, this.distractors(v, near, x => x.w).map(x => x.fur));
+      const s = pick(ctx, this.rand);
+      const blanked = blankWord(s.ja, v.w);
+      if (!blanked) return null;
+      return this.choice(branch, key, `cloze:${s.id}`, Math.max(v.lv, s.lv) as number, blanked, `Choose the word · ${s.en}`, v.fur, this.distractors(v, near, x => x.w).map(x => x.fur));
+    }
+
+    if (d === 'reading') {
+      if ('w' in item) {
+        const v = item as Vocab;
+        return this.choice(branch, key, 'kanji', v.lv, `[${v.w}]`, 'How is it read?', v.r, readingDistractors(v, this.rand));
+      }
+      const s = item as Sentence;
+      const near = SENT.filter(x => x.id !== s.id && Math.abs(x.lv - s.lv) <= 1);
+      return this.choice(branch, key, 'sentence', s.lv, s.ja, 'What does it say?', s.en, this.distractors(s, near, x => x.en).map(x => x.en));
+    }
+
+    if (d === 'listening' && 'ja' in item) {
+      const s = item as Sentence;
+      const near = SENT.filter(x => x.id !== s.id && Math.abs(x.lv - s.lv) <= 1);
+      const options = shuffle([s.en, ...this.distractors(s, near, x => x.en).map(x => x.en)], this.rand);
+      return { kind: 'listen', branch: 'listening', level: levelName(s.lv), audio: toReading(s.ja), question: 'What did you hear?', options, answer: options.indexOf(s.en), key, sig: 'audio', mode: 'choice' } as GenChallenge;
+    }
+
+    if (d === 'speaking' && 'ja' in item) {
+      const s = item as Sentence;
+      const chunks = splitChunks(s.ja);
+      if (chunks.length < 2) return null;
+      const other = this.distractors(s, SENT.filter(x => x.id !== s.id), x => x.ja, 2).flatMap(x => splitChunks(x.ja).slice(0, 1));
+      const tiles = shuffle([...chunks.map((t, i) => ({ t, i })), ...other.map(t => ({ t, i: -1 }))], this.rand);
+      const order = chunks.map((_, i) => tiles.findIndex(x => x.i === i));
+      return { kind: 'speak', branch: 'speaking', level: levelName(s.lv), situation: `Say it in Japanese: “${s.en}”`, accepted: [s.ja], tiles: tiles.map(x => x.t), order, key, sig: 'say', mode: 'spoken' } as GenChallenge;
+    }
+
+    if (d === 'grammar' && 'pat' in item) {
+      const g = item as GrammarPoint;
+      const blanked = blankWord(g.ex, g.target) ?? g.exPlain.replace(g.target, '＿＿');
+      const near = GRAMMAR.filter(x => x.id !== g.id && Math.abs(x.lv - g.lv) <= 1 && x.target !== g.target && (x.fn === g.fn || x.conn === g.conn));
+      const wrong = this.distractors(g, near.length >= 3 ? near : GRAMMAR.filter(x => x.id !== g.id), x => x.target).map(x => x.target);
+      return this.choice(branch, key, 'cloze', g.lv, blanked, `Complete it · ${g.exEn}`, g.target, wrong);
+    }
+
+    if (d === 'conj' && 'w' in item && facet) {
+      const v = item as Vocab, form = facet as VerbForm;
+      let answer: string;
+      try { answer = conjugateVerb(v.w, v.cls!, form); } catch { return null; }
+      const wrong = new Set<string>();
+      // plausible mistakes: the right form of the wrong verb class, and other forms of this verb
+      const otherCls = v.cls === 'godan' ? 'ichidan' : v.cls === 'ichidan' ? 'godan' : null;
+      if (otherCls) { try { const x = conjugateVerb(v.w, otherCls, form); if (x !== answer) wrong.add(x); } catch { /* not formable */ } }
+      for (const f of shuffle(Object.values(FORMS_BY_LEVEL).flat(), this.rand)) {
+        if (wrong.size >= 3) break;
+        try { const x = conjugateVerb(v.w, v.cls!, f); if (x !== answer) wrong.add(x); } catch { /* skip */ }
+      }
+      const lvForm = Number(Object.entries(FORMS_BY_LEVEL).find(([, fs]) => fs.includes(form))?.[0] ?? 5);
+      return this.choice(branch, key, 'conj', Math.min(v.lv, lvForm), v.fur, `Make the ${FORM_LABEL[form]} form`, answer, [...wrong].slice(0, 3));
+    }
+    return null;
+  }
+}
+
+/**
+ * Wrong readings that look like the right one: readings of words sharing a kanji, then readings of the
+ * same length sharing a first or last kana. Random readings (くち vs まんが) would make it trivial.
+ */
+function readingDistractors(v: Vocab, rand: Rand): string[] {
+  const chars = [...v.w].filter(c => hasKanji(c));
+  // a word on the same kanji core (嫌 / 嫌い, 青 / 青い) has a reading that is also "right"
+  const core = (w: string) => w.replace(/^[おご]/, '').replace(/[\u3040-\u309f]+$/, '');
+  const scored = KANJI_WORDS.filter(x => x.r !== v.r && core(x.w) !== core(v.w)).map(x => {
+    let sc = 0;
+    if ([...x.w].some(c => chars.includes(c))) sc += 3;
+    if (x.r.length === v.r.length) sc += 2; else if (Math.abs(x.r.length - v.r.length) === 1) sc += 1;
+    if (x.r[0] === v.r[0]) sc += 1;
+    if (x.r.at(-1) === v.r.at(-1)) sc += 1;
+    return { r: x.r, sc: sc + rand() * 0.9 };
+  }).sort((a, b) => b.sc - a.sc);
+  const out: string[] = [];
+  for (const x of scored) { if (!out.includes(x.r)) out.push(x.r); if (out.length >= 3) break; }
+  return out;
+}
+
+/** Replace the first written occurrence of `word` in furigana markup with a blank, keeping other furigana. */
+export function blankWord(markup: string, word: string): string | null {
+  const segs = parseFurigana(markup);
+  const written = segs.map(s => s.text).join('');
+  const at = written.indexOf(word);
+  if (at < 0) return null;
+  let pos = 0, out = '', placed = false;
+  for (const s of segs) {
+    const a = pos, b = pos + s.text.length; pos = b;
+    if (b <= at || a >= at + word.length) { out += s.ruby ? `${s.text}{${s.ruby}}` : s.text; continue; }
+    // segment overlaps the word: keep the parts outside it as plain text
+    if (a < at) out += s.text.slice(0, at - a);
+    if (!placed) { out += '＿＿'; placed = true; }
+    if (b > at + word.length) out += s.text.slice(at + word.length - a);
+  }
+  return out;
+}
+
+/** Split a sentence (markup) into a few phrase tiles after particles and commas. */
+export function splitChunks(markup: string): string[] {
+  // flatten into units: a kanji run with its reading, or a single kana/punctuation character
+  const units: { t: string; kanji: boolean }[] = [];
+  for (const s of parseFurigana(markup)) {
+    if (s.ruby) units.push({ t: `${s.text}{${s.ruby}}`, kanji: true });
+    else for (const ch of s.text) units.push({ t: ch, kanji: false });
+  }
+  const out: string[] = []; let cur = '';
+  const PARTICLE = /[はがをにでへもや]/;
+  units.forEach((u, i) => {
+    if (u.t === '。') return;
+    cur += u.t;
+    const next = units[i + 1];
+    const small = !!next && !next.kanji && /^[っゃゅょぁぃぅぇぉー]/.test(next.t);
+    const cut = u.t === '、' || (PARTICLE.test(u.t) && !u.kanji && cur.length >= 2 && !!next && !small &&
+      (next.kanji || next.t === '、' || /[ァ-ヶ]/.test(next.t) || 'をはへ'.includes(u.t)));
+    if (cut) { out.push(cur.replace(/、$/, '')); cur = ''; }
+  });
+  if (cur) out.push(cur);
+  const parts = out.filter(x => x.replace(/[、。]/g, ''));
+  return parts.length > 4 ? mergeTo(parts, 4) : parts;
+}
+function mergeTo(xs: string[], n: number): string[] { const out = [...xs]; while (out.length > n) { let k = 0; for (let i = 1; i < out.length - 1; i++) if (out[i].length + out[i + 1].length < out[k].length + out[k + 1].length) k = i; out.splice(k, 2, out[k] + out[k + 1]); } return out; }
+
+export { byId as CURRICULUM_INDEX };

@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import { Learner } from '../src/learning/learner';
+import { Generator, blankWord, splitChunks } from '../src/learning/generator';
+
+const DAY = 864e5;
+function seeded(seed = 1) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+
+describe('learner model', () => {
+  it('success raises stability, a lapse lowers it, recall decays with time', () => {
+    let t = 0; const L = new Learner(undefined, () => t);
+    L.review('vocab|v:駅', { ok: true, ctx: 'combat', mode: 'typed' });
+    const s1 = L.state.items['vocab|v:駅'].S;
+    t += 3 * DAY; L.review('vocab|v:駅', { ok: true, ctx: 'combat', mode: 'typed' });
+    const s2 = L.state.items['vocab|v:駅'].S;
+    expect(s2).toBeGreaterThan(s1);
+    t += 60 * DAY; expect(L.recall('vocab|v:駅')).toBeLessThan(0.9);
+    L.review('vocab|v:駅', { ok: false, ctx: 'combat', mode: 'typed' });
+    expect(L.state.items['vocab|v:駅'].S).toBeLessThan(s2);
+  });
+  it('recognition (choice) moves memory less than recall (typed)', () => {
+    let t = 0; const a = new Learner(undefined, () => t), b = new Learner(undefined, () => t);
+    for (const L of [a, b]) L.review('k|x', { ok: true, ctx: 'combat', mode: 'typed' });
+    t += 2 * DAY;
+    a.review('k|x', { ok: true, ctx: 'combat', mode: 'choice' }); b.review('k|x', { ok: true, ctx: 'combat', mode: 'typed' });
+    expect(a.state.items['k|x'].S).toBeLessThan(b.state.items['k|x'].S);
+  });
+  it('speed never changes the grade; it is tracked separately as fluency', () => {
+    const fast = new Learner(undefined, () => 0), slow = new Learner(undefined, () => 0);
+    expect(fast.review('k|x', { ok: true, ms: 400, ctx: 'combat', mode: 'typed' })).toBe(slow.review('k|x', { ok: true, ms: 15000, ctx: 'combat', mode: 'typed' }));
+    expect(fast.fluencyMs('k' as never)).toBe(400);
+  });
+  it('spoken mastery needs real spoken answers, never tiles', () => {
+    let t = 0; const L = new Learner(undefined, () => t);
+    for (let i = 0; i < 4; i++) { L.review('speaking|s:1', { ok: true, ctx: 'combat', mode: 'tiles' }); t += 3 * DAY; }
+    expect(L.isSpokenMastered('speaking|s:1')).toBe(false);
+    for (let i = 0; i < 2; i++) { L.review('speaking|s:1', { ok: true, ctx: 'combat', mode: 'spoken' }); t += 3 * DAY; }
+    expect(L.isSpokenMastered('speaking|s:1')).toBe(true);
+  });
+});
+
+describe('challenge generator', () => {
+  it('builds a valid challenge for every branch', () => {
+    const G = new Generator(new Learner(), seeded(7));
+    for (const b of ['reading', 'listening', 'grammar', 'speaking', 'vocab'] as const) {
+      for (let i = 0; i < 20; i++) {
+        const c = G.forBranch(b);
+        expect(c.key).toBeTruthy();
+        if (c.kind !== 'speak') { expect(c.options.length).toBeGreaterThanOrEqual(2); expect(new Set(c.options).size).toBe(c.options.length); expect(c.options[c.answer]).toBeTruthy(); }
+        else { expect(c.order.every(i => i >= 0)).toBe(true); }
+      }
+    }
+  });
+  it('starts at N5 and places a learner higher when first-sight answers keep being right', () => {
+    const L = new Learner(), G = new Generator(L, seeded(3));
+    expect(G.frontier('vocab')).toBe(5);
+    for (let i = 0; i < 7; i++) { const c = G.forBranch('vocab'); L.review(c.key, { ok: true, ctx: 'combat', mode: 'choice', sig: c.sig }); }
+    expect(G.frontier('vocab')).toBe(4);
+  });
+  it('a reviewed item comes back in a different format, not the identical question', () => {
+    let t = 0; const L = new Learner(undefined, () => t), G = new Generator(L, seeded(11));
+    const first = G.forBranch('vocab');
+    L.review(first.key, { ok: false, ctx: 'combat', mode: 'choice', sig: first.sig });
+    t += 1000;
+    let again = G.forBranch('vocab'), n = 0;
+    while (again.key !== first.key && n++ < 50) { L.review(again.key, { ok: true, ctx: 'combat', mode: 'choice', sig: again.sig }); again = G.forBranch('vocab'); }
+    expect(again.key).toBe(first.key);
+    expect(again.sig).not.toBe(first.sig);
+  });
+  it('blanks a word in furigana markup and splits sentences into tiles', () => {
+    expect(blankWord('切符{きっぷ}はどこで買{か}いますか。', '切符')).toBe('＿＿はどこで買{か}いますか。');
+    expect(splitChunks('次{つぎ}の駅{えき}で降{お}ります。').join(' / ')).toBe('次{つぎ}の駅{えき}で / 降{お}ります');
+  });
+});

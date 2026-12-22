@@ -6,6 +6,7 @@ import '@fontsource/cormorant-garamond/700.css';
 import { StreetScene } from './scenes/Street';
 import { CombatScene } from './scenes/Combat';
 import { unlockSpeechOnFirstTap } from './ui/ui';
+import { loadLearning } from './learning/session';
 
 unlockSpeechOnFirstTap();
 
@@ -14,6 +15,9 @@ unlockSpeechOnFirstTap();
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });
 const s = size();
+
+// learner model and progress from IndexedDB, before anything asks for a challenge
+await loadLearning();
 
 // wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)
 await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() => null), new Promise(r => setTimeout(r, 1500))]);
