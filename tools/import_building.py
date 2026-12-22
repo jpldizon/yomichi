@@ -17,18 +17,32 @@ def base_profile(img):
     return low
 
 def fit(xs, ys):
-    n = len(xs); mx = sum(xs) / n; my = sum(ys) / n
-    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    # Theil–Sen: median of pairwise slopes, so a sign stand or pole along the edge doesn't skew it
+    pts = list(zip(xs, ys))[::3]; sl = []
+    for i in range(len(pts)):
+        for j in range(i + 8, len(pts), 2):
+            sl.append((pts[j][1] - pts[i][1]) / (pts[j][0] - pts[i][0]))
+    sl.sort(); return sl[len(sl) // 2]
+
+def smooth(low, k):
+    # running median: thin things below the building (poles, sign stands) don't move the base line
+    out = []
+    for i in range(len(low)):
+        win = sorted(v for v in low[max(0, i - k):i + k + 1] if v is not None)
+        out.append(win[len(win) // 2] if win else None)
+    return out
 
 def measure(img):
-    low = base_profile(img); w = img.width
+    raw = base_profile(img); low = smooth(raw, max(8, img.width // 25)); w = img.width
     cx = max(range(w), key=lambda x: low[x] if low[x] is not None else -1)
-    span_l = [x for x in range(int(cx - 0.3 * cx), cx - 10) if low[x] is not None]
-    span_r = [x for x in range(cx + 10, int(cx + 0.3 * (w - cx))) if low[x] is not None]
+    low = raw  # corner from the smoothed profile, slopes from the raw one (the fit is robust)
+    # fit each base edge over its middle stretch, away from the corner (stands, poles) and the far end
+    span_l = [x for x in range(int(cx - 0.8 * cx), int(cx - 0.25 * cx)) if low[x] is not None]
+    span_r = [x for x in range(int(cx + 0.3 * (w - cx)), int(cx + 0.85 * (w - cx))) if low[x] is not None]
     sl = fit(span_l, [low[x] for x in span_l]); sr = -fit(span_r, [low[x] for x in span_r])
     return low, cx, sl, sr
 
-low, cx, sl, sr = measure(im)
+low, cx, sl, sr = measure(im); print("corner x", cx, "of", im.width)
 p, q = sl + sr, 0.5 * (sl + sr) - sl
 W, H = im.size
 out = im.transform((int(W * p) + 2, int(H + abs(q) * W) + 4), Image.AFFINE, (1 / p, 0, 0, -q / p, 1, (0 if q >= 0 else abs(q) * W)), resample=Image.BICUBIC)

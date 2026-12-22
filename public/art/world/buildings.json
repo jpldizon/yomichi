@@ -1,26 +1,26 @@
 {
  "shop-ramen": {
   "url": "art/world/shop-ramen.webp",
-  "w": 10.15,
-  "d": 6.11,
-  "ox": 0.6242,
-  "oy": 0.9984,
-  "scale": 0.4862
+  "w": 7.49,
+  "d": 4.91,
+  "ox": 0.6039,
+  "oy": 0.99,
+  "scale": 0.495
  },
  "shop-takoyaki": {
   "url": "art/world/shop-takoyaki.webp",
-  "w": 8.24,
-  "d": 5.58,
-  "ox": 0.5965,
-  "oy": 0.9983,
-  "scale": 0.5241
+  "w": 8.12,
+  "d": 5.98,
+  "ox": 0.5761,
+  "oy": 0.9905,
+  "scale": 0.5331
  },
  "konbini-lawson": {
   "url": "art/world/konbini-lawson.webp",
-  "w": 2.79,
-  "d": 1.95,
-  "ox": 0.5877,
-  "oy": 0.9974,
-  "scale": 0.7812
+  "w": 10.63,
+  "d": 4.9,
+  "ox": 0.6844,
+  "oy": 0.9895,
+  "scale": 0.5231
  }
 }
