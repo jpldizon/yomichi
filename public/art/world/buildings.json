@@ -7,14 +7,6 @@
   "oy": 0.99,
   "scale": 0.495
  },
- "shop-takoyaki": {
-  "url": "art/world/shop-takoyaki.webp",
-  "w": 8.12,
-  "d": 5.98,
-  "ox": 0.5761,
-  "oy": 0.9905,
-  "scale": 0.5331
- },
  "konbini-lawson": {
   "url": "art/world/konbini-lawson.webp",
   "w": 10.63,
@@ -23,6 +15,14 @@
   "oy": 0.9895,
   "scale": 0.5231
  },
+ "shop-takoyaki": {
+  "url": "art/world/shop-takoyaki.webp",
+  "w": 8.12,
+  "d": 5.98,
+  "ox": 0.5761,
+  "oy": 0.9905,
+  "scale": 0.5331
+ },
  "konbini-7eleven": {
   "url": "art/world/konbini-7eleven.webp",
   "w": 9.13,
@@ -30,5 +30,21 @@
   "ox": 0.6958,
   "oy": 0.9973,
   "scale": 0.5381
+ },
+ "shop-izakaya": {
+  "url": "art/world/shop-izakaya.webp",
+  "w": 8.29,
+  "d": 6.1,
+  "ox": 0.5763,
+  "oy": 0.9935,
+  "scale": 0.5061
+ },
+ "konbini-familymart": {
+  "url": "art/world/konbini-familymart.webp",
+  "w": 9.27,
+  "d": 3.8,
+  "ox": 0.7093,
+  "oy": 0.9894,
+  "scale": 0.5286
  }
 }

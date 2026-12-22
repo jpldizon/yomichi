@@ -10,9 +10,9 @@ import { getUI } from '../ui/instance';
 // behind buildings and props correctly. Walking up to the strange flame starts the staged encounter.
 
 const T = 64;                       // screen width of one grid square (height T/2): the 2:1 diamond
-const MAP = { w: 48, h: 24 };
+const MAP = { w: 66, h: 24 };
 const CANAL = { y0: 12, y1: 16 };
-const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }];
+const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }, { x0: 54, x1: 57 }];
 const PLAYER_R = 0.3, SPEED = 230;  // speed in screen px/s so diagonal and straight feel the same
 const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 
