@@ -147,3 +147,15 @@ describe('grammar contexts', () => {
     expect(s.some(x => x.reg === 'keigo')).toBe(true);
   });
 });
+
+describe('spoken proficiency honesty', () => {
+  it('tiles and typed answers never count as spoken; only voice does', () => {
+    let t = 0; const L = new Learner(undefined, () => t); const key = 'speaking|s:0';
+    for (let i = 0; i < 6; i++) { L.review(key, { ok: true, ctx: 'combat', mode: i % 2 ? 'tiles' : 'typed' }); t += 3 * DAY; }
+    expect(L.isSpokenMastered(key)).toBe(false);
+    expect(L.state.items[key].spoken).toBe(0);
+    expect(L.state.evidence.filter(e => e.key === key).every(e => e.kind !== 'spoken')).toBe(true);
+    for (let i = 0; i < 2; i++) { L.review(key, { ok: true, ctx: 'combat', mode: 'spoken' }); t += 3 * DAY; }
+    expect(L.state.items[key].spoken).toBe(2);
+  });
+});

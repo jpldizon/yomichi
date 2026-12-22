@@ -1,5 +1,6 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
+import { ISSUE_TEXT } from '../speech/grade';
 import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
@@ -192,12 +193,14 @@ export class UI {
           heard.textContent = h.text || '…';
           if (g.uncertain) {                          // unclear audio is never graded: retry, then fall back to tiles
             if (++tries >= 3) { this.toast('Couldn’t hear clearly, so switching to tiles'); tiles(); return; }
-            heard.innerHTML = `「${h.text || '…'}」<br><small>Didn’t catch that clearly. Try again.</small>`;
+            heard.innerHTML = `「${h.text || '…'}」<br><small>Didn’t catch ${g.missing ? `「${g.missing}」` : 'that'} clearly. Try again.</small>`;
             mic.disabled = false; mic.textContent = '🎤 Tap, speak, tap again'; return;
           }
           heard.classList.add(g.ok ? 'right' : 'wrong');
-          const pct = `<small>${Math.round(g.similarity * 100)}% match</small>`;
-          heard.innerHTML = g.ok ? `「${h.text}」<br>${pct}` : `「${h.text}」 ${pct}<br><small lang="ja">${ja(c.accepted[0])}</small>`;
+          // closeness of the transcript (debugging aid), never a pronunciation score
+          const pct = `<small>transcript ${Math.round(g.similarity * 100)}% close</small>`;
+          heard.innerHTML = g.ok ? `「${h.text}」<br>${pct}`
+            : `「${h.text}」 ${pct}<br><small>${g.issue ? ISSUE_TEXT[g.issue] : ''}</small><br><small lang="ja">${ja(c.accepted[0])}</small>`;
           window.setTimeout(() => finish(g.ok, true), g.ok ? 600 : 1600);
         } catch (err) {
           heard.textContent = (err as Error)?.message?.startsWith('Recognition') || (err as Error)?.message?.startsWith('The speech')
@@ -280,10 +283,10 @@ export class UI {
     const rows = reps.map(r => `<tr><th>${r.label}<small>${r.estimate}</small></th>${r.levels.map(cell).join('')}<td class="ready">${pct(r.readiness)}</td></tr>`).join('');
     const speed = reps.filter(r => r.fluencyMs).map(r => `${r.label} ${(r.fluencyMs! / 1000).toFixed(1)} s`).join(' · ') || 'no answers yet';
     $('#prof').innerHTML = `
-      <p class="note">JLPT N2 readiness: words, kanji and grammar learned at each level (learned = remembered for at least a day).</p>
+      <p class="note">JLPT N2 readiness: what you've learned at each level (learned = remembered for at least a day). The JLPT doesn't test speaking, so speaking is below with communication.</p>
       <table class="ptab"><tr><th></th><th>N5</th><th>N4</th><th>N3</th><th>N2</th><th>N2 ready</th></tr>${rows}</table>
       <p class="note" style="margin-top:12px"><b>CEFR B1 communication</b> (measured separately): ${b1.measured ? `${pct(b1.success)} success over ${b1.tasks} practical tasks` : `not measured yet. It comes from practical situations and conversations (${b1.tasks} so far; 20 needed)`}.
-        Spoken mastery: ${b1.spokenMastered} of ${b1.speakingItems} phrases (spoken answers only).</p>
+        <br>Speaking: ${b1.spokenMastered} of ${b1.speakingItems} phrases mastered by voice (tiles and typing never count).</p>
       <p class="note">Answer speed, not part of proficiency: ${speed}.</p>`;
   }
 }

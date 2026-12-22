@@ -11,8 +11,8 @@ export interface B1Report { tasks: number; success: number; measured: boolean; s
 
 const DOMAINS: [Domain, string][] = [
   ['vocab', 'Vocabulary'], ['kanji', 'Kanji'], ['reading', 'Reading'], ['grammar', 'Grammar'],
-  ['conj', 'Conjugation'], ['listening', 'Listening'], ['speaking', 'Speaking'],
-];
+  ['conj', 'Conjugation'], ['listening', 'Listening'],
+];  // speaking is not here: the JLPT doesn't test it. It's reported with B1 communication instead.
 
 export function domainReports(L: Learner): DomainReport[] {
   return DOMAINS.map(([d, label]) => {
