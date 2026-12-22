@@ -41,6 +41,9 @@ const FALLBACK: Record<OwDir, OwDir[]> = { s: ['s', 'se'], se: ['se', 's'], e: [
 interface Building { x: number; y: number; w: number; d: number; obj: Phaser.GameObjects.GameObject & { setDepth(v: number): unknown }; }
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne'; }
 const NPC_POSES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
+// a stationed NPC stands at a building (fraction `at` along its front) and greets with the `bow` pose
+interface NpcDef { dirs: string[]; station?: { building: string; at: number; idle: string; greet: string[]; ambient?: string } }
+interface Staff { x: number; y: number; img: Phaser.GameObjects.Image; idle: string; greet: string[]; ambient?: string; until: number; step: number; nextGreet: number; nextAmbient: number }
 
 export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x + y) * T / 4 - z * T / 2 });
 
@@ -73,9 +76,14 @@ export class StreetScene extends Phaser.Scene {
     this.load.json('buildings', 'art/world/buildings.json');
     this.load.json('props', 'art/world/props.json');
     this.load.json('npcs', 'art/npc/npcs.json');
-    this.load.on('filecomplete-json-npcs', (_k: string, _t: string, data: Record<string, { dirs: string[] }>) => {
-      for (const [k, b] of Object.entries(data)) for (const d of b.dirs) for (const p of NPC_POSES) {
-        const key = `${k}-${d}-${p}`; if (!this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
+    this.load.on('filecomplete-json-npcs', (_k: string, _t: string, data: Record<string, NpcDef>) => {
+      for (const [k, b] of Object.entries(data)) {
+        for (const d of b.dirs) for (const p of NPC_POSES) {
+          const key = `${k}-${d}-${p}`; if (!this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
+        }
+        // staff pose sheets live with the world art (cut by tools/slice_states.py)
+        const st = b.station; if (!st) continue;
+        for (const key of [st.idle, ...st.greet, st.ambient ?? '']) if (key.startsWith('staff-') && !this.textures.exists(key)) this.load.image(key, `art/world/${key}.webp`);
       }
     });
     this.load.on('filecomplete-json-props', (_k: string, _t: string, data: Record<string, { url: string }>) => {
@@ -133,8 +141,9 @@ export class StreetScene extends Phaser.Scene {
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
 
     // generic background NPCs (sheets cut by tools/slice_npc.py); capsules stand in until art exists
-    const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, { dirs: string[] }>;
-    const types = Object.keys(npcDefs).filter(k => this.textures.exists(`${k}-se-idle`));
+    const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, NpcDef>;
+    const types = Object.keys(npcDefs).filter(k => this.textures.exists(`${k}-se-idle`) && !npcDefs[k].station);
+    this.placeStaff(npcDefs);
     for (let i = 0; i < 10; i++) {
       const far = i >= 5, x = 4 + Math.random() * (MAP.w - 8), y = far ? 18 + Math.random() * 5 : 7 + Math.random() * 3.5;
       const type = types.length ? types[i % types.length] : undefined;
@@ -375,6 +384,39 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  private staff: Staff[] = [];
+  /** Shop staff stand at their shop instead of wandering. */
+  private placeStaff(defs: Record<string, NpcDef>) {
+    this.staff = [];
+    for (const d of Object.values(defs)) {
+      const st = d.station;
+      if (!st || !this.textures.exists(st.idle)) continue;
+      const b = this.buildings.find(b => b.obj instanceof Phaser.GameObjects.Image && b.obj.texture.key === st.building);
+      if (!b) continue;
+      const x = b.x + b.w * st.at, y = FRONT + 0.7, p = iso(x, y);
+      this.shadowAt(x, y, 0.35, 0.3, 0.4);
+      const img = this.add.image(p.x, p.y + 2, st.idle).setOrigin(0.5, 0.994).setDepth(this.depthOf(x, y));
+      img.setScale(HERO_PX * 0.95 / (img.height * 0.985));
+      this.staff.push({ x, y, img, idle: st.idle, greet: st.greet.filter(k => this.textures.exists(k)), ambient: st.ambient, until: 0, step: -1, nextGreet: 0, nextAmbient: this.time.now + 4000 + Math.random() * 6000 });
+      this.blockers.push({ x: x - 0.25, y: y - 0.2, w: 0.5, h: 0.4 });
+    }
+  }
+
+  /**
+   * いらっしゃいませ: when the protagonist comes close, staff play their greeting (a bow, then a welcoming
+   * gesture), then wait before greeting again. Otherwise they now and then do their ambient pose.
+   */
+  private updateStaff(now: number) {
+    for (const s of this.staff) {
+      const near = Math.hypot(this.pos.x - s.x, this.pos.y - s.y) < 2.8;
+      if (near && s.greet.length && now > s.nextGreet && s.step < 0) { s.step = 0; s.until = now + 1100; s.nextGreet = now + 9000; }
+      if (s.step >= 0 && now > s.until) { s.step++; s.until = now + 1300; if (s.step >= s.greet.length) s.step = -1; }
+      let key = s.step >= 0 ? s.greet[s.step] : s.idle;
+      if (s.step < 0 && s.ambient && now > s.nextAmbient) { key = s.ambient; if (now > s.nextAmbient + 2500) s.nextAmbient = now + 6000 + Math.random() * 8000; }
+      if (this.textures.exists(key) && s.img.texture.key !== key) s.img.setTexture(key);
+    }
+  }
+
   /** This season's art for the street trees (from the Japanese calendar). */
   private treeKeys() { return [`tree-street-${streetTreeState()}`]; }
 
@@ -435,6 +477,10 @@ export class StreetScene extends Phaser.Scene {
     // a building's depth is taken at its footprint point nearest the player, so the player is drawn
     // in front when standing in front of either visible face and behind it otherwise
     for (const b of this.buildings) {
+      // in front of the storefront, the building sits at the far end of its front edge, so anyone standing
+      // on the street before it (player, staff, props) draws over it; beside or behind it, use the
+      // footprint point nearest the player
+      if (this.pos.y >= b.y + b.d) { b.obj.setDepth(this.depthOf(b.x, b.y + b.d) - 1); continue; }
       const cx = Phaser.Math.Clamp(this.pos.x, b.x, b.x + b.w), cy = Phaser.Math.Clamp(this.pos.y, b.y, b.y + b.d);
       b.obj.setDepth(this.depthOf(cx, cy) - 1);
     }
@@ -503,6 +549,7 @@ export class StreetScene extends Phaser.Scene {
       } else { n.tx = n.x; n.ty = n.y; }
     }
     this.place();
+    this.updateStaff(now);
 
     this.joyG.clear();
     if (this.joyId >= 0) {

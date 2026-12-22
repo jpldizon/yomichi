@@ -22,5 +22,36 @@
    "se",
    "ne"
   ]
+ },
+ "shop-clerk": {
+  "dirs": [
+   "se",
+   "ne"
+  ],
+  "station": {
+   "building": "shop-takoyaki",
+   "at": 0.3,
+   "idle": "staff-clerk-idle",
+   "greet": [
+    "staff-clerk-bow",
+    "staff-clerk-invite"
+   ],
+   "ambient": "staff-clerk-write"
+  }
+ },
+ "restaurant-owner": {
+  "dirs": [
+   "se",
+   "ne"
+  ],
+  "station": {
+   "building": "shop-ramen",
+   "at": 0.35,
+   "idle": "restaurant-owner-se-idle",
+   "greet": [
+    "restaurant-owner-se-walk2"
+   ],
+   "ambient": "restaurant-owner-se-idle"
+  }
  }
 }
