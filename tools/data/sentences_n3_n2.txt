@@ -1,0 +1,166 @@
+# N3–N2 sentences written for Yomichi. pattern|level|scene|register|Japanese with 【grammar target】|English
+# Each line is a new context for its grammar point (also used for listening and speaking at that level).
+# registers: plain, polite, keigo, kansai. Validated by tools/build_content.py (UniDic readings).
+～はずがない|3|friends|plain|鍵をかけたんだから、開{あ}いてる【はずがない】よ。|I locked it, so there's no way it's open.
+～はずがない|3|work|polite|あの店が月曜日に休む【はずがない】と思いますよ。|I really doubt that shop closes on Mondays.
+～ずに|3|station|plain|切符を買わ【ずに】改札を通ってしまった。|I went through the ticket gate without buying a ticket.
+～ずに|3|home|kansai|朝ごはん食べ【ずに】出てきてもうたわ。|I ended up leaving without eating breakfast.
+～うちに|3|restaurant|polite|温かい【うちに】召し上がってください。|Please eat it while it's warm.
+～うちに|3|travel|plain|若い【うちに】いろんな国に行っておきたい。|I want to visit lots of countries while I'm young.
+～ようとする|3|station|plain|電車に乗ろう【とした】ら、ドアが閉まった。|Just as I tried to get on the train, the doors closed.
+～ために（原因）|3|station|keigo|人身事故の【ために】、ただいま運転を見合わせております。|Due to an accident involving a person, service is currently suspended.
+～によると|3|talk|plain|ニュース【によると】、来月から電気代が上がるらしい。|According to the news, electricity prices are going up from next month.
+～によると|3|work|polite|部長の話【によると】、会議は来週に延びたそうです。|According to the manager, the meeting has been pushed to next week.
+～について|3|school|polite|今日は日本の祭り【について】お話しします。|Today I'll talk about Japanese festivals.
+～に対して|3|work|polite|お客様【に対して】は、必ず敬語を使ってください。|Always use keigo with customers.
+～によって|3|shop|polite|店【によって】値段がかなり違いますね。|Prices really differ from shop to shop.
+～によって|3|talk|kansai|人【によって】言うことちゃうからなあ。|Everyone says something different.
+～として|3|school|polite|英語の先生【として】、この学校に来ました。|I came to this school as an English teacher.
+～にとって|3|home|plain|猫【にとって】、この部屋は暑すぎるかもしれない。|This room might be too hot for the cat.
+～おかげで|3|friends|polite|田中さんの【おかげで】、いい部屋が見つかりました。|Thanks to Tanaka-san, I found a good apartment.
+～おかげで|3|health|plain|よく寝た【おかげで】、熱が下がった。|Thanks to sleeping well, my fever went down.
+～せいで|3|station|plain|台風の【せいで】、新幹線が全部止まった。|Because of the typhoon, every bullet train stopped.
+～せいで|3|friends|kansai|お前の【せいで】遅刻したやんか。|I was late because of you!
+～わけだ|3|talk|plain|毎日練習してるんだ。上手な【わけだ】。|You practice every day? No wonder you're good.
+～わけがない|3|shop|kansai|こんな安いもん、ええもんな【わけがない】やろ。|Something this cheap can't possibly be good.
+～わけではない|3|restaurant|polite|辛{から}いものが嫌いな【わけではない】んですが、今日はやめておきます。|It's not that I dislike spicy food, but I'll pass today.
+～わけにはいかない|3|work|polite|まだ仕事が残っているので、帰る【わけにはいきません】。|I still have work left, so I can't go home.
+～ことはない|3|school|plain|一回失敗したくらいで、諦める【ことはない】よ。|There's no need to give up just because you failed once.
+～べきだ|3|health|polite|熱があるなら、病院に行く【べきです】よ。|If you have a fever, you should go to the hospital.
+～べきではない|3|home|plain|夜遅くに洗濯機を回す【べきではない】。|You shouldn't run the washing machine late at night.
+～ば～ほど|3|restaurant|plain|このカレーは食べれば食べる【ほど】辛{から}くなる。|The more you eat this curry, the spicier it gets.
+～ば～ほど|3|school|polite|漢字は使えば使う【ほど】覚えられますよ。|The more you use kanji, the better you remember them.
+～ほど（程度）|3|weather|plain|今日は息が白くなる【ほど】寒い。|It's so cold today you can see your breath.
+～くらい|3|friends|kansai|腹痛くなる【くらい】笑ったわ。|I laughed so hard my stomach hurt.
+～さえ|3|home|plain|疲れて、シャワーを浴びる元気【さえ】ない。|I'm so tired I don't even have the energy to shower.
+～さえ～ば|3|travel|polite|パスポート【さえあれば】、すぐ出発できます。|As long as I have my passport, I can leave right away.
+～こそ|3|work|polite|こちら【こそ】、よろしくお願いします。|The pleasure is mine; I look forward to working with you.
+～だらけ|3|home|plain|雨の中を歩いたから、靴が泥【だらけ】だ。|I walked in the rain, so my shoes are covered in mud.
+～っぽい|3|health|plain|なんか熱【っぽい】から、今日は早く寝る。|I feel kind of feverish, so I'm going to bed early.
+～がち|3|weather|polite|梅雨の時期は、洗濯物が乾きにくくなり【がち】です。|During the rainy season, laundry tends not to dry.
+～気味|3|work|polite|最近ちょっと寝不足【気味】なんです。|I've been a bit short on sleep lately.
+～向け|3|shop|polite|こちらは外国人観光客【向け】のパンフレットです。|This is a pamphlet for foreign tourists.
+～最中に|3|school|plain|授業の【最中に】、携帯が鳴ってしまった。|My phone rang in the middle of class.
+～たびに|3|travel|plain|大阪に来る【たびに】、たこ焼きを食べる。|Every time I come to Osaka, I eat takoyaki.
+～とたん(に)|3|weather|plain|外に出た【とたん】、雨が降り出した。|The moment I stepped outside, it started to rain.
+～ついでに|3|shop|polite|コンビニに行く【ついでに】、荷物を出してきます。|Since I'm going to the convenience store, I'll send the package too.
+～だけでなく|3|sightseeing|polite|このお寺は建物【だけでなく】、庭もきれいですよ。|Not only the buildings of this temple but the garden is beautiful too.
+～によっては|3|health|polite|薬【によっては】、眠くなることがあります。|Depending on the medicine, it can make you drowsy.
+～ものだ（当然）|3|home|plain|引っ越したら、近所に挨拶する【ものだ】。|When you move, you're supposed to greet the neighbors.
+～ものだ（回想）|3|friends|kansai|昔はこの公園でよう遊んだ【もんや】なあ。|We used to play in this park a lot back then.
+～ものだから|3|work|polite|電車が止まっていた【ものですから】、遅れてしまいました。|I'm late because the trains had stopped.
+～ことだ（忠告）|3|school|plain|日本語が上手になりたいなら、たくさん話す【ことだ】。|If you want to get good at Japanese, the thing to do is talk a lot.
+～ように言う|3|work|plain|部長に明日までに出す【ように言われた】。|My manager told me to submit it by tomorrow.
+～ような・ように（比況）|3|weather|plain|今日は春の【ような】暖かさだ。|Today is warm, like spring.
+～わりに(は)|3|restaurant|kansai|この店、安い【わりに】めっちゃうまいな。|This place is really tasty for how cheap it is.
+～に比べて|3|weather|polite|東京【に比べて】、大阪のほうが少し暖かいですね。|Compared to Tokyo, Osaka is a little warmer.
+～ことにしている|3|health|plain|健康のために、エレベーターを使わない【ことにしている】。|For my health, I make a point of not using elevators.
+～ことになっている|3|home|polite|このマンションでは、ゴミは朝八時までに出す【ことになっています】。|In this building, garbage has to be put out by 8 a.m.
+～とおりに|3|work|polite|言われた【とおりに】やったんですが、うまくいきませんでした。|I did exactly as I was told, but it didn't work.
+～どおり|3|station|keigo|電車は時間【どおり】に到着いたします。|The train will arrive on schedule.
+～ばよかった|3|weather|plain|傘を持ってくれ【ばよかった】。|I should have brought an umbrella.
+～てほしい|3|friends|plain|今度の週末、引っ越しを手伝って【ほしい】んだけど。|I'd like you to help me move this weekend.
+～ていただけませんか|3|phone|polite|もう少しゆっくり話して【いただけませんか】。|Could you speak a little more slowly?
+～ていただけませんか|3|shop|keigo|恐れ入りますが、こちらにお名前を書いて【いただけませんか】。|Excuse me, could you write your name here?
+～てもかまわない|3|restaurant|polite|ここで写真を撮って【もかまいません】か。|Is it all right if I take photos here?
+～てばかりいる|3|home|kansai|うちの弟、寝て【ばっかりいる】ねん。|My little brother does nothing but sleep.
+～はもちろん|3|sightseeing|polite|京都は春【はもちろん】、秋もとてもきれいです。|Kyoto is beautiful in spring, of course, and in autumn too.
+～なんて|3|friends|plain|一人で富士山に登る【なんて】、すごいね。|Climbing Mount Fuji by yourself? That's amazing.
+～って（話題）|3|talk|plain|新しい先生【って】、どこの人？|Where's the new teacher from?
+～ということだ|3|phone|polite|山田さんは今日は来られない【ということです】。|I'm told Yamada-san can't come today.
+～というのは|3|school|polite|「積ん読」【というのは】、本を買っても読まないことです。|"Tsundoku" means buying books and not reading them.
+～に違いない|3|friends|plain|電話に出ないから、まだ寝ている【に違いない】。|He's not answering, so he must still be asleep.
+～しかない|3|station|kansai|終電行ってもうたし、タクシーで帰る【しかない】な。|The last train's gone, so all we can do is take a taxi home.
+～まま|3|home|plain|電気をつけた【まま】寝てしまった。|I fell asleep with the lights on.
+～ところだった|3|station|plain|もう少しで乗り過ごす【ところだった】。|I almost missed my stop.
+～気がする|3|talk|polite|この道、前に通{とお}ったような【気がします】。|I feel like I've come down this road before.
+～かわりに|3|friends|plain|昼ごはんをおごる【かわりに】、宿題を手伝ってくれない？|I'll buy you lunch if you help me with my homework.
+～ふりをする|3|school|plain|分かった【ふりをした】けど、本当は全然分からなかった。|I pretended I understood, but I actually didn't get it at all.
+～に関して|3|work|keigo|この件【に関して】、ご質問はございますか。|Do you have any questions regarding this matter?
+～らしい（典型）|3|weather|plain|今日はやっと秋【らしい】天気になった。|Today it finally became real autumn weather.
+～合う|3|friends|polite|みんなで話し【合って】決めましょう。|Let's talk it over together and decide.
+～直す|3|work|polite|すみません、もう一度かけ【直します】。|Sorry, I'll call back again.
+～ぶり|3|friends|kansai|久し【ぶり】やなあ、元気にしてた？|Long time no see! Have you been well?
+お～になる|3|shop|keigo|こちらのカードはお使い【になれます】か。|Can you use this card?
+お～する|3|shop|keigo|お荷物、お預かり【します】。|I'll hold on to your bags.
+～させていただく|3|phone|keigo|担当の者から改めてご連絡【させていただきます】。|The person in charge will contact you again.
+～っけ|3|friends|plain|あの店、何時まで開いてた【っけ】？|What time was that shop open until again?
+～ずつ|3|school|polite|プリントを一枚【ずつ】取って、後ろに回してください。|Take one sheet each and pass the rest back.
+～たがる|3|school|plain|子どもたちはみんな、ALTの先生と話し【たがる】。|The kids all want to talk with the ALT.
+～ばかりか|2|work|plain|彼は遅刻した【ばかりか】、謝りもしなかった。|Not only was he late, he didn't even apologize.
+～ものの|2|school|plain|日本語を三年勉強した【ものの】、まだ電話は苦手だ。|I've studied Japanese for three years, yet I'm still bad on the phone.
+～ものなら|2|travel|plain|戻れる【ものなら】、あの夏に戻りたい。|If I could go back, I'd go back to that summer.
+～ことか|2|friends|plain|この日をどれだけ待った【ことか】。|How long I've waited for this day!
+～ことに|2|sightseeing|polite|うれしい【ことに】、桜がまだ咲いていました。|To my delight, the cherry blossoms were still in bloom.
+～ことなく|2|work|polite|彼女は十年間、一日も休む【ことなく】働いてきました。|She worked for ten years without missing a single day.
+～ないことには|2|shop|plain|実際に着てみない【ことには】、サイズが合うか分からない。|I won't know if it fits until I actually try it on.
+～ことだから|2|friends|kansai|あいつの【ことやから】、また寝坊してるんちゃう？|Knowing him, isn't he oversleeping again?
+～ようがない|2|phone|plain|番号を知らないから、連絡し【ようがない】。|I don't know the number, so there's no way to contact them.
+～かのようだ|2|weather|plain|まるで夏が戻ってきた【かのような】暑さだ。|It's so hot it's as if summer has come back.
+～にしては|2|school|polite|初めて書いた【にしては】、とても上手な作文ですね。|For your first time, this is a really good essay.
+～くせに|2|friends|kansai|知ってる【くせに】、なんで教えてくれへんの？|You know, so why won't you tell me?
+～にもかかわらず|2|sightseeing|keigo|お足元の悪い中【にもかかわらず】、お越しいただきありがとうございます。|Thank you for coming despite the bad weather.
+～ながらも|2|home|polite|小さい【ながらも】、日当たりのいい部屋です。|It's small, but it's a room with plenty of sunlight.
+～つつある|2|talk|plain|この町の人口は減り【つつある】。|This town's population is shrinking.
+～一方だ|2|shop|plain|最近、野菜の値段は上がる【一方だ】。|Lately vegetable prices just keep going up.
+～に反して|2|work|polite|予想【に反して】、売り上げが伸びました。|Contrary to expectations, sales went up.
+～に加えて|2|weather|keigo|大雨【に加えて】、強い風にもご注意ください。|In addition to heavy rain, please watch out for strong winds.
+～にかけて|2|weather|polite|今夜から明日の朝【にかけて】、雪が降るでしょう。|Snow is expected from tonight through tomorrow morning.
+～にわたって|2|sightseeing|polite|祭りは三日間【にわたって】行われます。|The festival is held over three days.
+～をはじめ|2|sightseeing|keigo|大阪城【をはじめ】、多くの名所をご案内いたします。|We'll guide you to many famous sights, starting with Osaka Castle.
+～を中心に|2|weather|polite|関東地方【を中心に】、大雨が続いています。|Heavy rain continues, centered on the Kanto region.
+～をもとに|2|work|plain|アンケートの結果【をもとに】、メニューを変えた。|We changed the menu based on the survey results.
+～を通じて|2|work|polite|知り合い【を通じて】、この仕事を紹介してもらいました。|I was introduced to this job through an acquaintance.
+～を問わず|2|shop|keigo|年齢【を問わず】、どなたでもご参加いただけます。|Anyone may join, regardless of age.
+～にかかわらず|2|sightseeing|polite|雨天【にかかわらず】、ツアーは予定どおり行います。|The tour will go ahead as planned regardless of rain.
+～に限らず|2|restaurant|polite|この店は観光客【に限らず】、地元の人にも人気があります。|This restaurant is popular not just with tourists but with locals too.
+～に限って|2|station|kansai|急いでる時【に限って】、電車遅れるんよなあ。|The train is always late exactly when I'm in a hurry.
+～に限る|2|weather|plain|暑い日は冷たいビール【に限る】。|On a hot day, nothing beats a cold beer.
+～限り|2|talk|polite|私が知っている【限り】、あの店はもう閉まりました。|As far as I know, that shop has closed.
+～ない限り|2|health|polite|医者の許可がない【限り】、運動はしないでください。|Please don't exercise unless the doctor allows it.
+～上で|2|home|polite|契約書をよく読んだ【上で】、サインしてください。|Please sign after reading the contract carefully.
+～以上(は)|2|work|plain|引き受けた【以上】、最後まで責任を持つ。|Now that I've taken it on, I'll see it through to the end.
+～からには|2|school|polite|日本に来た【からには】、日本語でたくさん話したいです。|Since I've come to Japan, I want to speak lots of Japanese.
+～うえに|2|home|plain|この部屋は駅から遠い【うえに】、家賃も高い。|This apartment is far from the station, and the rent is high on top of that.
+～ばかりに|2|shop|plain|安さにつられて買った【ばかりに】、すぐ壊れてしまった。|Just because I bought it for being cheap, it broke right away.
+～あまり|2|school|polite|緊張の【あまり】、自己紹介を忘れてしまいました。|I was so nervous I forgot my self-introduction.
+～せいか|2|health|plain|寝不足の【せいか】、頭が痛い。|Maybe it's lack of sleep, but I have a headache.
+～につれて|2|school|polite|日本語が分かる【につれて】、日本の生活が楽しくなりました。|As I understood more Japanese, life in Japan became more fun.
+～とともに|2|talk|polite|季節の変化【とともに】、店の品物も変わります。|The shop's goods change along with the seasons.
+～次第（すぐ）|2|phone|keigo|確認でき【次第】、すぐにご連絡いたします。|We'll contact you as soon as we can confirm it.
+～次第だ|2|travel|plain|行くかどうかは天気【次第だ】。|Whether we go depends on the weather.
+～てからでないと|2|shop|polite|店長に聞いて【からでないと】、お答えできません。|I can't answer until I've asked the manager.
+～ないことはない|2|restaurant|kansai|食べられへん【ことはない】けど、あんまり好きちゃうねん。|It's not that I can't eat it, I just don't really like it.
+～ずにはいられない|2|sightseeing|plain|あまりにきれいで、写真を撮ら【ずにはいられなかった】。|It was so beautiful I couldn't help taking pictures.
+～ざるを得ない|2|work|polite|人が足りないので、今日は残業せ【ざるを得ません】。|We're short-staffed, so I have no choice but to work overtime today.
+～ほかない|2|station|plain|バスがもうないので、歩く【ほかない】。|There are no more buses, so there's nothing to do but walk.
+～に決まっている|2|friends|kansai|そんなん、うそ【に決まってる】やん。|That's obviously a lie.
+～おそれがある|2|weather|keigo|川が氾濫する【おそれがあります】ので、早めに避難してください。|The river may flood, so please evacuate early.
+～かねない|2|health|plain|このまま無理をしたら、倒れ【かねない】よ。|If you keep pushing yourself like this, you could collapse.
+～かねる|2|shop|keigo|申し訳ございませんが、返品はお受けし【かねます】。|We're very sorry, but we are unable to accept returns.
+～得る|2|talk|polite|地震はいつでも起こり【得ます】。|An earthquake can happen at any time.
+～っこない|2|friends|plain|こんな量、一人で食べられ【っこない】よ。|There's no way I can eat this much by myself.
+～っぱなし|2|home|kansai|また窓開け【っぱなし】やんか。|You left the window open again!
+～きる|2|work|plain|やっと今月の仕事を終わらせ【きった】。|I finally got all of this month's work finished.
+～きれない|2|restaurant|polite|量が多くて、食べ【きれません】でした。|The portion was so big I couldn't finish it.
+～かける|2|home|plain|飲み【かけ】のコーヒーが冷めてしまった。|My half-finished coffee went cold.
+～がたい|2|work|polite|あのミスは許し【がたい】ですね。|That mistake is hard to forgive.
+～づらい|2|phone|plain|電波が悪くて、声が聞き【づらい】。|The signal is bad, so it's hard to hear you.
+～たて|2|restaurant|polite|炊き【たて】のご飯はやっぱりおいしいですね。|Freshly cooked rice really is delicious.
+～に過ぎない|2|talk|plain|それはまだうわさ【に過ぎない】。|That's still only a rumor.
+～に越したことはない|2|health|polite|健康診断は毎年受ける【に越したことはありません】。|It's best to get a health check every year.
+～ばかりだ|2|work|plain|仕事は増える【ばかりだ】。|The work just keeps increasing.
+～かと思ったら|2|weather|plain|晴れた【かと思ったら】、急に雨が降ってきた。|Just when I thought it had cleared up, it suddenly started raining.
+～ところを|2|work|keigo|お忙しい【ところを】、お時間をいただきありがとうございます。|Thank you for your time when you're so busy.
+～たところで|2|station|plain|今から走った【ところで】、終電には間に合わない。|Even if I run now, I won't make the last train.
+～だけあって|2|restaurant|polite|有名な店【だけあって】、やっぱりおいしいですね。|As you'd expect from a famous restaurant, it really is delicious.
+～だけに|2|sightseeing|plain|楽しみにしていた【だけに】、雨で中止になって残念だ。|Since I'd been looking forward to it, it's a shame it was rained off.
+～てたまらない|2|weather|kansai|今日暑うて【たまらん】わ。|It's unbearably hot today.
+～てしかたがない|2|school|plain|午後の授業は眠くて【しかたがない】。|I can't help being sleepy in afternoon classes.
+～てはじめて|2|home|polite|一人暮らしをして【はじめて】、親のありがたさが分かりました。|Only after living alone did I appreciate my parents.
+～て以来|2|travel|polite|日本に来て【以来】、毎日自転車に乗っています。|Since coming to Japan, I've ridden a bicycle every day.
+～ずにすむ|2|health|plain|早めに薬を飲んだから、仕事を休ま【ずにすんだ】。|I took medicine early, so I didn't have to take time off work.
+～くらいなら|2|shop|plain|こんな高い服を買う【くらいなら】、旅行に行きたい。|Rather than buy clothes this expensive, I'd go travelling.
+～をきっかけに|2|school|polite|アニメ【をきっかけに】、日本語の勉強を始めました。|Anime got me started studying Japanese.
+～に応じて|2|work|keigo|ご予算【に応じて】、プランをご提案いたします。|We'll propose a plan to suit your budget.
+～に沿って|2|sightseeing|plain|川【に沿って】桜並木が続いている。|A row of cherry trees runs along the river.

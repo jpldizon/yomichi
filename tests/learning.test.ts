@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Learner } from '../src/learning/learner';
 import { Generator, blankWord, splitChunks } from '../src/learning/generator';
+import { CURRICULUM } from '../src/content/curriculum';
+import type { GenChallenge } from '../src/learning/generator';
 
 const DAY = 864e5;
 function seeded(seed = 1) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -121,6 +123,27 @@ describe('proficiency', () => {
     const v = domainReports(L).find(r => r.domain === 'vocab')!;
     expect(v.readiness).toBeGreaterThan(0);
     expect(b1Report(L).measured).toBe(false);      // combat answers never count toward B1
-    expect(domainReports(L).find(r => r.domain === 'listening')!.note).toMatch(/N3/);
+    expect(domainReports(L).find(r => r.domain === 'listening')!.levels.every(c => c.total > 0)).toBe(true);
+  });
+});
+
+describe('grammar contexts', () => {
+  it('a grammar point comes back in a different sentence', () => {
+    let t = 0; const L = new Learner(undefined, () => t), G = new Generator(L, seeded(5));
+    const key = 'grammar|g:～おかげで';
+    const seen = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      const c = (G as unknown as { build(b: string, d: string, k: string): GenChallenge }).build('grammar', 'grammar', key)!;
+      expect(c.kind).toBe('choice');
+      seen.add((c as { prompt: string }).prompt);
+      L.review(key, { ok: true, ctx: 'combat', mode: 'choice', sig: c.sig }); t += 3 * DAY;
+    }
+    expect(seen.size).toBe(3);
+  });
+  it('N3 and N2 sentences exist for listening and speaking, including Kansai-ben and keigo', () => {
+    const s = CURRICULUM.sentences.filter(x => x.lv <= 3);
+    expect(s.length).toBeGreaterThan(150);
+    expect(s.some(x => x.reg === 'kansai')).toBe(true);
+    expect(s.some(x => x.reg === 'keigo')).toBe(true);
   });
 });

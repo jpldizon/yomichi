@@ -15,6 +15,8 @@ import { hasKanji } from '../language/kana';
 import type { BranchId } from '../combat/branches';
 import type { Challenge } from '../combat/content';
 
+const REG_HINT: Record<string, string> = { kansai: ' (Kansai-ben)', keigo: ' (keigo)', plain: ' (casual)' };
+
 export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode };
 export interface DefenseChallenge { key: string; sig: 'reading' | 'meaning'; target: string; reading: string; meaning: string; by: 'reading' | 'meaning'; decoys: string[]; level: string }
 
@@ -51,7 +53,7 @@ export function pool(d: Domain, lv: number): string[] {
     case 'vocab': return MEANINGFUL.filter(v => v.lv === lv).map(v => v.id);
     case 'reading': return [...KANJI_WORDS.filter(v => v.lv === lv).map(v => v.id), ...SENT.filter(s => s.lv === lv).map(s => s.id)];
     case 'listening': return SENT.filter(s => s.lv === lv).map(s => s.id);
-    case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= 22).map(s => s.id);
+    case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= (lv <= 3 ? 30 : 22)).map(s => s.id);
     case 'grammar': return GRAMMAR.filter(g => g.lv === lv && g.exPlain.includes(g.target)).map(g => g.id);
     case 'kanji': return KANJI_TARGETS.filter(v => v.lv === lv).map(v => v.id);
     case 'conj': return VERBS.filter(v => v.lv >= Math.max(lv, 4)).flatMap(v => (FORMS_BY_LEVEL[lv] ?? []).map(f => `${v.id}|${f}`));
@@ -191,20 +193,23 @@ export class Generator {
 
     if (d === 'speaking' && 'ja' in item) {
       const s = item as Sentence;
-      const chunks = splitChunks(s.ja);
+      const chunks = splitChunks(s.ja, s.cut);
       if (chunks.length < 2) return null;
-      const other = this.distractors(s, SENT.filter(x => x.id !== s.id), x => x.ja, 2).flatMap(x => splitChunks(x.ja).slice(0, 1));
+      const other = this.distractors(s, SENT.filter(x => x.id !== s.id), x => x.ja, 2).flatMap(x => splitChunks(x.ja, x.cut).slice(0, 1));
       const tiles = shuffle([...chunks.map((t, i) => ({ t, i })), ...other.map(t => ({ t, i: -1 }))], this.rand);
       const order = chunks.map((_, i) => tiles.findIndex(x => x.i === i));
-      return { kind: 'speak', branch: 'speaking', level: levelName(s.lv), situation: `Say it in Japanese: “${s.en}”`, accepted: [s.ja], tiles: tiles.map(x => x.t), order, key, sig: 'say', mode: 'spoken' } as GenChallenge;
+      return { kind: 'speak', branch: 'speaking', level: levelName(s.lv), situation: `Say it in Japanese${REG_HINT[s.reg] ?? ''}: “${s.en}”`, accepted: [s.ja], tiles: tiles.map(x => x.t), order, key, sig: 'say', mode: 'spoken' } as GenChallenge;
     }
 
     if (d === 'grammar' && 'pat' in item) {
       const g = item as GrammarPoint;
-      const blanked = blankWord(g.ex, g.target) ?? g.exPlain.replace(g.target, '＿＿');
+      // each grammar point has several contexts (scenes and registers); rotate so it isn't the same sentence
+      const contexts = [g, ...(g.ctx ?? [])];
+      const sig = this.format(key, contexts.map((_, i) => `cx${i}.`)), c = contexts[Number(sig.slice(2, -1))];
+      const blanked = blankWord(c.ex, c.target) ?? c.exPlain.replace(c.target, '＿＿');
       const near = GRAMMAR.filter(x => x.id !== g.id && Math.abs(x.lv - g.lv) <= 1 && x.target !== g.target && (x.fn === g.fn || x.conn === g.conn));
-      const wrong = this.distractors(g, near.length >= 3 ? near : GRAMMAR.filter(x => x.id !== g.id), x => x.target).map(x => x.target);
-      return this.choice(branch, key, 'cloze', g.lv, blanked, `Complete it · ${g.exEn}`, g.target, wrong);
+      const wrong = this.distractors(g, near.length >= 3 ? near : GRAMMAR.filter(x => x.id !== g.id), x => x.target, 4).map(x => x.target);
+      return this.choice(branch, key, sig, g.lv, blanked, `Complete it · ${c.exEn}`, c.target, wrong.filter(w => w !== c.target).slice(0, 3));
     }
 
     if (d === 'conj' && 'w' in item && facet) {
@@ -266,12 +271,20 @@ export function blankWord(markup: string, word: string): string | null {
 }
 
 /** Split a sentence (markup) into a few phrase tiles after particles and commas. */
-export function splitChunks(markup: string): string[] {
+export function splitChunks(markup: string, cuts?: number[]): string[] {
   // flatten into units: a kanji run with its reading, or a single kana/punctuation character
-  const units: { t: string; kanji: boolean }[] = [];
+  const units: { t: string; kanji: boolean; end: number }[] = [];
+  let at = 0;
   for (const s of parseFurigana(markup)) {
-    if (s.ruby) units.push({ t: `${s.text}{${s.ruby}}`, kanji: true });
-    else for (const ch of s.text) units.push({ t: ch, kanji: false });
+    if (s.ruby) units.push({ t: `${s.text}{${s.ruby}}`, kanji: true, end: at += s.text.length });
+    else for (const ch of s.text) units.push({ t: ch, kanji: false, end: at += 1 });
+  }
+  if (cuts) {  // phrase boundaries from the build's tokenizer
+    const out: string[] = []; let cur = '';
+    for (const u of units) { cur += u.t; if (cuts.includes(u.end)) { out.push(cur); cur = ''; } }
+    if (cur) out.push(cur);
+    const parts = out.map(x => x.replace(/[、。]+$/, '')).filter(Boolean);
+    return parts.length > 5 ? mergeTo(parts, 5) : parts;
   }
   const out: string[] = []; let cur = '';
   const PARTICLE = /[はがをにでへもや]/;

@@ -88,6 +88,9 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
     if hira(ur) != hira(r): issues.append(f'reading check: {w} written {r}, UniDic {ur}')
     add_word(w, r, m, int(lv), 'vocab_n3_n2')
 
+# readings UniDic gets wrong in these sentences (checked by hand)
+FIX = {'日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
+
 # ---------- grammar ----------
 grammar = []
 for i, line in enumerate(open(os.path.join(D, 'grammar_331.txt'), encoding='utf8')):
@@ -98,7 +101,7 @@ for i, line in enumerate(open(os.path.join(D, 'grammar_331.txt'), encoding='utf8
     if not m: issues.append(f'grammar without target: {pat}'); continue
     target = m.group(1)
     plain = ex.replace('【', '').replace('】', '')
-    fur, kana, plain2, toks, spans, iss, tokread = build(plain, {})
+    fur, kana, plain2, toks, spans, iss, tokread = build(plain, FIX)
     for s in iss: issues.append(f'grammar {pat}: {s}')
     # mark the target inside the furigana markup by locating its text
     grammar.append({'id': f'g:{pat}', 'pat': pat, 'lv': int(lv), 'conn': conn, 'fn': fn, 'en': en,
@@ -109,7 +112,41 @@ src = open(os.path.join(D, 'practice.js'), encoding='utf8').read()
 data = json.loads(src[src.index('{'):src.rstrip().rstrip(';').rindex('}') + 1])
 sentences = [{'id': f's:{i}', 'ja': s['ja'], 'en': s['en'], 'lv': s['lv'], 'scene': s.get('scene', ''), 'reg': s.get('reg', ''), **({'g': s['g']} if s.get('g') else {})}
              for i, s in enumerate(data['shadow'])]
+# N3–N2 sentences written for Yomichi: each is also an extra context for its grammar point
+G = {g['pat']: g for g in grammar}
+REGS = {'plain', 'polite', 'keigo', 'kansai'}
+for i, line in enumerate(open(os.path.join(D, 'sentences_n3_n2.txt'), encoding='utf8')):
+    line = line.rstrip('\n')
+    if not line or line.startswith('#'): continue
+    pat, lv, scene, reg, ex, en = line.split('|')
+    m = re.search(r'【(.+?)】', ex)
+    if pat not in G: issues.append(f'sentence for unknown grammar point {pat}'); continue
+    if reg not in REGS: issues.append(f'unknown register {reg}: {ex}')
+    if not m: issues.append(f'sentence without target: {ex}'); continue
+    plain = ex.replace('【', '').replace('】', '')
+    fur, kana, plain2, toks, spans, iss, tokread = build(ex.replace('【', '').replace('】', ''), FIX)
+    for x in iss: issues.append(f'sentence {plain}: {x}')
+    if int(lv) != G[pat]['lv']: issues.append(f'level differs from grammar point {pat}: {plain}')
+    sentences.append({'id': f's:y{i}', 'ja': fur, 'en': en, 'lv': int(lv), 'scene': scene, 'reg': reg, 'g': pat})
+    plain = re.sub(r'\{[^}]*\}', '', plain)
+    G[pat].setdefault('ctx', []).append({'ex': fur, 'exPlain': plain, 'target': m.group(1), 'exEn': en, 'reg': reg})
+
 readings = [{'id': f'r:{r["id"]}', 'title': r['title'], 'text': r['text'], 'en': r['en'], 'lv': r['lv'], 'questions': r['questions']} for r in data['readings']]
+
+# ---------- tile boundaries for speaking tiles: phrase ends found by the tokenizer, not by guessing kana ----------
+def phrase_cuts(markup):
+    written = re.sub(r'\{[^}]*\}', '', markup)
+    toks = list(T(written)); cuts = []; pos = 0
+    for i, t in enumerate(toks):
+        pos = written.find(t.surface, pos) + len(t.surface)
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        if not nxt: break
+        p1, n1 = t.feature.pos1, nxt.feature.pos1
+        if p1 == '補助記号' and t.surface in '、。': cuts.append(pos); continue
+        if p1 == '助詞' and n1 not in ('助詞', '助動詞', '補助記号', '接尾辞') and t.feature.pos2 != '準体助詞':
+            cuts.append(pos)
+    return cuts
+for s_ in sentences: s_['cut'] = phrase_cuts(s_['ja'])
 
 # ---------- kanji look-alikes (for the kanji defense's decoys) ----------
 # Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
