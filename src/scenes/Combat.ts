@@ -36,6 +36,8 @@ const HERO_POSES = {
   slash: { key: 'hero-slash', url: 'art/hero/slash.webp', ox: 0.41, oy: 0.943, s: 1.08 },
   wave:  { key: 'hero-wave',  url: 'art/hero/wave.webp',  ox: 0.28, oy: 0.99, s: 1.24 },
   break: { key: 'hero-break', url: 'art/hero/break.webp', ox: 0.33, oy: 0.99, s: 1.2 },
+  voice: { key: 'hero-voice', url: 'art/hero/voice.webp', ox: 0.44, oy: 0.97, s: 1.12 },
+  vocab: { key: 'hero-vocab', url: 'art/hero/vocab.webp', ox: 0.36, oy: 0.98, s: 1.24 },
 } as const;
 type HeroPose = keyof typeof HERO_POSES;
 
@@ -77,6 +79,7 @@ export class CombatScene extends Phaser.Scene {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
     for (const pose of Object.values(HERO_POSES)) if (!this.textures.exists(pose.key)) this.load.image(pose.key, pose.url);
+    if (!this.textures.exists('talisman')) this.load.image('talisman', 'art/hero/talisman.webp');
     if (!this.textures.exists('seal-ring')) this.load.image('seal-ring', 'art/ui/seal-ring.webp');
   }
 
@@ -182,6 +185,13 @@ export class CombatScene extends Phaser.Scene {
   }
 
   /** Anime-timed strike: crouch, snap to the pose with a flash, lunge, effect, hold, return. */
+  /** World position of a pixel (px, py) in a pose image, e.g. the hand or mouth. */
+  private artPoint(name: HeroPose, px: number, py: number) {
+    const p = HERO_POSES[name], tex = this.textures.get(p.key).getSourceImage() as HTMLImageElement;
+    const k = this.player.scaleX * p.s;
+    return { x: this.player.x + (px - p.ox * tex.width) * k, y: this.player.y + (py - p.oy * tex.height) * k };
+  }
+
   private async strike(name: HeroPose, effect: () => void, holdMs = 260) {
     const U = this.U, home = { x: this.player.x, y: this.player.y };
     if (!this.heroArt) { effect(); await this.wait(holdMs); return; }
@@ -420,15 +430,25 @@ export class CombatScene extends Phaser.Scene {
         const shell = this.add.circle(E.x, E.y, 56 * U).setStrokeStyle(6 * U, col).setDepth(25);
         this.tweens.add({ targets: shell, scale: 0.85, duration: 120, yoyo: true, onComplete: () => { shell.destroy(); this.cutBurst(E.x, E.y, col); this.cutBurst(E.x, E.y, 0xffffff); } });
       }, 380);
-    } else if (branch === 'speaking') { // Voice: a focused burst, wider when excellent
-      const burst = this.add.circle(P.x, P.y, 20 * U, col, 0.55).setDepth(25);
-      await this.tween({ targets: burst, x: E.x, y: E.y, scale: excellent ? 6 : 4, alpha: 0, duration: 450, ease: 'Cubic.easeOut' });
-      burst.destroy();
-    } else { // Word Projectile: the answer itself flies at the enemy
+    } else if (branch === 'speaking') { // Voice: the shout pose (burst drawn into the art) plus a shockwave that hits the enemy
+      await this.strike('voice', () => {
+        const m = this.heroArt ? this.artPoint('voice', 860, 290) : P;
+        for (let i = 0; i < (excellent ? 4 : 3); i++) {
+          const r = this.add.ellipse(m.x, m.y, 40 * U, 70 * U).setStrokeStyle(6 * U, col, 0.9).setDepth(25);
+          this.tweens.add({ targets: r, x: E.x, y: E.y, scale: excellent ? 4 : 3, alpha: 0, duration: 380, delay: i * 70, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+        }
+      }, 460);
+    } else { // Word Projectile: the throw pose, the talisman (cut from the art) flies at the enemy carrying the answer
       const word = c.kind === 'choice' ? c.options[c.answer].replace(/\{[^}]*\}/g, '') : '言葉';
-      const t = this.add.text(P.x, P.y, word, { fontFamily: '"Hiragino Sans", sans-serif', fontSize: `${(excellent ? 44 : 32) * U}px`, color: '#fff', fontStyle: 'bold', stroke: '#' + col.toString(16).padStart(6, '0'), strokeThickness: 8 * U }).setOrigin(0.5).setDepth(25);
-      await this.tween({ targets: t, x: E.x, y: E.y, angle: 360, duration: 380, ease: 'Quad.easeIn' });
-      t.destroy();
+      await this.strike('vocab', () => {
+        const h = this.heroArt ? this.artPoint('vocab', 1010, 235) : P;
+        const tal = this.textures.exists('talisman')
+          ? this.add.image(h.x, h.y, 'talisman').setScale(this.player.scaleX * HERO_POSES.vocab.s * (excellent ? 1.2 : 0.95)).setDepth(25)
+          : this.add.rectangle(h.x, h.y, 60 * U, 40 * U, 0xf3e6c8).setDepth(25);
+        const t = this.add.text(h.x, h.y - 46 * U, word, { fontFamily: '"Hiragino Sans", sans-serif', fontSize: `${(excellent ? 34 : 26) * U}px`, color: '#fff', fontStyle: 'bold', stroke: '#' + col.toString(16).padStart(6, '0'), strokeThickness: 7 * U }).setOrigin(0.5).setDepth(26);
+        this.tweens.add({ targets: tal, x: E.x, y: E.y, angle: 25, duration: 300, ease: 'Quad.easeIn', onComplete: () => { tal.destroy(); this.cutBurst(E.x, E.y, col); } });
+        this.tweens.add({ targets: t, x: E.x, y: E.y - 60 * U, alpha: { from: 1, to: 0.9 }, duration: 300, ease: 'Quad.easeIn', onComplete: () => this.tweens.add({ targets: t, alpha: 0, y: t.y - 30 * U, duration: 400, onComplete: () => t.destroy() }) });
+      }, 420);
     }
 
     // damage, light theft interaction, special effects
