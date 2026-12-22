@@ -20,6 +20,10 @@ const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 // The image's angle is corrected to true 2:1 by the asset pipeline before it gets here.
 const SHOP = { key: 'shop-ramen', url: 'art/world/shop-ramen.webp', w: 7.5, d: 5, ox: 0.661, oy: 0.967, scale: 0.48 };
 
+// Overworld protagonist (southeast-facing, cut from one sprite sheet so the outfit stays consistent).
+// West-facing directions mirror it; north-facing frames are still to come.
+const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
+
 interface Building { x: number; y: number; w: number; d: number; obj: Phaser.GameObjects.GameObject & { setDepth(v: number): unknown }; }
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; }
 
@@ -53,6 +57,7 @@ export class StreetScene extends Phaser.Scene {
   preload() {
     if (!this.textures.exists(SHOP.key)) this.load.image(SHOP.key, SHOP.url);
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
+    for (const f of OW_FRAMES) if (!this.textures.exists(`ow-se-${f}`)) this.load.image(`ow-se-${f}`, `art/hero/ow-se-${f}.webp`);
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
   }
 
@@ -74,7 +79,11 @@ export class StreetScene extends Phaser.Scene {
     // protagonist: placeholder uses the combat idle art until the overworld walk sprites arrive
     const shadow = this.add.ellipse(0, 0, 44, 16, 0x000000, 0.45);
     const kids: Phaser.GameObjects.GameObject[] = [shadow];
-    if (this.textures.exists('hero-idle')) {
+    if (this.textures.exists('ow-se-idle')) {
+      this.heroImg = this.add.image(0, 2, 'ow-se-idle').setOrigin(0.5, 0.994);
+      this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985));
+      kids.push(this.heroImg);
+    } else if (this.textures.exists('hero-idle')) {
       this.heroImg = this.add.image(0, 2, 'hero-idle').setOrigin(0.43, 0.99);
       this.heroImg.setScale(HERO_PX / this.heroImg.height);
       kids.push(this.heroImg);
@@ -228,6 +237,12 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  private walkT = 0;
+  private setHeroFrame(f: string) {
+    const key = `ow-se-${f}`;
+    if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) this.heroImg.setTexture(key);
+  }
+
   private depthOf(x: number, y: number) { return (x + y) * 100; }
 
   // ----- per frame -----
@@ -272,8 +287,9 @@ export class StreetScene extends Phaser.Scene {
     if (mag > 0.12 && !this.starting) {
       const v = this.joyVec.clone().normalize().scale(SPEED * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35));
       this.move(v.x, v.y);
-      if (this.heroImg) this.heroImg.y = 2 - Math.abs(Math.sin(now / 110)) * 5; // placeholder walk bob
-    } else if (this.heroImg) this.heroImg.y = 2;
+      this.walkT += dt * (6 + 5 * mag);  // frames per second scale with stick tilt
+      this.setHeroFrame(`walk${1 + (Math.floor(this.walkT) % 4)}`);
+    } else { this.walkT = 0; this.setHeroFrame('idle'); }
 
     const active = now >= this.flameBackAt;
     this.flame.setVisible(active);
