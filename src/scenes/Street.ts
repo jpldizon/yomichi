@@ -3,7 +3,7 @@ import { overlaps, type Rect } from '../world/street';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
-import { sakuraState, ginkgoState } from '../core/season';
+import { streetTreeState } from '../core/season';
 
 // Overworld: 2:1 isometric (dimetric), camera follows the protagonist, free 8-direction joystick movement.
 // Game logic runs in flat "world" coordinates measured in grid squares (1 square ≈ one stride);
@@ -357,26 +357,27 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
-  /** This season's art for each tree type (from the Japanese calendar). */
-  private treeKeys() { return [`tree-sakura-${sakuraState()}`, 'tree-pine-evergreen', `tree-ginkgo-${ginkgoState()}`]; }
+  /** This season's art for the street trees (from the Japanese calendar). */
+  private treeKeys() { return [`tree-street-${streetTreeState()}`]; }
 
-  /** Cherry, pine and ginkgo alternate along the south bank; the deciduous ones follow the season, the pine stays green. */
+  /**
+   * Small, slim street trees like the real ones on Dōtonbori: only a little taller than the lantern posts,
+   * standing in tree pits along both banks of the canal walk.
+   */
   private buildTrees() {
-    const keys = this.treeKeys().filter(k => this.textures.exists(k));
-    if (!keys.length) return;
-    let i = 0;
-    for (let x = 5; x < MAP.w - 2; x += 7) {
-      if (BRIDGES.some(b => x > b.x0 - 3 && x < b.x1 + 4.5)) continue; // keep bridge ends clear
-      const key = keys[i++ % keys.length], ginkgo = key.includes('ginkgo');
-      const y = 18.2 + ((x * 7) % 3) * 0.4, p = iso(x, y);
-      // city trees: the root flare is cut off and the trunk goes straight down into the pit
-      const cut = key.includes('pine') ? 0.855 : ginkgo ? 0.87 : 0.885;
-      const img = this.add.image(p.x, p.y, key).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
-      img.setCrop(0, 0, img.width, img.height * cut).setOrigin(0.5, cut);
-      this.treePit(x, y, 0.75);
-      this.shadowAt(x, y, 0.9, 0.9, 0.3);
-      img.setScale((ginkgo ? 230 : key.includes('pine') ? 170 : 190) / (img.height * cut));   // ginkgo tallest, pine low and wide
-      this.blockers.push({ x: x - 0.35, y: y - 0.25, w: 0.7, h: 0.5 });
+    const key = this.treeKeys()[0];
+    if (!this.textures.exists(key)) return;
+    const spots: [number, number][] = [];
+    for (let x = 6; x < MAP.w - 2; x += 12) spots.push([x, 11.0]);          // north bank, between lanterns
+    for (let x = 4; x < MAP.w - 2; x += 8) spots.push([x, 17.3]);           // south bank walk
+    for (const [x, y] of spots) {
+      if (BRIDGES.some(b => x > b.x0 - 1.5 && x < b.x1 + 1.5)) continue; // keep bridge ends clear
+      const p = iso(x, y);
+      this.treePit(x, y, 0.5);
+      this.shadowAt(x, y, 0.6, 0.6, 0.3);
+      const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.99).setDepth(this.depthOf(x, y)).setFlipX(((x * 3) | 0) % 2 === 0);
+      img.setScale(165 / img.height);                                   // lantern posts are 150
+      this.blockers.push({ x: x - 0.25, y: y - 0.25, w: 0.5, h: 0.5 });
     }
   }
 

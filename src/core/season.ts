@@ -27,3 +27,13 @@ export function ginkgoState(now?: Date): TreeState {
   if (v > md(11, 10) && v <= md(12, 10)) return 'autumn';
   return 'winter';
 }
+
+/** Dōtonbori street trees (small deciduous): white blossom and fresh leaves in April, green through summer,
+ *  orange in November, bare from early December. */
+export function streetTreeState(now?: Date): TreeState {
+  const { m, d } = jstMonthDay(now), v = md(m, d);
+  if (v >= md(4, 1) && v <= md(5, 5)) return 'spring';
+  if (v > md(5, 5) && v <= md(10, 31)) return 'summer';
+  if (v > md(10, 31) && v <= md(12, 5)) return 'autumn';
+  return 'winter';
+}

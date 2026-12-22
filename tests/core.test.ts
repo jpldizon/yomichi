@@ -118,7 +118,7 @@ describe('branch steering', () => {
   });
 });
 
-import { sakuraState, ginkgoState } from '../src/core/season';
+import { sakuraState, ginkgoState, streetTreeState } from '../src/core/season';
 describe('seasons (JST calendar)', () => {
   it('cherry trees follow the Japanese calendar', () => {
     expect(sakuraState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
@@ -130,5 +130,8 @@ describe('seasons (JST calendar)', () => {
     expect(ginkgoState(new Date('2026-11-25T03:00:00Z'))).toBe('autumn');
     expect(ginkgoState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
     expect(ginkgoState(new Date('2027-06-01T03:00:00Z'))).toBe('summer');
+    expect(streetTreeState(new Date('2026-12-22T12:00:00Z'))).toBe('winter');
+    expect(streetTreeState(new Date('2027-04-15T03:00:00Z'))).toBe('spring');
+    expect(streetTreeState(new Date('2027-11-15T03:00:00Z'))).toBe('autumn');
   });
 });
