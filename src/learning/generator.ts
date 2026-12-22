@@ -10,7 +10,7 @@
 import { CURRICULUM, levelName, type Vocab, type Sentence, type GrammarPoint } from '../content/curriculum';
 import { Learner, type Domain, type AnswerMode } from './learner';
 import { conjugateVerb, FORM_LABEL, type VerbForm } from '../language/conjugate';
-import { toReading, toWritten, parseFurigana } from '../language/furigana';
+import { toWritten, parseFurigana } from '../language/furigana';
 import { hasKanji } from '../language/kana';
 import type { BranchId } from '../combat/branches';
 import type { Challenge } from '../combat/content';
@@ -188,7 +188,7 @@ export class Generator {
       const s = item as Sentence;
       const near = SENT.filter(x => x.id !== s.id && Math.abs(x.lv - s.lv) <= 1);
       const options = shuffle([s.en, ...this.distractors(s, near, x => x.en).map(x => x.en)], this.rand);
-      return { kind: 'listen', branch: 'listening', level: levelName(s.lv), audio: toReading(s.ja), question: 'What did you hear?', options, answer: options.indexOf(s.en), key, sig: 'audio', mode: 'choice' } as GenChallenge;
+      return { kind: 'listen', branch: 'listening', level: levelName(s.lv), audio: s.ja, question: 'What did you hear?', options, answer: options.indexOf(s.en), key, sig: 'audio', mode: 'choice' } as GenChallenge;
     }
 
     if (d === 'speaking' && 'ja' in item) {

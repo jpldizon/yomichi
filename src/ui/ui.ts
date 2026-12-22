@@ -1,6 +1,7 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { ISSUE_TEXT } from '../speech/grade';
+import { say, unlockAudio, stopVoice } from '../audio/voice';
 import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
@@ -103,7 +104,7 @@ export class UI {
 
     return new Promise(resolve => {
       const finish = (correct: boolean, spoken = false) => {
-        closeMic();                                   // mic only stays open during a speaking challenge
+        closeMic(); stopVoice();                                   // mic only stays open during a speaking challenge
         panel.classList.remove('open');
         panel.innerHTML = '';
         resolve({ correct, ms: performance.now() - started, spoken });
@@ -127,7 +128,9 @@ export class UI {
       } else if (c.kind === 'listen') {
         panel.innerHTML = `${head}<div class="cq">${c.question}</div><button class="play">▶ Play again</button>${choices(c.options)}`;
         const playBtn = panel.querySelector('.play') as HTMLElement;
-        const play = () => { playBtn.classList.remove('pulse'); speak(c.audio); };
+        let lastVoice: string | undefined;
+        // replays use another speaker when there are several, so the ear learns more than one voice
+        const play = () => { playBtn.classList.remove('pulse'); void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
         playBtn.addEventListener('click', play);
         play();
         window.setTimeout(() => { try { if (!speechSynthesis.speaking && !speechSynthesis.pending) playBtn.classList.add('pulse'); } catch { /* none */ } }, 900);
@@ -317,6 +320,7 @@ export function unlockSpeechOnFirstTap() {
   try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => speechSynthesis.getVoices()); } catch { /* none */ }
   const unlock = () => {
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'ja-JP'; speechSynthesis.speak(u); } catch { /* none */ }
+    unlockAudio();
     window.removeEventListener('touchend', unlock); window.removeEventListener('click', unlock);
   };
   window.addEventListener('touchend', unlock, { passive: true });

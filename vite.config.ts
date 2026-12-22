@@ -13,12 +13,12 @@ function offlineManifest(): Plugin {
       const root = 'dist', files: string[] = [];
       const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p)); } };
       walk(root);
-      const list = files.filter(f => f !== 'sw.js').map(f => './' + f.split('\\').join('/'));
+      const list = files.filter(f => f !== 'sw.js' && !/^audio[\/\\].+\.(m4a|mp3|ogg|wav)$/.test(f)).map(f => './' + f.split('\\').join('/'));
       const sw = `// generated at build ${BUILD}: precaches the whole game for offline play
 const CACHE = 'yomichi-${BUILD}';
 const FILES = ${JSON.stringify(['./', ...list])};
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('yomichi-') && k !== CACHE && k !== 'yomichi-cdn').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('yomichi-') && k !== CACHE && k !== 'yomichi-cdn' && k !== 'yomichi-audio').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const host = new URL(req.url).host;
@@ -28,6 +28,10 @@ self.addEventListener('fetch', e => {
   }
   if (new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.endsWith('/version.json')) return; // update check always asks the server
+  if (/\/audio\/.+\.(m4a|mp3|ogg|wav)$/.test(new URL(req.url).pathname)) { // voice clips: fetched on first play, kept offline
+    e.respondWith(caches.open('yomichi-audio').then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
   const fresh = req.mode === 'navigate' || /\\.json(\\?|$)/.test(req.url);
   if (fresh) { // page and data files: network first, so updates arrive; cache when offline
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })

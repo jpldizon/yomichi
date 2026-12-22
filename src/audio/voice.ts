@@ -1,0 +1,70 @@
+// Spoken Japanese for listening and NPC lines. Uses recorded or pre-generated clips when the audio
+// manifest has one (several speakers per line), otherwise falls back to the phone's built-in voice.
+// Clips are fetched on first play and kept by the service worker for offline use.
+
+import { speak as phoneVoice } from '../ui/ui';
+import { toWritten, toReading } from '../language/furigana';
+
+declare const __BUILD__: string;
+export interface Speaker { name: string; gender?: 'f' | 'm'; age?: string; region?: string; source: string; credit?: string }
+export interface AudioManifest { v: 1; speakers: Record<string, Speaker>; clips: Record<string, Record<string, string>> }
+
+let manifest: AudioManifest = { v: 1, speakers: {}, clips: {} };
+let loaded: Promise<void> | null = null;
+let ctx: AudioContext | null = null, playing: AudioBufferSourceNode | null = null;
+const buffers = new Map<string, Promise<AudioBuffer>>();
+
+/** Key a line by its written text (furigana and punctuation removed), so any copy of a sentence finds its clips. */
+export const lineKey = (text: string) => toWritten(text).normalize('NFKC').replace(/[\s、。，．！？!?「」『』…・]/g, '');
+
+export function loadAudioManifest(): Promise<void> {
+  return loaded ??= fetch(`./audio/manifest.json?v=${__BUILD__}`).then(r => r.ok ? r.json() : null)
+    .then((m: AudioManifest | null) => { if (m?.v === 1) manifest = m; }).catch(() => undefined);
+}
+
+export const speakersFor = (text: string) => Object.keys(manifest.clips[lineKey(text)] ?? {});
+export const hasClip = (text: string) => speakersFor(text).length > 0;
+
+function audioCtx(): AudioContext {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  return ctx ??= new Ctx();
+}
+/** iOS only starts audio from a tap: call on the first tap anywhere. */
+export function unlockAudio() { try { const c = audioCtx(); if (c.state === 'suspended') void c.resume(); } catch { /* no audio */ } }
+
+function buffer(file: string): Promise<AudioBuffer> {
+  let b = buffers.get(file);
+  if (!b) {
+    b = fetch(`./audio/${file}`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then(a => audioCtx().decodeAudioData(a));
+    b.catch(() => buffers.delete(file));
+    buffers.set(file, b);
+  }
+  return b;
+}
+
+export interface SayOptions { speaker?: string; rate?: number; avoid?: string }
+/**
+ * Speak a line. With clips: the requested speaker, else a random one (not `avoid`, so a replay can be a
+ * different voice when wanted). Resolves with the speaker used, or 'phone' for the fallback voice.
+ */
+export async function say(text: string, o: SayOptions = {}): Promise<string> {
+  await loadAudioManifest();
+  const clips = manifest.clips[lineKey(text)];
+  const ids = clips ? Object.keys(clips) : [];
+  if (!ids.length) { phoneVoice(toReading(text)); return 'phone'; }
+  const pool = ids.filter(i => i !== o.avoid);
+  const id = o.speaker && clips![o.speaker] ? o.speaker : (pool.length ? pool : ids)[Math.floor(Math.random() * (pool.length || ids.length))];
+  try {
+    const buf = await buffer(clips![id]), c = audioCtx();
+    if (c.state === 'suspended') await c.resume();
+    stopVoice();
+    const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate ?? 1;
+    src.connect(c.destination); src.start(); playing = src;
+    src.onended = () => { if (playing === src) playing = null; };
+    return id;
+  } catch {
+    phoneVoice(toReading(text)); return 'phone';
+  }
+}
+export function stopVoice() { try { playing?.stop(); } catch { /* already stopped */ } playing = null; }
