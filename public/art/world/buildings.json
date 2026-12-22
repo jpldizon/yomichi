@@ -1,0 +1,18 @@
+{
+ "shop-ramen": {
+  "url": "art/world/shop-ramen.webp",
+  "w": 10.15,
+  "d": 6.11,
+  "ox": 0.6242,
+  "oy": 0.9984,
+  "scale": 0.4862
+ },
+ "shop-takoyaki": {
+  "url": "art/world/shop-takoyaki.webp",
+  "w": 8.24,
+  "d": 5.58,
+  "ox": 0.5965,
+  "oy": 0.9983,
+  "scale": 0.5241
+ }
+}

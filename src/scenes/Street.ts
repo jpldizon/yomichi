@@ -18,7 +18,9 @@ const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 
 // Painted buildings: footprint in squares, anchored at the footprint's front corner (max x, max y).
 // The image's angle is corrected to true 2:1 by the asset pipeline before it gets here.
-const SHOP = { key: 'shop-ramen', url: 'art/world/shop-ramen.webp', w: 7.5, d: 5, ox: 0.661, oy: 0.967, scale: 0.48 };
+// buildings.json is written by tools/import_building.py: { key: { url, w, d, ox, oy, scale } }
+interface BuildingDef { url: string; w: number; d: number; ox: number; oy: number; scale: number; }
+const FRONT = 6;                    // the storefront line along the street
 
 // Overworld protagonist: one sprite sheet per authored direction (cut by tools/slice_sheet.py so each
 // direction's outfit stays consistent). Five are authored; SW, W and NW mirror SE, E and NE.
@@ -64,7 +66,10 @@ export class StreetScene extends Phaser.Scene {
   }
 
   preload() {
-    if (!this.textures.exists(SHOP.key)) this.load.image(SHOP.key, SHOP.url);
+    this.load.json('buildings', 'art/world/buildings.json');
+    this.load.on('filecomplete-json-buildings', (_k: string, _t: string, data: Record<string, BuildingDef>) => {
+      for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
+    });
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     this.load.on('loaderror', () => { /* directions not drawn yet are simply absent */ });
@@ -158,7 +163,7 @@ export class StreetScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(-1000);
     for (let x = -4; x < MAP.w + 4; x++) for (let y = -4; y < MAP.h + 4; y++) {
       if (y >= CANAL.y0 && y < CANAL.y1) continue;
-      const shop = y < 5, n = (x * 7 + y * 13) % 5;
+      const shop = y < FRONT, n = (x * 7 + y * 13) % 5;
       const base = shop ? 0x2c2630 : 0x3a3440;
       const c = Phaser.Display.Color.IntegerToColor(base).lighten(n * 2).color;
       this.quad(g, [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], c);
@@ -214,20 +219,20 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private buildRow() {
-    // storefront row facing the street (fronts at y = 5), with alley gaps
-    const xs = [0, 9.5, 20, 29.5, 40];
-    for (const x of xs) {
-      if (this.textures.exists(SHOP.key)) {
-        const c = iso(x + SHOP.w, SHOP.d);
-        const img = this.add.image(c.x, c.y, SHOP.key).setOrigin(SHOP.ox, SHOP.oy).setScale(SHOP.scale);
-        this.buildings.push({ x, y: 0, w: SHOP.w, d: SHOP.d, obj: img });
-        // warm light pool in front of the shop
-        const p = iso(x + SHOP.w * 0.5, SHOP.d + 1.2);
-        this.add.image(p.x, p.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2, 1.6).setAlpha(0.35).setDepth(-998);
-      }
-      this.blockers.push({ x, y: -10, w: SHOP.w, h: SHOP.d + 10 });
+    // storefront row facing the street, fronts aligned on y = FRONT, with alley gaps between buildings
+    const defs = Object.entries((this.cache.json.get('buildings') ?? {}) as Record<string, BuildingDef>).filter(([k]) => this.textures.exists(k));
+    let x = 0, i = 0;
+    while (defs.length && x < MAP.w) {
+      const [key, b] = defs[i++ % defs.length];
+      const y = FRONT - b.d, c = iso(x + b.w, FRONT);
+      const img = this.add.image(c.x, c.y, key).setOrigin(b.ox, b.oy).setScale(b.scale);
+      this.buildings.push({ x, y, w: b.w, d: b.d, obj: img });
+      this.blockers.push({ x, y: -10, w: b.w, h: FRONT + 10 });
+      const p = iso(x + b.w * 0.5, FRONT + 1.2); // warm light pool in front of the shop
+      this.add.image(p.x, p.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2, 1.6).setAlpha(0.35).setDepth(-998);
+      x += b.w + 1.6;
     }
-    // grey blocks behind the shops close off the far side of the alleys
+    // the dark block behind the row closes off the far end of the alleys
     const g = this.add.graphics().setDepth(-997);
     this.quad(g, [[-4, -4], [MAP.w + 4, -4], [MAP.w + 4, -1], [-4, -1]], 0x1a161e);
     this.blockers.push({ x: -10, y: -10, w: MAP.w + 20, h: 9 });
