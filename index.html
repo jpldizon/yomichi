@@ -6,64 +6,75 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Yomichi · controls prototype v0</title>
-<meta name="claude:search" content="A grey-box touch controls prototype for a Japanese-learning action game. Move with a virtual joystick, slash floating kana to choose an ability branch, slash ATTACK, then answer a short Japanese challenge while a placeholder enemy keeps attacking. Settings switch between three dodge methods for comparison.">
+<title>Yomichi · combat prototype v1</title>
+<meta name="claude:search" content="A grey-box combat prototype for Yomichi, a Japanese-learning adventure game. Walk up to a strange flame in a night street to start a staged battle: slice kana one at a time to choose an ability, slice ATTACK, answer a short Japanese challenge, then defend by slicing the right kanji as the enemy attacks.">
 <style>
-  :root { --sat: env(safe-area-inset-top); --sar: env(safe-area-inset-right); --sab: env(safe-area-inset-bottom); --sal: env(safe-area-inset-left); }
-  html, body { margin: 0; height: 100%; background: #15151b; overflow: hidden; overscroll-behavior: none;
-    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  :root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
+  html, body { margin: 0; height: 100%; background: #120f14; overflow: hidden; overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; color: #f2efe6; }
-  #game { position: fixed; inset: 0; }
-  #game canvas { display: block; }
-  .hud { position: fixed; pointer-events: none; z-index: 5; }
-  #top { top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px);
-    display: flex; align-items: center; gap: 10px; }
-  #hp { font-size: 15px; letter-spacing: 2px; color: #ff6b81; } #hp b { color: #444; font-weight: normal; }
-  #pips { display: flex; gap: 6px; }
-  .pip { display: flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1.5px solid transparent; }
-  .pip span { font-size: 14px; color: var(--c); font-weight: 700; }
-  .pip i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); }
-  .pip i.on { background: var(--c); }
+  #game { position: fixed; inset: 0; } #game canvas { display: block; }
+  .dim { opacity: .6; font-weight: 400; }
+  rt { font-size: .5em; }
+  #top { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 10px);
+    right: calc(env(safe-area-inset-right) + 10px); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  #gear { margin-left: auto; pointer-events: auto; font-size: 20px; background: rgba(0,0,0,.45); border: 0; color: #fff; border-radius: 10px; width: 38px; height: 34px; }
+  #pips { display: flex; gap: 5px; } body[data-mode=street] #pips, body[data-mode=street] .hpbar { display: none; }
+  .pip { display: flex; align-items: center; gap: 3px; padding: 3px 6px; border-radius: 12px; background: rgba(0,0,0,.5); border: 1.5px solid transparent; }
+  .pip span { font-size: 13px; color: var(--c); font-weight: 700; }
+  .pip i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); } .pip i.on { background: var(--c); }
   .pip.armed { border-color: var(--c); box-shadow: 0 0 10px var(--c); }
-  #fps { margin-left: auto; font-size: 11px; opacity: .6; }
-  #gear { pointer-events: auto; font-size: 20px; background: rgba(0,0,0,.45); border: 0; color: #fff; border-radius: 10px; width: 38px; height: 34px; }
-  #stats { position: fixed; z-index: 5; pointer-events: none; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 50px);
-    font-size: 10.5px; line-height: 1.45; opacity: .7; background: rgba(0,0,0,.35); padding: 4px 7px; border-radius: 6px; }
-  #toast { position: fixed; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 92px); transform: translateX(-50%); max-width: 80vw;
-    background: rgba(0,0,0,.72); padding: 8px 14px; border-radius: 10px; font-size: 14px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .hpbar { position: fixed; z-index: 5; pointer-events: none; width: min(42vw, 260px); font-size: 12px; }
+  #ehp { top: calc(env(safe-area-inset-top) + 48px); right: calc(env(safe-area-inset-right) + 12px); text-align: right; }
+  #php { bottom: calc(env(safe-area-inset-bottom) + 12px); left: calc(env(safe-area-inset-left) + 12px); }
+  .hpbar .track { height: 8px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; margin: 3px 0; }
+  .hpbar .fill { height: 100%; background: #ff7a5a; transition: width .3s; } #php .fill { background: #7fe3a0; }
+  .hpbar .name { font-weight: 700; font-size: 14px; } .hpbar .num { opacity: .65; }
+  #banner { position: fixed; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 92px); transform: translateX(-50%); max-width: 86vw;
+    background: rgba(8,6,10,.8); border: 2px solid var(--c); padding: 8px 16px; border-radius: 12px; font-size: 18px; text-align: center;
+    opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #banner.show { opacity: 1; } #banner b { font-size: 1.35em; color: var(--c); } #banner .enemy { color: #ff8a5a; font-weight: 700; }
+  body[data-mode=street] #banner { top: auto; bottom: calc(env(safe-area-inset-bottom) + 20px); font-size: 15px; border-color: #555; }
+  #toast { position: fixed; z-index: 8; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 56px); transform: translateX(-50%); max-width: 84vw;
+    background: rgba(0,0,0,.75); padding: 8px 14px; border-radius: 10px; font-size: 14px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.show { opacity: 1; }
-  /* challenge panel: prompt up top, answers in the action-thumb zone */
-  #challenge { position: fixed; z-index: 7; inset: 0; pointer-events: none; display: none; }
-  #challenge.open { display: block; }
-  .ctag, .cprompt, .cbar { position: fixed; left: 50%; transform: translateX(-50%); }
-  .ctag { top: calc(env(safe-area-inset-top) + 48px); font-size: 13px; color: var(--c); font-weight: 700; background: rgba(0,0,0,.6); padding: 2px 10px; border-radius: 10px; }
-  .cprompt { top: calc(env(safe-area-inset-top) + 86px); max-width: 70vw; background: rgba(12,12,18,.86); border: 2px solid var(--c);
-    border-radius: 14px; padding: 12px 18px; font-size: 24px; line-height: 1.7; text-align: center; }
-  .cprompt rt, .copts rt { font-size: .5em; }
-  .cbar { top: calc(env(safe-area-inset-top) + 76px); width: 40vw; height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
-  .cbar div { height: 100%; background: var(--c); }
-  .copts { position: fixed; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 18px);
-    display: flex; flex-direction: column; gap: 10px; pointer-events: auto; width: min(46vw, 300px); }
-  body.lefty .copts { right: auto; left: calc(env(safe-area-inset-left) + 14px); }
-  .copts button { font: inherit; font-size: 19px; min-height: 52px; border-radius: 14px; border: 2px solid var(--c); background: rgba(12,12,18,.9); color: #fff; }
-  body.chal #stats, #stats.off { display: none; }
-  @media (max-width: 520px) { #pips { gap: 3px; } .pip { padding: 2px 4px; gap: 2px; } .pip span { font-size: 12px; } .pip i { width: 5px; height: 5px; } #fps { display: none; } #hp { font-size: 12px; letter-spacing: 0; } #top { gap: 6px; } }
-  #settings { position: fixed; z-index: 9; inset: 0; display: none; background: rgba(10,10,14,.94); padding: calc(env(safe-area-inset-top) + 16px) 22px 22px;
-    overflow-y: auto; touch-action: pan-y; font-size: 15px; }
-  #settings.open { display: block; }
-  #settings h3 { margin: 0 0 4px; } #settings h4 { margin: 16px 0 6px; color: #9aa0b4; font-weight: 600; }
-  #settings .note { margin: 0; font-size: 13px; color: #9aa0b4; }
-  #settings label { display: flex; gap: 10px; align-items: center; padding: 9px 0; }
-  #settings input { width: 22px; height: 22px; }
+  #challenge { position: fixed; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(6,4,8,.55);
+    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px); }
+  #challenge.open { display: flex; flex-direction: column; gap: 10px; }
+  .ctag { color: var(--c); font-weight: 700; font-size: 15px; } .lvl { font-size: 11px; border: 1px solid var(--c); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+  .cq { font-size: 14px; opacity: .8; }
+  .cprompt { background: rgba(12,10,16,.95); border: 2px solid var(--c); border-radius: 14px; padding: 12px 20px; font-size: 26px; line-height: 1.8; text-align: center; max-width: 90vw; }
+  .cprompt.small { font-size: 19px; } .cprompt mark { background: none; color: var(--c); border-bottom: 3px solid var(--c); }
+  .copts, .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 92vw; }
+  .copts button, .tiles button, .play, .mic, .undo { font: inherit; font-size: 20px; min-height: 54px; min-width: 120px; padding: 0 16px; border-radius: 14px;
+    border: 2px solid var(--c); background: rgba(12,10,16,.95); color: #fff; }
+  .tiles button:disabled { opacity: .3; } .undo { font-size: 14px; min-height: 40px; border-color: #555; }
+  .play, .mic { border-style: dashed; }
+  .right { background: #1f6b3a !important; } .wrong { background: #7a1f2b !important; }
+  .built { min-height: 40px; font-size: 22px; padding: 6px 14px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  .heard { font-size: 18px; min-height: 26px; }
+  #card { position: fixed; z-index: 10; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(6,4,8,.6); pointer-events: none; }
+  #card.show { display: flex; } #card .inner { text-align: center; padding: 20px; max-width: 520px; pointer-events: auto; }
+  #card .title { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 52px; font-weight: 700; letter-spacing: .08em; }
+  #card .sub { font-size: 18px; opacity: .75; margin-top: 2px; } #card p { font-size: 15px; opacity: .85; }
+  #card .stats { font-size: 13px; opacity: .7; }
+  #card button { margin-top: 14px; font: inherit; font-size: 17px; padding: 12px 22px; border-radius: 12px; border: 0; background: #f2efe6; color: #111; font-weight: 700; }
+  #settings { position: fixed; z-index: 11; inset: 0; display: none; background: rgba(10,10,14,.95); padding: calc(env(safe-area-inset-top) + 16px) 22px 22px; overflow-y: auto; touch-action: pan-y; font-size: 15px; }
+  #settings.open { display: block; } #settings h3 { margin: 0 0 4px; } #settings .note { font-size: 13px; color: #9aa0b4; }
+  #settings label { display: flex; gap: 10px; align-items: center; padding: 10px 0; } #settings input { width: 22px; height: 22px; }
   #settings button { margin-top: 18px; font: inherit; padding: 12px 20px; border-radius: 12px; border: 0; background: #f2efe6; color: #111; font-weight: 700; }
+  @media (max-width: 520px) { .pip { padding: 2px 4px; } .pip span { font-size: 11px; } .pip i { width: 5px; height: 5px; } .cprompt { font-size: 22px; } }
 </style>
 </head>
-<body>
+<body data-mode="street">
   <div id="game"></div>
-  <div class="hud" id="top"><div id="hp"></div><div id="pips"></div><div id="fps"></div><button id="gear" aria-label="Settings">⚙︎</button></div>
-  <div id="stats"></div>
+  <div id="top"><div id="pips"></div><button id="gear" aria-label="Settings">⚙︎</button></div>
+  <div class="hpbar" id="ehp"><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
+  <div class="hpbar" id="php"><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
+  <div id="banner"></div>
   <div id="toast"></div>
   <div id="challenge"></div>
+  <div id="card"></div>
   <div id="settings"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>

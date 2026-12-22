@@ -1,0 +1,215 @@
+import { BRANCHES, branchById, type BranchId } from '../combat/branches';
+import { ABILITIES, spokenMatches, type Challenge } from '../combat/content';
+import { settings, saveSettings } from '../core/settings';
+
+// HTML layer over the canvas: Japanese text, prompts, challenge panels,
+// HP bars, title cards and settings. Placeholder look, pending gate V4.
+
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
+const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+/** 漢字{よみ} → ruby; [word] → highlighted target without furigana. */
+export function ja(s: string): string {
+  return esc(s)
+    .replace(/\[([^\]]+)\]/g, (_, w) => `<mark>${w.replace(/\{[^}]*\}/g, '')}</mark>`)
+    .replace(/([\u4e00-\u9fff々]+)\{([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+}
+
+export interface ChallengeResult { correct: boolean; ms: number; spoken: boolean; }
+
+export class UI {
+  private toastTimer = 0;
+
+  constructor(onSettingsChange: () => void) {
+    $('#pips').innerHTML = BRANCHES.map(b =>
+      `<div class="pip" data-b="${b.id}" style="--c:${hex(b.color)}"><span>${b.mark}</span><i></i><i></i><i></i></div>`).join('');
+    this.buildSettings(onSettingsChange);
+  }
+
+  mode(m: 'street' | 'combat') { document.body.dataset.mode = m; }
+
+  // ---------- prompts and HUD ----------
+  banner(html: string | null, color?: number) {
+    const el = $('#banner');
+    if (!html) { el.classList.remove('show'); return; }
+    el.innerHTML = html;
+    el.style.setProperty('--c', color ? hex(color) : '#f2efe6');
+    el.classList.add('show');
+  }
+
+  sliceKanaText(kana: string) {
+    return settings.instructions === 'ja' ? `「<b lang="ja">${kana}</b>」を<ruby>斬<rt>き</rt></ruby>れ` : `Slice <b lang="ja">${kana}</b>`;
+  }
+  sliceKanjiText(reading: string, meaning: string) {
+    return settings.instructions === 'ja'
+      ? `「<b lang="ja">${reading}</b>」を<ruby>斬<rt>き</rt></ruby>れ`
+      : `Slice <b lang="ja">${reading}</b> <span class="dim">(${meaning})</span>`;
+  }
+
+  progress(counts: Record<BranchId, number>, armed: BranchId | null) {
+    for (const el of document.querySelectorAll<HTMLElement>('.pip')) {
+      const b = el.dataset.b as BranchId;
+      el.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < counts[b]));
+      el.classList.toggle('armed', armed === b);
+    }
+  }
+
+  hp(who: 'player' | 'enemy', hp: number, max: number, name?: string) {
+    const el = $(who === 'player' ? '#php' : '#ehp');
+    if (name !== undefined) el.querySelector('.name')!.innerHTML = name;
+    (el.querySelector('.fill') as HTMLElement).style.width = `${Math.max(0, 100 * hp / max)}%`;
+    el.querySelector('.num')!.textContent = `${Math.max(0, hp)} / ${max}`;
+  }
+
+  toast(msg: string, ms = 1500) {
+    const el = $('#toast');
+    el.innerHTML = msg;
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /** Full-screen card for intros and results. Resolves when tapped (or after ms if no button). */
+  card(html: string, button?: string, ms = 0): Promise<void> {
+    const el = $('#card');
+    el.innerHTML = `<div class="inner">${html}${button ? `<button>${button}</button>` : ''}</div>`;
+    el.classList.add('show');
+    return new Promise(res => {
+      const done = () => { el.classList.remove('show'); res(); };
+      if (button) el.querySelector('button')!.addEventListener('click', done, { once: true });
+      else window.setTimeout(done, ms);
+    });
+  }
+
+  // ---------- challenges ----------
+  challenge(c: Challenge): Promise<ChallengeResult> {
+    const panel = $('#challenge');
+    const b = branchById(c.branch);
+    const ab = ABILITIES[c.branch];
+    panel.style.setProperty('--c', hex(b.color));
+    const head = `<div class="ctag">${b.mark} ${ab.name} <span class="lvl">${c.level}</span></div>`;
+    panel.classList.add('open');
+    const started = performance.now();
+
+    return new Promise(resolve => {
+      const finish = (correct: boolean, spoken = false) => {
+        panel.classList.remove('open');
+        panel.innerHTML = '';
+        resolve({ correct, ms: performance.now() - started, spoken });
+      };
+      const choices = (opts: string[]) =>
+        `<div class="copts">${opts.map((o, i) => `<button data-i="${i}" lang="ja">${ja(o)}</button>`).join('')}</div>`;
+      const bindChoices = (answer: number) =>
+        panel.querySelectorAll<HTMLButtonElement>('.copts button').forEach(btn =>
+          btn.addEventListener('click', () => {
+            const ok = Number(btn.dataset.i) === answer;
+            btn.classList.add(ok ? 'right' : 'wrong');
+            window.setTimeout(() => finish(ok), 260);
+          }, { once: true }));
+
+      if (c.kind === 'choice') {
+        panel.innerHTML = `${head}<div class="cq">${c.question}</div><div class="cprompt" lang="ja">${ja(c.prompt)}</div>${choices(c.options)}`;
+        bindChoices(c.answer);
+      } else if (c.kind === 'listen') {
+        panel.innerHTML = `${head}<div class="cq">${c.question}</div><button class="play">▶ Play again</button>${choices(c.options)}`;
+        const play = () => speak(c.audio);
+        panel.querySelector('.play')!.addEventListener('click', play);
+        play();
+        bindChoices(c.answer);
+      } else {
+        this.speakChallenge(panel, head, c, finish);
+      }
+    });
+  }
+
+  private speakChallenge(panel: HTMLElement, head: string, c: Extract<Challenge, { kind: 'speak' }>, finish: (ok: boolean, spoken?: boolean) => void) {
+    const Rec = (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec; SpeechRecognition?: new () => SpeechRec });
+    const RecCtor = Rec.SpeechRecognition ?? Rec.webkitSpeechRecognition;
+    const tiles = () => {
+      // Speaking Mode off: build the same response from tiles (tests the same knowledge, silently)
+      const picked: number[] = [];
+      panel.innerHTML = `${head}<div class="cprompt small" lang="ja">${ja(c.situation)}</div>
+        <div class="built" lang="ja"></div><div class="tiles">${c.tiles.map((t, i) => `<button data-i="${i}" lang="ja">${ja(t)}</button>`).join('')}</div>
+        <button class="undo">Undo</button>`;
+      const built = panel.querySelector('.built') as HTMLElement;
+      const draw = () => { built.innerHTML = picked.map(i => ja(c.tiles[i])).join(' ') || '<span class="dim">tap tiles in order</span>'; };
+      draw();
+      panel.querySelectorAll<HTMLButtonElement>('.tiles button').forEach(btn => btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.i);
+        if (picked.includes(i)) return;
+        picked.push(i); btn.disabled = true; draw();
+        if (picked.length === c.order.length) {
+          const ok = picked.every((p, k) => p === c.order[k]);
+          built.classList.add(ok ? 'right' : 'wrong');
+          window.setTimeout(() => finish(ok), 380);
+        }
+      }));
+      panel.querySelector('.undo')!.addEventListener('click', () => {
+        const i = picked.pop();
+        if (i !== undefined) (panel.querySelector(`.tiles button[data-i="${i}"]`) as HTMLButtonElement).disabled = false;
+        draw();
+      });
+    };
+    if (!settings.speakingMode || !RecCtor) {
+      if (settings.speakingMode && !RecCtor) this.toast('Speech recognition isn’t available here, so using tiles');
+      tiles();
+      return;
+    }
+    // Speaking Mode on: online Web Speech for now; the offline recognizer is the M2 spike.
+    panel.innerHTML = `${head}<div class="cprompt small" lang="ja">${ja(c.situation)}</div>
+      <button class="mic">🎤 Tap and speak</button><div class="heard dim" lang="ja"></div><button class="undo">Use tiles instead</button>`;
+    const heard = panel.querySelector('.heard') as HTMLElement;
+    panel.querySelector('.undo')!.addEventListener('click', tiles);
+    panel.querySelector('.mic')!.addEventListener('click', () => {
+      const r = new RecCtor();
+      r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
+      heard.textContent = 'Listening…';
+      r.onresult = (e: SpeechRecEvent) => {
+        const alts = Array.from(e.results[0]).map(a => a.transcript);
+        heard.textContent = alts[0] ?? '';
+        const ok = alts.some(t => spokenMatches(t, c.accepted));
+        window.setTimeout(() => finish(ok, true), 500);
+      };
+      r.onerror = () => { heard.textContent = 'Couldn’t hear that. Try again, or use tiles.'; };
+      r.start();
+    });
+  }
+
+  // ---------- settings ----------
+  private buildSettings(onChange: () => void) {
+    const box = $('#settings');
+    const row = (id: string, label: string, on: boolean) => `<label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${label}</label>`;
+    box.innerHTML = `<h3>Yomichi · combat prototype v1</h3>
+      <p class="note">Grey box. Tests the staged combat flow, kana and kanji slicing, and the five starter abilities against Abura-akago.</p>
+      ${row('s-ja', 'Instructions in Japanese (「は」を斬れ)', settings.instructions === 'ja')}
+      ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}
+      ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
+      <button id="s-close">Back</button>`;
+    const bind = (id: string, fn: (v: boolean) => void) =>
+      ($('#' + id) as HTMLInputElement).addEventListener('change', e => { fn((e.target as HTMLInputElement).checked); saveSettings(); onChange(); });
+    bind('s-ja', v => settings.instructions = v ? 'ja' : 'en');
+    bind('s-speak', v => settings.speakingMode = v);
+    bind('s-left', v => settings.leftHanded = v);
+    $('#s-close').addEventListener('click', () => box.classList.remove('open'));
+    $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); });
+  }
+}
+
+/** Placeholder listening audio via the phone's Japanese voice. Final game uses pre-generated clips. */
+export function speak(text: string) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; u.rate = 0.92;
+    const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ja'));
+    if (v) u.voice = v;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch { /* no speech synthesis */ }
+}
+
+interface SpeechRecEvent { results: ArrayLike<ArrayLike<{ transcript: string }>>; }
+interface SpeechRec {
+  lang: string; interimResults: boolean; maxAlternatives: number;
+  onresult: (e: SpeechRecEvent) => void; onerror: () => void; start(): void;
+}

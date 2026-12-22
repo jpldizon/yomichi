@@ -3,6 +3,8 @@ import { Selection } from '../src/combat/selection';
 import { segmentHitsCircle } from '../src/input/geometry';
 import { FlickDetector, isDodgeSwipe } from '../src/input/dodge';
 import { Director } from '../src/combat/director';
+import { resolveDefense, damageTaken, displayDamage, nextBranch } from '../src/combat/defense';
+import { spokenMatches, normJa } from '../src/combat/content';
 
 describe('kana selection', () => {
   it('arms a branch after three matching slashes', () => {
@@ -60,5 +62,39 @@ describe('encounter director', () => {
     [1200, 1800, 2400, 1500].forEach(ms => d.recordResponse(ms));
     expect(d.telegraphMs('challenge')).toBeGreaterThanOrEqual(2400 + 400);
     expect(d.telegraphMs('free')).toBeLessThan(d.telegraphMs('challenge'));
+  });
+});
+
+describe('kanji defense', () => {
+  it('parry, block and fail', () => {
+    expect(resolveDefense(true, false, 0.3)).toBe('parry');
+    expect(resolveDefense(true, false, 0.8)).toBe('block');
+    expect(resolveDefense(false, true, 0.2)).toBe('fail');
+    expect(resolveDefense(false, false, 1)).toBe('fail');
+  });
+  it('damage follows the provisional tuning', () => {
+    expect(damageTaken(20, 'parry')).toBe(0);
+    expect(damageTaken(20, 'block')).toBe(10);
+    expect(damageTaken(20, 'fail')).toBe(20);
+    expect(displayDamage(4321)).toBe(1000);
+  });
+});
+
+describe('kana stream', () => {
+  it('leans toward the branch being built but still offers others', () => {
+    const counts = { reading: 0, listening: 2, grammar: 0, speaking: 0, vocab: 0 };
+    const seen = new Set<string>();
+    let lead = 0;
+    for (let i = 0; i < 400; i++) { const b = nextBranch(counts, null); seen.add(b); if (b === 'listening') lead++; }
+    expect(lead / 400).toBeGreaterThan(0.45);
+    expect(seen.size).toBe(5);
+  });
+});
+
+describe('spoken answers', () => {
+  it('matches kanji or kana transcripts', () => {
+    expect(spokenMatches('いいえ、大丈夫です', ['いいえだいじょうぶです'])).toBe(true);
+    expect(spokenMatches('ラーメンを一つください', ['らーめんをひとつください'])).toBe(true);
+    expect(normJa('カタカナ')).toBe('かたかな');
   });
 });

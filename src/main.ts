@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { PrototypeScene } from './scenes/Prototype';
+import { StreetScene } from './scenes/Street';
+import { CombatScene } from './scenes/Combat';
 
 // Render at device resolution (capped at 2x) for crisp text on iPhone,
 // while the canvas fills the CSS viewport.
@@ -15,7 +16,7 @@ const game = new Phaser.Game({
   height: s.h,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 4 },
-  scene: [PrototypeScene],
+  scene: [StreetScene, CombatScene],
 });
 
 let pending = 0;
@@ -31,5 +32,5 @@ window.addEventListener('resize', onResize);
 window.visualViewport?.addEventListener('resize', onResize);
 
 // keep iOS from scrolling, zooming or showing callouts during play
-document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
