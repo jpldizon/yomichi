@@ -290,6 +290,7 @@ export class StreetScene extends Phaser.Scene {
       const y = FRONT - b.d, c = iso(x + b.w, FRONT);
       const img = this.add.image(c.x, c.y, key).setOrigin(b.ox, b.oy).setScale(b.scale);
       this.buildings.push({ x, y, w: b.w, d: b.d, obj: img });
+      this.buildingBase(x, b.w);
       this.blockers.push({ x, y: -10, w: b.w, h: FRONT + 10 });
       const p = iso(x + b.w * 0.5, FRONT + 1.2); // warm light pool in front of the shop
       this.add.image(p.x, p.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2, 1.6).setAlpha(0.35).setDepth(-998);
@@ -306,6 +307,7 @@ export class StreetScene extends Phaser.Scene {
       if (BRIDGES.some(b => x > b.x0 - 1 && x < b.x1 + 1)) continue;
       const y = 11.2, b = iso(x, y), t = iso(x, y, 3.2);
       if (this.textures.exists('lamp-post')) {
+        this.shadowAt(x, y, 0.3, 0.3, 0.4);
         const img = this.add.image(b.x, b.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y));
         img.setScale(150 / img.height);
         const head = { x: b.x, y: b.y - 150 * 0.8 };
@@ -350,6 +352,7 @@ export class StreetScene extends Phaser.Scene {
       const p = iso(x, y);
       const img = this.add.image(p.x, p.y, key).setOrigin(d.ox, d.oy).setDepth(this.depthOf(x, y)).setFlipX(!!flip);
       img.setScale(d.h / img.height);
+      this.shadowAt(x, y, d.r, d.r * 0.7, key === 'prop-pole' ? 0.3 : 0.45);
       this.blockers.push({ x: x - d.r, y: y - d.r * 0.6, w: d.r * 2, h: d.r * 1.2 });
     }
   }
@@ -367,9 +370,31 @@ export class StreetScene extends Phaser.Scene {
       const key = keys[i++ % keys.length], ginkgo = key.includes('ginkgo');
       const y = 18.2 + ((x * 7) % 3) * 0.4, p = iso(x, y);
       const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y)).setFlipX(x % 2 === 0);
+      this.treePit(x, y, 0.75);
+      this.shadowAt(x, y, 0.9, 0.9, 0.35);
       img.setScale((ginkgo ? 250 : key.includes('pine') ? 190 : 210) / img.height);   // ginkgo tallest, pine low and wide
       this.blockers.push({ x: x - 0.35, y: y - 0.25, w: 0.7, h: 0.5 });
     }
+  }
+
+  /** Soft contact shadow on the paving: an iso ellipse that grounds an object where it meets the floor. */
+  private shadowAt(x: number, y: number, rx: number, ry: number, alpha = 0.4) {
+    const p = iso(x, y);
+    this.add.ellipse(p.x, p.y, (rx + ry) * T / 2, (rx + ry) * T / 4, 0x000000, alpha).setDepth(-996);
+    this.add.ellipse(p.x, p.y, (rx + ry) * T / 3.2, (rx + ry) * T / 6.4, 0x000000, alpha * 0.8).setDepth(-996);
+  }
+
+  /** A square stone tree pit with dark soil, the way street trees are planted in Japan. */
+  private treePit(x: number, y: number, r: number) {
+    const g = this.add.graphics().setDepth(-997);
+    this.quad(g, [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], 0x5a5258);
+    this.quad(g, [[x - r * 0.75, y - r * 0.75], [x + r * 0.75, y - r * 0.75], [x + r * 0.75, y + r * 0.75], [x - r * 0.75, y + r * 0.75]], 0x221a1c);
+  }
+
+  /** Darkening where buildings meet the street (ambient occlusion), fading outward from the storefront line. */
+  private buildingBase(x: number, w: number) {
+    const g = this.add.graphics().setDepth(-997);
+    for (let i = 0; i < 4; i++) this.quad(g, [[x - 0.2, FRONT + i * 0.18], [x + w + 0.2, FRONT + i * 0.18], [x + w + 0.2, FRONT + (i + 1) * 0.18], [x - 0.2, FRONT + (i + 1) * 0.18]], 0x000000, 0.28 - i * 0.065);
   }
 
   private depthOf(x: number, y: number) { return (x + y) * 100; }
