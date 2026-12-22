@@ -47,7 +47,7 @@ low, cx, sl, sr = measure(im)
 if len(sys.argv) > 5: sl, sr = float(sys.argv[4]), float(sys.argv[5])
 p, q = sl + sr, 0.5 * (sl + sr) - sl
 W, H = im.size
-out = im.transform((int(W * p) + 2, int(H + abs(q) * W) + 4), Image.AFFINE, (1 / p, 0, 0, -q / p, 1, (0 if q >= 0 else abs(q) * W)), resample=Image.BICUBIC)
+out = im.transform((int(W * p) + 2, int(H + abs(q) * W) + 4), Image.AFFINE, (1 / p, 0, 0, -q / p, 1, (0 if q >= 0 else q * W)), resample=Image.BICUBIC)
 out = out.crop(out.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox())
 low, cx, sl2, sr2 = measure(out)
 cy = low[cx]

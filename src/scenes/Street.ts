@@ -20,7 +20,9 @@ const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 // The image's angle is corrected to true 2:1 by the asset pipeline before it gets here.
 // buildings.json is written by tools/import_building.py: { key: { url, w, d, ox, oy, scale } }
 interface BuildingDef { url: string; w: number; d: number; ox: number; oy: number; scale: number; }
-const FRONT = 6;                    // the storefront line along the street
+const FRONT = 6;
+// canal railing image: anchor = foot of the first post (px), period = post to post, scale for ~1.1 m tall
+const RAIL = { w: 1598, h: 1182, ox: 86, oy: 457, scale: 0.136, period: 1425 * 0.136 / (T / 2) };                    // the storefront line along the street
 
 // Overworld protagonist: one sprite sheet per authored direction (cut by tools/slice_sheet.py so each
 // direction's outfit stays consistent). Five are authored; SW, W and NW mirror SE, E and NE.
@@ -70,6 +72,8 @@ export class StreetScene extends Phaser.Scene {
     this.load.on('filecomplete-json-buildings', (_k: string, _t: string, data: Record<string, BuildingDef>) => {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
+    for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    if (!this.textures.exists('rail-canal')) this.load.image('rail-canal', 'art/world/rail-canal.webp');
     for (const t of ['tex-paving', 'tex-water']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
@@ -217,6 +221,13 @@ export class StreetScene extends Phaser.Scene {
     for (const b of BRIDGES) {
       this.blockers.push({ x: cx - 10, y: CANAL.y0, w: b.x0 - cx + 10, h: CANAL.y1 - CANAL.y0 });
       cx = b.x1;
+      if (this.textures.exists('bridge-red')) {
+        // painted bridge (sheared to 2:1 by the asset step), anchored at the near-end front post's foot
+        const a = iso(b.x1, CANAL.y1 + 1.5);
+        this.add.image(a.x, a.y, 'bridge-red').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(-990);
+        this.blockers.push({ x: b.x0 - 0.2, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 }, { x: b.x1 - 0.05, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 });
+        continue;
+      }
       // red bridge deck + rails
       const deck = this.add.graphics();
       this.quad(deck, [[b.x0, CANAL.y0 - 0.3, 0.15], [b.x1, CANAL.y0 - 0.3, 0.15], [b.x1, CANAL.y1 + 0.3, 0.15], [b.x0, CANAL.y1 + 0.3, 0.15]], 0x6a3a34);
@@ -228,8 +239,24 @@ export class StreetScene extends Phaser.Scene {
     this.blockers.push({ x: cx, y: CANAL.y0, w: MAP.w - cx + 10, h: CANAL.y1 - CANAL.y0 });
     // dark railings along the north bank, broken at the bridges
     let rx = -4;
-    for (const b of BRIDGES) { this.rail(rx, CANAL.y0 - 0.1, b.x0, CANAL.y0 - 0.1, 0x2a2430, 1); rx = b.x1; }
-    this.rail(rx, CANAL.y0 - 0.1, MAP.w + 4, CANAL.y0 - 0.1, 0x2a2430, 1);
+    for (const b of BRIDGES) { this.railRun(rx, b.x0); rx = b.x1; }
+    this.railRun(rx, MAP.w + 4);
+  }
+
+  /**
+   * Painted canal railing (ChatGPT art, mirrored and sheared to the canal's 2:1 direction by the asset
+   * step): repeated end post to end post along the north bank; the last piece is cropped to fit.
+   */
+  private railRun(x0: number, x1: number) {
+    const R = RAIL, y = CANAL.y0 - 0.05;
+    for (const t of ['bridge-red', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
+    if (!this.textures.exists('rail-canal')) { this.rail(x0, y, x1, y, 0x2a2430, 1); return; }
+    for (let x = x0; x < x1 - 0.3; x += R.period) {
+      const p = iso(x, y), len = Math.min(R.period, x1 - x);
+      const img = this.add.image(p.x, p.y, 'rail-canal').setOrigin(R.ox / R.w, R.oy / R.h).setScale(R.scale);
+      if (len < R.period) img.setCrop(0, 0, R.ox + len * (T / 2) / R.scale, R.h);
+      img.setDepth(this.depthOf(x + len, y + 0.2));
+    }
   }
 
   /** A railing from (x0,y0) to (x1,y1): posts plus a top bar, split into short depth-sorted segments. */
@@ -269,6 +296,16 @@ export class StreetScene extends Phaser.Scene {
     for (let x = 3; x < MAP.w; x += 6) {
       if (BRIDGES.some(b => x > b.x0 - 1 && x < b.x1 + 1)) continue;
       const y = 11.2, b = iso(x, y), t = iso(x, y, 3.2);
+      if (this.textures.exists('lamp-post')) {
+        const img = this.add.image(b.x, b.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(this.depthOf(x, y));
+        img.setScale(150 / img.height);
+        const head = { x: b.x, y: b.y - 150 * 0.8 };
+        this.add.image(head.x, head.y, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setAlpha(0.55).setDepth(500000);
+        const pool = iso(x, y + 0.3);
+        this.add.image(pool.x, pool.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(2.6, 1.3).setAlpha(0.35).setDepth(-998);
+        this.blockers.push({ x: x - 0.25, y: y - 0.25, w: 0.5, h: 0.5 });
+        continue;
+      }
       const post = this.add.graphics();
       post.lineStyle(6, 0x1e1a22, 1).lineBetween(b.x, b.y, t.x, t.y);
       post.fillStyle(0xffd27a, 1).fillRect(t.x - 9, t.y - 16, 18, 18).lineStyle(2, 0x1e1a22, 1).strokeRect(t.x - 9, t.y - 16, 18, 18);
