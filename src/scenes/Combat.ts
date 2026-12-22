@@ -36,6 +36,7 @@ export class CombatScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private heroArt = false;
   private heroH = 1;
+  private heroImg?: Phaser.GameObjects.Image;
   private seqBranch: BranchId | null = null; // established by the first correct slice of a sequence
   private dark!: Phaser.GameObjects.Rectangle;
   private bars: Phaser.GameObjects.Rectangle[] = [];
@@ -62,7 +63,8 @@ export class CombatScene extends Phaser.Scene {
   preload() {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
-    if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
+    const art: [string, string][] = [['hero-idle', 'art/hero/idle.webp'], ['hero-slash', 'art/hero/slash.webp'], ['seal-ring', 'art/ui/seal-ring.webp']];
+    for (const [k, u] of art) if (!this.textures.exists(k)) this.load.image(k, u);
   }
 
   init() {
@@ -91,6 +93,7 @@ export class CombatScene extends Phaser.Scene {
       const rim = this.add.image(-tex.width * 0.1, -tex.height * 0.55, 'soft').setTint(0x9a5cff).setBlendMode(Phaser.BlendModes.ADD).setScale(tex.height / 128 * 0.9, tex.height / 128 * 1.2).setAlpha(0.18);
       const shadow = this.add.ellipse(0, -tex.height * 0.01, tex.width * 0.8, tex.height * 0.08, 0x000000, 0.45);
       const img = this.add.image(0, 0, 'hero-idle').setOrigin(0.5, 1);
+      this.heroImg = img;
       this.player = this.add.container(0, 0, [rim, shadow, img]).setDepth(4);
       this.tweens.add({ targets: img, scaleY: 1.012, yoyo: true, repeat: -1, duration: 1700, ease: 'Sine.easeInOut' }); // breathing
     } else this.player = makeProtagonist(this, this.U);
@@ -357,9 +360,19 @@ export class CombatScene extends Phaser.Scene {
     const P = this.chest(), E = { x: this.enemy.x, y: this.enemy.y };
     if (branch === 'reading') { // Character Slash: dash in, slash, return
       const home = { x: this.player.x, y: this.player.y };
-      await this.tween({ targets: this.player, x: home.x + 70 * U, y: home.y - 10 * U, duration: 140, ease: 'Cubic.easeIn' });
-      const g = this.add.graphics().setDepth(25).lineStyle(8 * U, 0xffffff, 1).lineBetween(E.x - 60 * U, E.y - 50 * U, E.x + 60 * U, E.y + 50 * U);
-      this.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
+      // anticipation: a quick crouch, then snap to the slash pose (anime timing: few strong drawings)
+      await this.tween({ targets: this.player, scaleY: this.player.scaleY * 0.96, x: home.x - 12 * U, duration: 110, ease: 'Sine.easeIn' });
+      this.heroImg?.setTexture(this.textures.exists('hero-slash') ? 'hero-slash' : 'hero-idle');
+      this.player.setScale(this.positions().pScale);
+      this.cameras.main.flash(60, 255, 255, 255);
+      await this.tween({ targets: this.player, x: home.x + 60 * U, duration: 90, ease: 'Cubic.easeOut' });
+      // brush-stroke smear across the enemy
+      const g = this.add.graphics().setDepth(25);
+      g.lineStyle(10 * U, 0xffffff, 0.95).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 90 * U, -2.2, -0.2, false); g.strokePath();
+      g.lineStyle(4 * U, 0x8fb8ff, 0.8).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 100 * U, -2.1, -0.3, false); g.strokePath();
+      this.tweens.add({ targets: g, alpha: 0, duration: 340, onComplete: () => g.destroy() });
+      await this.wait(260); // hold the pose
+      this.heroImg?.setTexture('hero-idle');
       await this.tween({ targets: this.player, x: home.x, y: home.y, duration: 220, ease: 'Cubic.easeOut' });
     } else if (branch === 'listening') { // Sound Wave: rings travel to the enemy
       for (let i = 0; i < 3; i++) {

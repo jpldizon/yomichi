@@ -161,6 +161,24 @@ export function makeSeal(scene: Phaser.Scene, U: number, text: string, color: nu
   const light = Phaser.Display.Color.Interpolate.ColorWithColor(tint, Phaser.Display.Color.IntegerToColor(0xf3e9d6), 100, 40);
   const ring = Phaser.Display.Color.GetColor(light.r, light.g, light.b);
   const glow = scene.add.image(0, 0, 'soft').setTint(color).setBlendMode(Phaser.BlendModes.ADD).setScale((r / 64) * 2.2).setAlpha(0.32);
+  const t0 = (): Phaser.GameObjects.Text => scene.add.text(0, 1 * U, text, {
+    fontFamily: '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif',
+    fontSize: `${Math.round(opts.label ? r * 0.44 : text.length > 2 ? r * 0.6 : text.length > 1 ? r * 0.78 : r * 1.02)}px`, color: '#f6efe2', fontStyle: 'bold',
+  }).setOrigin(0.5).setShadow(0, 0, '#' + color.toString(16).padStart(6, '0'), 10 * U, false, true);
+  if (scene.textures.exists('seal-ring')) {
+    // ChatGPT art: one neutral seal ring, tinted per branch in code (smoky dark fill stays dark)
+    const ringImg = scene.add.image(0, 0, 'seal-ring').setDisplaySize(r * 2.75, r * 2.75).setTint(ring);
+    const t = t0();
+    const items: Phaser.GameObjects.GameObject[] = [glow, ringImg, t];
+    if (opts.mark) {
+      const bx = r * 0.8, by = -r * 0.8;
+      items.push(scene.add.circle(bx, by, r * 0.3, 0x0b0709, 0.92).setStrokeStyle(1.2 * U, color, 1),
+        scene.add.text(bx, by, opts.mark, { fontFamily: '"Shippori Mincho", "Hiragino Sans", serif', fontSize: `${Math.round(r * 0.36)}px`, color: '#' + ring.toString(16).padStart(6, '0'), fontStyle: 'bold' }).setOrigin(0.5));
+    }
+    const c = scene.add.container(0, 0, items).setDepth(20);
+    c.setData('label', t);
+    return c;
+  }
   const disc = scene.add.circle(0, 0, r, 0x0b0709, 0.5);
   const g = scene.add.graphics();
   // brushed outer ring: a few slightly offset strokes of varying weight
