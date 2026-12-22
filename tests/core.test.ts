@@ -20,13 +20,13 @@ describe('kana selection', () => {
     expect(s.count('grammar')).toBe(2);
     expect(s.slashKana('grammar')).toBe('grammar');
   });
-  it('commit resets only the used branch', () => {
+  it('commit clears all progress so nothing carries into the next turn', () => {
     const s = new Selection();
-    s.slashKana('vocab');
+    s.slashKana('vocab'); s.slashKana('vocab');
     for (let i = 0; i < 3; i++) s.slashKana('listening');
     expect(s.commit()).toBe('listening');
     expect(s.count('listening')).toBe(0);
-    expect(s.count('vocab')).toBe(1);
+    expect(s.count('vocab')).toBe(0);
     expect(s.commit()).toBeNull();
   });
 });

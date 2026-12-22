@@ -2,7 +2,8 @@ import type { BranchId } from './branches';
 
 // Kana selection state machine (Confirmed mechanic):
 // slash three kana of the same branch to select it; off-branch slashes never
-// erase progress; once a branch has three, slash ATTACK to commit.
+// erase progress within a turn; once a branch has three, slash ATTACK to commit.
+// Committing clears all progress, so nothing carries into the next turn.
 export const NEEDED = 3;
 
 export type SelectionState =
@@ -35,9 +36,8 @@ export class Selection {
   commit(): BranchId | null {
     if (this.state.phase !== 'armed') return null;
     const b = this.state.branch;
-    const counts = this.state.counts;
-    counts[b] = 0; // only the used branch resets; other progress is kept
-    this.state = { phase: 'choosing', counts };
+    // every turn starts fresh: no progress carries over into the next turn (playtest decision)
+    this.state = { phase: 'choosing', counts: zero() };
     return b;
   }
 
