@@ -216,7 +216,10 @@ export class UI {
         <option value="script">Katakana → slice the hiragana (ラ → ら)</option></select></label>
       ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}<div id="s-speech" class="note"></div>
       ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
+      <div class="ver"><span id="s-ver">Version ${buildLabel(__BUILD__)}</span>
+        <button id="s-update" type="button">Check for updates</button><div id="s-upd" class="note"></div></div>
       <button id="s-close">Back</button>`;
+    $('#s-update').addEventListener('click', () => void this.checkForUpdate());
     const bind = (id: string, fn: (v: boolean) => void) =>
       ($('#' + id) as HTMLInputElement).addEventListener('change', e => { fn((e.target as HTMLInputElement).checked); saveSettings(); onChange(); });
     bind('s-ja', v => settings.instructions = v ? 'ja' : 'en');
@@ -228,6 +231,23 @@ export class UI {
     sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });
     $('#s-close').addEventListener('click', () => box.classList.remove('open'));
     $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); if (box.classList.contains('open')) this.renderProficiency(); });
+  }
+
+  /** Compare this copy's build with the one on the server; offer to update. */
+  private async checkForUpdate() {
+    const out = $('#s-upd'), btn = $('#s-update') as HTMLButtonElement;
+    out.textContent = 'Checking…'; btn.disabled = true;
+    try {
+      const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      const { build } = await r.json() as { build: string };
+      if (build === __BUILD__) { out.textContent = 'You’re on the latest version.'; btn.disabled = false; return; }
+      out.innerHTML = `New version available (${buildLabel(build)}). <button id="s-apply" type="button">Update now</button>`;
+      $('#s-apply').addEventListener('click', () => void applyUpdate(out));
+    } catch {
+      out.textContent = 'Couldn’t reach the server (offline?). Try again when connected.';
+    }
+    btn.disabled = false;
   }
 
   /** Download the offline speech engine in the background, showing progress under the setting. */
@@ -285,3 +305,21 @@ export function unlockSpeechOnFirstTap() {
   window.addEventListener('click', unlock);
 }
 
+/** Build id (base-36 timestamp) as a readable local date and time. */
+function buildLabel(build: string): string {
+  const t = parseInt(build, 36);
+  return Number.isFinite(t) ? new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : build;
+}
+
+/** Fetch the new service worker and files, then reload into the new version. Saves first. */
+async function applyUpdate(out: HTMLElement) {
+  out.textContent = 'Updating…';
+  try { await (window as unknown as { yomichiLearning?: { saveNow(): Promise<void> } }).yomichiLearning?.saveNow(); } catch { /* keep going */ }
+  const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
+  if (reg) {
+    const swapped = new Promise<void>(res => navigator.serviceWorker.addEventListener('controllerchange', () => res(), { once: true }));
+    try { await reg.update(); } catch { /* offline: fall through to reload */ }
+    await Promise.race([swapped, new Promise(r => setTimeout(r, 8000))]);
+  }
+  location.reload();
+}

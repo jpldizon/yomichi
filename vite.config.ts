@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.endsWith('/version.json')) return; // update check always asks the server
   const fresh = req.mode === 'navigate' || /\\.json(\\?|$)/.test(req.url);
   if (fresh) { // page and data files: network first, so updates arrive; cache when offline
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
@@ -37,6 +38,7 @@ self.addEventListener('fetch', e => {
 });
 `;
       writeFileSync(join(root, 'sw.js'), sw);
+      writeFileSync(join(root, 'version.json'), JSON.stringify({ build: BUILD }));
       console.log(`offline: sw.js precaches ${list.length} files`);
     },
   };
