@@ -114,9 +114,11 @@ export class UI {
         bindChoices(c.answer);
       } else if (c.kind === 'listen') {
         panel.innerHTML = `${head}<div class="cq">${c.question}</div><button class="play">▶ Play again</button>${choices(c.options)}`;
-        const play = () => speak(c.audio);
-        panel.querySelector('.play')!.addEventListener('click', play);
+        const playBtn = panel.querySelector('.play') as HTMLElement;
+        const play = () => { playBtn.classList.remove('pulse'); speak(c.audio); };
+        playBtn.addEventListener('click', play);
         play();
+        window.setTimeout(() => { try { if (!speechSynthesis.speaking && !speechSynthesis.pending) playBtn.classList.add('pulse'); } catch { /* none */ } }, 900);
         bindChoices(c.answer);
       } else {
         this.speakChallenge(panel, head, c, finish);
@@ -205,7 +207,7 @@ export class UI {
 }
 
 /** Placeholder listening audio via the phone's Japanese voice. Final game uses pre-generated clips. */
-export function speak(text: string) {
+export function speak(text: string): void {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP'; u.rate = 0.92;
@@ -214,6 +216,20 @@ export function speak(text: string) {
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   } catch { /* no speech synthesis */ }
+}
+
+/**
+ * iOS only lets speech start from a tap. The challenge opens from a slash (a drag), so the first clip
+ * was silent. Unlock speech with a silent utterance on the first tap anywhere, and load voices early.
+ */
+export function unlockSpeechOnFirstTap() {
+  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => speechSynthesis.getVoices()); } catch { /* none */ }
+  const unlock = () => {
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'ja-JP'; speechSynthesis.speak(u); } catch { /* none */ }
+    window.removeEventListener('touchend', unlock); window.removeEventListener('click', unlock);
+  };
+  window.addEventListener('touchend', unlock, { passive: true });
+  window.addEventListener('click', unlock);
 }
 
 interface SpeechRecEvent { results: ArrayLike<ArrayLike<{ transcript: string }>>; }

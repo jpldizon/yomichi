@@ -232,12 +232,16 @@ export class CombatScene extends Phaser.Scene {
         if (this.over) return;
         const { target, options } = kanaRound(3);
         const { prompt, labels } = kanaLabels(settings.kanaPrompt, target, options);
-        const label = (k: string) => labels[options.indexOf(k)];
+        const label = (k: string) => options.includes(k) ? labels[options.indexOf(k)] : kanaLabels(settings.kanaPrompt, k, [k]).labels[0];
         type Piece = { kana: string; branch: BranchId };
         let pieces: Piece[];
         if (!this.seqBranch) {
-          const decoys = options.filter(k => k !== target);
-          pieces = [...BRANCHES.map(b => ({ kana: target, branch: b.id })),
+          // opening round: the target appears in only two branch colours among four decoys,
+          // so the player still picks a branch but has to read to do it (let it pass for a different pair)
+          const pair = Phaser.Utils.Array.Shuffle(BRANCHES.map(b => b.id)).slice(0, 2);
+          const extra = kanaRound(3).options.filter(k => k !== target && !options.includes(k));
+          const decoys = [...options.filter(k => k !== target), ...extra].slice(0, 4);
+          pieces = [...pair.map(b => ({ kana: target, branch: b })),
             ...decoys.map(k => ({ kana: k, branch: BRANCHES[Math.floor(Math.random() * 5)].id }))];
           this.ui.banner(`${this.ui.sliceKanaText(prompt)} <span class="build">choose a branch</span>`);
         } else {

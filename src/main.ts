@@ -5,6 +5,9 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
 import { StreetScene } from './scenes/Street';
 import { CombatScene } from './scenes/Combat';
+import { unlockSpeechOnFirstTap } from './ui/ui';
+
+unlockSpeechOnFirstTap();
 
 // Render at device resolution (capped at 2x) for crisp text on iPhone,
 // while the canvas fills the CSS viewport.
