@@ -10,9 +10,9 @@ import { getUI } from '../ui/instance';
 // behind buildings and props correctly. Walking up to the strange flame starts the staged encounter.
 
 const T = 64;                       // screen width of one grid square (height T/2): the 2:1 diamond
-const MAP = { w: 66, h: 24 };
+const MAP = { w: 100, h: 24 };
 const CANAL = { y0: 12, y1: 16 };
-const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }, { x0: 54, x1: 57 }];
+const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }, { x0: 54, x1: 57 }, { x0: 72, x1: 75 }, { x0: 88, x1: 91 }];
 const PLAYER_R = 0.3, SPEED = 230;  // speed in screen px/s so diagonal and straight feel the same
 const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 
@@ -222,7 +222,7 @@ export class StreetScene extends Phaser.Scene {
     // storefront row facing the street, fronts aligned on y = FRONT, with alley gaps between buildings
     const defs = Object.entries((this.cache.json.get('buildings') ?? {}) as Record<string, BuildingDef>).filter(([k]) => this.textures.exists(k));
     let x = 0, i = 0;
-    while (defs.length && x < MAP.w) {
+    while (defs.length && x < MAP.w && i < defs.length) {
       const [key, b] = defs[i++ % defs.length];
       const y = FRONT - b.d, c = iso(x + b.w, FRONT);
       const img = this.add.image(c.x, c.y, key).setOrigin(b.ox, b.oy).setScale(b.scale);

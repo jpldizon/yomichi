@@ -1,6 +1,7 @@
 """Import a ChatGPT isometric building: measure its base angles, shear it to true 2:1, find the
 footprint's front corner and its size in grid squares, and record it in public/art/world/buildings.json.
-Usage: python3 tools/import_building.py <image.png> <key> [screen_height_px]
+Usage: python3 tools/import_building.py <image.png> <key> [screen_height_px] [left_slope right_slope]
+(pass the two base slopes by hand when stands or steps in front of the corner fool the measurement)
 screen_height_px = how tall the whole building should stand on screen at zoom 1 (two-storey shop ≈ 600)."""
 import sys, json, os
 from PIL import Image
@@ -42,7 +43,8 @@ def measure(img):
     sl = fit(span_l, [low[x] for x in span_l]); sr = -fit(span_r, [low[x] for x in span_r])
     return low, cx, sl, sr
 
-low, cx, sl, sr = measure(im); print("corner x", cx, "of", im.width)
+low, cx, sl, sr = measure(im)
+if len(sys.argv) > 5: sl, sr = float(sys.argv[4]), float(sys.argv[5])
 p, q = sl + sr, 0.5 * (sl + sr) - sl
 W, H = im.size
 out = im.transform((int(W * p) + 2, int(H + abs(q) * W) + 4), Image.AFFINE, (1 / p, 0, 0, -q / p, 1, (0 if q >= 0 else abs(q) * W)), resample=Image.BICUBIC)

@@ -23,6 +23,14 @@
   "oy": 0.9905,
   "scale": 0.5331
  },
+ "tower-donki": {
+  "url": "art/world/tower-donki.webp",
+  "w": 10.77,
+  "d": 6.12,
+  "ox": 0.6377,
+  "oy": 0.9959,
+  "scale": 0.8649
+ },
  "konbini-7eleven": {
   "url": "art/world/konbini-7eleven.webp",
   "w": 9.13,
@@ -39,6 +47,14 @@
   "oy": 0.9935,
   "scale": 0.5061
  },
+ "house-residential": {
+  "url": "art/world/house-residential.webp",
+  "w": 7.36,
+  "d": 4.07,
+  "ox": 0.6438,
+  "oy": 0.9915,
+  "scale": 0.4786
+ },
  "konbini-familymart": {
   "url": "art/world/konbini-familymart.webp",
   "w": 9.27,
@@ -46,5 +62,13 @@
   "ox": 0.7093,
   "oy": 0.9894,
   "scale": 0.5286
+ },
+ "station-namba": {
+  "url": "art/world/station-namba.webp",
+  "w": 12.51,
+  "d": 3.87,
+  "ox": 0.7636,
+  "oy": 0.9938,
+  "scale": 0.4372
  }
 }
