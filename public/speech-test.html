@@ -74,6 +74,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').th
 // normalise: katakana → hiragana, drop punctuation and spaces
 const norm = s => s.normalize('NFKC').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。，．,.!?！？「」]/g, '');
 const matches = (heard, [written, reading]) => { const h = norm(heard); return h.includes(norm(written)) || h.includes(norm(reading)); };
+// how close the transcript is to the phrase (0–100%), against the written form or the kana reading,
+// so we can tell near-misses (fixable with lenient matching) from wrong words (model too weak)
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
+const similarity = (heard, pair) => Math.max(...pair.map(t => { const a = norm(heard), b = norm(t); return b.length ? Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length)) : 0; }));
 
 $('#load').onclick = async () => {
   $('#load').disabled = true; modelId = $('#model').value;
@@ -123,9 +128,9 @@ document.querySelectorAll('.rec').forEach(btn => btn.onclick = async () => {
         const pcm = await toPcm16k(new Blob(chunks, { type: rec.mimeType }));
         const t0 = performance.now();
         const out = await asr(pcm, { language: 'japanese', task: 'transcribe' });
-        const ms = performance.now() - t0, heard = (out.text || '').trim(), ok = matches(heard, PHRASES[i]);
-        results[i] = { heard, ok, ms, secs: pcm.length / 16000 };
-        $('#h' + i).innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span> heard 「<span lang="ja">${heard}</span>」 · ${(ms / 1000).toFixed(1)} s for ${(pcm.length / 16000).toFixed(1)} s of audio`;
+        const ms = performance.now() - t0, heard = (out.text || '').trim(), ok = matches(heard, PHRASES[i]), sim = similarity(heard, PHRASES[i]);
+        results[i] = { heard, ok, ms, sim, secs: pcm.length / 16000 };
+        $('#h' + i).innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span> heard 「<span lang="ja">${heard}</span>」 · ${Math.round(sim * 100)}% close · ${(ms / 1000).toFixed(1)} s for ${(pcm.length / 16000).toFixed(1)} s of audio`;
       } catch (e) { $('#h' + i).innerHTML = `<span class="no">Error: ${e.message || e}</span>`; }
       report();
     };
@@ -140,8 +145,8 @@ function report() {
     `Yomichi offline speech test · ${new Date().toISOString()}`,
     `device: ${navigator.userAgent}`,
     `model: ${modelId || '-'} · loaded in ${(loadMs / 1000).toFixed(1)} s · ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`,
-    `accuracy: ${ok}/${done.length} · average recognition time ${(avg / 1000).toFixed(1)} s`,
-    ...PHRASES.map(([w], i) => results[i] ? `${results[i].ok ? 'OK ' : 'NO '} ${w} → ${results[i].heard} (${(results[i].ms / 1000).toFixed(1)} s / ${results[i].secs.toFixed(1)} s audio)` : `--  ${w}`),
+    `accuracy: ${ok}/${done.length} exact · ${done.filter(r => r.sim >= 0.7).length}/${done.length} at least 70% close · average recognition time ${(avg / 1000).toFixed(1)} s`,
+    ...PHRASES.map(([w], i) => results[i] ? `${results[i].ok ? 'OK ' : 'NO '} ${w} → ${results[i].heard} (${Math.round(results[i].sim * 100)}% close, ${(results[i].ms / 1000).toFixed(1)} s / ${results[i].secs.toFixed(1)} s audio)` : `--  ${w}`),
   ].join('\n');
 }
 report();
