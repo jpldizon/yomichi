@@ -5,7 +5,7 @@ import type { WordClass } from '../language/conjugate';
 export interface Vocab { id: string; w: string; r: string; m: string; lv: number; pos: string; fur: string; cls?: WordClass }
 export interface GrammarContext { ex: string; exPlain: string; target: string; exEn: string; reg?: string }
 export interface GrammarPoint extends GrammarContext { id: string; pat: string; lv: number; conn: string; fn: string; en: string; ctx?: GrammarContext[] }
-export interface Sentence { id: string; ja: string; en: string; lv: number; scene: string; reg: string; g?: string; cut?: number[] }
+export interface Sentence { id: string; ja: string; en: string; lv: number; scene: string; reg: string; g?: string; cut?: number[]; word?: string }
 export interface Reading { id: string; title: string; text: string; en: string; lv: number; questions: unknown[] }
 
 export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[]; kanjiLook: Record<string, string[]> };

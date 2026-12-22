@@ -159,3 +159,20 @@ describe('spoken proficiency honesty', () => {
     expect(L.state.items[key].spoken).toBe(2);
   });
 });
+
+describe('generator sweep', () => {
+  it('builds valid challenges for every branch at every level without throwing', () => {
+    for (const lv of [5, 4, 3, 2]) {
+      const L = new Learner(); (L.state as unknown as { frontier: Record<string, number> }).frontier = { vocab: lv, reading: lv, listening: lv, speaking: lv, grammar: lv, conj: lv };
+      const G = new Generator(L, seeded(lv));
+      for (let i = 0; i < 150; i++) {
+        const c = G.forBranch((['reading', 'vocab', 'listening', 'speaking', 'grammar'] as const)[i % 5]);
+        if (c.kind === 'choice' || c.kind === 'listen') {
+          expect(c.options.length).toBeGreaterThanOrEqual(2);
+          expect(new Set(c.options).size).toBe(c.options.length);
+          expect(c.answer).toBeGreaterThanOrEqual(0);
+        } else expect(c.order.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+});

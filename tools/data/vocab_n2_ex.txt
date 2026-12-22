@@ -1,0 +1,272 @@
+# N2 vocabulary with an example each, written for Yomichi: word|reading|meaning|level|example|English
+# Readings and furigana are checked against UniDic by tools/build_content.py.
+預かる|あずかる|to look after; to keep|2|旅行中、隣の人が猫を預かってくれた。|My neighbor looked after my cat while I was traveling.
+味わう|あじわう|to savor|2|地元の料理をゆっくり味わった。|I took my time savoring the local food.
+当てはまる|あてはまる|to apply to|2|次の質問で当てはまるものに丸をつけてください。|Circle the ones that apply in the following questions.
+甘やかす|あまやかす|to spoil (a child)|2|子どもを甘やかしすぎるのはよくない。|Spoiling children too much isn't good.
+改める|あらためる|to change; to reform|2|生活習慣を改めることにした。|I decided to change my lifestyle habits.
+言い訳|いいわけ|excuse|2|遅刻の言い訳はもう聞きたくない。|I don't want to hear any more excuses for being late.
+生かす|いかす|to make use of|2|前の仕事の経験を生かしたい。|I want to make use of my experience from my previous job.
+抱く|いだく|to hold (feelings)|2|子どもの頃から日本に憧れを抱いていた。|I've longed for Japan since I was a child.
+至る|いたる|to reach; to lead to|2|話し合いの結果、合意に至った。|As a result of the discussion, we reached an agreement.
+営む|いとなむ|to run (a business)|2|祖父は小さな旅館を営んでいる。|My grandfather runs a small inn.
+挑む|いどむ|to challenge|2|彼は世界記録に挑んでいる。|He is taking on the world record.
+受け入れる|うけいれる|to accept|2|その町は多くの留学生を受け入れている。|That town accepts many international students.
+打ち明ける|うちあける|to confide|2|親友に悩みを打ち明けた。|I confided my troubles to my best friend.
+敬う|うやまう|to respect|2|お年寄りを敬う気持ちを大切にしたい。|I want to value the feeling of respecting the elderly.
+裏切る|うらぎる|to betray|2|信じていた友達に裏切られた。|I was betrayed by a friend I trusted.
+恨む|うらむ|to resent|2|彼は誰も恨んでいないと言った。|He said he doesn't resent anyone.
+得る|える|to gain|2|この仕事から多くのことを得た。|I gained a lot from this job.
+追い越す|おいこす|to overtake|2|後ろの車に追い越された。|The car behind overtook us.
+犯す|おかす|to commit (a crime, error)|2|誰でも間違いを犯すことはある。|Anyone can make a mistake.
+怠る|おこたる|to neglect|2|毎日の準備を怠らないようにしている。|I make sure not to neglect daily preparation.
+収める|おさめる|to obtain; to store|2|チームは大きな成功を収めた。|The team achieved great success.
+納める|おさめる|to pay (taxes)|2|住民税は六月までに納めてください。|Please pay the residence tax by June.
+惜しむ|おしむ|to regret; to spare|2|彼は努力を惜しまない人だ。|He's someone who spares no effort.
+劣る|おとる|to be inferior|2|性能では他{ほか}の製品に劣らない。|In performance, it's not inferior to other products.
+思い切る|おもいきる|to resolve; to do boldly|2|思い切って会社を辞めて留学した。|I took the plunge, quit my job and went to study abroad.
+及ぶ|およぶ|to reach; to extend to|2|被害は町全体に及んだ。|The damage extended across the whole town.
+抱え込む|かかえこむ|to take on (alone)|2|一人で問題を抱え込まないでね。|Don't carry your problems all by yourself.
+掲げる|かかげる|to put up; to hold up|2|新しい目標を掲げて、一年をスタートした。|I started the year by setting a new goal.
+欠ける|かける|to be lacking|2|彼の説明には具体性が欠けている。|His explanation lacks specifics.
+稼ぐ|かせぐ|to earn|2|アルバイトで旅行のお金を稼いだ。|I earned money for travel from part-time work.
+固まる|かたまる|to harden; to be settled|2|やっと引っ越しの日程が固まった。|The moving date has finally been settled.
+語る|かたる|to talk about|2|彼は留学の経験を熱く語った。|He spoke passionately about his time studying abroad.
+叶える|かなえる|to fulfill|2|夢を叶えるために毎日努力している。|I work hard every day to make my dream come true.
+構う|かまう|to mind; to care about|2|私のことは構わないで、先に行ってください。|Don't worry about me, go on ahead.
+絡む|からむ|to be entangled; to be involved|2|この事件には複数の会社が絡んでいる。|Several companies are involved in this case.
+効かせる|きかせる|to make effective (e.g. seasoning)|2|このスープは生姜を効かせている。|This soup has a good kick of ginger.
+築く|きずく|to build|2|お客様との信頼関係を築くことが大切だ。|Building trust with customers is important.
+悔やむ|くやむ|to regret|2|今さら悔やんでも仕方がない。|There's no use regretting it now.
+削る|けずる|to shave; to cut back|2|予算を削らなければならない。|We have to cut the budget.
+心掛ける|こころがける|to keep in mind|2|毎日野菜を食べるように心掛けている。|I make a point of eating vegetables every day.
+試みる|こころみる|to attempt|2|新しい方法を試みたが、うまくいかなかった。|I tried a new method, but it didn't work.
+異なる|ことなる|to differ|2|地域によって習慣が異なる。|Customs differ by region.
+断る|ことわる|to refuse|2|残念ながら、その誘いは断った。|Unfortunately, I turned down the invitation.
+好む|このむ|to like|2|若者は甘い味を好む傾向がある。|Young people tend to like sweet flavors.
+凝る|こる|to be stiff; to be into|2|パソコン作業で肩が凝った。|My shoulders got stiff from computer work.
+探す|さがす|to look for|2|駅の近くでアパートを探している。|I'm looking for an apartment near the station.
+遡る|さかのぼる|to go back (in time)|2|この祭りの歴史は江戸時代に遡る。|The history of this festival goes back to the Edo period.
+支える|ささえる|to support|2|家族が私の夢を支えてくれた。|My family supported my dream.
+定める|さだめる|to set; to establish|2|法律で定められた手続きが必要だ。|The procedure laid down by law is required.
+悟る|さとる|to realize|2|その時、自分の間違いを悟った。|At that moment, I realized my mistake.
+妨げる|さまたげる|to hinder|2|騒音が睡眠を妨げている。|The noise is disturbing my sleep.
+仕上げる|しあげる|to finish off|2|今夜中にこの資料を仕上げます。|I'll finish this document tonight.
+強いる|しいる|to force|2|無理に参加を強いることはしません。|We won't force anyone to participate.
+沈める|しずめる|to sink (something)|2|体を湯船に沈めて、ゆっくり温まった。|I sank into the bathtub and warmed up slowly.
+慕う|したう|to adore; to look up to|2|あの先生はみんなに慕われている。|That teacher is adored by everyone.
+絞る|しぼる|to squeeze; to narrow down|2|候補を三つに絞った。|I narrowed the candidates down to three.
+占める|しめる|to account for|2|観光収入が町の収入の半分を占める。|Tourism income accounts for half of the town's revenue.
+生じる|しょうじる|to arise|2|計画に問題が生じた。|A problem arose with the plan.
+退く|しりぞく|to retreat; to step down|2|社長は今年で第一線を退く。|The president is stepping back from the front line this year.
+据える|すえる|to install; to set|2|部屋の真ん中にテーブルを据えた。|I set the table in the middle of the room.
+救う|すくう|to save; to rescue|2|彼の一言に救われた。|His words saved me.
+勧める|すすめる|to recommend|2|医者に運動を勧められた。|My doctor recommended that I exercise.
+済む|すむ|to be finished; to get by|2|謝って済む問題ではない。|This isn't a problem that an apology can settle.
+迫る|せまる|to approach; to press|2|締め切りが迫っている。|The deadline is approaching.
+備える|そなえる|to prepare for|2|地震に備えて、水を買っておいた。|I bought water to prepare for an earthquake.
+背く|そむく|to go against|2|親の期待に背いて、別の道を選んだ。|Going against my parents' expectations, I chose a different path.
+耐える|たえる|to endure|2|この建物は大きな地震にも耐えられる。|This building can withstand a large earthquake.
+蓄える|たくわえる|to store up|2|冬に備えて、食料を蓄えた。|We stored up food in preparation for winter.
+携わる|たずさわる|to be involved in|2|十年間、教育の仕事に携わってきた。|I've been involved in education for ten years.
+保つ|たもつ|to maintain|2|部屋の温度を一定に保ってください。|Please keep the room at a constant temperature.
+頼る|たよる|to rely on|2|困ったときは、いつでも頼ってね。|When you're in trouble, you can always rely on me.
+誓う|ちかう|to vow|2|二度と遅刻しないと誓った。|I vowed never to be late again.
+費やす|ついやす|to spend (time, money)|2|この研究に三年を費やした。|I spent three years on this research.
+仕える|つかえる|to serve|2|彼は長年、社長に仕えてきた。|He has served the president for many years.
+尽くす|つくす|to devote oneself|2|患者のために全力を尽くします。|We'll do everything we can for the patients.
+努める|つとめる|to endeavor|2|お客様の満足のために努めています。|We strive for our customers' satisfaction.
+貫く|つらぬく|to carry through|2|最後まで自分の意志を貫いた。|I stuck to my resolve to the end.
+問う|とう|to ask; to question|2|この仕事は経験を問わない。|Experience is not required for this job.
+遂げる|とげる|to accomplish|2|その会社は急成長を遂げた。|That company achieved rapid growth.
+整える|ととのえる|to arrange; to get in order|2|面接の前に服装を整えた。|I tidied up my outfit before the interview.
+唱える|となえる|to advocate; to chant|2|その計画に異議を唱える人もいた。|Some people raised objections to the plan.
+取り入れる|とりいれる|to adopt|2|新しい技術を積極的に取り入れている。|We're actively adopting new technology.
+嘆く|なげく|to lament|2|彼は自分の不運を嘆いた。|He lamented his bad luck.
+和む|なごむ|to calm down; to soften|2|子どもの笑顔に心が和んだ。|The child's smile warmed my heart.
+成し遂げる|なしとげる|to accomplish|2|チーム全員で大きな仕事を成し遂げた。|The whole team accomplished a big job together.
+懐かしむ|なつかしむ|to yearn for|2|祖父は昔の町を懐かしんでいる。|My grandfather is nostalgic for the old town.
+担う|になう|to bear; to carry|2|若い世代が未来を担っている。|The young generation carries the future.
+練る|ねる|to knead; to work out (a plan)|2|もう一度計画を練り直そう。|Let's work out the plan again.
+臨む|のぞむ|to face; to attend|2|万全の準備で試験に臨んだ。|I faced the exam fully prepared.
+望む|のぞむ|to hope for|2|多くの人が平和を望んでいる。|Many people hope for peace.
+乗っ取る|のっとる|to hijack; to take over|2|アカウントが乗っ取られてしまった。|My account got hacked.
+図る|はかる|to plan; to attempt|2|会社は経費の削減を図っている。|The company is trying to cut costs.
+励ます|はげます|to encourage|2|友達の言葉に励まされた。|My friend's words encouraged me.
+挟む|はさむ|to put between|2|パンにハムとチーズを挟んだ。|I put ham and cheese between the bread.
+果たす|はたす|to accomplish; to fulfill|2|約束を果たすことができてよかった。|I'm glad I was able to keep my promise.
+省く|はぶく|to omit|2|細かい説明は省きます。|I'll skip the detailed explanation.
+控える|ひかえる|to refrain from|2|医者にお酒を控えるように言われた。|My doctor told me to cut back on alcohol.
+引き受ける|ひきうける|to take on|2|その仕事を喜んで引き受けた。|I gladly took on that job.
+率いる|ひきいる|to lead|2|彼女は十人のチームを率いている。|She leads a team of ten.
+響く|ひびく|to echo|2|夜の町に鐘の音が響いた。|The sound of a bell echoed through the town at night.
+広める|ひろめる|to spread|2|日本の文化を世界に広めたい。|I want to spread Japanese culture to the world.
+含む|ふくむ|to include|2|料金にはサービス料が含まれています。|The price includes the service charge.
+膨らむ|ふくらむ|to swell|2|パンがオーブンの中で膨らんだ。|The bread rose in the oven.
+塞ぐ|ふさぐ|to block|2|大きな車が道を塞いでいる。|A big vehicle is blocking the road.
+振り返る|ふりかえる|to look back|2|一年を振り返って、日記を読み返した。|Looking back on the year, I reread my diary.
+隔てる|へだてる|to separate|2|川を隔てて、二つの町がある。|Two towns sit on opposite sides of the river.
+報じる|ほうじる|to report|2|ニュースがその事故を報じた。|The news reported the accident.
+誇る|ほこる|to be proud of|2|この町は美しい自然を誇っている。|This town is proud of its beautiful nature.
+施す|ほどこす|to give; to apply|2|この家には地震対策が施されている。|This house has earthquake protection installed.
+任される|まかされる|to be entrusted|2|新しいプロジェクトを任された。|I was put in charge of a new project.
+免れる|まぬがれる|to escape (harm)|2|幸い、大きな被害は免れた。|Fortunately, we escaped serious damage.
+見直す|みなおす|to review; to rethink|2|もう一度計画を見直す必要がある。|We need to review the plan again.
+見習う|みならう|to follow the example of|2|先輩の働き方を見習いたい。|I want to follow my senior's way of working.
+恵まれる|めぐまれる|to be blessed with|2|旅行中は天気に恵まれた。|We were blessed with good weather during the trip.
+設ける|もうける|to set up|2|駅前に新しい窓口が設けられた。|A new service counter was set up in front of the station.
+用いる|もちいる|to use|2|この料理には地元の野菜を用いている。|This dish uses local vegetables.
+養う|やしなう|to support; to cultivate|2|読書で考える力を養う。|Reading cultivates the ability to think.
+譲る|ゆずる|to give up (one's seat); to hand over|2|電車でお年寄りに席を譲った。|I gave my seat to an elderly person on the train.
+揺らぐ|ゆらぐ|to waver|2|その一言で彼の決心が揺らいだ。|That one remark made his resolve waver.
+呼びかける|よびかける|to call on; to appeal|2|市は住民に節電を呼びかけている。|The city is calling on residents to save electricity.
+略す|りゃくす|to abbreviate|2|「スマートフォン」を略して「スマホ」と言{い}う。|"Smartphone" is abbreviated to "sumaho".
+扱う|あつかう|to handle|2|この店では外国の食品も扱っている。|This store also carries foreign foods.
+悪化|あっか|worsening|2|雨で道路の状況が悪化している。|Road conditions are worsening because of the rain.
+安易|あんい|easy-going; careless|2|安易に人を信じてはいけない。|You shouldn't trust people too easily.
+案外|あんがい|unexpectedly|2|試験は案外簡単だった。|The exam was surprisingly easy.
+意欲|いよく|motivation|2|彼は仕事への意欲が高い。|He's highly motivated about his work.
+違反|いはん|violation|2|スピード違反で罰金を払った。|I paid a fine for speeding.
+衣類|いるい|clothing|2|古い衣類をリサイクルに出した。|I put old clothing out for recycling.
+運賃|うんちん|fare|2|来月から電車の運賃が上がる。|Train fares go up from next month.
+影響|えいきょう|influence|2|天候が農作物に影響を与えた。|The weather affected the crops.
+円滑|えんかつ|smooth|2|会議が円滑に進むように準備した。|I prepared so the meeting would go smoothly.
+大幅|おおはば|substantial|2|今年は売り上げが大幅に増えた。|Sales increased substantially this year.
+解約|かいやく|cancellation (of a contract)|2|携帯電話を解約したい。|I'd like to cancel my phone contract.
+概要|がいよう|outline; summary|2|まず計画の概要を説明します。|First, I'll explain the outline of the plan.
+格差|かくさ|disparity|2|都市と地方の格差が広がっている。|The gap between cities and rural areas is widening.
+過去|かこ|the past|2|過去のことは忘れて、前に進もう。|Let's forget the past and move forward.
+家計|かけい|household budget|2|物価の上昇で家計が苦しい。|Rising prices are squeezing the household budget.
+価値観|かちかん|values|2|世代によって価値観が違う。|Values differ between generations.
+環境|かんきょう|environment|2|新しい環境にもすぐ慣れた。|I quickly got used to the new environment.
+勘違い|かんちがい|misunderstanding|2|会議は明日だと勘違いしていた。|I mistakenly thought the meeting was tomorrow.
+機能|きのう|function|2|このスマホには翻訳機能がついている。|This smartphone has a translation function.
+気配|けはい|sign; presence|2|誰かがいる気配がした。|I sensed someone was there.
+休暇|きゅうか|vacation; leave|2|来週から一週間の休暇を取る。|I'm taking a week off from next week.
+境界|きょうかい|boundary|2|この川が二つの県の境界になっている。|This river forms the boundary between two prefectures.
+行事|ぎょうじ|event|2|学校の行事に保護者も参加した。|Parents also took part in the school event.
+苦情|くじょう|complaint|2|騒音について苦情が来た。|A complaint came in about the noise.
+契約|けいやく|contract|2|アパートの契約を更新した。|I renewed my apartment contract.
+経済|けいざい|economy|2|経済のニュースを毎朝チェックしている。|I check economic news every morning.
+結局|けっきょく|in the end|2|結局、旅行には行かなかった。|In the end, I didn't go on the trip.
+見解|けんかい|view; opinion|2|専門家の見解は分かれている。|Experts' opinions are divided.
+現象|げんしょう|phenomenon|2|これは珍しい自然現象だ。|This is a rare natural phenomenon.
+効率|こうりつ|efficiency|2|もっと効率よく勉強する方法を探している。|I'm looking for ways to study more efficiently.
+交渉|こうしょう|negotiation|2|家賃を下げてもらうように交渉した。|I negotiated to have the rent lowered.
+雇用|こよう|employment|2|政府は雇用を増やす対策をとった。|The government took measures to increase employment.
+災害|さいがい|disaster|2|災害に備えて、避難場所を確認しておこう。|Let's check the evacuation site in preparation for disasters.
+最寄り|もより|nearest|2|最寄りの駅まで歩いて五分です。|It's a five-minute walk to the nearest station.
+差別|さべつ|discrimination|2|どんな差別も許されない。|No discrimination of any kind is acceptable.
+時期|じき|period; season|2|今は引っ越しの多い時期だ。|Now is a busy season for moving.
+自治体|じちたい|local government|2|ゴミの出し方は自治体によって違う。|How to put out garbage differs by municipality.
+実態|じったい|actual situation|2|調査で労働の実態が明らかになった。|The survey revealed the actual working conditions.
+住民|じゅうみん|resident|2|住民の意見を聞いて計画を決めた。|We decided the plan after hearing residents' opinions.
+需要|じゅよう|demand|2|夏はエアコンの需要が高まる。|Demand for air conditioners rises in summer.
+証明書|しょうめいしょ|certificate|2|役所で住民票の証明書をもらった。|I got a residence certificate at the city office.
+職場|しょくば|workplace|2|職場の人間関係はとても大切だ。|Relationships at work are very important.
+申請|しんせい|application (official)|2|ビザの申請に必要な書類を準備している。|I'm preparing the documents needed for my visa application.
+深刻|しんこく|serious|2|人手不足が深刻な問題になっている。|The labor shortage has become a serious problem.
+世間|せけん|the world; society|2|世間の目を気にしすぎないほうがいい。|It's better not to worry too much about what people think.
+世代|せだい|generation|2|若い世代はスマホで新聞を読む。|The younger generation reads the news on smartphones.
+選挙|せんきょ|election|2|来月、市長の選挙がある。|There's a mayoral election next month.
+相場|そうば|market price|2|この地域の家賃の相場はいくらですか。|What's the going rate for rent in this area?
+騒音|そうおん|noise|2|隣の工事の騒音がひどい。|The noise from the construction next door is terrible.
+損害|そんがい|damage; loss|2|台風で大きな損害を受けた。|We suffered major damage from the typhoon.
+待遇|たいぐう|treatment; working conditions|2|新しい会社は待遇がいい。|The new company offers good working conditions.
+多様|たよう|diverse|2|この町には多様な文化がある。|This town has diverse cultures.
+地元|じもと|local; hometown|2|地元の人しか知らない店に連れて行ってもらった。|I was taken to a shop only locals know.
+中旬|ちゅうじゅん|middle of the month|2|三月中旬に桜が咲き始める。|The cherry blossoms start blooming in mid-March.
+調整|ちょうせい|adjustment|2|会議の日程を調整しています。|I'm adjusting the meeting schedule.
+手当|てあて|allowance; treatment|2|交通費の手当が出ます。|A transportation allowance is provided.
+適切|てきせつ|appropriate|2|状況に応じて適切に判断してください。|Please make appropriate judgments depending on the situation.
+手間|てま|time and effort|2|手間をかけて作った料理はおいしい。|Food made with care tastes good.
+動向|どうこう|trend|2|市場の動向を注意深く見ている。|We're watching market trends closely.
+特徴|とくちょう|characteristic|2|この料理の特徴は辛{から}さにある。|This dish's defining feature is its spiciness.
+内緒|ないしょ|secret|2|このことは内緒にしておいてね。|Keep this a secret, okay?
+年金|ねんきん|pension|2|年金の手続きを役所でした。|I did the pension paperwork at the city office.
+配達|はいたつ|delivery|2|荷物の配達は午前中にお願いします。|Please deliver the package in the morning.
+被害|ひがい|damage; harm|2|地震による被害はなかった。|There was no damage from the earthquake.
+非常口|ひじょうぐち|emergency exit|2|非常口{ひじょうぐち}の場所を確認してください。|Please check where the emergency exits are.
+避難|ひなん|evacuation|2|大雨のため、避難指示が出た。|An evacuation order was issued due to heavy rain.
+不足|ふそく|shortage|2|最近、睡眠不足が続いている。|I've been short on sleep lately.
+物価|ぶっか|prices (of goods)|2|東京は物価が高い。|Prices are high in Tokyo.
+分別|ぶんべつ|sorting (garbage)|2|ゴミはきちんと分別して出してください。|Please sort your garbage properly before putting it out.
+平均|へいきん|average|2|クラスの平均点は七十点だった。|The class average was seventy points.
+方針|ほうしん|policy|2|会社の方針が大きく変わった。|The company's policy changed significantly.
+本音|ほんね|true feelings|2|彼はなかなか本音を言わない。|He rarely says what he really thinks.
+見積もり|みつもり|estimate|2|引っ越しの見積もりを三社に頼んだ。|I asked three companies for moving estimates.
+名義|めいぎ|name (on an account)|2|口座は本人の名義でないと作れません。|You can only open an account in your own name.
+役目|やくめ|role; duty|2|新人に仕事を教えるのが私の役目だ。|Teaching newcomers is my role.
+世の中|よのなか|the world; society|2|世の中には色々な人がいる。|There are all kinds of people in the world.
+余裕|よゆう|room; margin|2|時間に余裕を持って出かけよう。|Let's leave with time to spare.
+利用者|りようしゃ|user|2|この駅の利用者は一日十万人だ。|This station has 100,000 users a day.
+領収書|りょうしゅうしょ|receipt|2|領収書をいただけますか。|Could I have a receipt?
+話題|わだい|topic|2|その映画は今、話題になっている。|That movie is the talk of the town right now.
+厚かましい|あつかましい|shameless|2|厚かましいお願いですが、手伝っていただけませんか。|This is a bold request, but could you help me?
+慌ただしい|あわただしい|hectic|2|年末は毎年慌ただしい。|The end of the year is hectic every year.
+著しい|いちじるしい|remarkable|2|彼の日本語は著しく上達した。|His Japanese has improved remarkably.
+煩わしい|わずらわしい|troublesome|2|煩わしい手続きは早く済ませたい。|I want to get the tedious paperwork over with quickly.
+快い|こころよい|pleasant; willing|2|彼は快{こころよ}く手伝ってくれた。|He gladly helped me.
+心細い|こころぼそい|lonely; uneasy|2|初めての一人暮らしは心細かった。|Living alone for the first time made me feel uneasy.
+騒々しい|そうぞうしい|noisy|2|駅前はいつも騒々しい。|The area in front of the station is always noisy.
+乏しい|とぼしい|scarce|2|この地域は水資源が乏しい。|This region is poor in water resources.
+情けない|なさけない|pathetic|2|同じミスをするなんて、情けない。|Making the same mistake again is pathetic.
+馴れ馴れしい|なれなれしい|overly familiar|2|初対面なのに馴れ馴れしく話しかけられた。|Someone spoke to me overly familiarly even though we'd just met.
+望ましい|のぞましい|desirable|2|事前に予約するのが望ましい。|It's preferable to make a reservation in advance.
+甚だしい|はなはだしい|extreme|2|それは甚だしい誤解だ。|That's a gross misunderstanding.
+相応しい|ふさわしい|suitable|2|その場に相応しい服装で来てください。|Please come dressed appropriately for the occasion.
+紛らわしい|まぎらわしい|confusing|2|この二つの漢字は紛らわしい。|These two kanji are easily confused.
+みっともない|みっともない|unseemly|2|人前で怒るのはみっともない。|Getting angry in public is unseemly.
+曖昧|あいまい|vague|2|曖昧な返事をしないでください。|Please don't give a vague answer.
+意外|いがい|unexpected|2|彼が料理上手だとは意外だった。|It was unexpected that he's a good cook.
+円満|えんまん|harmonious|2|問題は円満に解決した。|The issue was resolved amicably.
+大まか|おおまか|rough; general|2|大まかな予定を教えてください。|Please tell me the rough schedule.
+おおらか|おおらか|easygoing|2|彼女はおおらかな性格だ。|She has an easygoing personality.
+画期的|かっきてき|groundbreaking|2|それは画期的な発明だった。|It was a groundbreaking invention.
+頑固|がんこ|stubborn|2|父は頑固で、なかなか意見を変えない。|My father is stubborn and rarely changes his mind.
+几帳面|きちょうめん|meticulous|2|彼は几帳面で、いつも時間を守る。|He's meticulous and always punctual.
+貴重|きちょう|valuable|2|貴重な体験をさせていただきました。|You gave me a valuable experience.
+強引|ごういん|forceful|2|強引な勧誘には気をつけてください。|Be careful of pushy sales pitches.
+誠実|せいじつ|sincere|2|誠実な対応に感謝しています。|I appreciate your sincere response.
+率直|そっちょく|frank|2|率直な意見を聞かせてください。|Please give me your frank opinion.
+妥当|だとう|reasonable|2|その値段は妥当だと思う。|I think that price is reasonable.
+手軽|てがる|easy; simple|2|この料理は手軽に作れる。|This dish is easy to make.
+丁寧|ていねい|polite; careful|2|店員さんがとても丁寧に説明してくれた。|The clerk explained very carefully.
+不安定|ふあんてい|unstable|2|最近、天気が不安定だ。|The weather has been unstable lately.
+無駄|むだ|waste|2|時間を無駄にしたくない。|I don't want to waste time.
+無茶|むちゃ|reckless|2|そんな無茶なことはしないで。|Don't do something so reckless.
+明確|めいかく|clear|2|目標を明確にすることが大切だ。|It's important to make your goals clear.
+厄介|やっかい|troublesome|2|厄介な問題に巻き込まれた。|I got caught up in a troublesome problem.
+有意義|ゆういぎ|meaningful|2|とても有意義な時間を過ごせました。|I was able to spend a very meaningful time.
+愉快|ゆかい|pleasant; amusing|2|今日は愉快な一日{いちにち}だった。|Today was a fun day.
+冷静|れいせい|calm|2|緊急の時こそ冷静に行動しよう。|Especially in emergencies, let's act calmly.
+敢えて|あえて|deliberately|2|敢えて厳しいことを言わせてもらいます。|Let me deliberately say something harsh.
+あくまで|あくまで|to the end; strictly|2|これはあくまで私の意見です。|This is strictly my own opinion.
+あらかじめ|あらかじめ|in advance|2|あらかじめ予約しておいてください。|Please make a reservation in advance.
+いずれ|いずれ|eventually|2|いずれまた会いましょう。|Let's meet again sometime.
+一応|いちおう|just in case; tentatively|2|一応、傘を持って行こう。|I'll take an umbrella just in case.
+一段と|いちだんと|even more|2|今朝は一段と冷え込んだ。|It got even colder this morning.
+一斉に|いっせいに|all at once|2|ベルが鳴ると、生徒たちは一斉に立ち上がった。|When the bell rang, the students all stood up at once.
+いわゆる|いわゆる|so-called|2|彼はいわゆる天才だ。|He's what you'd call a genius.
+おそらく|おそらく|probably|2|おそらく明日は雨だろう。|It will probably rain tomorrow.
+かえって|かえって|on the contrary|2|手伝ったつもりが、かえって迷惑をかけた。|I meant to help, but I caused more trouble instead.
+かつて|かつて|once; formerly|2|ここはかつて小学校だった。|This used to be an elementary school.
+極めて|きわめて|extremely|2|これは極めて珍しいケースだ。|This is an extremely rare case.
+さすが|さすが|as expected|2|さすがプロだね、上手だなあ。|As you'd expect from a pro, so skillful.
+さっさと|さっさと|quickly|2|さっさと宿題を終わらせなさい。|Hurry up and finish your homework.
+しばしば|しばしば|often|2|この道ではしばしば事故が起きる。|Accidents often happen on this road.
+すでに|すでに|already|2|会場にはすでに多くの人が集まっていた。|Many people had already gathered at the venue.
+せめて|せめて|at least|2|せめて一言、連絡してほしかった。|I wish you had at least sent a word.
+到底|とうてい|(not) at all|2|この量を一日{いちにち}で終わらせるのは到底無理だ。|Finishing this amount in one day is utterly impossible.
+とっくに|とっくに|long ago|2|その店はとっくに閉まっているよ。|That shop closed ages ago.
+とりあえず|とりあえず|for now|2|とりあえずビールをお願いします。|A beer to start with, please.
+なお|なお|furthermore|2|なお、詳しいことは後日お知らせします。|Furthermore, details will be announced at a later date.
+なんとなく|なんとなく|somehow|2|なんとなく今日はいいことがありそうだ。|Somehow I feel something good will happen today.
+にわかに|にわかに|suddenly|2|空がにわかに暗くなった。|The sky suddenly grew dark.
+否応なく|いやおうなく|whether one likes it or not|2|否応なく引っ越すことになった。|I had to move whether I liked it or not.
+ひとまず|ひとまず|for the time being|2|ひとまず休憩にしましょう。|Let's take a break for now.
+まして|まして|let alone|2|日本語でも難しいのに、まして英語では無理だ。|It's hard even in Japanese, let alone English.
+むしろ|むしろ|rather|2|夏より、むしろ冬のほうが好きだ。|I actually prefer winter to summer.
+もはや|もはや|no longer|2|それはもはや昔の話だ。|That's a thing of the past now.
+やむを得ず|やむをえず|unavoidably|2|雨のため、やむを得ず中止にした。|Due to rain, we had no choice but to cancel.
+わずか|わずか|only; slight|2|駅まではわずか三分です。|It's only three minutes to the station.

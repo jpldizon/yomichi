@@ -89,7 +89,19 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
     add_word(w, r, m, int(lv), 'vocab_n3_n2')
 
 # readings UniDic gets wrong in these sentences (checked by hand)
-FIX = {'日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
+FIX = {'一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
+
+# ---------- N3/N2 vocabulary with example sentences (each example also becomes a context sentence) ----------
+vocab_examples = []
+for f in ('vocab_n3_ex.txt', 'vocab_n2_ex.txt'):
+    for line in open(os.path.join(D, f), encoding='utf8'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#'): continue
+        w, r, m, lv, ex, exen = line.split('|')
+        ur = unidic_reading(w)
+        if hira(ur) != hira(r): issues.append(f'reading check: {w} written {r}, UniDic {ur}')
+        add_word(w, r, m, int(lv), f)
+        vocab_examples.append((w, r, int(lv), ex, exen))
 
 # ---------- grammar ----------
 grammar = []
@@ -112,6 +124,21 @@ src = open(os.path.join(D, 'practice.js'), encoding='utf8').read()
 data = json.loads(src[src.index('{'):src.rstrip().rstrip(';').rindex('}') + 1])
 sentences = [{'id': f's:{i}', 'ja': s['ja'], 'en': s['en'], 'lv': s['lv'], 'scene': s.get('scene', ''), 'reg': s.get('reg', ''), **({'g': s['g']} if s.get('g') else {})}
              for i, s in enumerate(data['shadow'])]
+# vocabulary examples -> sentences (the word's verified reading must survive in the furigana)
+for w, r, lv, ex, exen in vocab_examples:
+    plain_ex = re.sub(r'\{[^}]*\}', '', ex)
+    stem = re.sub(r'[\u3040-\u309f]+$', '', w) or (w[:-1] if len(w) > 2 else w)
+    if stem not in plain_ex: issues.append(f'example lacks {w}: {plain_ex}'); continue
+    fur, kana, plain2, toks, spans, iss, tokread = build(ex, FIX)
+    for x in iss: issues.append(f'example {plain_ex}: {x}')
+    wm = seen[w]['fur'] if w in seen else ''
+    first = re.match(r'([\u4e00-\u9fff々]+)\{([^}]*)\}', wm)
+    if first and f'{first.group(1)}{{' in fur and f'{first.group(1)}{{{first.group(2)}}}' not in fur and first.group(0) not in fur:
+        got = re.search(re.escape(first.group(1)) + r'\{([^}]*)\}', fur)
+        issues.append(f'example reading: {w} should be {first.group(2)}, got {got.group(1) if got else "?"} in {plain_ex}')
+    reg = 'polite' if re.search(r'(です|ます|ください|ました|ません|でしょう)[。？！]?$', plain_ex) else 'plain'
+    sentences.append({'id': f's:v{w}', 'ja': fur, 'en': exen, 'lv': lv, 'scene': 'example', 'reg': reg, 'word': f'v:{w}'})
+
 # N3–N2 sentences written for Yomichi: each is also an extra context for its grammar point
 G = {g['pat']: g for g in grammar}
 REGS = {'plain', 'polite', 'keigo', 'kansai'}

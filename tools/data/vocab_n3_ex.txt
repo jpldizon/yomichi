@@ -1,0 +1,367 @@
+# N3 vocabulary with an example each, written for Yomichi: word|reading|meaning|level|example|English
+# Readings and furigana are checked against UniDic by tools/build_content.py.
+集まる|あつまる|to gather|3|駅前に人がたくさん集まっている。|Lots of people are gathered in front of the station.
+集める|あつめる|to collect|3|子どもの頃、切手を集めていた。|I collected stamps as a child.
+暖める|あたためる|to warm up|3|お弁当を電子レンジで暖めますか。|Shall I heat your bento in the microwave?
+温める|あたためる|to heat (food)|3|スープを温めてから飲んでください。|Please heat the soup before drinking it.
+余る|あまる|to be left over|3|料理が余ったら、持って帰ってもいいですよ。|If there's food left over, you can take it home.
+争う|あらそう|to compete; to argue|3|二つのチームが優勝を争っている。|Two teams are competing for the championship.
+慌てる|あわてる|to panic; to rush|3|慌てなくても、まだ時間はありますよ。|No need to rush, there's still time.
+生きる|いきる|to live|3|祖母は百歳まで生きた。|My grandmother lived to a hundred.
+祝う|いわう|to celebrate|3|友達の誕生日をみんなで祝った。|We all celebrated a friend's birthday.
+植える|うえる|to plant|3|庭に桜の木を植えた。|We planted a cherry tree in the garden.
+浮かぶ|うかぶ|to float; to come to mind|3|いいアイデアが浮かんだ。|A good idea came to mind.
+動かす|うごかす|to move (something)|3|机を窓の近くに動かした。|I moved the desk near the window.
+映す|うつす|to reflect; to project|3|鏡に自分の顔を映してみた。|I looked at my face in the mirror.
+埋める|うめる|to bury; to fill in|3|空いているところに名前を埋めてください。|Please fill in your name in the blank space.
+選手|せんしゅ|athlete; player|3|あの選手は足がとても速い。|That player is really fast.
+追う|おう|to chase|3|警察が犯人を追っている。|The police are chasing the culprit.
+起こす|おこす|to wake someone; to cause|3|明日の朝、六時に起こしてください。|Please wake me up at six tomorrow morning.
+押さえる|おさえる|to hold down|3|紙が飛ばないように押さえてください。|Hold the paper down so it doesn't blow away.
+恐れる|おそれる|to fear|3|失敗を恐れないで挑戦してほしい。|I want you to try without fearing failure.
+落とす|おとす|to drop; to lose|3|どこかで財布を落としてしまった。|I dropped my wallet somewhere.
+訪れる|おとずれる|to visit|3|毎年たくさんの観光客が京都を訪れる。|Many tourists visit Kyoto every year.
+驚く|おどろく|to be surprised|3|彼の日本語の上手{じょうず}さに驚いた。|I was surprised by how good his Japanese was.
+思い出す|おもいだす|to remember|3|その名前がどうしても思い出せない。|I just can't remember that name.
+下ろす|おろす|to withdraw (money); to take down|3|ATMでお金を下ろしてくる。|I'll go withdraw money at the ATM.
+返す|かえす|to return (something)|3|図書館に本を返さなければならない。|I have to return the book to the library.
+抱える|かかえる|to hold in one's arms; to have (problems)|3|大きな荷物を抱えて電車に乗った。|I got on the train carrying a big bag.
+隠す|かくす|to hide|3|プレゼントをベッドの下に隠した。|I hid the present under the bed.
+囲む|かこむ|to surround|3|この町は山に囲まれている。|This town is surrounded by mountains.
+重なる|かさなる|to overlap|3|仕事と試験が重なって大変だ。|Work and exams overlapping is tough.
+片付ける|かたづける|to tidy up|3|お客さんが来る前に部屋を片付けよう。|Let's tidy the room before the guests come.
+傾く|かたむく|to lean; to tilt|3|あの古い家は少し傾いている。|That old house leans a little.
+叶う|かなう|to come true|3|小さい頃の夢が叶った。|My childhood dream came true.
+悲しむ|かなしむ|to be sad|3|彼が引っ越すと聞いて、みんな悲しんだ。|Everyone was sad to hear he was moving.
+乾かす|かわかす|to dry|3|髪をちゃんと乾かしてから寝なさい。|Dry your hair properly before bed.
+代わる|かわる|to take the place of|3|電話、ちょっと代わってもらえる？|Could you take over the phone for a sec?
+感じる|かんじる|to feel|3|最近、少し寒さを感じるようになった。|Lately I've started to feel a bit of a chill.
+消える|きえる|to disappear; to go out (light)|3|急に部屋の電気が消えた。|The room lights suddenly went out.
+効く|きく|to be effective|3|この薬はよく効くらしい。|I hear this medicine works well.
+刻む|きざむ|to chop finely|3|ねぎを細かく刻んでください。|Please chop the green onion finely.
+嫌う|きらう|to dislike|3|猫は水を嫌うことが多い。|Cats often dislike water.
+腐る|くさる|to rot|3|牛乳が腐っているかもしれない。|The milk might have gone bad.
+崩す|くずす|to break (money); to destroy|3|千円札を崩してもらえますか。|Could you break a thousand-yen note?
+配る|くばる|to hand out|3|先生がプリントを配った。|The teacher handed out the worksheets.
+組む|くむ|to put together; to cross (arms)|3|友達とバンドを組んでいる。|I'm in a band with friends.
+暮らす|くらす|to live (one's life)|3|将来は田舎で暮らしたい。|In the future I want to live in the countryside.
+繰り返す|くりかえす|to repeat|3|同じ間違いを繰り返さないようにしよう。|Let's try not to repeat the same mistake.
+加わる|くわわる|to join; to be added|3|新しいメンバーがチームに加わった。|A new member joined the team.
+消す|けす|to turn off; to erase|3|出かける前にエアコンを消してね。|Turn off the AC before you go out.
+越える|こえる|to cross over|3|山を越えると、海が見えてくる。|Once you cross the mountain, the sea comes into view.
+焦げる|こげる|to burn (food)|3|パンが焦げてしまった。|The bread got burnt.
+困る|こまる|to be in trouble|3|道が分からなくて困っています。|I'm in trouble because I don't know the way.
+込める|こめる|to put into (feelings)|3|心を込めて手紙を書いた。|I wrote the letter with all my heart.
+転がる|ころがる|to roll|3|ボールが坂を転がっていった。|The ball rolled down the slope.
+探る|さぐる|to search for; to probe|3|かばんの中を探って鍵を見つけた。|I felt around in my bag and found the key.
+叫ぶ|さけぶ|to shout|3|助けてと叫ぶ声が聞こえた。|I heard a voice shouting for help.
+避ける|さける|to avoid|3|混む時間を避けて出かけよう。|Let's go out avoiding the crowded hours.
+差す|さす|to hold up (an umbrella)|3|雨が降ってきたので傘を差した。|It started raining, so I put up my umbrella.
+誘う|さそう|to invite|3|友達を花火大会に誘った。|I invited a friend to the fireworks festival.
+冷ます|さます|to cool|3|熱いので少し冷ましてから食べてね。|It's hot, so let it cool a bit before eating.
+覚める|さめる|to wake up|3|夜中に目が覚めて、眠れなくなった。|I woke up in the night and couldn't get back to sleep.
+沈む|しずむ|to sink; to set (sun)|3|太陽が海に沈んでいく。|The sun is sinking into the sea.
+従う|したがう|to follow; to obey|3|係員の指示に従ってください。|Please follow the staff's instructions.
+縛る|しばる|to tie up|3|古新聞をひもで縛って出した。|I tied up the old newspapers with string and put them out.
+しまう|しまう|to put away|3|使ったものは元の場所にしまってね。|Put things back where they were after using them.
+閉める|しめる|to close|3|寒いから窓を閉めてくれる？|It's cold, could you close the window?
+占める|しめる|to occupy (a share)|3|女性が社員の半分を占めている。|Women make up half of the employees.
+過ごす|すごす|to spend (time)|3|週末は家族とゆっくり過ごした。|I spent a relaxing weekend with my family.
+勧める|すすめる|to recommend|3|店員さんにこのワインを勧められた。|The shop clerk recommended this wine to me.
+済ませる|すませる|to finish; to settle|3|先に昼ごはんを済ませておこう。|Let's get lunch out of the way first.
+注ぐ|そそぐ|to pour|3|コップに水を注いでください。|Please pour water into the glass.
+揃える|そろえる|to gather; to make even|3|必要な書類を揃えてから来てください。|Please come after gathering the necessary documents.
+倒す|たおす|to knock down|3|コップを倒して、水をこぼしてしまった。|I knocked over the glass and spilled water.
+高める|たかめる|to raise|3|毎日の練習で集中力を高めている。|I'm improving my concentration with daily practice.
+確かめる|たしかめる|to check|3|出かける前に忘れ物がないか確かめた。|I checked I hadn't forgotten anything before going out.
+訪ねる|たずねる|to visit (a person)|3|久しぶりに恩師を訪ねた。|I visited my old teacher for the first time in ages.
+尋ねる|たずねる|to ask|3|駅員さんに道を尋ねた。|I asked a station attendant for directions.
+戦う|たたかう|to fight|3|最後まであきらめずに戦った。|We fought to the end without giving up.
+叩く|たたく|to hit; to knock|3|誰かがドアを叩いている。|Someone is knocking on the door.
+畳む|たたむ|to fold|3|洗濯物を畳んでおいてね。|Fold the laundry for me, okay?
+立てる|たてる|to stand (something) up; to make (plans)|3|夏休みの計画を立てよう。|Let's make plans for summer vacation.
+溜まる|たまる|to accumulate|3|最近、ストレスが溜まっている。|Stress has been building up lately.
+黙る|だまる|to be silent|3|彼は何も言わずに黙っていた。|He stayed silent without saying anything.
+近づく|ちかづく|to approach|3|台風が近づいているらしい。|I hear a typhoon is approaching.
+縮む|ちぢむ|to shrink|3|セーターを洗ったら縮んでしまった。|My sweater shrank when I washed it.
+散る|ちる|to scatter; to fall (petals)|3|桜がもう散り始めている。|The cherry blossoms are already starting to fall.
+捕まえる|つかまえる|to catch|3|子どもたちが虫を捕まえて遊んでいる。|The kids are playing catching bugs.
+疲れる|つかれる|to get tired|3|一日中歩いて、すっかり疲れた。|I walked all day and I'm completely worn out.
+付き合う|つきあう|to go out with; to keep company|3|買い物に付き合ってくれてありがとう。|Thanks for coming shopping with me.
+包む|つつむ|to wrap|3|プレゼント用に包んでもらえますか。|Could you wrap it as a gift?
+繋ぐ|つなぐ|to connect|3|二人は手を繋いで歩いていた。|The two were walking hand in hand.
+潰す|つぶす|to crush; to kill (time)|3|カフェで時間を潰した。|I killed time at a café.
+詰める|つめる|to pack; to squeeze in|3|もう少し奥に詰めていただけますか。|Could you move in a little further?
+積もる|つもる|to pile up (snow)|3|一晩で雪が三十センチ積もった。|Thirty centimeters of snow piled up overnight.
+照らす|てらす|to shine on|3|月が夜道を明るく照らしていた。|The moon lit up the road at night.
+通す|とおす|to let through|3|すみません、ちょっと通してください。|Excuse me, please let me through.
+溶ける|とける|to melt|3|アイスが溶けないうちに食べて。|Eat the ice cream before it melts.
+閉じる|とじる|to close (eyes, a book)|3|目を閉じて、深呼吸してください。|Close your eyes and take a deep breath.
+飛ばす|とばす|to fly; to skip|3|時間がないので、この問題は飛ばします。|There's no time, so I'll skip this question.
+停める|とめる|to park|3|ここに車を停めてもいいですか。|May I park my car here?
+取り消す|とりけす|to cancel|3|予約を取り消したいんですが。|I'd like to cancel my reservation.
+撮る|とる|to take (a photo)|3|すみません、写真を撮っていただけますか。|Excuse me, could you take a photo for us?
+流す|ながす|to let flow; to flush|3|トイレットペーパー以外は流さないでください。|Please don't flush anything but toilet paper.
+眺める|ながめる|to gaze at|3|窓から海を眺めるのが好きだ。|I like gazing at the sea from the window.
+流れる|ながれる|to flow|3|この町には大きな川が流れている。|A big river flows through this town.
+殴る|なぐる|to punch|3|けんかで友達を殴ってしまった。|I ended up punching my friend in a fight.
+悩む|なやむ|to worry|3|どちらの大学に行くか悩んでいる。|I'm torn over which university to go to.
+並べる|ならべる|to line up|3|テーブルにお皿を並べてください。|Please set out the plates on the table.
+鳴らす|ならす|to ring; to sound|3|車のクラクションを鳴らさないでください。|Please don't sound your car horn.
+握る|にぎる|to grip|3|子どもが私の手をぎゅっと握った。|The child squeezed my hand tightly.
+逃げる|にげる|to run away|3|犬が家から逃げてしまった。|The dog ran away from home.
+濁る|にごる|to become cloudy|3|雨のあと、川の水が濁っている。|The river water is murky after the rain.
+脱ぐ|ぬぐ|to take off (clothes)|3|ここで靴を脱いでください。|Please take off your shoes here.
+盗む|ぬすむ|to steal|3|自転車を盗まれてしまった。|My bicycle got stolen.
+塗る|ぬる|to paint; to spread|3|パンにバターを塗って食べた。|I spread butter on bread and ate it.
+濡れる|ぬれる|to get wet|3|傘がなくて、びしょびしょに濡れた。|I had no umbrella and got soaking wet.
+願う|ねがう|to wish|3|みんなの健康を願っています。|I wish everyone good health.
+眠る|ねむる|to sleep|3|赤ちゃんがぐっすり眠っている。|The baby is sound asleep.
+残す|のこす|to leave behind|3|嫌いなものを残してもいいよ。|It's okay to leave what you don't like.
+除く|のぞく|to exclude|3|日曜日を除いて、毎日営業しています。|We're open every day except Sunday.
+覗く|のぞく|to peek|3|窓から部屋の中を覗いてみた。|I peeked into the room through the window.
+伸ばす|のばす|to extend; to grow out|3|髪を伸ばそうと思っている。|I'm thinking of growing my hair out.
+述べる|のべる|to state|3|会議で自分の意見を述べた。|I stated my opinion at the meeting.
+上る|のぼる|to go up|3|この坂を上ると駅があります。|There's a station at the top of this hill.
+乗り換える|のりかえる|to change (trains)|3|次の駅で地下鉄に乗り換えます。|I'll change to the subway at the next station.
+測る|はかる|to measure|3|毎朝、体温を測っている。|I take my temperature every morning.
+外す|はずす|to remove; to be away from (desk)|3|田中はただいま席を外しております。|Tanaka is away from his desk at the moment.
+離れる|はなれる|to leave; to be apart|3|家族と離れて一人で暮らしている。|I live alone, away from my family.
+払う|はらう|to pay|3|カードで払えますか。|Can I pay by card?
+晴れる|はれる|to clear up|3|午後から晴れるそうです。|They say it'll clear up in the afternoon.
+冷える|ひえる|to get cold|3|夜になると、かなり冷えますね。|It gets pretty cold at night, doesn't it.
+光る|ひかる|to shine|3|夜空に星が光っている。|Stars are shining in the night sky.
+引き出す|ひきだす|to withdraw; to draw out|3|銀行から十万円を引き出した。|I withdrew 100,000 yen from the bank.
+拾う|ひろう|to pick up|3|道で財布を拾って、交番に届けた。|I found a wallet on the street and took it to the police box.
+広がる|ひろがる|to spread|3|うわさがあっという間に広がった。|The rumor spread in no time.
+吹く|ふく|to blow|3|今日は風が強く吹いている。|The wind is blowing hard today.
+防ぐ|ふせぐ|to prevent|3|手を洗って、風邪を防ぎましょう。|Wash your hands to prevent colds.
+踏む|ふむ|to step on|3|電車で足を踏まれた。|Someone stepped on my foot on the train.
+振る|ふる|to wave; to dump (someone)|3|駅で友達に手を振った。|I waved to a friend at the station.
+干す|ほす|to dry (in the sun)|3|天気がいいから布団を干そう。|The weather's nice, let's air out the futon.
+褒める|ほめる|to praise|3|先生に作文を褒められた。|My teacher praised my essay.
+任せる|まかせる|to leave to (someone)|3|この仕事は私に任せてください。|Leave this job to me.
+混ぜる|まぜる|to mix|3|卵と砂糖をよく混ぜてください。|Mix the eggs and sugar well.
+間違える|まちがえる|to make a mistake|3|電車を間違えて、反対方向に行ってしまった。|I took the wrong train and went the opposite way.
+学ぶ|まなぶ|to learn|3|この経験から多くのことを学んだ。|I learned a lot from this experience.
+迷う|まよう|to get lost; to hesitate|3|初めての町で道に迷ってしまった。|I got lost in a town I'd never been to.
+回る|まわる|to go around|3|一日{いちにち}で京都のお寺を三つ回った。|We went around three temples in Kyoto in a day.
+磨く|みがく|to polish; to brush (teeth)|3|寝る前に歯を磨きなさい。|Brush your teeth before bed.
+見送る|みおくる|to see off|3|空港まで友達を見送りに行った。|I went to the airport to see a friend off.
+認める|みとめる|to admit; to recognize|3|彼はやっと自分の間違いを認めた。|He finally admitted his mistake.
+向く|むく|to face; to be suited|3|この仕事は私に向いていると思う。|I think this job suits me.
+剥く|むく|to peel|3|りんごの皮を剥いてあげるね。|I'll peel the apple for you.
+目指す|めざす|to aim for|3|来年の試験でN2合格を目指している。|I'm aiming to pass N2 in next year's exam.
+申し込む|もうしこむ|to apply|3|ネットで日本語の講座に申し込んだ。|I applied for a Japanese course online.
+燃える|もえる|to burn|3|燃えるゴミは月曜日と木曜日です。|Burnable garbage is on Mondays and Thursdays.
+戻す|もどす|to put back|3|使った本は棚に戻してください。|Please put books back on the shelf after using them.
+求める|もとめる|to seek; to request|3|会社は経験のある人を求めている。|The company is looking for experienced people.
+焼く|やく|to grill; to bake|3|週末にクッキーを焼いた。|I baked cookies on the weekend.
+雇う|やとう|to hire|3|店は学生のアルバイトを三人雇った。|The shop hired three student part-timers.
+破る|やぶる|to tear; to break (a promise)|3|約束を破るのはよくない。|It's not good to break promises.
+辞める|やめる|to quit|3|彼は先月、会社を辞めた。|He quit his company last month.
+許す|ゆるす|to forgive|3|今回だけは許してあげる。|I'll forgive you just this once.
+揺れる|ゆれる|to shake|3|さっき、地震で少し揺れましたね。|There was a little shaking from an earthquake just now, wasn't there.
+汚す|よごす|to make dirty|3|服を汚さないように気をつけて。|Be careful not to get your clothes dirty.
+寄る|よる|to drop by|3|帰りにスーパーに寄ってくる。|I'll drop by the supermarket on the way home.
+沸かす|わかす|to boil|3|お湯を沸かしてお茶をいれた。|I boiled water and made tea.
+分ける|わける|to divide|3|ケーキを四{よっ}つに分けよう。|Let's cut the cake into four.
+渡す|わたす|to hand over|3|この書類を部長に渡してください。|Please give these papers to the manager.
+割る|わる|to break; to split|3|お皿を割ってしまって、すみません。|I'm sorry, I broke a plate.
+安全|あんぜん|safety; safe|3|この町は夜でも安全です。|This town is safe even at night.
+以外|いがい|other than|3|水以外は持ち込まないでください。|Please don't bring in anything other than water.
+意見|いけん|opinion|3|みなさんの意見を聞かせてください。|Please let me hear everyone's opinions.
+一生懸命|いっしょうけんめい|with all one's effort|3|毎日、一生懸命練習している。|I practice as hard as I can every day.
+今にも|いまにも|at any moment|3|今にも雨が降りそうな空だ。|The sky looks like it could rain any moment.
+印鑑|いんかん|personal seal|3|ここに印鑑をお願いします。|Your seal here, please.
+売り場|うりば|sales floor; counter|3|靴売り場は三階でございます。|The shoe department is on the third floor.
+営業|えいぎょう|business (hours); sales|3|この店は夜十時まで営業しています。|This shop is open until 10 p.m.
+延長|えんちょう|extension|3|会議が三十分延長された。|The meeting was extended by thirty minutes.
+お釣り|おつり|change (money)|3|お釣りは三百円です。|Your change is 300 yen.
+お互い|おたがい|each other|3|困ったときは、お互いに助け合おう。|When in trouble, let's help each other.
+会計|かいけい|bill; accounting|3|すみません、お会計をお願いします。|Excuse me, the bill please.
+改札|かいさつ|ticket gate|3|改札の前で待ち合わせしよう。|Let's meet in front of the ticket gate.
+回数|かいすう|number of times|3|練習の回数を増やした。|I increased the number of practice sessions.
+各駅停車|かくえきていしゃ|local train|3|この電車は各駅停車です。|This train stops at every station.
+家賃|やちん|rent|3|このアパートの家賃は月七万円です。|The rent for this apartment is 70,000 yen a month.
+片道|かたみち|one way|3|大阪まで片道いくらですか。|How much is a one-way ticket to Osaka?
+活動|かつどう|activity|3|週末はボランティア活動をしている。|I do volunteer work on weekends.
+感動|かんどう|being moved|3|その映画を見て、とても感動した。|I was really moved by that movie.
+完成|かんせい|completion|3|新しい駅ビルが来月完成する。|The new station building will be finished next month.
+期限|きげん|deadline; time limit|3|この牛乳は賞味期限が切れている。|This milk is past its best-before date.
+帰国|きこく|returning to one's country|3|夏休みに帰国する予定です。|I plan to go back to my country during summer vacation.
+記入|きにゅう|filling in (a form)|3|こちらの用紙にご記入ください。|Please fill in this form.
+距離|きょり|distance|3|駅から家までの距離は一キロぐらいです。|It's about a kilometer from the station to my house.
+禁止|きんし|prohibition|3|ここは駐車禁止です。|Parking is prohibited here.
+近所|きんじょ|neighborhood|3|近所に新しいパン屋ができた。|A new bakery opened in my neighborhood.
+具合|ぐあい|condition; health|3|今日は体の具合が悪い。|I'm not feeling well today.
+空港|くうこう|airport|3|空港までバスで一時間かかる。|It takes an hour to the airport by bus.
+苦労|くろう|hardship|3|ここまで来るのに、ずいぶん苦労した。|It took a lot of hardship to get this far.
+景色|けしき|scenery|3|山の上からの景色は最高だった。|The view from the top of the mountain was the best.
+化粧|けしょう|makeup|3|朝は化粧をする時間がない。|I don't have time to put on makeup in the morning.
+現金|げんきん|cash|3|この店は現金しか使えません。|This shop only takes cash.
+検査|けんさ|inspection; test|3|病院で血液の検査を受けた。|I had a blood test at the hospital.
+郊外|こうがい|suburbs|3|郊外に家を買う人が増えている。|More people are buying houses in the suburbs.
+合格|ごうかく|passing (an exam)|3|日本語能力試験に合格した。|I passed the Japanese Language Proficiency Test.
+交通|こうつう|traffic; transportation|3|この町は交通が便利です。|This town has convenient transportation.
+国際|こくさい|international|3|国際電話のかけ方を教えてください。|Please tell me how to make an international call.
+故障|こしょう|breakdown|3|エレベーターが故障しています。|The elevator is out of order.
+小包|こづつみ|parcel|3|郵便局で小包を送った。|I sent a parcel at the post office.
+今度|こんど|next time; this time|3|今度、一緒にご飯を食べに行こう。|Let's go out to eat together sometime.
+最高|さいこう|the best|3|今日の天気は最高だね。|The weather today is the best.
+財布|さいふ|wallet|3|財布を家に忘れてきた。|I left my wallet at home.
+材料|ざいりょう|ingredients; materials|3|カレーの材料を買いに行こう。|Let's go buy the ingredients for curry.
+残業|ざんぎょう|overtime work|3|今週は毎日残業している。|I've been working overtime every day this week.
+試合|しあい|match; game|3|明日はサッカーの試合がある。|There's a soccer match tomorrow.
+時給|じきゅう|hourly wage|3|このアルバイトは時給千二百円です。|This part-time job pays 1,200 yen an hour.
+支度|したく|preparation|3|早く出かける支度をしなさい。|Hurry up and get ready to go out.
+指定席|していせき|reserved seat|3|新幹線の指定席を予約した。|I reserved a seat on the shinkansen.
+自動|じどう|automatic|3|このドアは自動で開きます。|This door opens automatically.
+締め切り|しめきり|deadline|3|レポートの締め切りは金曜日です。|The report deadline is Friday.
+車内|しゃない|inside the train/car|3|車内での通話はご遠慮ください。|Please refrain from talking on the phone inside the train.
+就職|しゅうしょく|getting a job|3|卒業したら日本で就職したい。|After graduating I want to get a job in Japan.
+渋滞|じゅうたい|traffic jam|3|高速道路が渋滞している。|The expressway is jammed.
+終電|しゅうでん|last train|3|終電に間に合わなかった。|I didn't make it in time for the last train.
+宿泊|しゅくはく|lodging|3|ホテルの宿泊代はいくらですか。|How much does the hotel stay cost?
+出身|しゅっしん|hometown; origin|3|ご出身はどちらですか。|Where are you from?
+出張|しゅっちょう|business trip|3|来週、大阪に出張します。|I'm going on a business trip to Osaka next week.
+紹介|しょうかい|introduction|3|友達に彼女を紹介した。|I introduced her to my friend.
+賞味期限|しょうみきげん|best-before date|3|賞味期限を確認してから買ってね。|Check the best-before date before buying.
+正面|しょうめん|front|3|駅の正面に大きな本屋がある。|There's a big bookstore right in front of the station.
+食欲|しょくよく|appetite|3|風邪で食欲がない。|I have no appetite because of my cold.
+書類|しょるい|documents|3|必要な書類をメールで送ります。|I'll send the necessary documents by email.
+信号|しんごう|traffic light|3|二つ目の信号を右に曲がってください。|Please turn right at the second traffic light.
+深夜|しんや|late at night|3|このお店は深夜まで開いている。|This shop is open until late at night.
+水道|すいどう|water supply|3|水道代を払うのを忘れていた。|I forgot to pay the water bill.
+生活|せいかつ|life; living|3|日本の生活にはもう慣れましたか。|Have you gotten used to life in Japan yet?
+請求|せいきゅう|bill; demand|3|今月の電気代の請求が来た。|This month's electricity bill came.
+整理|せいり|sorting; organizing|3|机の上を整理したら、すっきりした。|Tidying up my desk made it feel so much better.
+節約|せつやく|saving; economizing|3|毎日お弁当を作って、お金を節約している。|I make a bento every day to save money.
+全員|ぜんいん|everyone|3|全員そろったら出発しましょう。|Let's leave once everyone is here.
+専門|せんもん|specialty; major|3|大学での専門は何でしたか。|What was your major at university?
+掃除|そうじ|cleaning|3|週末に部屋の掃除をした。|I cleaned my room over the weekend.
+早退|そうたい|leaving early|3|熱があったので、学校を早退した。|I had a fever, so I left school early.
+速達|そくたつ|express mail|3|この手紙を速達でお願いします。|I'd like to send this letter by express, please.
+退院|たいいん|leaving hospital|3|祖父が来週退院できることになった。|My grandfather will be able to leave the hospital next week.
+宅配便|たくはいびん|home delivery service|3|宅配便で荷物が届いた。|A package arrived by delivery service.
+立場|たちば|position; standpoint|3|相手の立場になって考えてみよう。|Let's try thinking from the other person's position.
+単語|たんご|word; vocabulary|3|毎日新しい単語を十個覚えている。|I memorize ten new words every day.
+地域|ちいき|area; region|3|この地域では毎年夏に祭りがある。|There's a festival in this area every summer.
+遅刻|ちこく|being late|3|寝坊して、会社に遅刻した。|I overslept and was late for work.
+駐車場|ちゅうしゃじょう|parking lot|3|駐車場はホテルの裏にあります。|The parking lot is behind the hotel.
+長所|ちょうしょ|strong point|3|あなたの長所は何ですか。|What are your strengths?
+通勤|つうきん|commuting|3|毎朝、電車で一時間かけて通勤している。|I commute an hour by train every morning.
+定期券|ていきけん|commuter pass|3|定期券を家に忘れてしまった。|I left my commuter pass at home.
+停電|ていでん|power outage|3|台風で一晩中停電した。|The typhoon caused a power outage all night.
+手数料|てすうりょう|handling fee|3|夜に引き出すと手数料がかかる。|There's a fee if you withdraw at night.
+天気予報|てんきよほう|weather forecast|3|天気予報によると、明日は雪らしい。|According to the forecast, it'll snow tomorrow.
+当日|とうじつ|the day (in question)|3|チケットは当日でも買えますか。|Can I buy tickets on the day?
+特急|とっきゅう|limited express|3|特急に乗れば、三十分{さんじゅっぷん}早く着く。|If you take the limited express, you'll arrive thirty minutes earlier.
+内容|ないよう|contents|3|メールの内容を確認してください。|Please check the contents of the email.
+苦手|にがて|weak at; not fond of|3|人前で話すのが苦手だ。|I'm not good at speaking in front of people.
+荷物|にもつ|luggage; package|3|重い荷物を持ってくれてありがとう。|Thanks for carrying my heavy bag.
+入院|にゅういん|hospitalization|3|父が三日間入院することになった。|My father has to stay in the hospital for three days.
+値上がり|ねあがり|price increase|3|最近、野菜の値上がりがひどい。|Vegetable prices have gone up terribly lately.
+年末|ねんまつ|end of the year|3|年末は実家に帰る予定だ。|I'm planning to go back to my parents' home at the end of the year.
+乗り越す|のりこす|to ride past (one's stop)|3|寝ていて、駅を乗り越してしまった。|I fell asleep and missed my stop.
+番号|ばんごう|number|3|電話番号を教えてもらえますか。|Could you tell me your phone number?
+日帰り|ひがえり|day trip|3|週末に日帰りで温泉に行った。|I went on a day trip to a hot spring on the weekend.
+引っ越し|ひっこし|moving house|3|来月、引っ越しをする予定です。|I'm planning to move next month.
+費用|ひよう|cost|3|留学の費用はどのくらいかかりますか。|How much does studying abroad cost?
+普通|ふつう|usually; ordinary|3|普通は八時ごろ家を出ます。|I usually leave home around eight.
+振り込み|ふりこみ|bank transfer|3|家賃は毎月振り込みで払っている。|I pay the rent by bank transfer every month.
+返事|へんじ|reply|3|メールの返事がまだ来ない。|I still haven't gotten a reply to my email.
+弁当|べんとう|boxed lunch|3|毎朝、自分で弁当を作っている。|I make my own lunch every morning.
+保険証|ほけんしょう|health insurance card|3|病院に行くときは保険証を持ってきてください。|Please bring your insurance card when you go to the hospital.
+窓口|まどぐち|counter; window|3|三番の窓口でお待ちください。|Please wait at window number three.
+満員|まんいん|full (of people)|3|朝の電車はいつも満員だ。|The morning trains are always packed.
+見本|みほん|sample|3|見本を見せていただけますか。|Could you show me a sample?
+迷子|まいご|lost child|3|デパートで迷子になった子どもを見つけた。|I found a lost child at the department store.
+申込書|もうしこみしょ|application form|3|申込書に名前と住所を書いてください。|Please write your name and address on the application form.
+役所|やくしょ|government office|3|住所が変わったら、役所に届けてください。|If your address changes, please notify the city office.
+郵便局|ゆうびんきょく|post office|3|郵便局は何時まで開いていますか。|Until what time is the post office open?
+用事|ようじ|errand|3|今日はちょっと用事があるので、先に帰ります。|I have an errand today, so I'll head home first.
+予報|よほう|forecast|3|予報では、午後から雨だそうだ。|The forecast says rain from the afternoon.
+留守|るす|being away from home|3|両親は旅行で留守にしている。|My parents are away on a trip.
+冷房|れいぼう|air conditioning|3|冷房が効きすぎて寒い。|The air conditioning is too strong and it's cold.
+列|れつ|line; queue|3|ラーメン屋の前に長い列ができている。|There's a long line in front of the ramen shop.
+割り勘|わりかん|splitting the bill|3|今日は割り勘にしよう。|Let's split the bill today.
+怪しい|あやしい|suspicious|3|さっきから怪しい人が家の前にいる。|There's been a suspicious person in front of the house for a while.
+偉い|えらい|great; admirable|3|毎日勉強して、偉いね。|You study every day, that's great.
+惜しい|おしい|so close; regrettable|3|惜しい！あと一点だったのに。|So close! Just one more point.
+大人しい|おとなしい|quiet; gentle|3|あの犬はとても大人しい。|That dog is very gentle.
+かっこいい|かっこいい|cool; good-looking|3|新しい駅、かっこいいね。|The new station looks cool.
+悔しい|くやしい|frustrating; vexing|3|試合に負けて、本当に悔しい。|I'm really frustrated we lost the match.
+詳しい|くわしい|detailed; knowledgeable|3|もっと詳しく説明してもらえますか。|Could you explain in more detail?
+険しい|けわしい|steep|3|この先は険しい山道{やまみち}が続く。|A steep mountain path continues ahead.
+騒がしい|さわがしい|noisy|3|外が騒がしいけど、何かあったのかな。|It's noisy outside, I wonder if something happened.
+親しい|したしい|close; intimate|3|彼女とは子どもの頃から親しい。|She and I have been close since we were children.
+酸っぱい|すっぱい|sour|3|このみかんは少し酸っぱい。|This mandarin is a little sour.
+鋭い|するどい|sharp|3|この包丁はとても鋭い。|This kitchen knife is very sharp.
+頼もしい|たのもしい|reliable|3|新しい先輩はとても頼もしい人だ。|My new senior is a very reliable person.
+だるい|だるい|sluggish; tired|3|朝から体がだるい。|My body has felt sluggish since morning.
+等しい|ひとしい|equal|3|二つの線の長さは等しい。|The two lines are equal in length.
+貧しい|まずしい|poor|3|彼は貧しい家に生まれた。|He was born into a poor family.
+眩しい|まぶしい|dazzling; bright|3|朝日が眩しくて目が覚めた。|The morning sun was so bright it woke me up.
+珍しい|めずらしい|rare; unusual|3|東京で雪が積もるのは珍しい。|It's unusual for snow to pile up in Tokyo.
+もったいない|もったいない|wasteful|3|まだ使えるのに、捨てるのはもったいない。|It's a waste to throw it out when it can still be used.
+緩い|ゆるい|loose|3|このズボンは少し緩{ゆる}い。|These trousers are a little loose.
+若々しい|わかわかしい|youthful|3|あの人は六十歳とは思えないほど若々しい。|That person is so youthful you'd never think they're sixty.
+意地悪|いじわる|mean|3|弟に意地悪{いじわる}をしてはいけません。|You mustn't be mean to your little brother.
+いい加減|いいかげん|irresponsible; half-hearted|3|いい加減な仕事をしないでください。|Please don't do sloppy work.
+穏やか|おだやか|calm; mild|3|今日は海が穏やかだ。|The sea is calm today.
+主|おも|main|3|この地方の主な産業は観光です。|The main industry of this region is tourism.
+活発|かっぱつ|lively; active|3|この子はとても活発で、よく外で遊ぶ。|This child is very active and often plays outside.
+可能|かのう|possible|3|当日のキャンセルも可能です。|Same-day cancellation is also possible.
+気軽|きがる|casual; lighthearted|3|何かあったら、気軽に声をかけてください。|If anything comes up, feel free to call out to me.
+基本的|きほんてき|basic|3|まず基本的な文法を覚えよう。|First let's learn the basic grammar.
+急|きゅう|sudden; steep|3|急に用事ができて、行けなくなった。|Something suddenly came up and I can't go.
+清潔|せいけつ|clean; hygienic|3|このホテルの部屋はとても清潔だ。|The rooms in this hotel are very clean.
+正確|せいかく|accurate|3|正確な時間を教えてください。|Please tell me the exact time.
+贅沢|ぜいたく|luxury|3|たまには贅沢をしてもいいと思う。|I think it's fine to treat yourself once in a while.
+退屈|たいくつ|boring|3|雨の日は家にいて退屈だ。|Staying home on rainy days is boring.
+大胆|だいたん|bold|3|彼の大胆なアイデアにみんな驚いた。|Everyone was surprised by his bold idea.
+適当|てきとう|suitable; random|3|適当な大きさに切ってください。|Please cut it to a suitable size.
+得意|とくい|good at|3|姉は料理が得意です。|My older sister is good at cooking.
+苦手|にがて|weak at|3|朝早く起きるのが苦手だ。|I'm bad at getting up early.
+派手|はで|flashy|3|この服はちょっと派手すぎるかな。|Is this outfit a little too flashy?
+不思議|ふしぎ|mysterious; strange|3|不思議な夢を見た。|I had a strange dream.
+平気|へいき|fine; unconcerned|3|このくらいの寒さなら平気です。|I'm fine with this much cold.
+真っ暗|まっくら|pitch dark|3|停電で家の中が真っ暗になった。|The house went pitch dark in the power outage.
+身近|みぢか|familiar; close to one|3|身近なところから環境を守ろう。|Let's protect the environment starting close to home.
+見事|みごと|splendid|3|今年の紅葉は見事だ。|This year's autumn leaves are splendid.
+面倒|めんどう|troublesome|3|毎日料理するのは面倒だ。|Cooking every day is a hassle.
+豊か|ゆたか|rich; abundant|3|この国は自然が豊かだ。|This country is rich in nature.
+楽|らく|easy; comfortable|3|新しい靴は歩くのが楽だ。|The new shoes are comfortable to walk in.
+わがまま|わがまま|selfish|3|わがままを言わないで。|Don't be selfish.
+いきなり|いきなり|suddenly|3|いきなり雨が降ってきた。|It suddenly started to rain.
+いっぱい|いっぱい|full; a lot|3|お腹がいっぱいで、もう食べられない。|I'm full and can't eat any more.
+うっかり|うっかり|carelessly|3|うっかり傘を電車に忘れてしまった。|I carelessly left my umbrella on the train.
+思わず|おもわず|unintentionally|3|あまりにおかしくて、思わず笑ってしまった。|It was so funny I couldn't help laughing.
+かなり|かなり|quite|3|今日はかなり暑くなりそうだ。|It looks like it'll get quite hot today.
+きちんと|きちんと|properly|3|使ったものはきちんと片付けてください。|Please put away what you used properly.
+ぎりぎり|ぎりぎり|just barely|3|ぎりぎり終電に間に合った。|I just barely made the last train.
+ぐっすり|ぐっすり|soundly (sleep)|3|昨日はぐっすり眠れた。|I slept soundly last night.
+さっぱり|さっぱり|refreshed; not at all|3|説明を聞いても、さっぱり分からなかった。|Even after the explanation, I didn't understand at all.
+しっかり|しっかり|firmly; properly|3|しっかり準備したから大丈夫だよ。|You prepared properly, so you'll be fine.
+じっと|じっと|still; fixedly|3|猫が窓の外をじっと見ている。|The cat is staring out the window.
+すっかり|すっかり|completely|3|約束をすっかり忘れていた。|I completely forgot about the promise.
+ずっと|ずっと|all along; by far|3|朝からずっと雨が降っている。|It's been raining all day since morning.
+せっかく|せっかく|with much trouble; specially|3|せっかく来たんだから、ゆっくりしていって。|Since you came all this way, stay and relax.
+そっと|そっと|gently; quietly|3|赤ちゃんが寝ているので、そっとドアを閉めた。|The baby was sleeping, so I closed the door quietly.
+たまたま|たまたま|by chance|3|駅でたまたま昔の友達に会った。|I happened to run into an old friend at the station.
+たまに|たまに|occasionally|3|たまに一人で映画を見に行く。|Occasionally I go to the movies alone.
+ちゃんと|ちゃんと|properly|3|ちゃんと手を洗ってから食べてね。|Wash your hands properly before eating.
+どうしても|どうしても|no matter what|3|どうしてもこの仕事を成功させたい。|I want this job to succeed no matter what.
+とうとう|とうとう|finally|3|とうとう日本に来ることができた。|I was finally able to come to Japan.
+なるべく|なるべく|as much as possible|3|なるべく早く返事をください。|Please reply as soon as possible.
+のんびり|のんびり|leisurely|3|休みの日は家でのんびりしたい。|On days off I want to relax at home.
+はっきり|はっきり|clearly|3|もう少しはっきり話してください。|Please speak a little more clearly.
+ぴったり|ぴったり|exactly; perfectly fitting|3|このサイズはぴったりです。|This size fits perfectly.
+ほっと|ほっと|relieved|3|試験が終わって、ほっとした。|I was relieved when the exam was over.
+ほとんど|ほとんど|almost all|3|宿題はほとんど終わった。|I've almost finished my homework.
+まさか|まさか|no way; surely not|3|まさか彼が来るとは思わなかった。|I never thought he'd actually come.
+まるで|まるで|just like|3|まるで夢を見ているようだ。|It's just like being in a dream.
+やっと|やっと|at last|3|やっと仕事が終わった。|Work is finally over.
+ようやく|ようやく|finally|3|ようやく春らしくなってきた。|It's finally starting to feel like spring.
+わざわざ|わざわざ|going to the trouble|3|わざわざ駅まで迎えに来てくれて、ありがとう。|Thank you for going out of your way to pick me up at the station.
