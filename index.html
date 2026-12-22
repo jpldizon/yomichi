@@ -67,6 +67,10 @@
   #settings { position: fixed; z-index: 11; inset: 0; display: none; background: rgba(10,10,14,.95); padding: calc(env(safe-area-inset-top) + 16px) 22px 22px; overflow-y: auto; touch-action: pan-y; font-size: 15px; }
   #settings.open { display: block; } #settings h3 { margin: 0 0 4px; } #settings .note { font-size: 13px; color: #9aa0b4; }
   #settings label { display: flex; gap: 10px; align-items: center; padding: 10px 0; } #settings input { width: 22px; height: 22px; } #settings select { font: inherit; font-size: 15px; padding: 6px; border-radius: 8px; margin-left: 6px; max-width: 70vw; }
+  .ptab { width: 100%; border-collapse: collapse; font-size: 12px; } .ptab th, .ptab td { padding: 4px 3px; text-align: left; vertical-align: middle; }
+  .ptab th small { display: block; font-weight: 400; color: var(--gold, #d9b26a); font-size: 11px; } .ptab td span { font-size: 10px; color: #9aa0b4; }
+  .pbar { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; min-width: 34px; } .pbar i { display: block; height: 100%; background: #d9b26a; }
+  .ptab .ready { font-weight: 700; color: #f3e9d6; } .ptab .dim { color: #555; }
   #settings button { margin-top: 18px; font: inherit; padding: 12px 20px; border-radius: 12px; border: 0; background: #f2efe6; color: #111; font-weight: 700; }
   @media (max-width: 520px) { .pip { padding: 2px 4px; } .pip span { font-size: 11px; } .pip i { width: 5px; height: 5px; } .cprompt { font-size: 22px; } }
 

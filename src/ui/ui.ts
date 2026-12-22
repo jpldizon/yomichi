@@ -1,7 +1,8 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { matchAnswer } from '../language/match';
-import { knowsKanjiRun } from '../learning/session';
+import { knowsKanjiRun, getLearner } from '../learning/session';
+import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
 
 // HTML layer over the canvas: Japanese text, prompts, challenge panels,
@@ -192,8 +193,8 @@ export class UI {
   private buildSettings(onChange: () => void) {
     const box = $('#settings');
     const row = (id: string, label: string, on: boolean) => `<label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${label}</label>`;
-    box.innerHTML = `<h3>Yomichi · combat prototype v1</h3>
-      <p class="note">Grey box. Tests the staged combat flow, kana and kanji slicing, and the five starter abilities against Abura-akago.</p>
+    box.innerHTML = `<h3>Your Japanese</h3><div id="prof"></div>
+      <h3 style="margin-top:22px">Settings</h3>
       ${row('s-ja', 'Instructions in Japanese (「は」を斬れ)', settings.instructions === 'ja')}
       <label>Kana prompt <select id="s-kana">
         <option value="romaji">Romaji → slice the kana (ra → ら)</option>
@@ -211,7 +212,23 @@ export class UI {
     sel.value = settings.kanaPrompt;
     sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });
     $('#s-close').addEventListener('click', () => box.classList.remove('open'));
-    $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); });
+    $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); if (box.classList.contains('open')) this.renderProficiency(); });
+  }
+
+  /** N2 readiness per domain and B1 communication, shown separately; speed is listed apart. */
+  private renderProficiency() {
+    const L = getLearner(), reps = domainReports(L), b1 = b1Report(L);
+    const pct = (x: number) => `${Math.round(x * 100)}%`;
+    const cell = (c: { total: number; learned: number }) => c.total
+      ? `<td><div class="pbar"><i style="width:${pct(c.learned / c.total)}"></i></div><span>${c.learned}/${c.total}</span></td>` : '<td class="dim">–</td>';
+    const rows = reps.map(r => `<tr><th>${r.label}<small>${r.estimate}</small></th>${r.levels.map(cell).join('')}<td class="ready">${pct(r.readiness)}</td></tr>`).join('');
+    const speed = reps.filter(r => r.fluencyMs).map(r => `${r.label} ${(r.fluencyMs! / 1000).toFixed(1)} s`).join(' · ') || 'no answers yet';
+    $('#prof').innerHTML = `
+      <p class="note">JLPT N2 readiness: words, kanji and grammar learned at each level (learned = remembered for at least a day).</p>
+      <table class="ptab"><tr><th></th><th>N5</th><th>N4</th><th>N3</th><th>N2</th><th>N2 ready</th></tr>${rows}</table>
+      <p class="note" style="margin-top:12px"><b>CEFR B1 communication</b> (measured separately): ${b1.measured ? `${pct(b1.success)} success over ${b1.tasks} practical tasks` : `not measured yet. It comes from practical situations and conversations (${b1.tasks} so far; 20 needed)`}.
+        Spoken mastery: ${b1.spokenMastered} of ${b1.speakingItems} phrases (spoken answers only).</p>
+      <p class="note">Answer speed, not part of proficiency: ${speed}.</p>`;
   }
 }
 

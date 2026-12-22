@@ -112,3 +112,15 @@ describe('shared outcomes and evidence kinds', () => {
     expect(L.review('k|y', { ok: false, score: 0.2, ctx: 'combat', mode: 'typed' })).toBe(1);
   });
 });
+
+import { domainReports, b1Report } from '../src/learning/proficiency';
+describe('proficiency', () => {
+  it('reports N2 readiness per domain and B1 separately, and B1 needs practical tasks', () => {
+    let t = 0; const L = new Learner(undefined, () => t), G = new Generator(L, seeded(2));
+    for (let i = 0; i < 40; i++) { const c = G.forBranch('vocab'); L.review(c.key, { ok: true, ctx: 'combat', mode: 'typed', sig: c.sig }); t += 2 * DAY; L.review(c.key, { ok: true, ctx: 'combat', mode: 'typed' }); }
+    const v = domainReports(L).find(r => r.domain === 'vocab')!;
+    expect(v.readiness).toBeGreaterThan(0);
+    expect(b1Report(L).measured).toBe(false);      // combat answers never count toward B1
+    expect(domainReports(L).find(r => r.domain === 'listening')!.note).toMatch(/N3/);
+  });
+});

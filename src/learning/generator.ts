@@ -46,7 +46,7 @@ const BRANCH_DOMAINS: Record<BranchId, Domain[]> = {
 };
 
 /** The pool of item ids a domain draws new material from, by level. */
-function pool(d: Domain, lv: number): string[] {
+export function pool(d: Domain, lv: number): string[] {
   switch (d) {
     case 'vocab': return MEANINGFUL.filter(v => v.lv === lv).map(v => v.id);
     case 'reading': return [...KANJI_WORDS.filter(v => v.lv === lv).map(v => v.id), ...SENT.filter(s => s.lv === lv).map(s => s.id)];
