@@ -70,6 +70,7 @@ export class StreetScene extends Phaser.Scene {
     this.load.on('filecomplete-json-buildings', (_k: string, _t: string, data: Record<string, BuildingDef>) => {
       for (const [k, b] of Object.entries(data)) if (!this.textures.exists(k)) this.load.image(k, b.url);
     });
+    for (const t of ['tex-paving', 'tex-water']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     this.load.on('loaderror', () => { /* directions not drawn yet are simply absent */ });
@@ -159,26 +160,52 @@ export class StreetScene extends Phaser.Scene {
     g.closePath().fillPath();
   }
 
+  private groundKeys: string[] = [];
+  /**
+   * Ground from top-down textures (ChatGPT): canvas patterns drawn through the iso transform, so the
+   * paving lines up exactly with the 2:1 grid. Rendered once into 1024 px chunks (a single texture
+   * this size would be too big for a phone GPU).
+   */
   private buildGround() {
-    const g = this.add.graphics().setDepth(-1000);
-    for (let x = -4; x < MAP.w + 4; x++) for (let y = -4; y < MAP.h + 4; y++) {
-      if (y >= CANAL.y0 && y < CANAL.y1) continue;
-      const shop = y < FRONT, n = (x * 7 + y * 13) % 5;
-      const base = shop ? 0x2c2630 : 0x3a3440;
-      const c = Phaser.Display.Color.IntegerToColor(base).lighten(n * 2).color;
-      this.quad(g, [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], c);
-      g.lineStyle(1, 0x221d26, 0.7);
+    const pave = this.textures.exists('tex-paving') ? this.textures.get('tex-paving').getSourceImage() as HTMLImageElement : null;
+    const water = this.textures.exists('tex-water') ? this.textures.get('tex-water').getSourceImage() as HTMLImageElement : null;
+    const X0 = -4, X1 = MAP.w + 4, Y0 = -4, Y1 = MAP.h + 4;
+    const minX = iso(X0, Y1).x, maxX = iso(X1, Y0).x, minY = iso(X0, Y0).y, maxY = iso(X1, Y1).y + 40;
+    const CH = 1024;
+    this.groundKeys.forEach(k => this.textures.remove(k)); this.groundKeys = [];
+    for (let cy = minY; cy < maxY; cy += CH) for (let cx = minX; cx < maxX; cx += CH) {
+      const key = `ground-${Math.round(cx)}-${Math.round(cy)}`;
+      const tex = this.textures.createCanvas(key, CH, CH); if (!tex) continue;
+      this.groundKeys.push(key);
+      const ctx = tex.getContext();
+      ctx.fillStyle = '#1a1620'; ctx.fillRect(0, 0, CH, CH);
+      // world squares → chunk pixels: the same projection as iso(), shifted to this chunk
+      const world = (z: number) => ctx.setTransform(T / 2, T / 4, -T / 2, T / 4, -cx, -cy + z * T / 2);
+      const poly = (pts: [number, number][]) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+      const fillPattern = (img: HTMLImageElement | null, squares: number, color: string) => {
+        if (!img) { ctx.fillStyle = color; ctx.fill(); return; }
+        const pat = ctx.createPattern(img, 'repeat')!; const k = squares / img.width;
+        pat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+        ctx.fillStyle = pat; ctx.fill();
+      };
+      // canal water sits below street level
+      world(0.9); poly([[X0, CANAL.y0], [X1, CANAL.y0], [X1, CANAL.y1], [X0, CANAL.y1]]); fillPattern(water, 8, '#14203a');
+      // paving on both banks (6 squares per texture repeat ≈ 2-square-long slabs)
+      world(0);
+      poly([[X0, Y0], [X1, Y0], [X1, CANAL.y0], [X0, CANAL.y0]]); fillPattern(pave, 6, '#3a3440');
+      poly([[X0, CANAL.y1], [X1, CANAL.y1], [X1, Y1], [X0, Y1]]); fillPattern(pave, 6, '#3a3440');
+      // night: pull the paving down toward the scene's dusk palette
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#b0a0c0'; ctx.fillRect(0, 0, CH, CH);
+      ctx.globalCompositeOperation = 'source-over';
+      tex.refresh();
+      this.add.image(cx, cy, key).setOrigin(0).setDepth(-1000);
     }
-    // grout lines
-    g.lineStyle(1, 0x1e1922, 0.8);
-    for (let x = -4; x <= MAP.w + 4; x++) { const a = iso(x, -4), b = iso(x, CANAL.y0); g.lineBetween(a.x, a.y, b.x, b.y); const c = iso(x, CANAL.y1), d = iso(x, MAP.h + 4); g.lineBetween(c.x, c.y, d.x, d.y); }
-    for (let y = -4; y <= MAP.h + 4; y++) { if (y > CANAL.y0 && y < CANAL.y1) continue; const a = iso(-4, y), b = iso(MAP.w + 4, y); g.lineBetween(a.x, a.y, b.x, b.y); }
   }
 
   private buildCanal() {
     const g = this.add.graphics().setDepth(-999);
     const X0 = -4, X1 = MAP.w + 4;
-    this.quad(g, [[X0, CANAL.y0, -0.9], [X1, CANAL.y0, -0.9], [X1, CANAL.y1, -0.9], [X0, CANAL.y1, -0.9]], 0x14203a);
     // the visible inner wall is the north bank's (its face points toward the camera)
     this.quad(g, [[X0, CANAL.y0, 0], [X1, CANAL.y0, 0], [X1, CANAL.y0, -0.9], [X0, CANAL.y0, -0.9]], 0x4a4250);
     // shimmer strips
