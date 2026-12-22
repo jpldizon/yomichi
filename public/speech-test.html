@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yomichi · offline speech test</title>
+<style>
+  :root { --gold: #d9b26a; --ink: #120c10; --paper: #f3e9d6; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.45 -apple-system, system-ui, sans-serif; padding: calc(env(safe-area-inset-top) + 16px) 16px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: var(--gold); } h2 { font-size: 16px; margin: 22px 0 8px; color: var(--gold); }
+  p, li { color: #d8cdbb; } .dim { opacity: .65; font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select { font: inherit; color: var(--paper); background: #2a2026; border: 1px solid #6a5a48; border-radius: 8px; padding: 10px 14px; }
+  button.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 600; }
+  button.rec { background: #8a2a24; border-color: #c0483e; } button:disabled { opacity: .45; }
+  .bar { height: 8px; background: #2a2026; border-radius: 4px; overflow: hidden; margin: 8px 0; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+  .phrase { border: 1px solid #3a3036; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .ja { font-size: 20px; } .heard { font-size: 15px; margin-top: 4px; } .ok { color: #7fe3a0; } .no { color: #ff8a7a; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #2a2026; font-size: 13px; }
+  textarea { width: 100%; height: 160px; background: #1c1418; color: var(--paper); border: 1px solid #3a3036; border-radius: 8px; font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>Offline speech test</h1>
+<p class="dim">Checks whether a Japanese speech recognizer can run on this iPhone with no internet connection (the spec’s M2 speech spike).</p>
+<p><span id="net" class="pill"></span> <span id="sw" class="pill"></span> <span id="cache" class="pill"></span></p>
+
+<h2>1 · Download a model (on wifi)</h2>
+<div class="row">
+  <select id="model">
+    <option value="onnx-community/whisper-tiny">Whisper tiny (≈40 MB, fastest)</option>
+    <option value="onnx-community/whisper-base">Whisper base (≈80 MB, more accurate)</option>
+  </select>
+  <button id="load" class="primary">Download and load</button>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div id="loadInfo" class="dim">Not loaded.</div>
+
+<h2>2 · Turn on airplane mode, then reopen this page</h2>
+<p class="dim">Reload in airplane mode and tap “Download and load” again: it should load from the phone in a few seconds without the internet. Then record each phrase: tap ● to start, tap ■ to stop.</p>
+<div id="phrases"></div>
+
+<h2>3 · Results</h2>
+<div class="row"><button id="copy">Copy results</button><span id="copied" class="dim"></span></div>
+<textarea id="out" readonly></textarea>
+
+<script type="module">
+// The recognizer library is pinned and cached by the game's service worker after the first load, and the
+// model files are cached by Transformers.js in the browser's Cache Storage, so both work offline afterwards.
+const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
+const PHRASES = [
+  ['駅はどこですか', 'えきはどこですか'],
+  ['たこ焼きを一つください', 'たこやきをひとつください'],
+  ['大丈夫です', 'だいじょうぶです'],
+  ['ありがとうございます', 'ありがとうございます'],
+  ['次の駅で降ります', 'つぎのえきでおります'],
+  ['これはいくらですか', 'これはいくらですか'],
+  ['袋はいりません', 'ふくろはいりません'],
+  ['お会計お願いします', 'おかいけいおねがいします'],
+];
+const $ = s => document.querySelector(s);
+const results = PHRASES.map(() => null);
+let asr = null, modelId = '', loadMs = 0, lib = null;
+
+const status = async () => {
+  $('#net').textContent = navigator.onLine ? 'online' : 'offline ✓'; $('#net').className = 'pill ' + (navigator.onLine ? '' : 'ok');
+  const reg = await navigator.serviceWorker?.getRegistration?.();
+  $('#sw').textContent = reg?.active ? 'offline cache active' : 'offline cache not active';
+  try { const names = await caches.keys(); $('#cache').textContent = names.includes('transformers-cache') ? 'model cache present' : 'no model cache yet'; } catch { $('#cache').textContent = ''; }
+};
+window.addEventListener('online', status); window.addEventListener('offline', status); status();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(status).catch(() => {});
+
+// normalise: katakana → hiragana, drop punctuation and spaces
+const norm = s => s.normalize('NFKC').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。，．,.!?！？「」]/g, '');
+const matches = (heard, [written, reading]) => { const h = norm(heard); return h.includes(norm(written)) || h.includes(norm(reading)); };
+
+$('#load').onclick = async () => {
+  $('#load').disabled = true; modelId = $('#model').value;
+  const t0 = performance.now(); const files = {};
+  try {
+    lib = lib || await import(LIB);
+    lib.env.allowLocalModels = false;
+    $('#loadInfo').textContent = 'Loading…';
+    asr = await lib.pipeline('automatic-speech-recognition', modelId, {
+      dtype: 'q8', device: 'wasm',
+      progress_callback: p => {
+        if (p.status === 'progress' && p.total) { files[p.file] = [p.loaded, p.total]; const v = Object.values(files); const l = v.reduce((a, x) => a + x[0], 0), t = v.reduce((a, x) => a + x[1], 0); $('#prog').style.width = (100 * l / t).toFixed(0) + '%'; $('#loadInfo').textContent = `Downloading ${(l / 1e6).toFixed(1)} / ${(t / 1e6).toFixed(1)} MB`; }
+      },
+    });
+    loadMs = performance.now() - t0; $('#prog').style.width = '100%';
+    $('#loadInfo').innerHTML = `<span class="ok">Loaded ${modelId.split('/')[1]} in ${(loadMs / 1000).toFixed(1)} s</span> ${navigator.onLine ? '' : '(offline)'}`;
+    document.querySelectorAll('.rec').forEach(b => b.disabled = false);
+  } catch (e) {
+    $('#loadInfo').innerHTML = `<span class="no">Could not load: ${e.message || e}</span>`;
+  }
+  $('#load').disabled = false; status(); report();
+};
+
+// record with the microphone, decode to 16 kHz mono for Whisper
+let rec = null, chunks = [];
+async function toPcm16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await ctx.decodeAudioData(buf); ctx.close();
+  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+
+$('#phrases').innerHTML = PHRASES.map(([w, r], i) => `<div class="phrase"><div class="row"><button class="rec" data-i="${i}" disabled>●</button><div><div class="ja" lang="ja">${w}</div><div class="dim" lang="ja">${r}</div></div></div><div class="heard" id="h${i}"></div></div>`).join('');
+document.querySelectorAll('.rec').forEach(btn => btn.onclick = async () => {
+  const i = Number(btn.dataset.i);
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); btn.textContent = '●';
+      $('#h' + i).textContent = 'Recognising…';
+      try {
+        const pcm = await toPcm16k(new Blob(chunks, { type: rec.mimeType }));
+        const t0 = performance.now();
+        const out = await asr(pcm, { language: 'japanese', task: 'transcribe' });
+        const ms = performance.now() - t0, heard = (out.text || '').trim(), ok = matches(heard, PHRASES[i]);
+        results[i] = { heard, ok, ms, secs: pcm.length / 16000 };
+        $('#h' + i).innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span> heard 「<span lang="ja">${heard}</span>」 · ${(ms / 1000).toFixed(1)} s for ${(pcm.length / 16000).toFixed(1)} s of audio`;
+      } catch (e) { $('#h' + i).innerHTML = `<span class="no">Error: ${e.message || e}</span>`; }
+      report();
+    };
+    rec.start(); btn.textContent = '■';
+  } catch (e) { $('#h' + i).innerHTML = `<span class="no">Microphone: ${e.message || e}</span>`; }
+});
+
+function report() {
+  const done = results.filter(Boolean), ok = done.filter(r => r.ok).length;
+  const avg = done.length ? done.reduce((a, r) => a + r.ms, 0) / done.length : 0;
+  $('#out').value = [
+    `Yomichi offline speech test · ${new Date().toISOString()}`,
+    `device: ${navigator.userAgent}`,
+    `model: ${modelId || '-'} · loaded in ${(loadMs / 1000).toFixed(1)} s · ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`,
+    `accuracy: ${ok}/${done.length} · average recognition time ${(avg / 1000).toFixed(1)} s`,
+    ...PHRASES.map(([w], i) => results[i] ? `${results[i].ok ? 'OK ' : 'NO '} ${w} → ${results[i].heard} (${(results[i].ms / 1000).toFixed(1)} s / ${results[i].secs.toFixed(1)} s audio)` : `--  ${w}`),
+  ].join('\n');
+}
+report();
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#out').value); $('#copied').textContent = 'Copied'; } catch { $('#out').select(); $('#copied').textContent = 'Select and copy the text below'; } };
+</script>
+</body>
+</html>

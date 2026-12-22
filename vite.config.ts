@@ -18,9 +18,15 @@ function offlineManifest(): Plugin {
 const CACHE = 'yomichi-${BUILD}';
 const FILES = ${JSON.stringify(['./', ...list])};
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'yomichi-cdn').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const req = e.request; if (req.method !== 'GET') return;
+  const host = new URL(req.url).host;
+  if (host === 'cdn.jsdelivr.net') { // pinned speech-recognizer library (speech test): keep a copy for offline use
+    e.respondWith(caches.open('yomichi-cdn').then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
+  if (new URL(req.url).origin !== location.origin) return;
   const fresh = req.mode === 'navigate' || /\\.json(\\?|$)/.test(req.url);
   if (fresh) { // page and data files: network first, so updates arrive; cache when offline
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
