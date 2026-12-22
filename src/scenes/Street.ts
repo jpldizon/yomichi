@@ -73,9 +73,9 @@ export class StreetScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.json('buildings', 'art/world/buildings.json');
-    this.load.json('props', 'art/world/props.json');
-    this.load.json('npcs', 'art/npc/npcs.json');
+    this.load.json('buildings', `art/world/buildings.json?v=${__BUILD__}`);
+    this.load.json('props', `art/world/props.json?v=${__BUILD__}`);
+    this.load.json('npcs', `art/npc/npcs.json?v=${__BUILD__}`);
     this.load.on('filecomplete-json-npcs', (_k: string, _t: string, data: Record<string, NpcDef>) => {
       for (const [k, b] of Object.entries(data)) {
         for (const d of b.dirs) for (const p of NPC_POSES) {
