@@ -1,20 +1,39 @@
 import * as Phaser from 'phaser';
-import { buildStreet, overlaps, WORLD, type Rect } from '../world/street';
+import { overlaps, type Rect } from '../world/street';
+import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
 
-// Exploration grey box: walk with the joystick; walking up to the strange flame
-// starts the staged encounter (design hand-off: dedicated combat presentation).
+// Overworld: 2:1 isometric (dimetric), camera follows the protagonist, free 8-direction joystick movement.
+// Game logic runs in flat "world" coordinates measured in grid squares (1 square ≈ one stride);
+// everything is projected to the screen with iso(). Depth sorting keeps the player in front of or
+// behind buildings and props correctly. Walking up to the strange flame starts the staged encounter.
 
-const PLAYER_R = 18, SPEED = 250;
-interface Npc { dot: Phaser.GameObjects.Arc; tx: number; ty: number; speed: number; }
+const T = 64;                       // screen width of one grid square (height T/2): the 2:1 diamond
+const MAP = { w: 48, h: 24 };
+const CANAL = { y0: 12, y1: 16 };
+const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }];
+const PLAYER_R = 0.3, SPEED = 230;  // speed in screen px/s so diagonal and straight feel the same
+const HERO_PX = 96;                 // protagonist height on screen at zoom 1
+
+// Painted buildings: footprint in squares, anchored at the footprint's front corner (max x, max y).
+// The image's angle is corrected to true 2:1 by the asset pipeline before it gets here.
+const SHOP = { key: 'shop-ramen', url: 'art/world/shop-ramen.webp', w: 7.5, d: 5, ox: 0.661, oy: 0.967, scale: 0.48 };
+
+interface Building { x: number; y: number; w: number; d: number; obj: Phaser.GameObjects.GameObject & { setDepth(v: number): unknown }; }
+interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; }
+
+export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x + y) * T / 4 - z * T / 2 });
 
 export class StreetScene extends Phaser.Scene {
   private U = 1;
   private player!: Phaser.GameObjects.Container;
+  private heroImg?: Phaser.GameObjects.Image;
+  private pos = { x: 6, y: 8 };
   private flame!: Phaser.GameObjects.Container;
-  private flameCore!: Phaser.GameObjects.Arc;
+  private flamePos = { x: 24, y: 10.6 };
   private blockers: Rect[] = [];
+  private buildings: Building[] = [];
   private npcs: Npc[] = [];
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics;
@@ -31,30 +50,58 @@ export class StreetScene extends Phaser.Scene {
     this.flameBackAt = data.returning ? this.time.now + 15000 : 0;
   }
 
+  preload() {
+    if (!this.textures.exists(SHOP.key)) this.load.image(SHOP.key, SHOP.url);
+    if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
+    if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
+  }
+
   create() {
     this.U = Math.min(2, window.devicePixelRatio || 1);
     const ui = getUI();
     ui.mode('street');
     this.input.addPointer(3);
-    this.blockers = buildStreet(this);
-    const world: Phaser.GameObjects.GameObject[] = [...this.children.list];
+    this.cameras.main.setBackgroundColor('#0e0b12');
+    ensureTextures(this);
+    this.blockers = []; this.buildings = []; this.npcs = [];
+    this.pos = { x: 6, y: 8 };
 
-    this.player = this.add.container(500, 540, [this.add.circle(0, 0, PLAYER_R, 0xf2efe6), this.add.rectangle(PLAYER_R * 0.7, 0, 12, 6, 0x222222)]);
-    this.flameCore = this.add.circle(0, 0, 9, 0xfff1b8);
-    this.flame = this.add.container(1250, 600, [this.add.circle(0, 0, 22, 0x1b120c, 0.9), this.add.circle(0, 2, 15, 0xff7a1a, 0.85), this.flameCore]);
-    this.npcs = [];
-    for (let i = 0; i < 10; i++) {
-      const dot = this.add.circle(300 + Math.random() * 2000, 330 + Math.random() * 300 + (i >= 5 ? 520 : 0), 9, 0x9aa0b4);
-      this.npcs.push({ dot, tx: dot.x, ty: dot.y, speed: 40 + Math.random() * 40 });
+    this.buildGround();
+    this.buildCanal();
+    this.buildRow();
+    this.buildProps();
+
+    // protagonist: placeholder uses the combat idle art until the overworld walk sprites arrive
+    const shadow = this.add.ellipse(0, 0, 44, 16, 0x000000, 0.45);
+    const kids: Phaser.GameObjects.GameObject[] = [shadow];
+    if (this.textures.exists('hero-idle')) {
+      this.heroImg = this.add.image(0, 2, 'hero-idle').setOrigin(0.43, 0.99);
+      this.heroImg.setScale(HERO_PX / this.heroImg.height);
+      kids.push(this.heroImg);
+    } else kids.push(this.add.rectangle(0, -HERO_PX / 2, 30, HERO_PX, 0xc0392b));
+    this.player = this.add.container(0, 0, kids);
+
+    // the strange flame (Abura-akago, small and far from his combat size)
+    const glow = this.add.image(0, -40, 'soft').setTint(0xff6a1a).setBlendMode(Phaser.BlendModes.ADD).setScale(1.4).setAlpha(0.5);
+    const body = this.textures.exists('abura-idle') ? this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.95).setScale(90 / 1448) : this.add.circle(0, -20, 14, 0xff7a1a);
+    this.flame = this.add.container(0, 0, [glow, body]);
+    this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
+
+    for (let i = 0; i < 8; i++) {
+      const far = i >= 4, x = 4 + Math.random() * 40, y = far ? 18 + Math.random() * 5 : 6 + Math.random() * 5;
+      const col = [0x5a7bb0, 0x6a9a7a, 0xb08a5a, 0x8a6aa0][i % 4];
+      const obj = this.add.container(0, 0, [this.add.ellipse(0, 0, 30, 11, 0x000000, 0.4), this.add.rectangle(0, -40, 22, 78, col).setStrokeStyle(2, 0x111111), this.add.circle(0, -84, 10, 0xe8c9a8).setStrokeStyle(2, 0x111111)]);
+      this.npcs.push({ obj, x, y, tx: x, ty: y, speed: 0.8 + Math.random() * 0.6 });
     }
-    world.push(this.player, this.flame, ...this.npcs.map(n => n.dot));
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, WORLD.w, WORLD.h).startFollow(this.player, true, 0.12, 0.12);
+    const tl = iso(0, MAP.h), br = iso(MAP.w, 0), bot = iso(MAP.w, MAP.h);
+    cam.setBounds(tl.x - 200, -600, br.x - tl.x + 400, bot.y + 800);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, 40);
     this.joyG = this.add.graphics();
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     cam.ignore(this.joyG);
-    this.uiCam.ignore(world);
+    this.uiCam.ignore(this.children.list.filter(o => o !== this.joyG));
     this.layout();
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
@@ -75,23 +122,148 @@ export class StreetScene extends Phaser.Scene {
     this.input.on('pointerup', up);
     this.input.on('pointerupoutside', up);
 
+    this.place();
     ui.banner(this.flameBackAt ? 'The street is quiet again.' : 'A strange flame flickers by the canal. No one else seems to notice it. Walk up to it.');
     (window as unknown as { yomichi: unknown }).yomichi = { street: this }; // test hook
   }
 
+  // ----- world building -----
+  private quad(g: Phaser.GameObjects.Graphics, pts: [number, number, number?][], color: number, alpha = 1) {
+    g.fillStyle(color, alpha).beginPath();
+    pts.forEach(([x, y, z], i) => { const p = iso(x, y, z ?? 0); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+    g.closePath().fillPath();
+  }
+
+  private buildGround() {
+    const g = this.add.graphics().setDepth(-1000);
+    for (let x = -4; x < MAP.w + 4; x++) for (let y = -4; y < MAP.h + 4; y++) {
+      if (y >= CANAL.y0 && y < CANAL.y1) continue;
+      const shop = y < 5, n = (x * 7 + y * 13) % 5;
+      const base = shop ? 0x2c2630 : 0x3a3440;
+      const c = Phaser.Display.Color.IntegerToColor(base).lighten(n * 2).color;
+      this.quad(g, [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], c);
+      g.lineStyle(1, 0x221d26, 0.7);
+    }
+    // grout lines
+    g.lineStyle(1, 0x1e1922, 0.8);
+    for (let x = -4; x <= MAP.w + 4; x++) { const a = iso(x, -4), b = iso(x, CANAL.y0); g.lineBetween(a.x, a.y, b.x, b.y); const c = iso(x, CANAL.y1), d = iso(x, MAP.h + 4); g.lineBetween(c.x, c.y, d.x, d.y); }
+    for (let y = -4; y <= MAP.h + 4; y++) { if (y > CANAL.y0 && y < CANAL.y1) continue; const a = iso(-4, y), b = iso(MAP.w + 4, y); g.lineBetween(a.x, a.y, b.x, b.y); }
+  }
+
+  private buildCanal() {
+    const g = this.add.graphics().setDepth(-999);
+    const X0 = -4, X1 = MAP.w + 4;
+    this.quad(g, [[X0, CANAL.y0, -0.9], [X1, CANAL.y0, -0.9], [X1, CANAL.y1, -0.9], [X0, CANAL.y1, -0.9]], 0x14203a);
+    // the visible inner wall is the north bank's (its face points toward the camera)
+    this.quad(g, [[X0, CANAL.y0, 0], [X1, CANAL.y0, 0], [X1, CANAL.y0, -0.9], [X0, CANAL.y0, -0.9]], 0x4a4250);
+    // shimmer strips
+    for (let i = 0; i < 40; i++) {
+      const x = X0 + Math.random() * (X1 - X0), y = CANAL.y0 + 0.4 + Math.random() * 3.2;
+      this.quad(g, [[x, y, -0.9], [x + 0.8 + Math.random(), y, -0.9], [x + 0.8, y + 0.08, -0.9], [x, y + 0.08, -0.9]], [0xff9a4a, 0xd84a8a, 0x6a8aff][i % 3], 0.35);
+    }
+    let cx = 0;
+    for (const b of BRIDGES) {
+      this.blockers.push({ x: cx - 10, y: CANAL.y0, w: b.x0 - cx + 10, h: CANAL.y1 - CANAL.y0 });
+      cx = b.x1;
+      // red bridge deck + rails
+      const deck = this.add.graphics();
+      this.quad(deck, [[b.x0, CANAL.y0 - 0.3, 0.15], [b.x1, CANAL.y0 - 0.3, 0.15], [b.x1, CANAL.y1 + 0.3, 0.15], [b.x0, CANAL.y1 + 0.3, 0.15]], 0x6a3a34);
+      this.quad(deck, [[b.x0, CANAL.y1 + 0.3, 0.15], [b.x1, CANAL.y1 + 0.3, 0.15], [b.x1, CANAL.y1 + 0.3, -0.9], [b.x0, CANAL.y1 + 0.3, -0.9]], 0x3a2224);
+      deck.setDepth(this.depthOf(b.x0, CANAL.y0 - 1));
+      for (const rx of [b.x0, b.x1 - 0.2]) this.rail(rx, CANAL.y0 - 0.3, rx, CANAL.y1 + 0.3, 0xb8302a, 0.25);
+      this.blockers.push({ x: b.x0 - 0.2, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 }, { x: b.x1 - 0.05, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 });
+    }
+    this.blockers.push({ x: cx, y: CANAL.y0, w: MAP.w - cx + 10, h: CANAL.y1 - CANAL.y0 });
+    // dark railings along the north bank, broken at the bridges
+    let rx = -4;
+    for (const b of BRIDGES) { this.rail(rx, CANAL.y0 - 0.1, b.x0, CANAL.y0 - 0.1, 0x2a2430, 1); rx = b.x1; }
+    this.rail(rx, CANAL.y0 - 0.1, MAP.w + 4, CANAL.y0 - 0.1, 0x2a2430, 1);
+  }
+
+  /** A railing from (x0,y0) to (x1,y1): posts plus a top bar, split into short depth-sorted segments. */
+  private rail(x0: number, y0: number, x1: number, y1: number, color: number, step: number) {
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / step));
+    for (let i = 0; i < n; i++) {
+      const a = { x: x0 + (x1 - x0) * i / n, y: y0 + (y1 - y0) * i / n }, b = { x: x0 + (x1 - x0) * (i + 1) / n, y: y0 + (y1 - y0) * (i + 1) / n };
+      const g = this.add.graphics();
+      const pa = iso(a.x, a.y), pt = iso(a.x, a.y, 1.1), pb = iso(b.x, b.y, 1.1), pb2 = iso(b.x, b.y, 0.95), pa2 = iso(a.x, a.y, 0.95);
+      g.lineStyle(4, color, 1).lineBetween(pa.x, pa.y, pt.x, pt.y);
+      g.fillStyle(color, 1).beginPath().moveTo(pt.x, pt.y).lineTo(pb.x, pb.y).lineTo(pb2.x, pb2.y).lineTo(pa2.x, pa2.y).closePath().fillPath();
+      g.setDepth(this.depthOf(Math.max(a.x, b.x), Math.max(a.y, b.y)));
+    }
+  }
+
+  private buildRow() {
+    // storefront row facing the street (fronts at y = 5), with alley gaps
+    const xs = [0, 9.5, 20, 29.5, 40];
+    for (const x of xs) {
+      if (this.textures.exists(SHOP.key)) {
+        const c = iso(x + SHOP.w, SHOP.d);
+        const img = this.add.image(c.x, c.y, SHOP.key).setOrigin(SHOP.ox, SHOP.oy).setScale(SHOP.scale);
+        this.buildings.push({ x, y: 0, w: SHOP.w, d: SHOP.d, obj: img });
+        // warm light pool in front of the shop
+        const p = iso(x + SHOP.w * 0.5, SHOP.d + 1.2);
+        this.add.image(p.x, p.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2, 1.6).setAlpha(0.35).setDepth(-998);
+      }
+      this.blockers.push({ x, y: -10, w: SHOP.w, h: SHOP.d + 10 });
+    }
+    // grey blocks behind the shops close off the far side of the alleys
+    const g = this.add.graphics().setDepth(-997);
+    this.quad(g, [[-4, -4], [MAP.w + 4, -4], [MAP.w + 4, -1], [-4, -1]], 0x1a161e);
+    this.blockers.push({ x: -10, y: -10, w: MAP.w + 20, h: 9 });
+  }
+
+  private buildProps() {
+    for (let x = 3; x < MAP.w; x += 6) {
+      if (BRIDGES.some(b => x > b.x0 - 1 && x < b.x1 + 1)) continue;
+      const y = 11.2, b = iso(x, y), t = iso(x, y, 3.2);
+      const post = this.add.graphics();
+      post.lineStyle(6, 0x1e1a22, 1).lineBetween(b.x, b.y, t.x, t.y);
+      post.fillStyle(0xffd27a, 1).fillRect(t.x - 9, t.y - 16, 18, 18).lineStyle(2, 0x1e1a22, 1).strokeRect(t.x - 9, t.y - 16, 18, 18);
+      post.setDepth(this.depthOf(x, y));
+      this.add.image(t.x, t.y - 6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(1.3).setAlpha(0.6).setDepth(500000);
+      const pool = iso(x, y + 0.3);
+      this.add.image(pool.x, pool.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2, 1.1).setAlpha(0.3).setDepth(-998);
+      this.blockers.push({ x: x - 0.2, y: y - 0.2, w: 0.4, h: 0.4 });
+    }
+  }
+
+  private depthOf(x: number, y: number) { return (x + y) * 100; }
+
+  // ----- per frame -----
+  private place() {
+    const p = iso(this.pos.x, this.pos.y);
+    this.player.setPosition(p.x, p.y).setDepth(this.depthOf(this.pos.x, this.pos.y));
+    // a building's depth is taken at its footprint point nearest the player, so the player is drawn
+    // in front when standing in front of either visible face and behind it otherwise
+    for (const b of this.buildings) {
+      const cx = Phaser.Math.Clamp(this.pos.x, b.x, b.x + b.w), cy = Phaser.Math.Clamp(this.pos.y, b.y, b.y + b.d);
+      b.obj.setDepth(this.depthOf(cx, cy) - 1);
+    }
+    const f = iso(this.flamePos.x, this.flamePos.y);
+    this.flame.setPosition(f.x, f.y).setDepth(this.depthOf(this.flamePos.x, this.flamePos.y));
+    for (const n of this.npcs) { const q = iso(n.x, n.y); n.obj.setPosition(q.x, q.y).setDepth(this.depthOf(n.x, n.y)); }
+  }
+
   private layout() {
     const W = this.scale.width, H = this.scale.height;
-    this.cameras.main.setZoom(this.U * Phaser.Math.Clamp(Math.min(W, H) / this.U / 430, 0.8, 1));
+    // the protagonist should be about 1/8 of the screen height
+    this.cameras.main.setZoom(Math.min(H / 8, W / 5) / HERO_PX);
     this.uiCam.setSize(W, H);
   }
 
-  private move(dx: number, dy: number) {
-    const o = this.player, r = PLAYER_R;
-    const box = (x: number, y: number): Rect => ({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
-    const nx = Phaser.Math.Clamp(o.x + dx, r, WORLD.w - r);
-    if (!this.blockers.some(b => overlaps(box(nx, o.y), b))) o.x = nx;
-    const ny = Phaser.Math.Clamp(o.y + dy, r, WORLD.h - r);
-    if (!this.blockers.some(b => overlaps(box(o.x, ny), b))) o.y = ny;
+  private blocked(x: number, y: number, r: number) {
+    if (x < r || x > MAP.w - r || y > MAP.h - r) return true;
+    const box = { x: x - r, y: y - r, w: r * 2, h: r * 2 };
+    return this.blockers.some(b => overlaps(box, b));
+  }
+
+  private move(sx: number, sy: number) {
+    // screen-space step → world step (inverse of iso())
+    const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
+    if (!this.blocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
+    if (!this.blocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
+    if (this.heroImg && Math.abs(sx) > 0.01) this.heroImg.setFlipX(sx < 0);
   }
 
   update(now: number, dms: number) {
@@ -100,24 +272,23 @@ export class StreetScene extends Phaser.Scene {
     if (mag > 0.12 && !this.starting) {
       const v = this.joyVec.clone().normalize().scale(SPEED * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35));
       this.move(v.x, v.y);
-      this.player.rotation = Math.atan2(this.joyVec.y, this.joyVec.x);
-    }
-    // the flame drifts and flickers; it is only visible to the protagonist
+      if (this.heroImg) this.heroImg.y = 2 - Math.abs(Math.sin(now / 110)) * 5; // placeholder walk bob
+    } else if (this.heroImg) this.heroImg.y = 2;
+
     const active = now >= this.flameBackAt;
     this.flame.setVisible(active);
-    this.flame.x += Math.sin(now / 700) * 0.6; this.flame.y += Math.cos(now / 900) * 0.4;
-    this.flameCore.setScale(1 + Math.sin(now / 90) * 0.15);
+    this.flamePos.x = 24 + Math.sin(now / 1400) * 0.6; this.flamePos.y = 10.6 + Math.cos(now / 1800) * 0.3;
     if (active && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('The flame is back by the canal.'); }
-    if (active && !this.starting && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.flame.x, this.flame.y) < 110) this.startEncounter();
+    if (active && !this.starting && Math.hypot(this.pos.x - this.flamePos.x, this.pos.y - this.flamePos.y) < 1.6) this.startEncounter();
 
     for (const n of this.npcs) { // ordinary people walk on, unaware
-      const d = Phaser.Math.Distance.Between(n.dot.x, n.dot.y, n.tx, n.ty);
-      if (d < 8) { n.tx = Phaser.Math.Clamp(n.dot.x + (Math.random() - 0.5) * 600, 40, WORLD.w - 40); n.ty = n.dot.y < 700 ? 300 + Math.random() * 360 : 860 + Math.random() * 340; continue; }
+      const d = Math.hypot(n.tx - n.x, n.ty - n.y);
+      if (d < 0.1) { n.tx = Phaser.Math.Clamp(n.x + (Math.random() - 0.5) * 10, 1, MAP.w - 1); n.ty = n.y < CANAL.y0 ? 6 + Math.random() * 5 : 17 + Math.random() * 6; continue; }
       const step = Math.min(d, n.speed * dt);
-      n.dot.x += (n.tx - n.dot.x) / d * step;
-      const ny = n.dot.y + (n.ty - n.dot.y) / d * step;
-      if (!this.blockers.some(b => overlaps({ x: n.dot.x - 9, y: ny - 9, w: 18, h: 18 }, b))) n.dot.y = ny; else n.ty = n.dot.y;
+      const nx = n.x + (n.tx - n.x) / d * step, ny = n.y + (n.ty - n.y) / d * step;
+      if (!this.blocked(nx, ny, 0.25)) { n.x = nx; n.y = ny; } else { n.tx = n.x; n.ty = n.y; }
     }
+    this.place();
 
     this.joyG.clear();
     if (this.joyId >= 0) {
@@ -133,7 +304,7 @@ export class StreetScene extends Phaser.Scene {
     getUI().banner(null);
     const cam = this.cameras.main;
     cam.stopFollow();
-    cam.pan(this.flame.x, this.flame.y, 450, 'Sine.easeInOut');
+    cam.pan(this.flame.x, this.flame.y - 40, 450, 'Sine.easeInOut');
     cam.zoomTo(cam.zoom * 1.8, 650, 'Sine.easeIn');
     this.time.delayedCall(500, () => cam.flash(250, 255, 240, 220));
     this.time.delayedCall(720, () => this.scene.start('combat'));
