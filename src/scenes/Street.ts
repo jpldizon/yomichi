@@ -20,9 +20,18 @@ const HERO_PX = 96;                 // protagonist height on screen at zoom 1
 // The image's angle is corrected to true 2:1 by the asset pipeline before it gets here.
 const SHOP = { key: 'shop-ramen', url: 'art/world/shop-ramen.webp', w: 7.5, d: 5, ox: 0.661, oy: 0.967, scale: 0.48 };
 
-// Overworld protagonist (southeast-facing, cut from one sprite sheet so the outfit stays consistent).
-// West-facing directions mirror it; north-facing frames are still to come.
+// Overworld protagonist: one sprite sheet per authored direction (cut by tools/slice_sheet.py so each
+// direction's outfit stays consistent). Five are authored; SW, W and NW mirror SE, E and NE.
 const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
+const OW_DIRS = ['s', 'se', 'e', 'ne', 'n'] as const;
+type OwDir = typeof OW_DIRS[number];
+// screen-angle octant (0 = east, clockwise) → authored direction + mirror
+const OCTANTS: { d: OwDir; flip: boolean }[] = [
+  { d: 'e', flip: false }, { d: 'se', flip: false }, { d: 's', flip: false }, { d: 'se', flip: true },
+  { d: 'e', flip: true }, { d: 'ne', flip: true }, { d: 'n', flip: false }, { d: 'ne', flip: false },
+];
+// if a direction hasn't been drawn yet, use the nearest one that has
+const FALLBACK: Record<OwDir, OwDir[]> = { s: ['s', 'se'], se: ['se', 's'], e: ['e', 'se', 'ne'], ne: ['ne', 'n', 'e', 'se'], n: ['n', 'ne', 'se'] };
 
 interface Building { x: number; y: number; w: number; d: number; obj: Phaser.GameObjects.GameObject & { setDepth(v: number): unknown }; }
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; }
@@ -57,7 +66,8 @@ export class StreetScene extends Phaser.Scene {
   preload() {
     if (!this.textures.exists(SHOP.key)) this.load.image(SHOP.key, SHOP.url);
     if (!this.textures.exists('hero-idle')) this.load.image('hero-idle', 'art/hero/idle.webp');
-    for (const f of OW_FRAMES) if (!this.textures.exists(`ow-se-${f}`)) this.load.image(`ow-se-${f}`, `art/hero/ow-se-${f}.webp`);
+    for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
+    this.load.on('loaderror', () => { /* directions not drawn yet are simply absent */ });
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
   }
 
@@ -79,8 +89,9 @@ export class StreetScene extends Phaser.Scene {
     // protagonist: placeholder uses the combat idle art until the overworld walk sprites arrive
     const shadow = this.add.ellipse(0, 0, 44, 16, 0x000000, 0.45);
     const kids: Phaser.GameObjects.GameObject[] = [shadow];
-    if (this.textures.exists('ow-se-idle')) {
-      this.heroImg = this.add.image(0, 2, 'ow-se-idle').setOrigin(0.5, 0.994);
+    this.dir = this.textures.exists('ow-s-idle') ? 's' : 'se';
+    if (this.textures.exists(`ow-${this.dir}-idle`)) {
+      this.heroImg = this.add.image(0, 2, `ow-${this.dir}-idle`).setOrigin(0.5, 0.994);
       this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985));
       kids.push(this.heroImg);
     } else if (this.textures.exists('hero-idle')) {
@@ -238,8 +249,9 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private walkT = 0;
+  private dir: OwDir = 's';
   private setHeroFrame(f: string) {
-    const key = `ow-se-${f}`;
+    const key = `ow-${this.dir}-${f}`;
     if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) this.heroImg.setTexture(key);
   }
 
@@ -278,7 +290,11 @@ export class StreetScene extends Phaser.Scene {
     const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
     if (!this.blocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
     if (!this.blocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
-    if (this.heroImg && Math.abs(sx) > 0.01) this.heroImg.setFlipX(sx < 0);
+    if (Math.hypot(sx, sy) > 0.01) {
+      const oct = ((Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) % 8) + 8) % 8;
+      const o = OCTANTS[oct], d = FALLBACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se';
+      this.dir = d; this.heroImg?.setFlipX(o.flip);
+    }
   }
 
   update(now: number, dms: number) {
