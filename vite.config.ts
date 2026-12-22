@@ -1,3 +1,45 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const BUILD = Date.now().toString(36);
+
+/** After the build, write sw.js listing every file in dist so the whole game works offline. */
+function offlineManifest(): Plugin {
+  return {
+    name: 'yomichi-offline',
+    apply: 'build',
+    closeBundle() {
+      const root = 'dist', files: string[] = [];
+      const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p)); } };
+      walk(root);
+      const list = files.filter(f => f !== 'sw.js').map(f => './' + f.split('\\').join('/'));
+      const sw = `// generated at build ${BUILD}: precaches the whole game for offline play
+const CACHE = 'yomichi-${BUILD}';
+const FILES = ${JSON.stringify(['./', ...list])};
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const fresh = req.mode === 'navigate' || /\\.json(\\?|$)/.test(req.url);
+  if (fresh) { // page and data files: network first, so updates arrive; cache when offline
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./'))));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); return res; })));
+});
+`;
+      writeFileSync(join(root, 'sw.js'), sw);
+      console.log(`offline: sw.js precaches ${list.length} files`);
+    },
+  };
+}
+
 // __BUILD__ is stamped on data-file URLs so a phone never keeps an old manifest after a deploy
-export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(Date.now().toString(36)) }, build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 } });
+export default defineConfig({
+  base: './',
+  define: { __BUILD__: JSON.stringify(BUILD) },
+  plugins: [offlineManifest()],
+  build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
+});

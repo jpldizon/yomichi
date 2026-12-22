@@ -48,3 +48,6 @@ window.visualViewport?.addEventListener('resize', onResize);
 // keep iOS from scrolling, zooming or showing callouts during play
 document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
+
+// offline play: the service worker precaches the whole game (production builds only)
+if ('serviceWorker' in navigator && (!location.hostname.match(/^(localhost|127\.)/) || location.search.includes('sw'))) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline unavailable */ });
