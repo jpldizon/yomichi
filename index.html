@@ -106,6 +106,24 @@
   @media (max-width: 520px) { #pips { gap: 4px; } .pip { width: 32px; height: 32px; } .pip span { font-size: 13px; }
     .pip i:nth-of-type(1) { left: 7px; } .pip i:nth-of-type(2) { left: 13.5px; } .pip i:nth-of-type(3) { left: 20px; }
     #banner { font-size: 19px; padding: 8px 30px; } #php { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
+
+  /* ---- HUD ornaments (ChatGPT art) ---- */
+  #banner { background: none; border: 0; padding: 16px 64px 18px; isolation: isolate; }
+  #banner::before { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; top: 18%; bottom: 14%; background: rgba(10,7,10,.88); border-radius: 40px; filter: blur(4px); }
+  #banner::after { content: ""; position: absolute; z-index: -1; inset: -6px -10px; background: url(art/ui/banner-frame.webp) center / 100% 100% no-repeat; }
+  .pip::before { inset: 9px; border: 0; box-shadow: none; background: color-mix(in srgb, var(--c) 30%, #0d0a0d); }
+  .pip::after { content: ""; position: absolute; inset: 0; background: url(art/ui/diamond-frame.webp) center / contain no-repeat; }
+  .pip span { z-index: 1; }
+  .pip.armed::before { background: var(--c); box-shadow: 0 0 16px var(--c); }
+  .hpbar .track { position: relative; height: 18px; border: 0; background: none; overflow: visible; margin: 1px -10px 0; }
+  .hpbar .track::before { content: ""; position: absolute; left: 9.5%; right: 8.1%; top: 40%; bottom: 36%; background: rgba(0,0,0,.55); }
+  .hpbar .fill { position: absolute; left: 9.5%; top: 40%; bottom: 36%; height: auto; }
+  .hpbar .track::after { content: ""; position: absolute; inset: 0; background: url(art/ui/hp-frame.webp) center / 100% 100% no-repeat; pointer-events: none; }
+  #php .portrait { width: 56px; height: 54px; top: -10px; left: -4px; border: 0; background: none; }
+  #php .portrait img { position: absolute; left: 9%; top: 9%; width: 77%; height: 82%; border-radius: 50%; object-fit: cover; background: #120c10; }
+  #php .portrait::after { content: ""; position: absolute; inset: 0; background: url(art/ui/portrait-ring.webp) center / 100% 100% no-repeat; }
+  #php { padding-left: 62px; }
+  @media (max-width: 520px) { #banner { padding: 12px 44px 14px; top: calc(env(safe-area-inset-top) + 112px); } }
 </style>
 </head>
 <body data-mode="street">
@@ -113,7 +131,7 @@
   <div id="top"><button id="gear" aria-label="Settings">⚙︎</button></div>
   <div id="pips"></div>
   <div class="hpbar" id="ehp"><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
-  <div class="hpbar" id="php"><div class="portrait">主</div><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
+  <div class="hpbar" id="php"><div class="portrait"><img src="art/ui/portrait.webp" alt=""></div><div class="name"></div><div class="track"><div class="fill"></div></div><div class="num"></div></div>
   <div id="banner"></div>
   <div id="toast"></div>
   <div id="challenge"></div>

@@ -59,7 +59,7 @@ export class UI {
   hp(who: 'player' | 'enemy', hp: number, max: number, name?: string) {
     const el = $(who === 'player' ? '#php' : '#ehp');
     if (name !== undefined) el.querySelector('.name')!.innerHTML = name;
-    (el.querySelector('.fill') as HTMLElement).style.width = `${Math.max(0, 100 * hp / max)}%`;
+    (el.querySelector('.fill') as HTMLElement).style.width = `${Math.max(0, 82.4 * hp / max)}%`;
     el.querySelector('.num')!.textContent = `${Math.max(0, hp)} / ${max}`;
   }
 
