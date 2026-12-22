@@ -5,17 +5,21 @@ import { Learner, newLearnerState, type LearnerState, type AnswerMode, type Evid
 import type { ChallengeOutcome } from './outcome';
 import { Generator, type GenChallenge, type DefenseChallenge } from './generator';
 import { loadSlot, saveSlot, requestPersistence } from '../save/db';
+import { World, newWorld, type WorldState } from '../dialogue/world';
 import { CURRICULUM } from '../content/curriculum';
 import type { BranchId } from '../combat/branches';
 
 const SLOT = 'learner';
 let learner = new Learner();
+let world = new World();
 let generator = new Generator(learner);
 let saveTimer = 0;
 
 export async function loadLearning(): Promise<void> {
   const saved = await loadSlot<LearnerState>(SLOT);
   learner = new Learner(saved && saved.v === 1 ? { ...newLearnerState(), ...saved } : newLearnerState());
+  const w = await loadSlot<WorldState>('world');
+  world = new World(w && w.v === 1 ? { ...newWorld(), ...w } : newWorld());
   generator = new Generator(learner);
   requestPersistence();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void saveNow(); });
@@ -23,6 +27,7 @@ export async function loadLearning(): Promise<void> {
 }
 
 export const getLearner = () => learner;
+export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
 export const defenseFor = (nDecoys: number): DefenseChallenge => generator.forDefense(nDecoys);
 
@@ -33,7 +38,7 @@ export function recordDefense(d: DefenseChallenge, outcome: 'correct' | 'wrong' 
   saveSoon();
 }
 
-export function saveNow() { window.clearTimeout(saveTimer); return saveSlot(SLOT, learner.state); }
+export function saveNow() { window.clearTimeout(saveTimer); return Promise.all([saveSlot(SLOT, learner.state), saveSlot('world', world.state)]).then(() => undefined); }
 function saveSoon() { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(() => void saveNow(), 600); }
 
 /**
@@ -66,4 +71,4 @@ export function knowsKanjiRun(run: string): boolean {
 }
 
 // test hook for scripted playthroughs
-(window as unknown as { yomichiLearning: unknown }).yomichiLearning = { getLearner: () => learner, challengeFor, recordAnswer, recordOutcome, saveNow };
+(window as unknown as { yomichiLearning: unknown }).yomichiLearning = { getLearner: () => learner, getWorld: () => world, challengeFor, recordAnswer, recordOutcome, saveNow };
