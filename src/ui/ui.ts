@@ -41,10 +41,11 @@ export class UI {
   sliceKanaText(kana: string) {
     return settings.instructions === 'ja' ? `「<b lang="ja">${kana}</b>」を<ruby>斬<rt>き</rt></ruby>れ` : `Slice <b lang="ja">${kana}</b>`;
   }
+  /** Kanji defense prompt: the reading OR the meaning, never both, never in parentheses. */
   sliceKanjiText(reading: string, meaning: string) {
-    return settings.instructions === 'ja'
-      ? `「<b lang="ja">${reading}</b>」を<ruby>斬<rt>き</rt></ruby>れ`
-      : `Slice <b lang="ja">${reading}</b> <span class="dim">(${meaning})</span>`;
+    const byMeaning = settings.instructions === 'en' && Math.random() < 0.5;
+    if (settings.instructions === 'ja') return `「<b lang="ja">${reading}</b>」を<ruby>斬<rt>き</rt></ruby>れ`;
+    return byMeaning ? `Slice <b>${meaning}</b>` : `Slice <b lang="ja">${reading}</b>`;
   }
 
   progress(counts: Record<BranchId, number>, armed: BranchId | null) {
