@@ -26,6 +26,19 @@ const ATTACKS: Record<EnemyAttack, { name: string; damage: number; heavy: boolea
 
 interface Target { obj: Phaser.GameObjects.Container; r: number; alive: boolean; onCut: () => void; }
 
+/**
+ * Protagonist key poses (ChatGPT art). The images come on different canvases, so each pose has an anchor:
+ * ox = hips, oy = soles of the feet, both as fractions of the image. All are at the same pixel scale.
+ */
+const HERO_POSES = {
+  // s = size correction so he's the same height in every pose (ChatGPT draws him at different sizes)
+  idle:  { key: 'hero-idle',  url: 'art/hero/idle.webp',  ox: 0.43, oy: 0.99, s: 1 },
+  slash: { key: 'hero-slash', url: 'art/hero/slash.webp', ox: 0.41, oy: 0.943, s: 1.08 },
+  wave:  { key: 'hero-wave',  url: 'art/hero/wave.webp',  ox: 0.28, oy: 0.99, s: 1.24 },
+  break: { key: 'hero-break', url: 'art/hero/break.webp', ox: 0.33, oy: 0.99, s: 1.2 },
+} as const;
+type HeroPose = keyof typeof HERO_POSES;
+
 export class CombatScene extends Phaser.Scene {
   private U = 1;
   private ui = getUI();
@@ -63,8 +76,8 @@ export class CombatScene extends Phaser.Scene {
   preload() {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
-    const art: [string, string][] = [['hero-idle', 'art/hero/idle.webp'], ['hero-slash', 'art/hero/slash.webp'], ['seal-ring', 'art/ui/seal-ring.webp']];
-    for (const [k, u] of art) if (!this.textures.exists(k)) this.load.image(k, u);
+    for (const pose of Object.values(HERO_POSES)) if (!this.textures.exists(pose.key)) this.load.image(pose.key, pose.url);
+    if (!this.textures.exists('seal-ring')) this.load.image('seal-ring', 'art/ui/seal-ring.webp');
   }
 
   init() {
@@ -92,10 +105,10 @@ export class CombatScene extends Phaser.Scene {
       this.heroH = tex.height;
       const rim = this.add.image(-tex.width * 0.1, -tex.height * 0.55, 'soft').setTint(0x9a5cff).setBlendMode(Phaser.BlendModes.ADD).setScale(tex.height / 128 * 0.9, tex.height / 128 * 1.2).setAlpha(0.18);
       const shadow = this.add.ellipse(0, -tex.height * 0.01, tex.width * 0.8, tex.height * 0.08, 0x000000, 0.45);
-      const img = this.add.image(0, 0, 'hero-idle').setOrigin(0.5, 1);
+      const img = this.add.image(0, 0, 'hero-idle').setOrigin(HERO_POSES.idle.ox, HERO_POSES.idle.oy);
       this.heroImg = img;
       this.player = this.add.container(0, 0, [rim, shadow, img]).setDepth(4);
-      this.tweens.add({ targets: img, scaleY: 1.012, yoyo: true, repeat: -1, duration: 1700, ease: 'Sine.easeInOut' }); // breathing
+      this.breathe();
     } else this.player = makeProtagonist(this, this.U);
     this.enemy = makeInkFlame(this, this.U, true);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
@@ -152,6 +165,35 @@ export class CombatScene extends Phaser.Scene {
     // as light fades, afterimages and the true body become harder to tell apart
     const dim = 0.35 + 0.15 * this.light;
     this.afterimages.forEach(a => a.setAlpha(Math.min(0.95, dim + 0.25)));
+  }
+
+  private breathe() {
+    if (this.heroImg) this.tweens.add({ targets: this.heroImg, scaleY: this.heroImg.scaleX * 1.012, yoyo: true, repeat: -1, duration: 1700, ease: 'Sine.easeInOut' });
+  }
+
+  /** Switch the protagonist to a key pose (falls back to idle if that art isn't loaded). */
+  private pose(name: HeroPose) {
+    const p = this.textures.exists(HERO_POSES[name].key) ? HERO_POSES[name] : HERO_POSES.idle;
+    const img = this.heroImg;
+    if (!img) return;
+    this.tweens.killTweensOf(img);
+    img.setTexture(p.key).setOrigin(p.ox, p.oy).setScale(p.s);
+    if (name === 'idle') this.breathe();
+  }
+
+  /** Anime-timed strike: crouch, snap to the pose with a flash, lunge, effect, hold, return. */
+  private async strike(name: HeroPose, effect: () => void, holdMs = 260) {
+    const U = this.U, home = { x: this.player.x, y: this.player.y };
+    if (!this.heroArt) { effect(); await this.wait(holdMs); return; }
+    await this.tween({ targets: this.player, scaleY: this.player.scaleY * 0.96, x: home.x - 12 * U, duration: 110, ease: 'Sine.easeIn' });
+    this.pose(name);
+    this.player.setScale(this.positions().pScale);
+    this.cameras.main.flash(60, 255, 255, 255);
+    await this.tween({ targets: this.player, x: home.x + 50 * U, duration: 90, ease: 'Cubic.easeOut' });
+    effect();
+    await this.wait(holdMs);
+    this.pose('idle');
+    await this.tween({ targets: this.player, x: home.x, y: home.y, duration: 220, ease: 'Cubic.easeOut' });
   }
 
   /** Where effects leave from and land on the player. */
@@ -358,32 +400,26 @@ export class CombatScene extends Phaser.Scene {
   private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge) {
     const ab = ABILITIES[branch], col = branchById(branch).color, U = this.U;
     const P = this.chest(), E = { x: this.enemy.x, y: this.enemy.y };
-    if (branch === 'reading') { // Character Slash: dash in, slash, return
-      const home = { x: this.player.x, y: this.player.y };
-      // anticipation: a quick crouch, then snap to the slash pose (anime timing: few strong drawings)
-      await this.tween({ targets: this.player, scaleY: this.player.scaleY * 0.96, x: home.x - 12 * U, duration: 110, ease: 'Sine.easeIn' });
-      this.heroImg?.setTexture(this.textures.exists('hero-slash') ? 'hero-slash' : 'hero-idle');
-      this.player.setScale(this.positions().pScale);
-      this.cameras.main.flash(60, 255, 255, 255);
-      await this.tween({ targets: this.player, x: home.x + 60 * U, duration: 90, ease: 'Cubic.easeOut' });
-      // brush-stroke smear across the enemy
-      const g = this.add.graphics().setDepth(25);
-      g.lineStyle(10 * U, 0xffffff, 0.95).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 90 * U, -2.2, -0.2, false); g.strokePath();
-      g.lineStyle(4 * U, 0x8fb8ff, 0.8).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 100 * U, -2.1, -0.3, false); g.strokePath();
-      this.tweens.add({ targets: g, alpha: 0, duration: 340, onComplete: () => g.destroy() });
-      await this.wait(260); // hold the pose
-      this.heroImg?.setTexture('hero-idle');
-      await this.tween({ targets: this.player, x: home.x, y: home.y, duration: 220, ease: 'Cubic.easeOut' });
-    } else if (branch === 'listening') { // Sound Wave: rings travel to the enemy
-      for (let i = 0; i < 3; i++) {
-        const r = this.add.circle(P.x, P.y, 16 * U).setStrokeStyle(5 * U, col).setDepth(25);
-        this.tweens.add({ targets: r, x: E.x, y: E.y, scale: 3, alpha: 0.2, duration: 420, delay: i * 90, onComplete: () => r.destroy() });
-      }
-      await this.wait(560);
-    } else if (branch === 'grammar') { // Grammar Break: the defense shatters
-      const shell = this.add.circle(E.x, E.y, 56 * U).setStrokeStyle(6 * U, col).setDepth(25);
-      await this.tween({ targets: shell, scale: 0.85, duration: 140, yoyo: true });
-      shell.destroy(); this.cutBurst(E.x, E.y, col); this.cutBurst(E.x, E.y, 0xffffff);
+    if (branch === 'reading') { // Character Slash: the slash pose and a brushed arc across the enemy
+      await this.strike('slash', () => {
+        const g = this.add.graphics().setDepth(25);
+        g.lineStyle(10 * U, 0xffffff, 0.95).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 90 * U, -2.2, -0.2, false); g.strokePath();
+        g.lineStyle(4 * U, 0x8fb8ff, 0.8).beginPath(); g.arc(E.x - 40 * U, E.y + 30 * U, 100 * U, -2.1, -0.3, false); g.strokePath();
+        this.tweens.add({ targets: g, alpha: 0, duration: 340, onComplete: () => g.destroy() });
+      });
+    } else if (branch === 'listening') { // Sound Wave: thrust pose, rings travel from the blade tip to the enemy
+      await this.strike('wave', () => {
+        const tip = this.heroArt ? { x: this.player.x + this.heroH * this.player.scaleX * 0.62, y: this.player.y - this.heroH * this.player.scaleY * 0.78 } : P;
+        for (let i = 0; i < 3; i++) {
+          const r = this.add.circle(tip.x, tip.y, 16 * U).setStrokeStyle(5 * U, col).setDepth(25);
+          this.tweens.add({ targets: r, x: E.x, y: E.y, scale: 3, alpha: 0.2, duration: 420, delay: i * 90, onComplete: () => r.destroy() });
+        }
+      }, 520);
+    } else if (branch === 'grammar') { // Grammar Break: the shattering-strike pose (effect drawn into the art) plus shards on the enemy
+      await this.strike('break', () => {
+        const shell = this.add.circle(E.x, E.y, 56 * U).setStrokeStyle(6 * U, col).setDepth(25);
+        this.tweens.add({ targets: shell, scale: 0.85, duration: 120, yoyo: true, onComplete: () => { shell.destroy(); this.cutBurst(E.x, E.y, col); this.cutBurst(E.x, E.y, 0xffffff); } });
+      }, 380);
     } else if (branch === 'speaking') { // Voice: a focused burst, wider when excellent
       const burst = this.add.circle(P.x, P.y, 20 * U, col, 0.55).setDepth(25);
       await this.tween({ targets: burst, x: E.x, y: E.y, scale: excellent ? 6 : 4, alpha: 0, duration: 450, ease: 'Cubic.easeOut' });
