@@ -35,6 +35,7 @@
 </div>
 <div class="bar"><i id="prog"></i></div>
 <div id="loadInfo" class="dim">Not loaded.</div>
+<div id="err" class="no" style="margin-top:6px;font-size:14px;word-break:break-all"></div>
 
 <h2>2 · Turn on airplane mode, then reopen this page</h2>
 <p class="dim">Reload in airplane mode and tap “Download and load” again: it should load from the phone in a few seconds without the internet. Then record each phrase: tap ● to start, tap ■ to stop.</p>
@@ -60,7 +61,7 @@ const PHRASES = [
 ];
 const $ = s => document.querySelector(s);
 const results = PHRASES.map(() => null);
-let asr = null, modelId = '', loadMs = 0, lib = null;
+let asr = null, modelId = '', loadMs = 0, lib = null, loadError = '';
 
 const status = async () => {
   $('#net').textContent = navigator.onLine ? 'online' : 'offline ✓'; $('#net').className = 'pill ' + (navigator.onLine ? '' : 'ok');
@@ -69,7 +70,29 @@ const status = async () => {
   try { const names = await caches.keys(); $('#cache').textContent = names.includes('transformers-cache') ? 'model cache present' : 'no model cache yet'; } catch { $('#cache').textContent = ''; }
 };
 window.addEventListener('online', status); window.addEventListener('offline', status); status();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(status).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(async () => {
+  await navigator.serviceWorker.ready;
+  // the offline cache only sees requests from pages it controls: reload once so the engine files get saved
+  if (!navigator.serviceWorker.controller && navigator.onLine && !sessionStorage.getItem('swReloaded')) { sessionStorage.setItem('swReloaded', '1'); location.reload(); return; }
+  status();
+}).catch(() => {});
+
+// 2) keep a copy of every CDN file the recognizer fetches, and fall back to it when offline;
+//    remember failures so the results show exactly what was missing
+const failed = [];
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input.url;
+  const cdn = /cdn\.jsdelivr\.net/.test(url);
+  try {
+    const res = await realFetch(input, init);
+    if (cdn && res.ok) caches.open('yomichi-cdn').then(c => c.put(url, res.clone())).catch(() => {});
+    return res;
+  } catch (e) {
+    if (cdn) { const hit = await caches.match(url); if (hit) return hit; }
+    failed.push(url); report(); throw e;
+  }
+};
 
 // normalise: katakana → hiragana, drop punctuation and spaces
 const norm = s => s.normalize('NFKC').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。，．,.!?！？「」]/g, '');
@@ -97,7 +120,9 @@ $('#load').onclick = async () => {
     $('#loadInfo').innerHTML = `<span class="ok">Loaded ${modelId.split('/')[1]} in ${(loadMs / 1000).toFixed(1)} s</span> ${navigator.onLine ? '' : '(offline)'}`;
     document.querySelectorAll('.rec').forEach(b => b.disabled = false);
   } catch (e) {
-    $('#loadInfo').innerHTML = `<span class="no">Could not load: ${e.message || e}</span>`;
+    loadError = String(e && (e.message || e)) + (failed.length ? ` · missing: ${failed.slice(-3).join(', ')}` : '');
+    $('#err').textContent = 'Could not load: ' + loadError;
+    $('#loadInfo').textContent = 'Load failed (see the red message below).';
   }
   $('#load').disabled = false; status(); report();
 };
@@ -144,7 +169,9 @@ function report() {
   $('#out').value = [
     `Yomichi offline speech test · ${new Date().toISOString()}`,
     `device: ${navigator.userAgent}`,
-    `model: ${modelId || '-'} · loaded in ${(loadMs / 1000).toFixed(1)} s · ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`,
+    `model: ${modelId || '-'} · loaded in ${(loadMs / 1000).toFixed(1)} s · ${navigator.onLine ? 'ONLINE' : 'OFFLINE'} · page controlled by offline cache: ${!!navigator.serviceWorker?.controller}`,
+    ...(loadError ? [`load error: ${loadError}`] : []),
+    ...(failed.length ? [`failed requests: ${failed.join(' , ')}`] : []),
     `accuracy: ${ok}/${done.length} exact · ${done.filter(r => r.sim >= 0.7).length}/${done.length} at least 70% close · average recognition time ${(avg / 1000).toFixed(1)} s`,
     ...PHRASES.map(([w], i) => results[i] ? `${results[i].ok ? 'OK ' : 'NO '} ${w} → ${results[i].heard} (${Math.round(results[i].sim * 100)}% close, ${(results[i].ms / 1000).toFixed(1)} s / ${results[i].secs.toFixed(1)} s audio)` : `--  ${w}`),
   ].join('\n');
