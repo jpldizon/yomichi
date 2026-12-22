@@ -13,6 +13,7 @@ import { streetTreeState } from '../core/season';
 const T = 64;                       // screen width of one grid square (height T/2): the 2:1 diamond
 const MAP = { w: 100, h: 24 };
 const CANAL = { y0: 12, y1: 16 };
+const RAIL_GAP = { west: 0.3, east: 1.8 };   // tiles between the bridge deck and the canal railing's end posts
 const BRIDGES = [{ x0: 13, x1: 16 }, { x0: 34, x1: 37 }, { x0: 54, x1: 57 }, { x0: 72, x1: 75 }, { x0: 88, x1: 91 }];
 const PLAYER_R = 0.3, SPEED = 230;  // speed in screen px/s so diagonal and straight feel the same
 const HERO_PX = 96;                 // protagonist height on screen at zoom 1
@@ -55,6 +56,7 @@ export class StreetScene extends Phaser.Scene {
   private flame!: Phaser.GameObjects.Container;
   private flamePos = { x: 24, y: 10.6 };
   private blockers: Rect[] = [];
+  private bridgeFronts: { b: { x0: number; x1: number }; img: Phaser.GameObjects.Image }[] = [];
   private buildings: Building[] = [];
   private npcs: Npc[] = [];
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
@@ -109,7 +111,7 @@ export class StreetScene extends Phaser.Scene {
     this.input.addPointer(3);
     this.cameras.main.setBackgroundColor('#0e0b12');
     ensureTextures(this);
-    this.blockers = []; this.buildings = []; this.npcs = [];
+    this.blockers = []; this.buildings = []; this.npcs = []; this.bridgeFronts = [];
     this.pos = { x: 6, y: 8 };
 
     this.buildGround();
@@ -254,7 +256,8 @@ export class StreetScene extends Phaser.Scene {
     }
     let cx = 0;
     for (const b of BRIDGES) {
-      this.blockers.push({ x: cx - 10, y: CANAL.y0, w: b.x0 - cx + 10, h: CANAL.y1 - CANAL.y0 });
+      const wx = cx === 0 ? -10 : cx;   // water from the previous bridge (or the map edge) to this one
+      this.blockers.push({ x: wx, y: CANAL.y0, w: b.x0 - wx, h: CANAL.y1 - CANAL.y0 });
       cx = b.x1;
       if (this.textures.exists('bridge-red')) {
         // painted bridge (sheared to 2:1 by the asset step), anchored at the near-end front post's foot
@@ -262,7 +265,7 @@ export class StreetScene extends Phaser.Scene {
         this.add.image(a.x, a.y, 'bridge-red').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(-990);
         // front railing as its own layer, in front of anyone on the deck (they're always west of it)
         if (this.textures.exists('bridge-red-front'))
-          this.add.image(a.x, a.y, 'bridge-red-front').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(this.depthOf(b.x1 + 0.3, CANAL.y1 + 1.5));
+          this.bridgeFronts.push({ b, img: this.add.image(a.x, a.y, 'bridge-red-front').setOrigin(312 / 1329, 856 / 984).setScale(0.2386).setDepth(this.depthOf(b.x0, CANAL.y0 - 1)) });
         this.blockers.push({ x: b.x0 - 0.2, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 }, { x: b.x1 - 0.05, y: CANAL.y0, w: 0.25, h: CANAL.y1 - CANAL.y0 });
         continue;
       }
@@ -276,15 +279,19 @@ export class StreetScene extends Phaser.Scene {
     }
     this.blockers.push({ x: cx, y: CANAL.y0, w: MAP.w - cx + 10, h: CANAL.y1 - CANAL.y0 });
     // dark railings along the north bank, broken at the bridges
+    // the painted railing stops short of the bridge's red end posts; collision runs right up to the deck
     let rx = -4;
-    for (const b of BRIDGES) { this.railRun(rx, b.x0); rx = b.x1; }
-    this.railRun(rx, MAP.w + 4);
+    for (const b of BRIDGES) { this.railRun(rx < 0 ? rx : rx + RAIL_GAP.east, b.x0 - RAIL_GAP.west); this.bankEdge(rx, b.x0); rx = b.x1; }
+    this.railRun(rx + RAIL_GAP.east, MAP.w + 4); this.bankEdge(rx, MAP.w + 4);
   }
 
   /**
    * Painted canal railing (ChatGPT art, mirrored and sheared to the canal's 2:1 direction by the asset
    * step): repeated end post to end post along the north bank; the last piece is cropped to fit.
    */
+  /** Keep walkers a step back from the canal railing so feet and shadow don't pass through it. */
+  private bankEdge(x0: number, x1: number) { this.blockers.push({ x: x0, y: CANAL.y0 - 0.4, w: x1 - x0, h: 0.4 }); }
+
   private railRun(x0: number, x1: number) {
     const R = RAIL, y = CANAL.y0 - 0.05;
     for (const t of ['bridge-red', 'bridge-red-front', 'lamp-post']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
@@ -481,6 +488,11 @@ export class StreetScene extends Phaser.Scene {
   private place() {
     const p = iso(this.pos.x, this.pos.y);
     this.player.setPosition(p.x, p.y).setDepth(this.depthOf(this.pos.x, this.pos.y));
+    // a bridge's front railing covers the player only while they're on its deck
+    for (const f of this.bridgeFronts) {
+      const on = this.pos.x > f.b.x0 - 0.3 && this.pos.x < f.b.x1 + 0.3 && this.pos.y > CANAL.y0 - 0.8 && this.pos.y < CANAL.y1 + 0.8;
+      f.img.setDepth(on ? this.depthOf(this.pos.x, this.pos.y) + 1 : this.depthOf(f.b.x0, CANAL.y0 - 1));
+    }
     // a building's depth is taken at its footprint point nearest the player, so the player is drawn
     // in front when standing in front of either visible face and behind it otherwise
     for (const b of this.buildings) {
