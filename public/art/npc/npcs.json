@@ -36,7 +36,9 @@
     "staff-clerk-bow",
     "staff-clerk-invite"
    ],
-   "ambient": "staff-clerk-write"
+   "ambient": [
+    "staff-clerk-write"
+   ]
   }
  },
  "restaurant-owner": {
@@ -47,11 +49,15 @@
   "station": {
    "building": "shop-ramen",
    "at": 0.35,
-   "idle": "restaurant-owner-se-idle",
+   "idle": "staff-chef-idle",
    "greet": [
-    "restaurant-owner-se-walk2"
+    "staff-chef-greet",
+    "staff-chef-welcome"
    ],
-   "ambient": "restaurant-owner-se-idle"
+   "ambient": [
+    "staff-chef-wipe",
+    "staff-chef-laugh"
+   ]
   }
  }
 }

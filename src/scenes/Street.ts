@@ -42,8 +42,8 @@ interface Building { x: number; y: number; w: number; d: number; obj: Phaser.Gam
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne'; }
 const NPC_POSES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
 // a stationed NPC stands at a building (fraction `at` along its front) and greets with the `bow` pose
-interface NpcDef { dirs: string[]; station?: { building: string; at: number; idle: string; greet: string[]; ambient?: string } }
-interface Staff { x: number; y: number; img: Phaser.GameObjects.Image; idle: string; greet: string[]; ambient?: string; until: number; step: number; nextGreet: number; nextAmbient: number }
+interface NpcDef { dirs: string[]; station?: { building: string; at: number; idle: string; greet: string[]; ambient?: string[] } }
+interface Staff { x: number; y: number; img: Phaser.GameObjects.Image; idle: string; greet: string[]; ambient: string[]; amb: string; until: number; step: number; nextGreet: number; nextAmbient: number }
 
 export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x + y) * T / 4 - z * T / 2 });
 
@@ -83,7 +83,7 @@ export class StreetScene extends Phaser.Scene {
         }
         // staff pose sheets live with the world art (cut by tools/slice_states.py)
         const st = b.station; if (!st) continue;
-        for (const key of [st.idle, ...st.greet, st.ambient ?? '']) if (key.startsWith('staff-') && !this.textures.exists(key)) this.load.image(key, `art/world/${key}.webp`);
+        for (const key of [st.idle, ...st.greet, ...(st.ambient ?? [])]) if (key.startsWith('staff-') && !this.textures.exists(key)) this.load.image(key, `art/world/${key}.webp`);
       }
     });
     this.load.on('filecomplete-json-props', (_k: string, _t: string, data: Record<string, { url: string }>) => {
@@ -397,7 +397,7 @@ export class StreetScene extends Phaser.Scene {
       this.shadowAt(x, y, 0.35, 0.3, 0.4);
       const img = this.add.image(p.x, p.y + 2, st.idle).setOrigin(0.5, 0.994).setDepth(this.depthOf(x, y));
       img.setScale(HERO_PX * 0.95 / (img.height * 0.985));
-      this.staff.push({ x, y, img, idle: st.idle, greet: st.greet.filter(k => this.textures.exists(k)), ambient: st.ambient, until: 0, step: -1, nextGreet: 0, nextAmbient: this.time.now + 4000 + Math.random() * 6000 });
+      this.staff.push({ x, y, img, idle: st.idle, greet: st.greet.filter(k => this.textures.exists(k)), ambient: (st.ambient ?? []).filter(k => this.textures.exists(k)), amb: '', until: 0, step: -1, nextGreet: 0, nextAmbient: this.time.now + 4000 + Math.random() * 6000 });
       this.blockers.push({ x: x - 0.25, y: y - 0.2, w: 0.5, h: 0.4 });
     }
   }
@@ -412,7 +412,11 @@ export class StreetScene extends Phaser.Scene {
       if (near && s.greet.length && now > s.nextGreet && s.step < 0) { s.step = 0; s.until = now + 1100; s.nextGreet = now + 9000; }
       if (s.step >= 0 && now > s.until) { s.step++; s.until = now + 1300; if (s.step >= s.greet.length) s.step = -1; }
       let key = s.step >= 0 ? s.greet[s.step] : s.idle;
-      if (s.step < 0 && s.ambient && now > s.nextAmbient) { key = s.ambient; if (now > s.nextAmbient + 2500) s.nextAmbient = now + 6000 + Math.random() * 8000; }
+      if (s.step < 0 && s.ambient.length && now > s.nextAmbient) {
+        if (!s.amb) s.amb = s.ambient[Math.floor(Math.random() * s.ambient.length)];  // pick one of their habits
+        key = s.amb;
+        if (now > s.nextAmbient + 2500) { s.nextAmbient = now + 6000 + Math.random() * 8000; s.amb = ''; }
+      }
       if (this.textures.exists(key) && s.img.texture.key !== key) s.img.setTexture(key);
     }
   }
