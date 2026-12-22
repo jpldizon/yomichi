@@ -179,10 +179,9 @@ export interface Plate {
   lamps: [number, number][];              // the four lamps Abura-akago steals light from (normalized)
 }
 export const PLATES: Plate[] = [
-  { key: 'plate-lanterns', url: 'art/plates/dotonbori-night-lanterns.webp', w: 1672, h: 941, focusX: 0.55, focusY: 0.75,
-    lamps: [[0.305, 0.17], [0.485, 0.275], [0.888, 0.13], [0.985, 0.06]] },
-  { key: 'plate-neon', url: 'art/plates/dotonbori-night-neon.webp', w: 1672, h: 941, focusX: 0.5, focusY: 0.75,
-    lamps: [[0.37, 0.27], [0.526, 0.3], [0.79, 0.09], [0.98, 0.36]] },
+  // Spiritbound-style neon Dōtonbori (approved direction). Lamps: two hanging lanterns and two railing lanterns.
+  { key: 'plate-neon-moon', url: 'art/plates/dotonbori-neon-moon.webp', w: 1672, h: 941, focusX: 0.45, focusY: 0.8,
+    lamps: [[0.066, 0.255], [0.242, 0.31], [0.263, 0.52], [0.706, 0.52]] },
 ];
 
 /** A painted plate scaled to cover the screen, with lamp glows that flicker and can be stolen, and drifting petals. */

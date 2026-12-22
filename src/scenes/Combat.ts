@@ -58,7 +58,7 @@ export class CombatScene extends Phaser.Scene {
   private plate = PLATES[0];
 
   preload() {
-    this.plate = PLATES[CombatScene.encounters % PLATES.length]; // alternate the two night plates for now
+    this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
   }
 
@@ -110,8 +110,8 @@ export class CombatScene extends Phaser.Scene {
     // Pokémon / Expedition 33 staging: the player is near the camera on the left, seen from behind;
     // the enemy stands across the field, further away.
     return portrait
-      ? { player: { x: W * 0.28, y: H * 0.8 }, enemy: { x: W * 0.62, y: H * 0.5 }, horizon: H * 0.42, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.6 }, pScale: 1.25, eScale: 0.8 }
-      : { player: { x: W * 0.22, y: H * 0.8 }, enemy: { x: W * 0.63, y: H * 0.52 }, horizon: H * 0.45, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.45, eScale: 0.85 };
+      ? { player: { x: W * 0.28, y: H * 0.8 }, enemy: { x: W * 0.62, y: H * 0.56 }, horizon: H * 0.42, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.6 }, pScale: 1.25, eScale: 0.8 }
+      : { player: { x: W * 0.22, y: H * 0.8 }, enemy: { x: W * 0.64, y: H * 0.58 }, horizon: H * 0.45, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.45, eScale: 0.85 };
   }
 
   private layout() {
