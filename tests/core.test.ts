@@ -98,3 +98,15 @@ describe('spoken answers', () => {
     expect(normJa('カタカナ')).toBe('かたかな');
   });
 });
+
+import { kanaRound } from '../src/combat/defense';
+describe('kana rounds', () => {
+  it('always include the target among distinct look-alike options', () => {
+    for (let i = 0; i < 200; i++) {
+      const r = kanaRound(3);
+      expect(r.options).toContain(r.target);
+      expect(new Set(r.options).size).toBe(r.options.length);
+      expect(r.options.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

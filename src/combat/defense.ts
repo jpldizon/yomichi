@@ -30,3 +30,17 @@ export function nextBranch(counts: Record<BranchId, number>, last: BranchId | nu
   const others = ids.filter(b => b !== last && (!hasLead || b !== lead));
   return others[Math.floor(rand() * others.length)] ?? ids[0];
 }
+
+/** Look-alike kana groups: each selection round shows a target and similar-looking decoys. */
+export const KANA_LOOKALIKES: string[][] = [
+  ['は', 'ほ', 'ば', 'け'], ['あ', 'お', 'め', 'ぬ'], ['ね', 'れ', 'わ'], ['さ', 'ち', 'き'], ['る', 'ろ', 'ら'],
+  ['い', 'り', 'こ'], ['ぬ', 'め', 'の'], ['う', 'つ', 'ら'], ['た', 'な', 'に'], ['シ', 'ツ', 'ソ', 'ン'],
+  ['ク', 'ワ', 'ケ'], ['ウ', 'ワ', 'ラ'], ['ま', 'よ', 'は'], ['ソ', 'リ', 'ン'],
+];
+
+export function kanaRound(size = 3, rand: () => number = Math.random): { target: string; options: string[] } {
+  const group = KANA_LOOKALIKES[Math.floor(rand() * KANA_LOOKALIKES.length)];
+  const pool = [...group].sort(() => rand() - 0.5).slice(0, Math.min(size, group.length));
+  const target = pool[Math.floor(rand() * pool.length)];
+  return { target, options: pool };
+}

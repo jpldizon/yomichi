@@ -3,7 +3,7 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, CHALLENGES, DEFENSE_KANJI, type Challenge } from '../combat/content';
-import { resolveDefense, damageTaken, displayDamage, nextBranch, type DefenseResult } from '../combat/defense';
+import { resolveDefense, damageTaken, displayDamage, nextBranch, kanaRound, type DefenseResult } from '../combat/defense';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
@@ -43,10 +43,10 @@ export class CombatScene extends Phaser.Scene {
   private exposed = 0;             // bonus multiplier from parry / Grammar Break
   private interruptNextLight = false;
   private selection = new Selection();
-  private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 900, minGapMs: 0 });
+  private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
   private lastChallenge = new Map<BranchId, string>();
   private over = false;
-  private stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0 };
+  private stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
 
   constructor() { super('combat'); }
 
@@ -54,7 +54,7 @@ export class CombatScene extends Phaser.Scene {
     this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
     this.targets = []; this.afterimages = []; this.lanterns = []; this.bars = [];
-    this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0 };
+    this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
   }
 
   create() {
@@ -67,18 +67,23 @@ export class CombatScene extends Phaser.Scene {
     // backdrop: a night street edge with four lanterns
     const W = this.scale.width, H = this.scale.height;
     this.add.rectangle(0, 0, W * 3, H * 3, 0x17131b).setOrigin(0).setName('bg');
+    this.add.graphics().setName('floor');
     for (let i = 0; i < 4; i++) {
       const body = this.add.rectangle(0, 0, 18 * this.U, 26 * this.U, 0xc0392b).setStrokeStyle(2, 0x1a0f0a);
       const glow = this.add.circle(0, 0, 46 * this.U, 0xffb347, 0.22);
       this.lanterns.push({ body, glow });
     }
-    this.add.rectangle(0, 0, W * 3, 4 * this.U, 0x2c2530).setName('ground');
 
+    // grey-box protagonist seen from behind at three-quarters, turned toward the enemy (art pending gate V3)
+    const U = this.U;
     this.player = this.add.container(0, 0, [
-      this.add.ellipse(0, 34 * this.U, 50 * this.U, 12 * this.U, 0x000000, 0.4),
-      this.add.rectangle(0, 0, 30 * this.U, 60 * this.U, 0xf2efe6).setStrokeStyle(2, 0x222222),
-      this.add.circle(0, -42 * this.U, 15 * this.U, 0xf2efe6).setStrokeStyle(2, 0x222222),
-    ]);
+      this.add.ellipse(6 * U, 46 * U, 70 * U, 18 * U, 0x000000, 0.45),
+      this.add.rectangle(0, 12 * U, 46 * U, 62 * U, 0x3b4a6b).setStrokeStyle(2, 0x111111),     // jacket, back view
+      this.add.rectangle(-14 * U, 50 * U, 14 * U, 26 * U, 0x22262e), this.add.rectangle(12 * U, 50 * U, 14 * U, 26 * U, 0x22262e),
+      this.add.circle(4 * U, -32 * U, 19 * U, 0xe8c9a8).setStrokeStyle(2, 0x111111),              // head
+      this.add.ellipse(0, -38 * U, 40 * U, 30 * U, 0x1c1714),                                    // hair from behind
+      this.add.rectangle(26 * U, 6 * U, 10 * U, 40 * U, 0x3b4a6b).setAngle(-25),                  // arm raised toward the enemy
+    ]).setDepth(4);
     this.enemy = this.makeFlame(1);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
     this.dark = this.add.rectangle(0, 0, W * 3, H * 3, 0x000000, 0).setOrigin(0).setDepth(5);
@@ -106,20 +111,28 @@ export class CombatScene extends Phaser.Scene {
   // ---------- layout and visuals ----------
   private positions() {
     const W = this.scale.width, H = this.scale.height, portrait = H > W;
+    // Pokémon / Expedition 33 staging: the player is near the camera on the left, seen from behind;
+    // the enemy stands across the field, further away.
     return portrait
-      ? { player: { x: W * 0.5, y: H * 0.72 }, enemy: { x: W * 0.5, y: H * 0.36 }, ground: H * 0.78, lanternY: H * 0.27, center: { x: W * 0.5, y: H * 0.55 } }
-      : { player: { x: W * 0.24, y: H * 0.64 }, enemy: { x: W * 0.74, y: H * 0.48 }, ground: H * 0.72, lanternY: H * 0.24, center: { x: W * 0.5, y: H * 0.52 } };
+      ? { player: { x: W * 0.3, y: H * 0.76 }, enemy: { x: W * 0.68, y: H * 0.42 }, horizon: H * 0.33, lanternY: H * 0.27, field: { x: W * 0.5, y: H * 0.58 }, pScale: 1.15, eScale: 0.85 }
+      : { player: { x: W * 0.27, y: H * 0.74 }, enemy: { x: W * 0.68, y: H * 0.42 }, horizon: H * 0.36, lanternY: H * 0.22, field: { x: W * 0.56, y: H * 0.62 }, pScale: 1.35, eScale: 0.8 };
   }
 
   private layout() {
     const W = this.scale.width, H = this.scale.height, p = this.positions();
-    this.player.setPosition(p.player.x, p.player.y);
-    this.enemy.setPosition(p.enemy.x, p.enemy.y);
+    this.player.setPosition(p.player.x, p.player.y).setScale(p.pScale);
+    this.enemy.setPosition(p.enemy.x, p.enemy.y).setScale(p.eScale);
     this.lanterns.forEach((l, i) => {
-      const x = W * (0.14 + 0.24 * i);
+      const x = W * (0.42 + 0.17 * i);
       l.body.setPosition(x, p.lanternY); l.glow.setPosition(x, p.lanternY);
     });
-    (this.children.getByName('ground') as Phaser.GameObjects.Rectangle).setPosition(0, p.ground).setOrigin(0);
+    // a receding stone street gives the scene depth
+    const g = this.children.getByName('floor') as Phaser.GameObjects.Graphics;
+    g.clear().fillStyle(0x1d1822, 1).fillRect(0, p.horizon, W, H - p.horizon);
+    g.lineStyle(2 * this.U, 0x2a2430, 1);
+    const vx = W * 0.72;
+    for (let i = -6; i <= 10; i++) g.lineBetween(vx + i * W * 0.02, p.horizon, vx + i * W * 0.25, H);
+    for (let k = 1; k <= 6; k++) { const y = p.horizon + (H - p.horizon) * (k / 6) ** 1.8; g.lineBetween(0, y, W, y); }
     this.dark.setSize(W, H);
     this.bars[0].setSize(W, this.bars[0].height); this.bars[1].setSize(W, this.bars[1].height).setY(H - this.bars[1].height);
     this.applyLight();
@@ -238,53 +251,60 @@ export class CombatScene extends Phaser.Scene {
     await this.wait(600); // player recovery after ability (0.5–1 s)
   }
 
+  /** Each round: a target kana plus look-alikes, all in one branch colour. Slice the right one. */
   private selectBranch(): Promise<BranchId> {
     return new Promise(resolve => {
       let last: BranchId | null = null;
-      const spawn = () => {
+      const round = () => {
         if (this.over) return;
-        const counts = this.selection.state.counts;
-        const branch = nextBranch(counts, last);
+        const branch = nextBranch(this.selection.state.counts, last);
         last = branch;
         const b = branchById(branch);
-        const kana = b.kana[Math.floor(Math.random() * b.kana.length)];
-        this.ui.banner(this.ui.sliceKanaText(kana), b.color);
-        const W = this.scale.width, H = this.scale.height, c = this.positions().center;
-        const x0 = c.x + (Math.random() - 0.5) * W * 0.3, x1 = c.x + (Math.random() - 0.5) * W * 0.3;
-        const y0 = H + 60 * this.U, apex = H * (H > W ? 0.42 : 0.3);
-        const obj = this.makeTarget(kana, b.color).setPosition(x0, y0);
-        const prog = { t: 0 };
-        const target: Target = {
-          obj, r: 50 * this.U, alive: true,
-          onCut: () => {
-            flight.stop();
-            this.cutBurst(obj.x, obj.y, b.color);
+        const { target, options } = kanaRound(3);
+        this.ui.banner(this.ui.sliceKanaText(target), b.color);
+        const W = this.scale.width, H = this.scale.height, f = this.positions().field;
+        const apex = H * (H > W ? 0.4 : 0.3), y0 = H + 60 * this.U;
+        let resolved = false;
+        const pieces: { t: Target; tw: Phaser.Tweens.Tween }[] = [];
+        const end = (next: number) => {
+          if (resolved) return; resolved = true;
+          for (const p of pieces) { p.tw.stop(); if (p.t.alive) { p.t.alive = false; p.t.obj.destroy(); } }
+          this.targets = this.targets.filter(t => !pieces.some(p => p.t === t));
+          this.time.delayedCall(next, round);
+        };
+        options.forEach((kana, i) => {
+          const spread = (i - (options.length - 1) / 2) * W * (H > W ? 0.26 : 0.15);
+          const x0 = f.x + spread + (Math.random() - 0.5) * 30 * this.U, x1 = x0 + (Math.random() - 0.5) * W * 0.06;
+          const obj = this.makeTarget(kana, b.color).setPosition(x0, y0);
+          const prog = { t: 0 };
+          const t: Target = { obj, r: 48 * this.U, alive: true, onCut: () => {
+            if (resolved) return;
+            this.cutBurst(obj.x, obj.y, kana === target ? b.color : 0xff3355);
             obj.destroy();
+            if (kana !== target) { // a real mistake: no progress this round
+              this.stats.kanaMiss++;
+              this.popNumber(obj.x, obj.y, 'MISS', '#ff6b6b');
+              end(450);
+              return;
+            }
             const armed = this.selection.slashKana(branch);
             this.ui.progress(this.selection.state.counts, this.selection.armed());
-            this.targets = this.targets.filter(t => t !== target);
-            if (armed) { resolve(armed); return; }
-            this.time.delayedCall(220, spawn);
-          },
-        };
-        this.targets.push(target);
-        const flight = this.tweens.add({
-          targets: prog, t: 1, duration: 2100, ease: 'Linear',
-          onUpdate: () => { const t = prog.t; obj.setPosition(x0 + (x1 - x0) * t, y0 - (y0 - apex) * 4 * t * (1 - t)); },
-          onComplete: () => { // let it pass: no penalty
-            if (!target.alive) return;
-            target.alive = false; obj.destroy();
-            this.targets = this.targets.filter(t => t !== target);
-            this.time.delayedCall(120, spawn);
-          },
+            if (armed) { resolved = true; for (const p of pieces) { p.tw.stop(); if (p.t.alive) { p.t.alive = false; p.t.obj.destroy(); } } this.targets = []; resolve(armed); return; }
+            end(220);
+          } };
+          const tw = this.tweens.add({ targets: prog, t: 1, duration: 2400, delay: i * 70, ease: 'Linear',
+            onUpdate: () => { const k = prog.t; obj.setPosition(x0 + (x1 - x0) * k, y0 - (y0 - apex) * 4 * k * (1 - k)); },
+            onComplete: () => { if (i === options.length - 1) end(150); } }); // let the round pass: no penalty
+          this.targets.push(t);
+          pieces.push({ t, tw });
         });
       };
-      spawn();
+      round();
     });
   }
 
   private sliceAttack(branch: BranchId): Promise<void> {
-    const b = branchById(branch), c = this.positions().center;
+    const b = branchById(branch), c = this.positions().field;
     this.ui.banner(`${b.mark} ${ABILITIES[branch].name} ready. Slice <b>ATTACK</b>`, b.color);
     const obj = this.makeTarget('ATTACK', 0xffffff, { size: 62, label: true }).setPosition(c.x, c.y);
     (obj.list[0] as Phaser.GameObjects.Arc).setFillStyle(0xf2efe6).setStrokeStyle(6 * this.U, b.color);
@@ -412,41 +432,40 @@ export class CombatScene extends Phaser.Scene {
     }
   }
 
-  /** Kanji presented one at a time; slice the one matching the prompt. */
+  /** Kanji defense: the target and look-alike decoys appear together; slice the one the prompt names. */
   private kanjiDefense(decoys: number): Promise<DefenseResult> {
     const item = DEFENSE_KANJI[Math.floor(Math.random() * DEFENSE_KANJI.length)];
-    const seq = Phaser.Utils.Array.Shuffle([item.kanji, ...Phaser.Utils.Array.Shuffle([...item.decoys]).slice(0, decoys)]);
-    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.6, 900, 1800);
+    const set = Phaser.Utils.Array.Shuffle([item.kanji, ...Phaser.Utils.Array.Shuffle([...item.decoys]).slice(0, decoys)]);
+    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7, 1300, 2600);
     this.ui.banner(`🛡 ${this.ui.sliceKanjiText(item.reading, item.meaning)}`, 0xf2efe6);
-    const c = this.positions().center;
+    const W = this.scale.width, H = this.scale.height, f = this.positions().field, U = this.U;
     const legibility = 0.45 + 0.55 * (this.light / 4); // stolen light makes kanji harder to read
+    const size = H > W ? 40 : 46, gap = (size * 2 + 22) * U;
     return new Promise(resolve => {
-      let i = 0, done = false;
-      const show = () => {
-        if (done) return;
-        if (i >= seq.length) { done = true; resolve('fail'); return; }
-        const k = seq[i++];
-        const obj = this.makeTarget(k, 0, { kanji: true, size: 52 }).setPosition(c.x, c.y).setScale(0.6).setAlpha(0);
+      let done = false;
+      const cards: Target[] = [];
+      const clear = () => { for (const c of cards) { c.alive = false; this.tweens.killTweensOf(c.obj); if (c.obj.active) c.obj.destroy(); } this.targets = this.targets.filter(t => !cards.includes(t)); };
+      const finish = (r: DefenseResult) => { if (done) return; done = true; timer.remove(); bar.destroy(); clear(); resolve(r); };
+      const shownAt = this.time.now + 120;
+      set.forEach((k, i) => {
+        const x = f.x + (i - (set.length - 1) / 2) * gap, y = f.y + (i % 2 ? 14 : -14) * U;
+        const obj = this.makeTarget(k, 0, { kanji: true, size }).setPosition(x, y).setScale(0.6).setAlpha(0);
         this.tweens.add({ targets: obj, scale: 1, alpha: legibility, duration: 120 });
-        const shownAt = this.time.now;
-        const target: Target = { obj, r: 60 * this.U, alive: true, onCut: () => {
-          done = true; timer.remove();
-          const elapsed = this.time.now - shownAt;
+        this.tweens.add({ targets: obj, y: y + 8 * U, yoyo: true, repeat: -1, duration: 700 + i * 90, ease: 'Sine.easeInOut' });
+        const t: Target = { obj, r: size * 1.05 * U, alive: true, onCut: () => {
+          const elapsed = Math.max(0, this.time.now - shownAt);
           const isTarget = k === item.kanji;
           if (isTarget) this.kanjiDirector.recordResponse(elapsed);
-          const r = resolveDefense(isTarget, !isTarget, elapsed / windowMs);
-          this.cutBurst(obj.x, obj.y, r === 'fail' ? 0xff3355 : 0xffffff);
-          obj.destroy(); this.targets = this.targets.filter(t => t !== target);
-          resolve(r);
+          this.cutBurst(obj.x, obj.y, isTarget ? 0xffffff : 0xff3355);
+          finish(resolveDefense(isTarget, !isTarget, elapsed / windowMs));
         } };
-        this.targets.push(target);
-        const timer = this.time.delayedCall(windowMs, () => {
-          if (!target.alive) return;
-          target.alive = false; obj.destroy(); this.targets = this.targets.filter(t => t !== target);
-          this.time.delayedCall(90, show);
-        });
-      };
-      this.time.delayedCall(250, show);
+        cards.push(t); this.targets.push(t);
+      });
+      // a shrinking bar shows the parry half and the block half of the window
+      const bar = this.add.rectangle(f.x, f.y + (size + 34) * U, gap * set.length, 6 * U, 0x7fe3ff).setDepth(21);
+      this.tweens.add({ targets: bar, scaleX: 0, duration: windowMs, ease: 'Linear',
+        onUpdate: () => bar.setFillStyle(bar.scaleX > 0.5 ? 0x7fe3ff : 0xc8d0ff) });
+      const timer = this.time.delayedCall(windowMs + 120, () => finish('fail'));
     });
   }
 
@@ -477,7 +496,7 @@ export class CombatScene extends Phaser.Scene {
   // ----- endings -----
   private summary() {
     const s = this.stats;
-    return `<p class="stats">${s.turns} turns · ${s.correct} correct (${s.excellent} excellent) · ${s.wrong} missed<br>${s.parry} parries · ${s.block} blocks · ${s.fail} hits taken</p>`;
+    return `<p class="stats">${s.turns} turns · ${s.correct} correct (${s.excellent} excellent) · ${s.wrong} missed<br>${s.parry} parries · ${s.block} blocks · ${s.fail} hits taken · ${s.kanaMiss} kana misses</p>`;
   }
 
   private async victory() {
