@@ -31,6 +31,7 @@ function shuffle<T>(xs: T[], rand: Rand): T[] { const a = [...xs]; for (let i = 
 
 const { vocab: VOCAB, grammar: GRAMMAR, sentences: SENT, forge: FORGE } = CURRICULUM;
 const FORGE_BY = new Map(FORGE.map(f => [f.id, f]));
+const SENT_BY = new Map(SENT.map(x => [x.id, x]));
 // reading passages with questions; the first choice is the correct one in the source data
 interface PassageQ { q: string; choices: string[]; why?: string }
 interface Passage { id: string; title: string; text: string; en: string; lv: number; questions: PassageQ[] }
@@ -84,6 +85,23 @@ export class Generator {
    * taken from words made into ofuda at a shrine; never from unseen material. Unset in Playtest mode.
    */
   eligibleWords: (() => string[]) | null = null;
+
+  /** Whether an item only needs words the player has learned (all its kanji words are set ofuda). */
+  private itemOk(d: Domain, id: string, ready: Set<string>, readyList: string[]): boolean {
+    const covered = (kw: string[] | undefined, text: string) => (kw ?? []).every(k => ready.has(k) || readyList.some(w => w.includes(k) && text.includes(w)));
+    switch (d) {
+      case 'reading': {
+        if (id.startsWith('v:')) return ready.has(id.slice(2));
+        if (id.startsWith('r:')) { const p = PASSAGE.get(id.split('|')[0]) as (Passage & { kw?: string[]; text: string }) | undefined; return !!p && covered(p.kw, toWritten(p.text)); }
+        const s = SENT_BY.get(id); return !!s && covered(s.kw, toWritten(s.ja));
+      }
+      case 'listening': case 'speaking': { const s = SENT_BY.get(id); return !!s && covered(s.kw, toWritten(s.ja)); }
+      case 'forge': { const s = SENT_BY.get(id.slice(2)); return !!s && covered(s.kw, toWritten(s.ja)); }
+      case 'grammar': { const g = GRAMMAR.find(x => x.id === id); return !!g && covered(g.kw, g.exPlain); }
+      case 'conj': return ready.has(id.split('|')[0].slice(2));
+      default: return true;
+    }
+  }
   constructor(private learner: Learner, private rand: Rand = Math.random) {}
 
   frontier(d: Domain): number {
@@ -113,6 +131,19 @@ export class Generator {
         const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
         const rest = keys.filter(k => !this.last.includes(k));
         return pick(due.length && this.rand() < 0.7 ? due.slice(0, 3) : rest.length ? rest : keys, this.rand);
+      }
+    }
+    // sentence-based items: only those made entirely of learned words; if none qualify yet, the usual pool
+    if (this.eligibleWords && d !== 'vocab' && d !== 'kanji') {
+      const readyList = this.eligibleWords().map(k => k.split('|')[1]?.slice(2) ?? '').filter(Boolean);
+      if (readyList.length) {
+        const ready = new Set(readyList);
+        const keys = [5, 4, 3, 2].flatMap(lv => pool(d, lv)).filter(id => this.itemOk(d, id, ready, readyList)).map(id => prefix + id);
+        if (keys.length) {
+          const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
+          const rest = keys.filter(k => !this.last.includes(k));
+          return pick(due.length && this.rand() < 0.7 ? due.slice(0, 3) : rest.length ? rest : keys, this.rand);
+        }
       }
     }
     this.updateFrontier(d);

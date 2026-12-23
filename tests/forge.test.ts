@@ -126,3 +126,23 @@ describe('workshop curriculum', () => {
     expect(nextSession('dotonbori').map(v => v.w)).toEqual(['食べる', '飲む', '水', '肉', '店', 'お茶']);
   });
 });
+
+import { CURRICULUM as CUR } from '../src/content/curriculum';
+describe('combat eligibility', () => {
+  const words = ['駅', '電車', '行く', '次', '降りる', '切符', '買う', '水', '飲む', '食べる', '店', '肉'];
+  const g = new Generator(new Learner());
+  g.eligibleWords = () => words.map(w => `vocab|v:${w}`);
+  const ready = new Set(words);
+  it('vocabulary only comes from learned words', () => {
+    for (let i = 0; i < 20; i++) { const r = g.forGaeshi('meaning'); for (const s of r.spirits.filter(x => x.match)) expect(ready.has(s.w)).toBe(true); }
+  });
+  it('listening sentences only use learned kanji words', () => {
+    const byId = new Map(CUR.sentences.map(s => [s.id, s]));
+    for (let i = 0; i < 20; i++) {
+      const c = g.forBranch('listening');
+      const s = byId.get(c.key.split('|')[1])!;
+      const plain = s.ja.replace(/\{[^}]*\}/g, '');
+      for (const k of s.kw ?? []) expect(ready.has(k) || words.some(w => w.includes(k) && plain.includes(w)), `${plain} needs ${k}`).toBe(true);
+    }
+  });
+});

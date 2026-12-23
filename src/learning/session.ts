@@ -33,9 +33,12 @@ export async function loadLearning(): Promise<void> {
 }
 
 export const getLearner = () => learner;
-/** Combat only uses ofuda words once Playtest mode is off (checked each time, so the toggle applies at once). */
+/**
+ * Combat uses only words whose ofuda ink is set, once any exist. In Playtest mode ofuda made this session count
+ * until the app closes (they're never saved), so a test session can learn and then fight with what it learned.
+ */
 export function setEligibility(words: () => string[]) {
-  generator.eligibleWords = () => settings.playtest ? [] : words();
+  generator.eligibleWords = words;
 }
 /** Erase all learning progress (settings button). */
 export async function resetLearning() { const e = generator.eligibleWords; learner = new Learner(newLearnerState()); generator = new Generator(learner); generator.eligibleWords = e; await saveSlot(SLOT, learner.state); }

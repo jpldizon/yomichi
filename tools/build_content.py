@@ -352,6 +352,25 @@ for v in vocab:
     bl = blessing_for(v)
     if bl: v['bl'] = bl
 
+# ---------- combat eligibility: the kanji words each item needs ----------
+# Every content word written with kanji (by dictionary form). Combat only uses an item when all of them are words
+# the player has made into set ofuda (Learn -> Combat -> Review). Proper nouns (names, places) don't count.
+def kanji_words(markup):
+    plain = re.sub(r'\{[^}]*\}', '', markup)
+    out = []
+    for t in T(plain):
+        f = t.feature
+        if f.pos1 not in ('名詞', '動詞', '形容詞', '副詞', '形状詞', '代名詞', '連体詞', '接頭辞', '接尾辞') or f.pos2 == '固有名詞': continue
+        lem = f.orthBase or t.surface
+        if re.search(r'[\u3400-\u9fff]', t.surface) and lem not in out: out.append(lem)
+    return out
+for x in sentences: x['kw'] = kanji_words(x['ja'])
+for r in readings:
+    r['kw'] = kanji_words(r['text'] + ''.join(q['q'] + ''.join(q['choices']) for q in r['questions']))
+for g in grammar:
+    g['kw'] = kanji_words(g['ex'])
+    for c2 in g.get('ctx', []): c2['kw'] = kanji_words(c2['ex'])
+
 # ---------- kanji look-alikes (for the kanji defense's decoys) ----------
 # Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
 # cosine similarity. Decoys are drawn from kanji the curriculum teaches, so they are real characters.
