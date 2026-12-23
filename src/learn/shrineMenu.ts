@@ -28,9 +28,10 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
   root.id = 'shrine-menu';
   root.innerHTML = `
     <div class="sm-head"><span lang="ja">${ja('言霊{ことだま}の間{ま}')}</span> · ${esc(info.shrine)}</div>
+    <div class="sm-say mg-panel"><b lang="ja">${ja('武田{たけだ}')}</b><span lang="ja">${ja('こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。')}</span><small>Hello. Let’s learn together again today.</small></div>
     <div class="sm-body">
       <div class="sm-keeper">${KEEPER}
-        <div class="sm-say mg-panel"><b lang="ja">${ja('武田{たけだ}')}</b><span lang="ja">${ja('こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。')}</span><small>Hello. Let’s learn together again today.</small></div>
+
       </div>
       <div class="sm-banners">
         <button class="sm-banner make" data-c="make" ${left ? '' : 'disabled'}><span class="v" lang="ja">${ja('御札{おふだ}を作{つく}る')}</span><small>${left ? 'Make new ofuda' : 'All made here'}</small></button>
