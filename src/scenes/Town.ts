@@ -1,0 +1,515 @@
+import * as Phaser from 'phaser';
+import { ensureTextures } from '../world/fx';
+import { settings } from '../core/settings';
+import { getUI } from '../ui/instance';
+
+// A town built from real map data (tools/osm_town.py → public/towns/<id>.json), at true scale: one world unit is
+// one metre, the protagonist is 1.75 m tall. 2:1 isometric like before. The town is far too big to build at once,
+// so it is streamed in chunks around the player: ground, buildings, signs and lamps appear as you walk.
+// Buildings are placeholder blocks (real footprints and heights) until the region kit art replaces them.
+
+const T = 64;                         // screen px per metre along the diamond's width at zoom 1 (height T/2)
+const HERO_M = 1.75, HERO_PX = HERO_M * T / 2;
+const PLAYER_R = 0.3, SPEED = 4.2;    // metres per second at full tilt (a brisk walk)
+const CH = 24;                        // chunk size in metres
+const VIEW_CHUNKS = 3;                // chunks kept around the player in each direction
+
+interface TownFile {
+  id: string; w: number; h: number; cell: Record<string, string>; grid: string[];
+  buildings: { id: number; p: [number, number][]; h: number; k: string; n?: string; in?: number[]; shrine?: boolean }[];
+  pois: { n: string; en?: string; k: string; x: number; y: number; door: [number, number]; shop?: string; amenity?: string; cuisine?: string }[];
+  labels: { n: string; x: number; y: number }[];
+  spawn: [number, number]; flame: [number, number];
+  shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
+}
+const C = { out: 0, ground: 1, road: 2, walk: 3, water: 4, promenade: 5, bridge: 6, building: 7, green: 8, arcade: 9 };
+const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.green, C.arcade]);
+// night palette for the placeholder ground
+const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x1a161e, 8: 0x22382a, 9: 0x54463e };
+
+const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
+const OW_DIRS = ['s', 'se', 'e', 'ne', 'n'] as const;
+type OwDir = typeof OW_DIRS[number];
+const OCTANTS: { d: OwDir; flip: boolean }[] = [
+  { d: 'e', flip: false }, { d: 'se', flip: false }, { d: 's', flip: false }, { d: 'se', flip: true },
+  { d: 'e', flip: true }, { d: 'ne', flip: true }, { d: 'n', flip: false }, { d: 'ne', flip: false },
+];
+const FALLBACK: Record<OwDir, OwDir[]> = { s: ['s', 'se'], se: ['se', 's'], e: ['e', 'se', 'ne'], ne: ['ne', 'n', 'e', 'se'], n: ['n', 'ne', 'se'] };
+const NPC_POSES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
+
+export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x + y) * T / 4 - z * T / 2 });
+const depthOf = (x: number, y: number) => (x + y) * 100;
+const hash = (n: number) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+
+interface Bld { i: number; p: [number, number][]; h: number; k: string; n?: string; cx: number; cy: number; g?: Phaser.GameObjects.Graphics; cut?: Phaser.GameObjects.Graphics; isCut?: boolean; signs?: Phaser.GameObjects.GameObject[]; minX: number; maxX: number; minY: number; maxY: number; shrine?: boolean }
+interface Chunk { key: string; ground: Phaser.GameObjects.Graphics; extra: Phaser.GameObjects.GameObject[] }
+interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne' }
+
+/** Where the player was, so a return from combat puts them back on the same street. */
+let lastPos: { town: string; x: number; y: number } | null = null;
+
+export class TownScene extends Phaser.Scene {
+  private town = 'dotonbori';
+  private U = 1;
+  private grid!: Uint8Array; private W = 0; private H = 0;
+  private tf!: TownFile;
+  private blds: Bld[] = []; private bChunks = new Map<string, number[]>();
+  private chunks = new Map<string, Chunk>();
+  private player!: Phaser.GameObjects.Container; private heroImg?: Phaser.GameObjects.Image;
+  private pos = { x: 0, y: 0 };
+  private flame!: Phaser.GameObjects.Container; private flamePos = { x: 0, y: 0 }; private flameHome = { x: 0, y: 0 };
+  private shrineDoor = { x: -999, y: -999 };
+  private npcs: Npc[] = [];
+  private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
+  private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
+  private starting = false; private flameBackAt = 0; private announced = false; private inWorkshop = false;
+  private walkT = 0; private dir: OwDir = 's';
+  private placeLabel?: HTMLDivElement; private lastPlace = '';
+
+  constructor() { super('street'); }
+
+  init(data: { returning?: boolean; won?: boolean }) {
+    this.starting = false; this.announced = false;
+    this.flameBackAt = data.returning ? this.time.now + 15000 : 0;
+  }
+
+  preload() {
+    this.load.json(`town-${this.town}`, `towns/${this.town}.json?v=${__BUILD__}`);
+    this.load.json('npcs', `art/npc/npcs.json?v=${__BUILD__}`);
+    this.load.json('buildings', `art/world/buildings.json?v=${__BUILD__}`);
+    this.load.on('filecomplete-json-npcs', (_k: string, _t: string, data: Record<string, { dirs: string[]; station?: unknown }>) => {
+      for (const [k, b] of Object.entries(data)) if (!b.station) for (const d of b.dirs) for (const p of NPC_POSES) {
+        const key = `${k}-${d}-${p}`; if (!this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
+      }
+    });
+    if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
+    if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
+    for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
+    if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
+    this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
+  }
+
+  create() {
+    this.U = Math.min(2, window.devicePixelRatio || 1);
+    getUI().mode('street');
+    this.input.addPointer(3);
+    this.cameras.main.setBackgroundColor('#0e0b12');
+    ensureTextures(this);
+    this.chunks.clear(); this.npcs = [];
+    this.loadTown();
+
+    const back = lastPos && lastPos.town === this.town ? lastPos : null;
+    this.pos = back ? { x: back.x, y: back.y } : { x: this.tf.spawn[0], y: this.tf.spawn[1] };
+
+    // protagonist
+    const kids: Phaser.GameObjects.GameObject[] = [this.add.ellipse(0, 0, HERO_PX * 0.5, HERO_PX * 0.18, 0x000000, 0.45)];
+    this.dir = this.textures.exists('ow-s-idle') ? 's' : 'se';
+    if (this.textures.exists(`ow-${this.dir}-idle`)) {
+      this.heroImg = this.add.image(0, 1, `ow-${this.dir}-idle`).setOrigin(0.5, 0.994);
+      this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); kids.push(this.heroImg);
+    } else kids.push(this.add.rectangle(0, -HERO_PX / 2, HERO_PX * 0.3, HERO_PX, 0xc0392b));
+    this.player = this.add.container(0, 0, kids);
+
+    // the strange flame (Abura-akago)
+    this.flameHome = { x: this.tf.flame[0], y: this.tf.flame[1] }; this.flamePos = { ...this.flameHome };
+    const glow = this.add.image(0, -HERO_PX * 0.4, 'soft').setTint(0xff6a1a).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 70).setAlpha(0.5);
+    const body = this.textures.exists('abura-idle') ? this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.95).setScale(HERO_PX * 0.9 / 1448) : this.add.circle(0, -10, 8, 0xff7a1a);
+    this.flame = this.add.container(0, 0, [glow, body]);
+    this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
+
+    // passers-by: spawned around the player on walkable ground, replaced as they fall far behind
+    const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, { station?: unknown }>;
+    const types = Object.keys(npcDefs).filter(k => this.textures.exists(`${k}-se-idle`) && !npcDefs[k].station);
+    for (let i = 0; i < 28; i++) {
+      const type = types.length ? types[i % types.length] : undefined;
+      let obj: Phaser.GameObjects.Container, img: Phaser.GameObjects.Image | undefined;
+      if (type) {
+        img = this.add.image(0, 1, `${type}-se-idle`).setOrigin(0.5, 0.994);
+        img.setScale(HERO_PX * (0.9 + Math.random() * 0.14) / (img.height * 0.985));
+        obj = this.add.container(0, 0, [this.add.ellipse(0, 0, HERO_PX * 0.42, HERO_PX * 0.15, 0x000000, 0.4), img]);
+      } else obj = this.add.container(0, 0, [this.add.rectangle(0, -HERO_PX / 2, HERO_PX * 0.28, HERO_PX * 0.95, [0x5a7bb0, 0x6a9a7a, 0xb08a5a][i % 3])]);
+      const n: Npc = { obj, x: 0, y: 0, tx: 0, ty: 0, speed: 1 + Math.random() * 0.5, img, type, walkT: Math.random() * 4, dir: 'se' };
+      this.respawnNpc(n, true); this.npcs.push(n);
+    }
+
+    const cam = this.cameras.main;
+    const a = iso(0, this.H), b = iso(this.W, 0), c = iso(this.W, this.H);
+    cam.setBounds(a.x, iso(0, 0).y - 2000, b.x - a.x, c.y + 2200);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, HERO_PX * 0.4);
+    this.joyG = this.add.graphics();
+    this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
+    cam.ignore(this.joyG);
+    this.uiCam.ignore(this.children.list.filter(o => o !== this.joyG));
+    this.events.on('addedtoscene', (o: Phaser.GameObjects.GameObject) => { if (o !== this.joyG) this.uiCam.ignore(o); });
+    this.layout();
+    this.scale.on('resize', this.layout, this);
+    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.placeLabel?.remove(); this.placeLabel = undefined; });
+
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      const inZone = settings.leftHanded ? p.x > this.scale.width * 0.4 : p.x < this.scale.width * 0.6;
+      if (this.joyId < 0 && inZone) { this.joyId = p.id; this.joyBase.set(p.x, p.y); this.joyVec.set(0, 0); }
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (p.id !== this.joyId) return;
+      const max = 70 * this.U, v = new Phaser.Math.Vector2(p.x - this.joyBase.x, p.y - this.joyBase.y);
+      if (v.length() > max) { this.joyBase.add(v.clone().setLength(v.length() - max)); v.setLength(max); }
+      this.joyVec.set(v.x / max, v.y / max);
+    });
+    const up = (p: Phaser.Input.Pointer) => { if (p.id === this.joyId) { this.joyId = -1; this.joyVec.set(0, 0); } };
+    this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
+
+    this.placeLabel = document.createElement('div'); this.placeLabel.className = 'place-label'; document.body.appendChild(this.placeLabel);
+    this.stream(true);
+    this.place();
+    getUI().banner(this.flameBackAt ? 'The street is quiet again.' : 'A strange flame flickers on the river walk by Ebisubashi. Walk down to it.');
+    (window as unknown as { yomichi: unknown }).yomichi = { street: this };
+  }
+
+  // ---------- the town file ----------
+  private loadTown() {
+    const d = this.cache.json.get(`town-${this.town}`) as TownFile;
+    this.tf = d; this.W = d.w; this.H = d.h;
+    const g = new Uint8Array(d.w * d.h);
+    d.grid.forEach((row, y) => {
+      let x = 0;
+      for (const m of row.matchAll(/([A-Z])(\d*)/g)) { const v = m[1].charCodeAt(0) - 65, n = m[2] ? +m[2] : 1; g.fill(v, y * d.w + x, y * d.w + x + n); x += n; }
+    });
+    this.grid = g;
+    this.blds = d.buildings.map((b, i) => {
+      const xs = b.p.map(p => p[0]), ys = b.p.map(p => p[1]);
+      return { i, p: b.p, h: b.h, k: b.k, n: b.n, shrine: b.shrine, cx: xs.reduce((a, v) => a + v, 0) / xs.length, cy: ys.reduce((a, v) => a + v, 0) / ys.length, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    });
+    this.bChunks.clear();
+    for (const b of this.blds) { const k = `${Math.floor(b.cx / CH)},${Math.floor(b.cy / CH)}`; (this.bChunks.get(k) ?? this.bChunks.set(k, []).get(k)!).push(b.i); }
+    if (d.shrine) this.shrineDoor = { x: d.shrine.door[0], y: d.shrine.door[1] };
+  }
+  cellAt(x: number, y: number) { const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= this.W || yi >= this.H ? C.out : this.grid[yi * this.W + xi]; }
+  private walkable(x: number, y: number) { return WALKABLE.has(this.cellAt(x, y)); }
+  private blocked(x: number, y: number, r: number) { return !(this.walkable(x - r, y - r) && this.walkable(x + r, y - r) && this.walkable(x - r, y + r) && this.walkable(x + r, y + r)); }
+
+  // ---------- streaming ----------
+  private lastChunk = '';
+  private stream(force = false) {
+    const cx = Math.floor(this.pos.x / CH), cy = Math.floor(this.pos.y / CH), here = `${cx},${cy}`;
+    if (!force && here === this.lastChunk) return;
+    this.lastChunk = here;
+    const want = new Set<string>();
+    for (let dy = -VIEW_CHUNKS; dy <= VIEW_CHUNKS; dy++) for (let dx = -VIEW_CHUNKS; dx <= VIEW_CHUNKS; dx++) {
+      // the view is a diamond in world space: skip the far corners that are off screen anyway
+      if (Math.abs(dx - dy) > VIEW_CHUNKS + 1) continue;
+      const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x * CH >= this.W || y * CH >= this.H) continue;
+      want.add(`${x},${y}`);
+    }
+    for (const [k, ch] of this.chunks) if (!want.has(k)) { ch.ground.destroy(); ch.extra.forEach(o => o.destroy()); for (const i of this.bChunks.get(k) ?? []) this.dropBuilding(this.blds[i]); this.chunks.delete(k); }
+    for (const k of want) if (!this.chunks.has(k)) this.buildChunk(k);
+  }
+
+  private buildChunk(key: string) {
+    const [cx, cy] = key.split(',').map(Number), x0 = cx * CH, y0 = cy * CH;
+    const g = this.add.graphics().setDepth(-100000);
+    const extra: Phaser.GameObjects.GameObject[] = [];
+    // ground: runs of equal cells along each row, drawn as iso quads
+    for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
+      let x = x0;
+      while (x < Math.min(this.W, x0 + CH)) {
+        const v = this.grid[y * this.W + x]; let e = x + 1;
+        while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v) e++;
+        const z = v === C.water ? -1.2 : v === C.promenade ? -0.9 : 0;
+        this.quad(g, [[x, y, z], [e, y, z], [e, y + 1, z], [x, y + 1, z]], GROUND[v] ?? 0x333333);
+        x = e;
+      }
+    }
+    // paving joints on walkways and the arcade (every 2 m), and lane marks on wide roads
+    g.lineStyle(1, 0x000000, 0.18);
+    for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
+      const v = this.cellAt(x, y);
+      if (v === C.walk || v === C.arcade || v === C.promenade) {
+        const z = v === C.promenade ? -0.9 : 0, a = iso(x, y, z), b = iso(x + 2, y, z), c = iso(x, y + 2, z);
+        g.lineBetween(a.x, a.y, b.x, b.y); g.lineBetween(a.x, a.y, c.x, c.y);
+      }
+    }
+    // bank walls where the street drops to the river walk and the water
+    for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+      const v = this.cellAt(x, y), n = this.cellAt(x, y - 1), w = this.cellAt(x - 1, y);
+      const lo = (c: number) => c === C.water ? -1.2 : c === C.promenade ? -0.9 : 0;
+      if (lo(v) < lo(n) && n !== C.building) this.quad(g, [[x, y, lo(n)], [x + 1, y, lo(n)], [x + 1, y, lo(v)], [x, y, lo(v)]], 0x2a2430);
+      if (lo(v) < lo(w) && w !== C.building) this.quad(g, [[x, y, lo(w)], [x, y + 1, lo(w)], [x, y + 1, lo(v)], [x, y, lo(v)]], 0x221e28);
+    }
+    // lanterns along the river walk
+    if (this.textures.exists('lamp-post')) for (let y = y0; y < y0 + CH; y += 3) for (let x = x0; x < x0 + CH; x += 3) {
+      if (this.cellAt(x, y) !== C.promenade || (hash(x * 7919 + y) > 0.12)) continue;
+      const p = iso(x + 0.5, y + 0.5, -0.9);
+      const img = this.add.image(p.x, p.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(depthOf(x + 0.5, y + 0.5));
+      img.setScale(HERO_PX * 1.9 / img.height);
+      const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
+      extra.push(img, glow);
+    }
+    // street-name signs
+    for (const l of this.tf.labels) if (l.x >= x0 && l.x < x0 + CH && l.y >= y0 && l.y < y0 + CH) {
+      const p = iso(l.x, l.y, 4.2);
+      extra.push(this.add.text(p.x, p.y, l.n, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.42)}px`, color: '#f6eedc', backgroundColor: '#1d3a5acc', padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setDepth(depthOf(l.x, l.y) + 50));
+    }
+    this.chunks.set(key, { key, ground: g, extra });
+    for (const i of this.bChunks.get(key) ?? []) this.makeBuilding(this.blds[i]);
+  }
+
+  private quad(g: Phaser.GameObjects.Graphics, pts: [number, number, number?][], color: number, alpha = 1) {
+    g.fillStyle(color, alpha).beginPath();
+    pts.forEach(([x, y, z], i) => { const p = iso(x, y, z ?? 0); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+    g.closePath().fillPath();
+  }
+
+  /** A building block: its real footprint extruded to its height, walls facing the camera, lit windows, shop signs. */
+  private makeBuilding(b: Bld) {
+    if (b.g) return;
+    const g = this.add.graphics();
+    if (b.shrine && this.textures.exists('shrine-workshop')) {
+      // the shared shrine art stands on this footprint (same in every town)
+      const f = iso(b.maxX, b.maxY), img = this.add.image(f.x, f.y, 'shrine-workshop').setOrigin(0.82, 0.98);
+      img.setScale((iso(b.maxX, b.minY).x - iso(b.minX, b.maxY).x) / img.width * 1.15);
+      img.setDepth(depthOf(b.maxX, b.maxY) - 1); b.signs = [img]; b.g = g; return;
+    }
+    const faces = this.drawBlock(g, b, b.h, true);
+    const cut = this.add.graphics(); this.drawBlock(cut, b, Math.min(b.h, 3.4), false); cut.setVisible(false);
+    b.cut = cut; b.isCut = false;
+    g.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
+    b.g = g;
+    const H = b.h, seed = b.i * 131;
+    // vertical shop signs (kanji to read as you walk): the names of the places inside
+    const inside = (this.tf.buildings[b.i].in ?? []).map(i => this.tf.pois[i]).filter(Boolean).slice(0, 2);
+    const front = faces[faces.length - 1];
+    b.signs = [];
+    inside.forEach((p, j) => {
+      if (!front || p.n.length > 12) return;
+      const t = (j + 0.5) / (inside.length + 0.5), x = front.a[0] + (front.b[0] - front.a[0]) * t, y = front.a[1] + (front.b[1] - front.a[1]) * t;
+      const q = iso(x + 0.2, y + 0.2, Math.min(H - 1, 7));
+      const col = ['#ff5a7a', '#ffd34a', '#5ad8ff', '#ff8a3a', '#9a7aff'][hash(seed + j) * 5 | 0];
+      const txt = this.add.text(q.x, q.y, [...p.n].join('\n'), { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.34)}px`, color: '#fff', backgroundColor: '#140e18', padding: { x: 4, y: 4 }, align: 'center', lineSpacing: -2 })
+        .setOrigin(0.5, 0).setStroke(col, 3).setShadow(0, 0, col, 12, true, true);
+      txt.setDepth(depthOf(b.cx, b.cy) + 1);
+      b.signs!.push(txt);
+    });
+  }
+  /** Draw a block of height H (windows only on the full version); returns the visible faces. */
+  private drawBlock(g: Phaser.GameObjects.Graphics, b: Bld, H: number, windows: boolean) {
+    const P = b.p, n = P.length;
+    let area = 0; for (let i = 0; i < n; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % n]; area += x0 * y1 - x1 * y0; }
+    const ccw = area > 0, seed = b.i * 131;
+    const hue = [0x8a7f8e, 0x7a7484, 0x948a80, 0x6e6a78, 0x9a9094, 0x7f8790][b.i % 6];
+    const shade = (c: number, k: number) => ((Math.min(255, ((c >> 16) & 255) * k) << 16) | (Math.min(255, ((c >> 8) & 255) * k) << 8) | Math.min(255, (c & 255) * k)) >>> 0;
+    // visible walls: outward normal pointing toward the camera (+x or +y), drawn far to near
+    const faces: { a: [number, number]; b: [number, number]; k: number; d: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = P[i], c = P[(i + 1) % n], ex = c[0] - a[0], ey = c[1] - a[1];
+      const nx = ccw ? ey : -ey, ny = ccw ? -ex : ex;
+      if (nx + ny <= 0) continue;
+      const len = Math.hypot(ex, ey) || 1, k = 0.55 + 0.35 * (nx / len * 0.8 + ny / len * 0.2);
+      faces.push({ a, b: c, k, d: a[0] + a[1] + c[0] + c[1] });
+    }
+    faces.sort((p, q) => p.d - q.d);
+    const night = (c: number) => shade(c, 0.55);
+    for (const f of faces) {
+      this.quad(g, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], night(shade(hue, f.k)));
+      // floors and windows
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 2.5 || !windows) { if (b.k === 'shop' || b.k === 'food') this.quad(g, [[f.a[0], f.a[1], 0.2], [f.b[0], f.b[1], 0.2], [f.b[0], f.b[1], Math.min(H, 2.8)], [f.a[0], f.a[1], Math.min(H, 2.8)]], b.k === 'food' ? 0xffb060 : 0xfff0c8, 0.55); continue; }
+      const floors = Math.min(14, Math.floor(H / 3.4)), cols = Math.floor(L / 2.4);
+      for (let fl = 1; fl < floors; fl++) for (let ci = 0; ci < cols; ci++) {
+        const r = hash(seed + fl * 97 + ci * 13 + (f.d | 0)); if (r > 0.55) continue;
+        const t0 = (ci + 0.25) / cols, t1 = (ci + 0.75) / cols, z0 = fl * 3.4 + 0.9, z1 = z0 + 1.5;
+        const at = (t: number): [number, number] => [f.a[0] + (f.b[0] - f.a[0]) * t, f.a[1] + (f.b[1] - f.a[1]) * t];
+        const [ax, ay] = at(t0), [bx, by] = at(t1);
+        this.quad(g, [[ax, ay, z0], [bx, by, z0], [bx, by, z1], [ax, ay, z1]], r < 0.3 ? 0xffd48a : 0x30344a, r < 0.3 ? 0.85 : 1);
+      }
+      // ground floor: a lit shopfront for shops and restaurants
+      if (b.k === 'shop' || b.k === 'food') this.quad(g, [[f.a[0], f.a[1], 0.2], [f.b[0], f.b[1], 0.2], [f.b[0], f.b[1], 2.8], [f.a[0], f.a[1], 2.8]], b.k === 'food' ? 0xffb060 : 0xfff0c8, 0.55);
+    }
+    // roof
+    g.fillStyle(night(shade(hue, 1.0)), 1).beginPath();
+    P.forEach(([x, y], i) => { const p = iso(x, y, H); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+    g.closePath().fillPath();
+    g.lineStyle(1, 0x000000, 0.35).beginPath();
+    P.forEach(([x, y], i) => { const p = iso(x, y, H); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+    g.closePath().strokePath();
+    return faces;
+  }
+
+  private dropBuilding(b: Bld) { b.g?.destroy(); b.g = undefined; b.cut?.destroy(); b.cut = undefined; b.signs?.forEach(s => s.destroy()); b.signs = undefined; }
+
+  // ---------- people ----------
+  private randomWalkable(cx: number, cy: number, r: number): [number, number] | null {
+    for (let k = 0; k < 30; k++) {
+      const x = cx + (Math.random() * 2 - 1) * r, y = cy + (Math.random() * 2 - 1) * r, v = this.cellAt(x, y);
+      if (v === C.walk || v === C.arcade || v === C.promenade || v === C.bridge || v === C.ground) return [x, y];
+    }
+    return null;
+  }
+  private respawnNpc(n: Npc, near = false) {
+    const p = this.randomWalkable(this.pos.x, this.pos.y, near ? 30 : 40) ?? [this.pos.x, this.pos.y];
+    n.x = n.tx = p[0]; n.y = n.ty = p[1];
+  }
+
+  // ---------- per frame ----------
+  private place() {
+    const p = iso(this.pos.x, this.pos.y, this.floorZ(this.pos.x, this.pos.y));
+    this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
+    const pd = depthOf(this.pos.x, this.pos.y);
+    // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
+    for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
+      const b = this.blds[i]; if (!b.g) continue;
+      {
+        // does the footprint reach in front of the player along the screen column they stand in?
+        // (u = x − y is the screen column, v = x + y is the depth toward the camera)
+        const pu = this.pos.x - this.pos.y, pv = this.pos.x + this.pos.y;
+        const [front, near] = this.inFront(b, pu, pv), base = depthOf(b.cx, b.cy);
+        const d = front === 1 ? Math.max(base, pd + 2) : front === -1 ? Math.min(base, pd - 2) : base;
+        // cutaway: a building between the player and the camera drops to its ground floor
+        // only if its walls are tall enough to reach the player on screen (a metre of depth is half a metre of height)
+        const cutNow = front === 1 && near - pv < b.h * 2 + 2;
+        if (cutNow !== b.isCut) { b.isCut = cutNow; b.g.setVisible(!cutNow); b.cut?.setVisible(cutNow); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(!cutNow)); }
+        b.g.setDepth(d); b.cut?.setDepth(d);
+        b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
+
+      }
+    }
+    const f = iso(this.flamePos.x, this.flamePos.y, this.floorZ(this.flamePos.x, this.flamePos.y));
+    this.flame.setPosition(f.x, f.y).setDepth(depthOf(this.flamePos.x, this.flamePos.y));
+    for (const n of this.npcs) { const q = iso(n.x, n.y, this.floorZ(n.x, n.y)); n.obj.setPosition(q.x, q.y).setDepth(depthOf(n.x, n.y)); }
+  }
+  /**
+   * Whether the footprint covers the player's screen column: [1, nearest depth in front] if part of it is in front
+   * of the player, [−1, 0] if it is only behind, [0, 0] if it is not in the column at all.
+   */
+  private inFront(b: Bld, pu: number, pv: number): [number, number] {
+    const us0 = b.minX - b.maxY, us1 = b.maxX - b.minY, M = 1.2;   // quick reject on the footprint's u range
+    if (pu + M < us0 || pu - M > us1) return [0, 0];
+    const P = b.p, n = P.length;
+    let any = false, maxV = -Infinity, nearV = Infinity;
+    for (const col of [pu - M, pu, pu + M]) for (let i = 0; i < n; i++) {
+      const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % n], u0 = x0 - y0, u1 = x1 - y1;
+      if ((u0 - col) * (u1 - col) > 0 || u0 === u1) continue;
+      const t = (col - u0) / (u1 - u0), v = (x0 + y0) + t * ((x1 + y1) - (x0 + y0));
+      any = true; if (v > maxV) maxV = v; if (v > pv && v < nearV) nearV = v;
+    }
+    return !any ? [0, 0] : maxV > pv ? [1, nearV] : [-1, 0];
+  }
+  private floorZ(x: number, y: number) { const v = this.cellAt(x, y); return v === C.promenade ? -0.9 : 0; }
+
+  private layout() {
+    const W = this.scale.width, H = this.scale.height;
+    // small on screen (about 1/18 of the height, at least 32 px), so the town feels big around him
+    this.cameras.main.setZoom(Phaser.Math.Clamp(Math.min(H / 18, W / 10), 32, 60) / HERO_PX);
+    this.uiCam.setSize(W, H);
+  }
+
+  private move(sx: number, sy: number) {
+    const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
+    // slide along walls: try both axes, then each alone
+    if (!this.blocked(this.pos.x + dx, this.pos.y + dy, PLAYER_R)) { this.pos.x += dx; this.pos.y += dy; }
+    else if (!this.blocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
+    else if (!this.blocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
+    if (Math.hypot(sx, sy) > 0.01) {
+      const oct = ((Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) % 8) + 8) % 8;
+      const o = OCTANTS[oct], d = FALLBACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se';
+      this.dir = d; this.heroImg?.setFlipX(o.flip);
+    }
+  }
+  private setHeroFrame(f: string) {
+    const key = `ow-${this.dir}-${f}`;
+    if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) { this.heroImg.setTexture(key); this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); }
+  }
+
+  update(now: number, dms: number) {
+    const dt = Math.min(0.05, dms / 1000);
+    const mag = Math.min(1, this.joyVec.length());
+    if (mag > 0.12 && !this.starting && !this.inWorkshop) {
+      // metres per second → screen px this frame (iso: a metre east is T/2 across, T/4 down)
+      const pxPerM = T * 0.56, v = this.joyVec.clone().normalize().scale(SPEED * pxPerM * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35));
+      this.move(v.x, v.y);
+      this.walkT += dt * (6 + 5 * mag);
+      this.setHeroFrame(`walk${1 + (Math.floor(this.walkT) % 4)}`);
+    } else { this.walkT = 0; this.setHeroFrame('idle'); }
+    lastPos = { town: this.town, x: this.pos.x, y: this.pos.y };
+    this.stream();
+
+    const active = now >= this.flameBackAt;
+    this.flame.setVisible(active);
+    this.flamePos.x = this.flameHome.x + Math.sin(now / 1400) * 0.8; this.flamePos.y = this.flameHome.y + Math.cos(now / 1800) * 0.4;
+    if (active && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('The flame is back on the river walk.'); }
+    if (active && !this.starting && Math.hypot(this.pos.x - this.flamePos.x, this.pos.y - this.flamePos.y) < 1.4) this.startEncounter();
+
+    for (const n of this.npcs) {
+      if (Math.hypot(n.x - this.pos.x, n.y - this.pos.y) > 55) { this.respawnNpc(n); continue; }
+      const d = Math.hypot(n.tx - n.x, n.ty - n.y);
+      if (d < 0.15) {
+        if (n.img && n.type) n.img.setTexture(`${n.type}-${this.textures.exists(`${n.type}-${n.dir}-idle`) ? n.dir : 'se'}-idle`);
+        const t = this.randomWalkable(n.x, n.y, 14); if (t) { n.tx = t[0]; n.ty = t[1]; }
+        continue;
+      }
+      const step = Math.min(d, n.speed * dt), nx = n.x + (n.tx - n.x) / d * step, ny = n.y + (n.ty - n.y) / d * step;
+      if (!this.blocked(nx, ny, 0.25)) {
+        const sx = (nx - n.x) - (ny - n.y), sy = (nx - n.x) + (ny - n.y);
+        n.x = nx; n.y = ny; n.walkT += dt * 6;
+        if (n.img && n.type) {
+          n.dir = sy >= 0 ? 'se' : 'ne';
+          const dd = this.textures.exists(`${n.type}-${n.dir}-idle`) ? n.dir : 'se', key = `${n.type}-${dd}-${NPC_POSES[1 + (Math.floor(n.walkT) % 4)]}`;
+          if (n.img.texture.key !== key) n.img.setTexture(key);
+          n.img.setFlipX(sx < 0);
+        }
+      } else { n.tx = n.x; n.ty = n.y; }
+    }
+    this.place();
+    this.updatePlace();
+    this.updateShrine();
+
+    this.joyG.clear();
+    if (this.joyId >= 0) {
+      const max = 70 * this.U;
+      this.joyG.lineStyle(3, 0xffffff, 0.35).strokeCircle(this.joyBase.x, this.joyBase.y, max)
+        .fillStyle(0xffffff, 0.55).fillCircle(this.joyBase.x + this.joyVec.x * max, this.joyBase.y + this.joyVec.y * max, 26 * this.U);
+    }
+  }
+
+  /** The street you are on, in a small label (the nearest street name within 30 m). */
+  private placeT = 0;
+  private updatePlace() {
+    if (!this.placeLabel || this.time.now < this.placeT) return;
+    this.placeT = this.time.now + 500;
+    let best = '', bd = 30;
+    for (const l of this.tf.labels) { const d = Math.hypot(l.x - this.pos.x, l.y - this.pos.y); if (d < bd) { bd = d; best = l.n; } }
+    if (best !== this.lastPlace) { this.lastPlace = best; this.placeLabel.textContent = best; this.placeLabel.classList.toggle('show', !!best); }
+  }
+
+  // ---------- the shrine ----------
+  private shrineArmed = true;
+  private updateShrine() {
+    const d = Math.hypot(this.pos.x - this.shrineDoor.x, this.pos.y - this.shrineDoor.y);
+    if (d > 3) this.shrineArmed = true;
+    if (d < 1.4 && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
+  }
+  private async enterShrine() {
+    this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.input.enabled = false;
+    const { shrineMenu } = await import('../learn/shrineMenu');
+    const { ofudaWorkshop } = await import('../learn/workshop');
+    const { addOfuda } = await import('../learn/ofuda');
+    const { recordWorkshop } = await import('../learning/session');
+    for (;;) {
+      const c = await shrineMenu(this.town);
+      if (c === 'leave') break;
+      const r = await ofudaWorkshop(this.town, c);
+      recordWorkshop(r.evidence);
+      if (!r.quit && r.made.length) addOfuda(r.made, this.town, c === 'make');
+    }
+    this.input.enabled = true; this.inWorkshop = false;
+  }
+
+  private startEncounter() {
+    this.starting = true; this.joyId = -1; this.joyVec.set(0, 0);
+    getUI().banner(null);
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.pan(this.flame.x, this.flame.y - 20, 450, 'Sine.easeInOut');
+    cam.zoomTo(cam.zoom * 1.8, 650, 'Sine.easeIn');
+    this.time.delayedCall(500, () => cam.flash(250, 255, 240, 220));
+    this.time.delayedCall(720, () => this.scene.start('combat'));
+  }
+}

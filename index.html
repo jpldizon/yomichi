@@ -137,6 +137,9 @@
     .sm-of { height: 64px; font-size: 14px; } .sm-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
   }
   .ow-steps span.skip { text-decoration: line-through; opacity: .5; }
+  .place-label { position: fixed; z-index: 4; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 4px;
+    background: rgba(29,58,90,.85); color: #f6eedc; font-family: var(--jserif); font-size: 15px; letter-spacing: .08em; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .place-label.show { opacity: 1; } body[data-mode="combat"] .place-label { display: none; }
   #workshop { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);
     background: radial-gradient(ellipse at 50% 30%, #3a2a20, #120c0c 75%); opacity: 0; transition: opacity .2s; user-select: none; -webkit-user-select: none; }
   #workshop.open { opacity: 1; } #workshop, #workshop * { box-sizing: border-box; }

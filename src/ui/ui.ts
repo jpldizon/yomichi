@@ -234,7 +234,7 @@ export class UI {
       ${row('s-play', 'Playtest mode (answers don’t count as progress)', settings.playtest)}
       <button id="s-reset" type="button" class="danger">Reset learning progress</button>
       <h3 style="margin-top:22px">Voices</h3><div id="s-voices" class="note">Loading…</div>
-      <div class="note" style="margin-top:14px">Stroke order: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kanji meanings and readings: KANJIDIC2, EDRDG (CC BY-SA 4.0). N3/N2 word lists: Jonathan Waller, tanos.co.uk (CC BY); meanings from open-anki-jlpt-decks by Jamie Sinclair (MIT).</div>
+      <div class="note" style="margin-top:14px">Stroke order: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kanji meanings and readings: KANJIDIC2, EDRDG (CC BY-SA 4.0). N3/N2 word lists: Jonathan Waller, tanos.co.uk (CC BY); meanings from open-anki-jlpt-decks by Jamie Sinclair (MIT). Town maps: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL).</div>
       <div class="ver"><span id="s-ver">Version ${buildLabel(__BUILD__)}</span>
         <button id="s-update" type="button">Check for updates</button><div id="s-upd" class="note"></div></div>
       <button id="s-close">Back</button>`;
