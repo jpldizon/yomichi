@@ -76,7 +76,7 @@ export class CombatScene extends Phaser.Scene {
   private forged = 0;              // Grammar Forge enhancement: bonus on the next offensive ability
   private forgedDef = 0;           // ...and damage reduction during the enemy turn in between
   private forgedUntil = 0;         // the turn by whose end it expires (spec §6: no indefinite stacking)
-  private aura: Phaser.GameObjects.Arc | null = null;
+  private aura: Phaser.GameObjects.Container | null = null;   // Forge buff: a glow behind the hero plus a label, following them
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
@@ -401,7 +401,7 @@ export class CombatScene extends Phaser.Scene {
     this.stats.correct++;
     if (r.excellent) this.stats.excellent++;
     if (asRecovery) { await this.restore(r.stagesRight / 3); return; }
-    await this.grantForge(Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0)), Math.min(0.4, 0.1 * r.stagesRight + (r.excellent ? 0.1 : 0)));
+    await this.grantForge(Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0)), Math.min(0.4, 0.1 * r.stagesRight + (r.excellent ? 0.1 : 0)), r.stagesRight < 3);
   }
 
   /**
@@ -461,15 +461,20 @@ export class CombatScene extends Phaser.Scene {
   }
 
   /** Grammar never attacks (spec §6): it grants an enhancement for the enemy turn and the next player turn. */
-  private async grantForge(dmg: number, def: number) {
+  private async grantForge(dmg: number, def: number, partial = false) {
     this.forged = dmg; this.forgedDef = def; this.forgedUntil = this.stats.turns + 1;
     const col = branchById('grammar').color, P = this.chest(), U = this.U;
     this.pose('break');
     this.aura?.destroy();
-    this.aura = this.add.circle(P.x, P.y, 70 * U).setStrokeStyle(5 * U, col, 0.9).setDepth(23);
-    this.tweens.add({ targets: this.aura, scale: { from: 1.6, to: 1 }, alpha: { from: 0, to: 0.9 }, duration: 380, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: this.aura, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, delay: 400 });
-    this.ui.toast(`Forged · guard −${Math.round(def * 100)}% damage · next attack +${Math.round(dmg * 100)}%`);
+    const h = this.heroArt ? this.heroH * this.player.scaleY : 120 * U;
+    const glows = [1.25, 1.0, 0.78].map((k, i) => this.add.ellipse(0, 0, h * 0.62 * k, h * 1.05 * k, col, [0.18, 0.26, 0.34][i]).setBlendMode(Phaser.BlendModes.ADD));
+    const label = this.add.text(0, -h * 0.62, '文 FORGED', { fontFamily: 'Georgia, serif', fontSize: `${13 * U}px`, color: '#ffe8a8', stroke: '#000', strokeThickness: 4 * U }).setOrigin(0.5);
+    this.aura = this.add.container(0, 0, [...glows, label]).setDepth(3.5);   // behind the hero (4), in front of the enemy glow
+    this.followAura();
+    this.tweens.add({ targets: this.aura, alpha: { from: 0, to: 1 }, duration: 350 });
+    this.tweens.add({ targets: glows, scaleX: 1.06, scaleY: 1.04, alpha: '*=0.75', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    void P;
+    this.ui.toast(`${partial ? 'Partly forged' : 'Forged'} · guard −${Math.round(def * 100)}% damage · next attack +${Math.round(dmg * 100)}%`);
     await this.wait(700);
     this.pose('idle');
   }
@@ -834,7 +839,14 @@ export class CombatScene extends Phaser.Scene {
     this.scene.restart();
   }
 
+  /** Keep the Forge glow on the hero's body as they move (strikes, layout changes). */
+  private followAura() {
+    if (!this.aura) return;
+    const h = this.heroArt ? this.heroH * this.player.scaleY : 120 * this.U;
+    this.aura.setPosition(this.player.x + (this.heroArt ? h * 0.05 : 0), this.player.y - h * 0.5);
+  }
   update() {
+    this.followAura();
     this.trail.clear();
     for (const s of this.strokes.values()) {
       for (let i = 1; i < s.length; i++) this.trail.lineStyle((3 + i * 0.8) * this.U, 0xffffff, (i / s.length) * 0.85).lineBetween(s[i - 1].x, s[i - 1].y, s[i].x, s[i].y);
