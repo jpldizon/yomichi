@@ -5,6 +5,7 @@ Offline audio pipeline: natural Japanese clips for listening and NPC lines, seve
   python tools/build_audio.py script                 -> tools/audio/script.csv (lines to record: id, text, reading, level, register)
   python tools/build_audio.py import DIR SPEAKER     -> DIR/<id>.wav|m4a|mp3 recordings of SPEAKER, converted and registered
   python tools/build_audio.py voicevox 3,13,2        -> clips from a local VOICEVOX engine (http://127.0.0.1:50021), one set per style id
+  python tools/build_audio.py import-ordered DIR SPEAKER  -> files exported from the VOICEVOX app (numbered, in pilot order)
   python tools/build_audio.py status                 -> coverage per speaker
 
 Speakers are described in tools/audio/speakers.json ({"id": {"name", "gender", "age", "region", "source", "credit"}}).
@@ -84,6 +85,17 @@ def cmd_import(folder, speaker):
     save_manifest(m)
     print(f'{n} clips imported for {speaker}' + (f'; {len(unknown)} files with unknown ids, e.g. {unknown[:3]}' if unknown else ''))
 
+def cmd_import_ordered(folder, speaker, order_csv=os.path.join(WORK, 'pilot', 'pilot_order.csv')):
+    """VOICEVOX app export: files numbered in line order (001_…wav). The nth file is the nth line of order_csv."""
+    rows = list(csv.DictReader(open(order_csv, encoding='utf8')))
+    files = sorted(f for f in os.listdir(folder) if os.path.splitext(f)[1].lower() in ('.wav', '.m4a', '.mp3'))
+    if len(files) != len(rows): print(f'warning: {len(files)} files for {len(rows)} lines; matching by order up to the shorter')
+    m = load_manifest(); n = 0
+    for f, r in zip(files, rows):
+        line = {'id': r['id'], 'key': r['key']}
+        dst = os.path.join(OUT, speaker, r['id'] + '.m4a'); encode(os.path.join(folder, f), dst); register(m, line, speaker, dst); n += 1
+    save_manifest(m); print(f'{n} clips imported for {speaker}')
+
 def vv(host, path, params, body=None):
     url = f'{host}{path}?{urllib.parse.urlencode(params)}'
     req = urllib.request.Request(url, data=body if body is not None else b'', method='POST', headers={'Content-Type': 'application/json'})
@@ -125,4 +137,4 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit(0)
     {'script': lambda: cmd_script(), 'import': lambda: cmd_import(a[1], a[2]),
-     'voicevox': lambda: cmd_voicevox(a[1], *(a[2:])), 'status': lambda: cmd_status()}[a[0]]()
+     'voicevox': lambda: cmd_voicevox(a[1], *(a[2:])), 'import-ordered': lambda: cmd_import_ordered(a[1], a[2], *(a[3:])), 'status': lambda: cmd_status()}[a[0]]()
