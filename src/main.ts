@@ -20,6 +20,7 @@ const s = size();
 
 // learner model and progress from IndexedDB, before anything asks for a challenge
 await loadLearning();
+{ const of = await import('./learn/ofuda'); await of.loadOfuda(); (await import('./learning/session')).setEligibility(of.ofudaKeys); }
 
 // wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)
 await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() => null), new Promise(r => setTimeout(r, 1500))]);
@@ -59,6 +60,7 @@ if (location.search.includes('test')) {
         return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },
       gaeshi: () => { const kinds = ['meaning', 'reading', 'kanji'] as const; let i = 0;
         return kg.kotodamaGaeshi({ rows: () => { const r = ss.gaeshiRow(kinds[i++ % 3]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, hardRow: () => { const r = ss.gaeshiRow('kanji', true); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, color: '#a070e0' }); },
+      workshop: () => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori')),
       echo: () => { const c = ss.challengeFor('listening') as unknown as { question: string; audio: string; options: string[]; answer: number; level: string };
         return er.echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level, color: '#40a0e0' }); } };
   });

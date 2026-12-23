@@ -1,0 +1,316 @@
+// The Ofuda Workshop (札所) at a town's shrine: the Learn activity. A session makes ~6 ofuda; each new word
+// becomes one through six steps, each tied to a combat skill:
+//   Hear 聴 (listening) · Write 書 (brush, stroke order) · Name 読 (reading, kana ring) · Seal 印 (meaning)
+//   Bind 文 (flick keyboard into a blessing line) · Speak 話 (recite; read aloud if Speaking Mode is off)
+// Then the ink "dries": every ofuda is set by unassisted recall before the session ends (missed ones come back
+// once more), and a closing prayer builds a sentence from the session's words. No failure state: mistakes show
+// the answer and return later. Placeholder look (art note at the bottom).
+
+import { ja } from '../ui/ui';
+import { say } from '../audio/voice';
+import { toHira } from '../language/kana';
+import { toWritten } from '../language/furigana';
+import { CURRICULUM, type Vocab } from '../content/curriculum';
+import KANJI from '../content/kanji_info.json';
+import { loadStrokes } from './strokes';
+import { brushPad } from './brushPad';
+import { kanaRing } from '../minigames/kotodamaGaeshi';
+import { flickKeyboard } from '../ui/flickKeyboard';
+import { splitChunks } from '../learning/generator';
+import { settings } from '../core/settings';
+import { speechSupported, loadSpeech, openMic, closeMic, startRecording, gradeHeard, micStream } from '../speech/service';
+import { watchEndpoint } from '../speech/endpoint';
+import type { PartResult } from '../learning/outcome';
+import { nextSession, townInfo } from './ofuda';
+
+export interface WorkshopEvidence { parts: PartResult[]; mode: 'choice' | 'typed' | 'tiles' | 'spoken'; ms: number }
+export interface WorkshopResult { made: { key: string; set: boolean }[]; evidence: WorkshopEvidence[]; quit: boolean }
+
+const KI = KANJI as Record<string, { m: string[]; on: string[]; kun: string[]; n: number | null }>;
+const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+const isKanji = (ch: string) => /[\u3400-\u9fff々]/.test(ch);
+const gloss = (v: Vocab) => v.m.split(/[;]/)[0].trim();
+const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const paper = (v: Vocab) => v.pos === 'verb' ? 'red' : v.pos === 'adj-i' || v.pos === 'adj-na' || v.pos.startsWith('adj') ? 'gold' : 'white';
+const STEPS = ['聴 Hear', '書 Write', '読 Name', '印 Seal', '文 Bind', '話 Speak'];
+
+export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
+  const words = nextSession(town);
+  const info = townInfo(town);
+  const root = document.createElement('div');
+  root.id = 'workshop';
+  root.innerHTML = `
+    <div class="ow-top"><div class="ow-shrine">札所 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
+      <div class="ow-rack">${words.map((v, i) => `<span class="ow-slot" data-i="${i}" lang="ja">${esc(v.w)}</span>`).join('')}</div>
+      <button class="ow-quit" aria-label="Leave">✕</button></div>
+    <div class="ow-steps"></div>
+    <div class="ow-stage"></div>
+    <div class="ow-msg"></div>`;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('open'));
+  const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
+  const stage = $('.ow-stage'), msg = $('.ow-msg'), stepsEl = $('.ow-steps');
+  const slot = (i: number, cls: string) => { const el = root.querySelector(`.ow-slot[data-i="${i}"]`)!; el.className = `ow-slot ${cls}`; };
+  const evidence: WorkshopEvidence[] = [];
+  const log = (v: Vocab, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, key = `vocab|${v.id}`) =>
+    evidence.push({ parts: [{ key, ok, sig: `ofuda-${facet}` }], mode, ms });
+  const steps = (active: number) => { stepsEl.innerHTML = STEPS.map((s, i) => `<span class="${i < active ? 'done' : i === active ? 'on' : ''}">${s}</span>`).join(''); };
+  const clear = () => { stage.innerHTML = ''; msg.innerHTML = ''; };
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const button = (label: string, cls = '') => new Promise<void>(r => {
+    const b = document.createElement('button'); b.className = `ow-go mg-panel ${cls}`; b.textContent = label;
+    b.addEventListener('click', () => { b.remove(); r(); }, { once: true }); stage.appendChild(b);
+  });
+  let quitting = false;
+  const quit = new Promise<void>(r => $('.ow-quit').addEventListener('click', () => { quitting = true; r(); }));
+
+  /** Pick one of several options (buttons); resolves with the index. */
+  const choose = (opts: string[], cls = '') => new Promise<number>(r => {
+    const box = document.createElement('div'); box.className = `ow-opts ${cls}`;
+    box.innerHTML = opts.map((o, i) => `<button class="ow-opt mg-panel" data-i="${i}" lang="ja">${o}</button>`).join('');
+    box.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.ow-opt'); if (b) r(Number(b.dataset.i)); });
+    stage.appendChild(box);
+  });
+  const mark = (i: number, right: number) => stage.querySelectorAll<HTMLElement>('.ow-opt').forEach(b => {
+    const j = Number(b.dataset.i); if (j === right) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); else b.classList.add('dim');
+  });
+  const others = (v: Vocab, n: number) => shuffle([...words.filter(w => w.id !== v.id), ...shuffle(CURRICULUM.vocab.filter(x => x.lv === 5 && x.m && x.id !== v.id)).slice(0, 6)]).slice(0, n);
+
+  /** Type an answer on the flick keyboard; resolves with the text. */
+  const type = (prompt: string) => new Promise<string>(r => {
+    const box = document.createElement('div'); box.className = 'ow-type';
+    box.innerHTML = `<div class="ow-typed" lang="ja"><span class="ph">${prompt}</span></div><div class="ow-keys"></div>`;
+    stage.appendChild(box);
+    const field = box.querySelector<HTMLElement>('.ow-typed')!;
+    const kb = flickKeyboard({ maxLength: 16, onChange: v => { field.innerHTML = v ? esc(v) : `<span class="ph">${prompt}</span>`; }, onSubmit: v => { if (!v) return; kb.destroy(); r(v); } });
+    box.querySelector('.ow-keys')!.appendChild(kb.el);
+  });
+
+  /** Recite a line: with Speaking Mode, recorded and checked; otherwise read aloud (no evidence). */
+  const recite = async (lineMarkup: string, plain: string): Promise<boolean | null> => {
+    if (lineMarkup) stage.insertAdjacentHTML('beforeend', `<div class="ow-line" lang="ja"><span>${ja(lineMarkup)}</span></div>`);
+    if (!(settings.speakingMode && speechSupported())) {
+      msg.textContent = 'Read it aloud. (Speaking Mode is off, so this isn’t checked.)';
+      await button('I said it'); return null;
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await button(attempt ? '🎙 Try again' : '🎙 Recite');
+      msg.textContent = 'Getting ready…';
+      try { await loadSpeech(); } catch { msg.textContent = 'Speech recognition isn’t available right now.'; await button('Continue'); return null; }
+      if (!await openMic()) { msg.textContent = 'The microphone isn’t available.'; await button('Continue'); return null; }
+      const rec = await startRecording(10);
+      msg.textContent = 'Speak now · pause to finish';
+      const s = micStream();
+      if (s) await watchEndpoint(s, { silenceMs: 1300, noSpeechMs: 6000, maxMs: 10000 }).done; else await wait(4000);
+      msg.textContent = 'Listening…';
+      let heard; try { heard = await rec.stop(); } catch { heard = null; }
+      closeMic();
+      if (!heard) continue;
+      const g = gradeHeard(heard, [plain]);
+      if (g.uncertain) { msg.textContent = 'That wasn’t clear. Try again.'; continue; }
+      msg.innerHTML = g.ok ? `<b class="good">Empowered</b> · heard <span lang="ja">${esc(heard.text)}</span>` : `<b class="bad">Not quite</b> · heard <span lang="ja">${esc(heard.text)}</span>`;
+      await wait(g.ok ? 900 : 1800);
+      return g.ok;
+    }
+    msg.textContent = 'Let’s move on; it will come back.'; await wait(900); return null;
+  };
+
+  // ---------- one ofuda ----------
+  const makeOfuda = async (v: Vocab, i: number) => {
+    slot(i, 'inking');
+    root.dataset.cur = JSON.stringify({ w: v.w, r: v.r, g: gloss(v), ans: v.bl?.ans ?? v.r });   // for the test harness
+    const kanji = [...v.w].filter(isKanji);
+    // first exposure: the word, its sound, its meaning, its kanji and an example
+    clear(); steps(-1);
+    const parts = kanji.map(ch => {
+      const k = KI[ch];
+      return `<div class="ow-kanji"><b lang="ja">${ch}</b><div><div class="ow-km">${esc((k?.m ?? []).slice(0, 2).join(', ') || '')}</div>
+        <div class="ow-kr" lang="ja">${k?.on.length ? `音 ${esc(k.on.join('・'))}` : ''} ${k?.kun.length ? `訓 ${esc(k.kun.slice(0, 3).map(r => r.replace(/\.(.+)$/, '($1)').replace(/^-|-$/g, '')).join('・'))}` : ''}</div><div class="ow-kc" data-ch="${ch}"></div></div></div>`;
+    }).join('');
+    stage.innerHTML = `<div class="ow-card intro">
+      <div class="ow-paper ${paper(v)}"><span lang="ja">${ja(v.fur)}</span></div>
+      <div class="ow-mean">${esc(gloss(v))} <small>${esc(v.pos)}</small> <button class="ow-hear" aria-label="Hear it">▶</button></div>
+      ${parts}
+      ${v.bl ? `<div class="ow-ex"><span lang="ja">${ja(v.bl.pre)}<u>${ja(v.bl.surf)}</u>${ja(v.bl.post)}</span><small>${esc(v.bl.en)}</small></div>` : ''}
+    </div>`;
+    // kanji components (KanjiVG): 亻 person + 木 tree
+    for (const ch of kanji) void loadStrokes(ch).then(d => {
+      const el = stage.querySelector<HTMLElement>(`.ow-kc[data-ch="${ch}"]`);
+      if (!el || !d?.c.length) return;
+      el.innerHTML = 'parts: ' + d.c.filter(c => c.e).map(c => `<span lang="ja">${c.e}</span> ${esc(KI[c.o]?.m[0] ?? KI[c.e]?.m[0] ?? '')}`).join(' + ');
+    });
+    stage.querySelector('.ow-hear')!.addEventListener('click', () => void say(v.w));
+    void say(v.w);
+    await button('Make the ofuda');
+
+    // 1 Hear
+    clear(); steps(0); msg.textContent = 'Listen, then pick what you heard.';
+    const hearOpts = shuffle([v, ...others(v, 2)]);
+    stage.insertAdjacentHTML('beforeend', `<button class="ow-big-hear mg-panel">▶ Hear again</button>`);
+    stage.querySelector('.ow-big-hear')!.addEventListener('click', () => void say(v.w));
+    await wait(200); void say(v.w);
+    let t0 = performance.now();
+    const h = await choose(hearOpts.map(o => esc(o.w)));
+    const hr = hearOpts.indexOf(v); mark(h, hr); log(v, 'hear', h === hr, 'choice', performance.now() - t0, `vocab|${v.id}|listen`);
+    await wait(h === hr ? 600 : 1400);
+
+    // 2 Write
+    clear(); steps(1);
+    const toWrite = kanji.length ? kanji : [...v.w].filter(ch => ch !== 'ー');
+    let assisted = 0;
+    for (const ch of toWrite) {
+      const d = await loadStrokes(ch);
+      if (!d) continue;
+      stage.innerHTML = `<div class="ow-wword" lang="ja">${[...v.w].map(c => c === ch ? `<b>${c}</b>` : c).join('')} <small>${esc(gloss(v))}</small></div>`;
+      msg.textContent = 'Trace each stroke from the red dot, in order.';
+      const r = await brushPad(stage, ch, d, (g, combo) => {
+        msg.innerHTML = g === 'perfect' ? `<b class="gold">Perfect stroke</b>${combo >= 2 ? ` ×${combo}` : ''}` : g === 'good' || g === 'ok' ? '<b class="good">Good</b>'
+          : g === 'reversed' ? '<b class="bad">Other direction: start at the red dot</b>' : '<b class="bad">Try that stroke again</b>';
+      });
+      assisted += r.assisted;
+    }
+    log(v, 'write', true, 'tiles');      // tracing a model is guided practice, never recall
+    msg.textContent = assisted ? 'Inked (the brush helped with a stroke).' : 'Inked.';
+    await wait(500);
+
+    // 3 Name: the reading on the kana ring, word shown without furigana
+    clear(); steps(2); msg.textContent = 'Trace its reading.';
+    t0 = performance.now();
+    const named = await kanaRing(stage, { w: v.w, r: v.r });
+    log(v, 'name', named, 'tiles', performance.now() - t0, `vocab|${v.id}|kana`);
+    if (!named) await wait(300);
+
+    // 4 Seal: the meaning
+    clear(); steps(3);
+    stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(v.w)}</div>`;
+    msg.textContent = 'Stamp the seal on its meaning.';
+    const sealOpts = shuffle([v, ...others(v, 2).filter(o => gloss(o) !== gloss(v))]).slice(0, 3);
+    if (!sealOpts.includes(v)) sealOpts[0] = v;
+    t0 = performance.now();
+    const s = await choose(sealOpts.map(o => esc(gloss(o))), 'seal');
+    const sr = sealOpts.indexOf(v); mark(s, sr); log(v, 'seal', s === sr, 'choice', performance.now() - t0);
+    await wait(s === sr ? 600 : 1400);
+
+    // 5 Bind: write it into the blessing line with the flick keyboard
+    clear(); steps(4);
+    t0 = performance.now();
+    if (v.bl) {
+      stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(v.bl.pre)}<span class="ow-blank">＿＿</span>${ja(v.bl.post)}</span><small>${esc(v.bl.en)}</small></div>`;
+      msg.innerHTML = `Bind <b lang="ja">${esc(v.w)}</b> into the blessing, in the form it takes here.`;
+      const typed = await type('type it in kana');
+      const ok = toHira(typed) === v.bl.ans || typed === v.bl.surf;
+      log(v, 'bind', ok, 'typed', performance.now() - t0, `vocab|${v.id}|use`);
+      stage.querySelector('.ow-blank')!.outerHTML = `<span class="ow-blank ${ok ? 'right' : 'wrong'}" lang="ja">${ja(v.bl.surf.length ? v.bl.surf : v.bl.ans)}</span>`;
+      stage.querySelector('.ow-type')?.remove();
+      msg.innerHTML = ok ? '<b class="good">Bound</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.bl.ans)}</span> here`;
+      await wait(ok ? 800 : 1800);
+    } else {
+      stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(v.w)}</div>`;
+      msg.textContent = 'Write its name on the ofuda.';
+      const typed = await type('its reading, in kana');
+      const ok = toHira(typed) === toHira(v.r);
+      log(v, 'bind', ok, 'typed', performance.now() - t0, `vocab|${v.id}|kana`);
+      stage.querySelector('.ow-type')?.remove();
+      msg.innerHTML = ok ? '<b class="good">Bound</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>`;
+      await wait(ok ? 700 : 1600);
+    }
+
+    // 6 Speak
+    clear(); steps(5);
+    const line = v.bl ? v.bl.pre + v.bl.surf + v.bl.post : v.fur;
+    const spoke = await recite(line, toWritten(line));
+    if (spoke !== null) log(v, 'speak', spoke, 'spoken', 0, `vocab|${v.id}|spoken`);
+    steps(6);
+    slot(i, 'drying');
+    msg.innerHTML = `<b class="gold">Ofuda made</b> · <span lang="ja">${esc(v.w)}</span> is drying`;
+    await wait(800);
+  };
+
+  // ---------- setting the ink: unassisted recall after the other words ----------
+  const setInk = async (v: Vocab, i: number): Promise<boolean> => {
+    clear(); steps(-1);
+    root.dataset.cur = JSON.stringify({ w: v.w, r: v.r, g: gloss(v), ans: v.r, set: true });
+    const t0 = performance.now();
+    if ([...v.w].some(isKanji)) {
+      stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(v.w)}</div>`;
+      msg.textContent = 'Set the ink: type its reading, no help this time.';
+      const typed = await type('reading in kana');
+      const ok = toHira(typed) === toHira(v.r);
+      log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|kana`);
+      stage.querySelector('.ow-type')?.remove();
+      msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>; it will come back`;
+      slot(i, ok ? 'set' : 'drying');
+      await wait(ok ? 700 : 1700);
+      return ok;
+    }
+    stage.innerHTML = `<div class="ow-seal-word en">${esc(gloss(v))}</div>`;
+    msg.textContent = 'Set the ink: write the word for this, no help this time.';
+    const typed = await type('the word in kana');
+    const ok = toHira(typed) === toHira(v.r);
+    log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|recall`);
+    stage.querySelector('.ow-type')?.remove();
+    msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.w)}</span>; it will come back`;
+    slot(i, ok ? 'set' : 'drying');
+    await wait(ok ? 700 : 1700);
+    return ok;
+  };
+
+  // ---------- the closing prayer: build a sentence from the session's words, then say it ----------
+  const prayer = async () => {
+    const cand = CURRICULUM.sentences.filter(s => s.lv >= 4 && s.cut && toWritten(s.ja).length <= 22)
+      .map(s => ({ s, n: words.filter(v => toWritten(s.ja).includes(v.w) || (v.bl && toWritten(s.ja).includes(v.bl.surf))).length }))
+      .filter(x => x.n >= 1).sort((a, b) => b.n - a.n || toWritten(a.s.ja).length - toWritten(b.s.ja).length);
+    const pick = cand[0]?.s;
+    if (!pick) return;
+    clear(); steps(-1);
+    const chunks = splitChunks(pick.ja, pick.cut);
+    if (chunks.length < 2) return;
+    msg.innerHTML = `祈祷 The prayer · build it: <b>${esc(pick.en)}</b>`;
+    stage.innerHTML = `<div class="ow-pray" lang="ja"></div><div class="ow-tiles"></div>`;
+    const built: number[] = [], line = stage.querySelector<HTMLElement>('.ow-pray')!, tray = stage.querySelector<HTMLElement>('.ow-tiles')!;
+    const order = shuffle(chunks.map((_, i) => i));
+    const drawTiles = () => {
+      line.innerHTML = built.map(i => `<span>${ja(chunks[i])}</span>`).join('') || '<span class="ph">tap the pieces in order</span>';
+      tray.innerHTML = order.filter(i => !built.includes(i)).map(i => `<button class="ow-tile mg-panel" data-i="${i}" lang="ja">${ja(chunks[i])}</button>`).join('');
+    };
+    drawTiles();
+    await new Promise<void>(r => tray.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.ow-tile'); if (!b) return;
+      built.push(Number(b.dataset.i)); drawTiles(); if (built.length === chunks.length) r();
+    }));
+    const ok = built.every((v, i) => v === i);
+    line.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) line.innerHTML = chunks.map(c => `<span>${ja(c)}</span>`).join('');
+    await wait(ok ? 600 : 1600);
+    tray.remove();
+    await recite('', toWritten(pick.ja));
+  };
+
+  return new Promise(resolve => {
+    const done = (quit: boolean, made: { key: string; set: boolean }[]) => {
+      closeMic(); root.classList.remove('open'); setTimeout(() => root.remove(), 200);
+      resolve({ made, evidence, quit });
+    };
+    void quit.then(() => done(true, []));
+    void (async () => {
+      const made: { key: string; set: boolean }[] = [];
+      for (let i = 0; i < words.length; i++) { if (quitting) return; await makeOfuda(words[i], i); made.push({ key: `vocab|${words[i].id}`, set: false }); }
+      // the ink dries: set each one (shuffled); a miss comes back once more at the end
+      const again: number[] = [];
+      for (const i of shuffle(words.map((_, i) => i))) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; else again.push(i); }
+      for (const i of again) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; }
+      if (quitting) return;
+      await prayer();
+      if (quitting) return;
+      clear(); steps(-1);
+      stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${words.length} ofuda made</div>
+        <div class="ow-done-list">${words.map((v, i) => `<span class="${made[i].set ? 'set' : 'drying'}" lang="ja">${esc(v.w)}<small>${esc(gloss(v))}</small></span>`).join('')}</div>
+        <div class="ow-done-n">They’re ready for battle. ${made.some(m => !m.set) ? 'The faint ones will come back in review.' : ''}</div></div>`;
+      await button('Leave the workshop');
+      done(false, made);
+    })();
+  });
+}
+
+/* Art (placeholder now; one consolidated request later): workshop scene, ofuda papers (white / red / gold /
+   scroll), drying rack, brush and ink strokes, seal stamp, prayer, keeper portrait. */

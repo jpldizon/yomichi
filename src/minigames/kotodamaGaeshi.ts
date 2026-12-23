@@ -154,7 +154,7 @@ export function kotodamaGaeshi(c: GaeshiInput): Promise<GaeshiResult> {
 }
 
 /** The kana ring: the reading's kana (and two decoys) around a circle; tap or drag through them in order. */
-function kanaRing(root: HTMLElement, s: GaeshiSpirit): Promise<boolean> {
+export function kanaRing(root: HTMLElement, s: Pick<GaeshiSpirit, "w" | "r">): Promise<boolean> {
   const kana = [...s.r];
   const decoys: string[] = [];
   while (decoys.length < 2) { const d = KANA_DECOYS[Math.floor(Math.random() * KANA_DECOYS.length)]; if (!kana.includes(d) && !decoys.includes(d)) decoys.push(d); }

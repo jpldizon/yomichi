@@ -2,7 +2,7 @@
 // saved to IndexedDB. Gameplay reports every answer here.
 
 import { Learner, newLearnerState, type LearnerState, type AnswerMode, type EvidenceContext } from './learner';
-import type { ChallengeOutcome } from './outcome';
+import type { ChallengeOutcome, PartResult } from './outcome';
 import { Generator, type GenChallenge, type DefenseChallenge, type ForgeChallenge, type GaeshiRow } from './generator';
 import { loadSlot, saveSlot, requestPersistence } from '../save/db';
 import { World, newWorld, type WorldState } from '../dialogue/world';
@@ -33,8 +33,12 @@ export async function loadLearning(): Promise<void> {
 }
 
 export const getLearner = () => learner;
+/** Combat only uses ofuda words once Playtest mode is off (checked each time, so the toggle applies at once). */
+export function setEligibility(words: () => string[]) {
+  generator.eligibleWords = () => settings.playtest ? [] : words();
+}
 /** Erase all learning progress (settings button). */
-export async function resetLearning() { learner = new Learner(newLearnerState()); generator = new Generator(learner); await saveSlot(SLOT, learner.state); }
+export async function resetLearning() { const e = generator.eligibleWords; learner = new Learner(newLearnerState()); generator = new Generator(learner); generator.eligibleWords = e; await saveSlot(SLOT, learner.state); }
 export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
 export const gaeshiRow = (kind: GaeshiRow['kind'], hard = false): GaeshiRow => generator.forGaeshi(kind, hard);
@@ -83,3 +87,8 @@ export function knowsKanjiRun(run: string): boolean {
 
 // test hook for scripted playthroughs
 (window as unknown as { yomichiLearning: unknown }).yomichiLearning = { getLearner: () => learner, getWorld: () => world, challengeFor, recordAnswer, recordOutcome, saveNow };
+
+/** Evidence from an Ofuda Workshop session (each step is its own facet and answer mode). */
+export function recordWorkshop(ev: { parts: PartResult[]; mode: 'choice' | 'typed' | 'tiles' | 'spoken'; ms: number }[]) {
+  for (const e of ev) recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: e.mode === 'tiles', ms: e.ms } }, 'study');
+}

@@ -13,7 +13,7 @@ function offlineManifest(): Plugin {
       const root = 'dist', files: string[] = [];
       const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p)); } };
       walk(root);
-      const list = files.filter(f => f !== 'sw.js' && !/^audio[\/\\].+\.(m4a|mp3|ogg|wav)$/.test(f)).map(f => './' + f.split('\\').join('/'));
+      const list = files.filter(f => f !== 'sw.js' && !/^audio[\/\\].+\.(m4a|mp3|ogg|wav)$/.test(f) && !/^strokes[\/\\]/.test(f)).map(f => './' + f.split('\\').join('/'));
       const sw = `// generated at build ${BUILD}: precaches the whole game for offline play
 const CACHE = 'yomichi-${BUILD}';
 const FILES = ${JSON.stringify(['./', ...list])};
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   }
   if (new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.endsWith('/version.json')) return; // update check always asks the server
-  if (/\\/audio\\/.+\\.(m4a|mp3|ogg|wav)$/.test(new URL(req.url).pathname)) { // voice clips: fetched on first play, kept offline
+  if (/\\/(audio\\/.+\\.(m4a|mp3|ogg|wav)|strokes\\/[0-9a-f]+\\.json)$/.test(new URL(req.url).pathname)) { // voice clips: fetched on first play, kept offline
     e.respondWith(caches.open('yomichi-audio').then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }

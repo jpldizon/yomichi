@@ -3,3 +3,6 @@ dist/
 .DS_Store
 tools/audio/tmp.wav
 tools/data/jmdict_readings.json.gz
+
+tools/data/kanjivg/
+tools/data/kanjidic-derived.json

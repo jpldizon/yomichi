@@ -307,6 +307,51 @@ def forge_of(sent):
             'pred': {'dict': dict_m, 'conj': conj, 'conjR': conj_r, 'label': label[0], 'form': label[1], 'verb': f'v:{dict_form}' if dict_form in seen else None, 'motion': motion}}
 forge = [f for f in (forge_of(x) for x in sentences) if f]
 
+# ---------- Ofuda Workshop: a "blessing" sentence for each word (the Bind step) ----------
+# The shortest checked sentence at a fitting level that uses the word (by lemma), with the word's span blanked
+# and the kana of the span as the answer, so a conjugated form (飲みます) is typed as it appears.
+GOOD_TAILS = ('ます', 'ました', 'ません', 'ませんでした', 'ない', 'なかった', 'たい', 'です', 'でした', 'た', 'だ')
+def blessing_index():
+    cands = {}
+    for snt in sentences:
+        plain = re.sub(r'\{[^}]*\}', '', snt['ja'])
+        if len(plain) > 24 or plain.count('。') > 1: continue
+        allt = list(T(plain)); q = 0; start = {}
+        for t in allt: q = plain.find(t.surface, q); start[id(t)] = q; q += len(t.surface)
+        for i, t in enumerate(allt):
+            lem = t.feature.orthBase or t.surface
+            j = i + 1
+            if t.feature.pos1 in ('動詞', '形容詞'):
+                while j < len(allt) and (allt[j].feature.pos1 == '助動詞' or allt[j].surface in ('て', 'で', 'た', 'だ')): j += 1
+                surf = ''.join(x.surface for x in allt[i:j])
+                # beginner-friendly forms only: dictionary form or a standard polite/plain ending, and nothing verb-like after it
+                if not (surf == lem or surf.endswith(GOOD_TAILS)): continue
+                if j < len(allt) and allt[j].feature.pos1 in ('動詞', '形容詞', '助動詞'): continue
+            a = start[id(t)]; b = start[id(allt[j - 1])] + len(allt[j - 1].surface)
+            score = len(plain) + (12 if snt['lv'] < 5 else 0) * 0 + (8 if snt.get('reg') == 'casual' else 0)
+            for key in {lem, t.surface}:
+                prev = cands.get(key)
+                lvpen = 0
+                if prev is None or score < prev[0]:
+                    cands[key] = (score, snt, a, b)
+    return cands
+_BL = blessing_index()
+def blessing_for(v):
+    c = _BL.get(v['w'])
+    if not c: return None
+    _, snt, a, b = c
+    if snt['lv'] < v['lv'] - 1: return None          # the sentence is two levels harder than the word: skip
+    span = markup_slice(snt['ja'], a, b)
+    if span is None: return None
+    before = markup_slice(snt['ja'], 0, a); after = markup_slice(snt['ja'], b, len(re.sub(r'\{[^}]*\}', '', snt['ja'])))
+    if before is None or after is None: return None
+    ans = re.sub(r'[\u3400-\u9fff々〆ヶ0-9０-９]+\{([^}]*)\}', r'\1', span)
+    if re.search(r'[\u3400-\u9fff]', ans): return None      # a kanji without a reading group: skip
+    return {'pre': before, 'post': after, 'ans': hira(ans), 'surf': re.sub(r'\{[^}]*\}', '', span), 'en': snt['en'], 'sid': snt['id']}
+for v in vocab:
+    bl = blessing_for(v)
+    if bl: v['bl'] = bl
+
 # ---------- kanji look-alikes (for the kanji defense's decoys) ----------
 # Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
 # cosine similarity. Decoys are drawn from kanji the curriculum teaches, so they are real characters.
@@ -345,6 +390,7 @@ print('vocab', len(vocab), count(vocab), '| with conjugation class', sum(1 for v
 print('grammar', len(grammar), count(grammar))
 print('sentences', len(sentences), count(sentences), '| readings', len(readings))
 print('forge sentences', len(forge), count(forge))
+print('blessings', sum(1 for v in vocab if 'bl' in v), 'of', len(vocab), '| N5', sum(1 for v in vocab if 'bl' in v and v['lv'] == 5), 'of', sum(1 for v in vocab if v['lv'] == 5))
 print('kanji look-alikes for', len(look), 'kanji, e.g.', {k: look[k][:4] for k in ['駅', '雨', '待', '晴', '話'] if k in look})
 print('size', os.path.getsize(OUT) // 1024, 'KB')
 print(f'{len(issues)} issues')

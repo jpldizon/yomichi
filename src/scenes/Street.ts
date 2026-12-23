@@ -55,6 +55,11 @@ export class StreetScene extends Phaser.Scene {
   private pos = { x: 6, y: 8 };
   private flame!: Phaser.GameObjects.Container;
   private flamePos = { x: 24, y: 10.6 };
+  // the shrine (placeholder torii): its Ofuda Workshop is the Learn activity
+  private shrine!: Phaser.GameObjects.Container;
+  private shrinePos = { x: 12, y: 10.4 };
+  private shrineBtn: HTMLButtonElement | null = null;
+  private inWorkshop = false;
   private blockers: Rect[] = [];
   private bridgeFronts: { b: { x0: number; x1: number }; img: Phaser.GameObjects.Image }[] = [];
   private buildings: Building[] = [];
@@ -141,6 +146,20 @@ export class StreetScene extends Phaser.Scene {
     const body = this.textures.exists('abura-idle') ? this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.95).setScale(90 / 1448) : this.add.circle(0, -20, 14, 0xff7a1a);
     this.flame = this.add.container(0, 0, [glow, body]);
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
+
+    // shrine marker: a small torii and lanterns (placeholder art)
+    {
+      const g = this.add.graphics();
+      g.fillStyle(0xc8322a, 1).fillRect(-26, -78, 6, 78).fillRect(20, -78, 6, 78).fillRect(-34, -84, 68, 7).fillRect(-30, -70, 60, 5);
+      g.fillStyle(0x1a1012, 1).fillRect(-36, -88, 72, 4);
+      const lamp = this.add.image(0, -40, 'soft').setTint(0xffb050).setBlendMode(Phaser.BlendModes.ADD).setScale(1.2).setAlpha(0.35);
+      const label = this.add.text(0, -102, '⛩ 神社', { fontFamily: 'serif', fontSize: '16px', color: '#ffe4b0', stroke: '#2a1408', strokeThickness: 4 }).setOrigin(0.5);
+      this.shrine = this.add.container(0, 0, [lamp, g, label]);
+      const q = iso(this.shrinePos.x, this.shrinePos.y);
+      this.shrine.setPosition(q.x, q.y).setDepth(this.depthOf(this.shrinePos.x, this.shrinePos.y));
+      this.tweens.add({ targets: lamp, alpha: 0.2, yoyo: true, repeat: -1, duration: 1400 });
+      this.events.once('shutdown', () => { this.shrineBtn?.remove(); this.shrineBtn = null; });
+    }
 
     // generic background NPCs (sheets cut by tools/slice_npc.py); capsules stand in until art exists
     const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, NpcDef>;
@@ -569,6 +588,7 @@ export class StreetScene extends Phaser.Scene {
     }
     this.place();
     this.updateStaff(now);
+    this.updateShrine();
 
     this.joyG.clear();
     if (this.joyId >= 0) {
@@ -576,6 +596,30 @@ export class StreetScene extends Phaser.Scene {
       this.joyG.lineStyle(3, 0xffffff, 0.35).strokeCircle(this.joyBase.x, this.joyBase.y, max)
         .fillStyle(0xffffff, 0.55).fillCircle(this.joyBase.x + this.joyVec.x * max, this.joyBase.y + this.joyVec.y * max, 26 * this.U);
     }
+  }
+
+  /** Near the shrine, a button offers the Ofuda Workshop. */
+  private updateShrine() {
+    const near = !this.starting && !this.inWorkshop && Math.hypot(this.pos.x - this.shrinePos.x, this.pos.y - this.shrinePos.y) < 2.2;
+    if (near && !this.shrineBtn) {
+      const b = document.createElement('button');
+      b.className = 'shrine-btn mg-panel'; b.innerHTML = '⛩ Enter the shrine · <span lang="ja">札所</span> Ofuda Workshop';
+      b.addEventListener('click', () => void this.enterWorkshop());
+      document.body.appendChild(b); this.shrineBtn = b;
+    } else if (!near && this.shrineBtn) { this.shrineBtn.remove(); this.shrineBtn = null; }
+  }
+  private async enterWorkshop() {
+    this.inWorkshop = true; this.shrineBtn?.remove(); this.shrineBtn = null;
+    this.joyId = -1; this.joyVec.set(0, 0);
+    this.input.enabled = false;
+    const { ofudaWorkshop } = await import('../learn/workshop');
+    const { addOfuda } = await import('../learn/ofuda');
+    const { recordWorkshop } = await import('../learning/session');
+    const r = await ofudaWorkshop('dotonbori');
+    recordWorkshop(r.evidence);
+    if (!r.quit && r.made.length) addOfuda(r.made, 'dotonbori');
+    this.input.enabled = true;
+    this.inWorkshop = false;
   }
 
   private startEncounter() {

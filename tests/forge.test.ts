@@ -100,3 +100,29 @@ describe('Kotodama Gaeshi rows', () => {
     }
   });
 });
+
+import { gradeStroke, resample, type Pt } from '../src/learn/strokes';
+describe('brush stroke grading', () => {
+  const line = (x0: number, y0: number, x1: number, y1: number, n = 24): Pt[] => Array.from({ length: n }, (_, i) => ({ x: x0 + (x1 - x0) * i / (n - 1), y: y0 + (y1 - y0) * i / (n - 1) }));
+  const model = line(20, 50, 90, 50);
+  it('an accurate stroke is perfect, a sloppy one good or ok', () => {
+    expect(gradeStroke(line(21, 51, 89, 49, 40), model).grade).toBe('perfect');
+    expect(['good', 'ok']).toContain(gradeStroke(line(24, 58, 86, 57, 40), model).grade);
+  });
+  it('the wrong direction is caught, and a stroke in the wrong place fails', () => {
+    expect(gradeStroke(line(90, 50, 20, 50, 40), model).grade).toBe('reversed');
+    expect(gradeStroke(line(20, 90, 90, 90, 40), model).grade).toBe('off');
+    expect(gradeStroke(line(50, 50, 55, 50, 10), model).grade).toBe('off');   // a dab is not a stroke
+  });
+  it('resampling keeps the ends', () => {
+    const r = resample(line(0, 0, 10, 0, 5), 11);
+    expect(r.length).toBe(11); expect(r[0].x).toBe(0); expect(Math.round(r[10].x)).toBe(10);
+  });
+});
+
+import { nextSession } from '../src/learn/ofuda';
+describe('workshop curriculum', () => {
+  it('Dōtonbori opens with the eating-and-drinking session', () => {
+    expect(nextSession('dotonbori').map(v => v.w)).toEqual(['食べる', '飲む', '水', '肉', '店', 'お茶']);
+  });
+});

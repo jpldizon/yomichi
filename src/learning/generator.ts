@@ -74,10 +74,16 @@ export function pool(d: Domain, lv: number): string[] {
   }
 }
 /** Lowest level with any material for the domain (listening and speaking sentences exist for N5–N4 only). */
+const KANJI_TARGET_IDS = new Set(KANJI_TARGETS.map(v => v.id));
 const maxLevel = (d: Domain) => [2, 3, 4, 5].find(lv => pool(d, lv).length) ?? 5;
 
 export class Generator {
   private last: string[] = [];
+  /**
+   * Combat eligibility (Learn → Combat → Review): when set, word-based items (vocabulary, kanji defense) are only
+   * taken from words made into ofuda at a shrine; never from unseen material. Unset in Playtest mode.
+   */
+  eligibleWords: (() => string[]) | null = null;
   constructor(private learner: Learner, private rand: Rand = Math.random) {}
 
   frontier(d: Domain): number {
@@ -99,8 +105,17 @@ export class Generator {
 
   /** Choose the item to ask next in a domain. */
   private chooseKey(d: Domain): string {
-    this.updateFrontier(d);
     const prefix = `${d}|`;
+    if (this.eligibleWords && (d === 'vocab' || d === 'kanji')) {
+      const ids = this.eligibleWords().map(k => k.split('|')[1]);
+      const keys = ids.map(id => prefix + id).filter(k => d === 'vocab' || KANJI_TARGET_IDS.has(k.split('|')[1]));
+      if (keys.length) {
+        const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
+        const rest = keys.filter(k => !this.last.includes(k));
+        return pick(due.length && this.rand() < 0.7 ? due.slice(0, 3) : rest.length ? rest : keys, this.rand);
+      }
+    }
+    this.updateFrontier(d);
     const seen = Object.keys(this.learner.state.items).filter(k => k.startsWith(prefix));
     // missed items come back within the session (a relearning step), then FSRS takes over
     const missed = seen.filter(k => this.learner.state.items[k].hist.endsWith('1'));

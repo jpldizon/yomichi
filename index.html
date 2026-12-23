@@ -95,6 +95,63 @@
   @media (orientation: landscape) and (max-height: 500px) { #echo { flex-direction: row; align-items: stretch; } #echo > .er-head { width: 38%; max-width: 340px; flex: none; margin: 0; justify-content: center; }
     #echo > .er-field { width: 0; min-width: 0; max-width: none; flex: 1 1 0; height: 100%; margin: 0; } .er-q { font-size: 15px; } .er-opt { font-size: 13px; padding: 4px 8px; } }
   #s-reset.danger { margin-top: 10px; border: 1px solid rgba(224,85,63,.6); color: #ff9a85; background: rgba(60,12,8,.5); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+  /* ---- Ofuda Workshop (placeholder look) ---- */
+  .shrine-btn { position: fixed; z-index: 8; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%); color: var(--paper); font-size: 16px; padding: 10px 18px; border-radius: 12px; font-family: var(--serif); }
+  #workshop { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);
+    background: radial-gradient(ellipse at 50% 30%, #3a2a20, #120c0c 75%); opacity: 0; transition: opacity .2s; user-select: none; -webkit-user-select: none; }
+  #workshop.open { opacity: 1; } #workshop, #workshop * { box-sizing: border-box; }
+  #workshop > * { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+  .ow-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .ow-shrine { color: var(--gold); font-family: var(--serif); font-size: 13px; flex: 1 1 100%; } .ow-shrine span { opacity: .75; }
+  .ow-rack { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+  .ow-slot { min-width: 40px; padding: 4px 7px; border-radius: 3px; background: rgba(246,238,220,.12); color: rgba(246,238,220,.35); font-family: var(--jserif); font-size: 14px; text-align: center; border-top: 3px solid transparent; }
+  .ow-slot.inking { background: rgba(246,238,220,.35); color: #f6eedc; border-top-color: var(--gold); } .ow-slot.drying { background: #efe4c8; color: #6b5a48; } .ow-slot.set { background: #f6eedc; color: #1d1a22; border-top-color: #c8322a; }
+  .ow-quit { flex: none; background: none; border: 0; color: rgba(246,238,220,.5); font-size: 18px; padding: 4px 8px; }
+  .ow-steps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 22px; } .ow-steps span { font-size: 12px; color: rgba(246,238,220,.35); font-family: var(--jserif); }
+  .ow-steps span.on { color: #ffe08a; font-weight: 700; } .ow-steps span.done { color: #8fd8a8; }
+  .ow-stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; }
+  .ow-msg { min-height: 24px; text-align: center; color: var(--paper); font-size: 14px; line-height: 1.5; } .ow-msg .good { color: #6fdc8f; } .ow-msg .bad { color: #ff8a73; } .ow-msg .gold { color: #ffd76a; }
+  .ow-card { width: 100%; max-width: 520px; background: #f3ead6; color: #1d1a22; border-radius: 10px; padding: 14px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 8px; }
+  .ow-paper { align-self: center; padding: 10px 26px 14px; border-radius: 3px; font-family: var(--jserif); font-size: 34px; line-height: 1.7; border-top: 6px solid #c8322a; background: #fffaf0; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .ow-paper.red { background: #fbe9e4; border-top-color: #b02a20; } .ow-paper.gold { background: #fbf2d8; border-top-color: #c9962a; }
+  .ow-mean { text-align: center; font-size: 18px; font-weight: 600; } .ow-mean small { font-weight: 400; opacity: .55; font-size: 12px; }
+  .ow-hear, .ow-big-hear { border-radius: 50%; border: 0; background: #c8322a; color: #fff; width: 32px; height: 32px; font-size: 14px; vertical-align: middle; }
+  .ow-big-hear { width: auto; height: auto; border-radius: 12px; padding: 12px 22px; font-size: 18px; color: var(--paper); background: none; }
+  .ow-kanji { display: flex; gap: 12px; align-items: center; border-top: 1px dashed rgba(120,90,60,.35); padding-top: 8px; } .ow-kanji > b { font-family: var(--jserif); font-size: 44px; font-weight: 500; line-height: 1; }
+  .ow-km { font-weight: 600; } .ow-kr { font-size: 13px; opacity: .75; } .ow-kc { font-size: 13px; color: #7a3020; }
+  .ow-ex { border-top: 1px dashed rgba(120,90,60,.35); padding-top: 8px; font-family: var(--jserif); font-size: 18px; display: flex; flex-direction: column; } .ow-ex u { text-decoration-color: #c8322a; text-underline-offset: 4px; } .ow-ex small { font-family: var(--sans, sans-serif); font-size: 13px; opacity: .65; }
+  .ow-go { color: var(--paper); font-size: 17px; padding: 11px 22px; border-radius: 12px; font-family: var(--serif); }
+  .ow-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 520px; }
+  .ow-opt { min-width: 120px; color: var(--paper); font-family: var(--jserif); font-size: 24px; padding: 12px 18px; border-radius: 12px; } .ow-opts.seal .ow-opt { font-family: var(--sans, sans-serif); font-size: 17px; }
+  .ow-opt.right { outline: 3px solid #3bb36a; } .ow-opt.wrong { outline: 3px solid #e0553f; } .ow-opt.dim { opacity: .35; }
+  .ow-wword { color: var(--paper); font-family: var(--jserif); font-size: 26px; } .ow-wword b { color: #ffd76a; } .ow-wword small { font-family: var(--sans, sans-serif); font-size: 14px; opacity: .7; margin-left: 6px; }
+  .bp { width: 100%; flex: 1; min-height: 220px; max-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .bp canvas { background: radial-gradient(ellipse at 40% 30%, #fffaf0, #efe2c4); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.45); touch-action: none; }
+  .bp-hud { display: flex; gap: 12px; color: var(--paper); font-size: 13px; } .bp-combo { color: #ffd76a; }
+  .ow-seal-word { color: var(--paper); font-family: var(--jserif); font-size: 46px; } .ow-seal-word.en { font-family: var(--serif); font-size: 28px; }
+  .ow-bless, .ow-line { color: var(--paper); font-family: var(--jserif); font-size: 24px; line-height: 1.9; text-align: center; display: flex; flex-direction: column; } .ow-bless small { font-family: var(--sans, sans-serif); font-size: 14px; opacity: .7; }
+  .ow-blank { display: inline-block; min-width: 3em; border-bottom: 3px solid #ffd76a; color: #ffd76a; } .ow-blank.right { color: #6fdc8f; border-color: #6fdc8f; } .ow-blank.wrong { color: #ff8a73; border-color: #ff8a73; }
+  .ow-type { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; } .ow-typed { min-width: 60%; min-height: 44px; padding: 8px 14px; border-radius: 10px; background: #f6eedc; color: #1d1a22; font-family: var(--jserif); font-size: 22px; text-align: center; } .ow-typed .ph { color: #a89880; font-size: 15px; }
+  .ow-keys { width: 100%; }
+  .ow-pray { color: var(--paper); font-family: var(--jserif); font-size: 24px; min-height: 44px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; } .ow-pray .ph { font-size: 14px; opacity: .5; } .ow-pray.right { color: #6fdc8f; } .ow-pray.wrong { color: #ffb0a0; }
+  .ow-tiles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; } .ow-tile { color: var(--paper); font-family: var(--jserif); font-size: 20px; padding: 8px 14px; border-radius: 10px; }
+  .ow-card.done { align-items: center; } .ow-done-t { font-family: var(--serif); font-size: 22px; } .ow-done-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ow-done-list span { display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border-top: 4px solid #c8322a; background: #fffaf0; font-family: var(--jserif); font-size: 20px; } .ow-done-list span.drying { opacity: .55; border-top-color: #c9b48a; } .ow-done-list small { font-family: var(--sans, sans-serif); font-size: 11px; opacity: .65; }
+  .ow-done-n { font-size: 14px; opacity: .75; text-align: center; }
+  #workshop .kg-ring { position: absolute; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #workshop { gap: 4px; padding-top: calc(env(safe-area-inset-top) + 4px); }
+    .ow-top { flex-wrap: nowrap; } .ow-shrine { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+    .ow-slot { font-size: 12px; padding: 2px 6px; min-width: 32px; }
+    .ow-stage { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 8px 16px; }
+    .ow-card { max-width: 62%; max-height: 100%; overflow-y: auto; padding: 8px 12px; gap: 4px; }
+    .ow-paper { font-size: 24px; padding: 4px 18px 6px; } .ow-kanji > b { font-size: 30px; } .ow-ex { font-size: 16px; }
+    .ow-seal-word { font-size: 34px; } .ow-bless, .ow-line { font-size: 20px; max-width: 46%; }
+    .ow-type { width: 330px; } .ow-typed { min-width: 100%; min-height: 36px; padding: 4px 10px; font-size: 19px; }
+    .ow-type .fk-grid .fk-key { height: 40px; }
+    .bp { min-height: 150px; flex: 0 1 auto; height: 100%; width: auto; aspect-ratio: 1 / 1.1; }
+    .ow-wword { font-size: 22px; writing-mode: horizontal-tb; }
+    .ow-opts { max-width: 70%; } .ow-opt { font-size: 20px; padding: 8px 14px; min-width: 100px; }
+  }
   /* ---- Kotodama Gaeshi (placeholder look) ---- */
   #gaeshi { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 6px;
     padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px); background: rgba(6,4,10,.6);
