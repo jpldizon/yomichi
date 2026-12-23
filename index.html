@@ -97,6 +97,13 @@
   .cs-row.wrong { border-color: #ff8a80; box-shadow: 0 0 0 2px rgba(255,138,128,.5) inset; }
   .cs-grade { position: absolute; right: 74px; top: -12px; font-weight: 800; font-size: 14px; letter-spacing: .08em; padding: 1px 8px; border-radius: 8px; background: #111; color: #ffd54a; z-index: 4; }
   .cs-row.wrong .cs-grade { color: #ff8a80; }
+  .cs-row.split > :not(.cs-piece):not(.cs-stroke):not(.cs-grade) { visibility: hidden; }
+  .cs-row.split { background: transparent; border-color: transparent; box-shadow: none; }
+  .cs-piece { pointer-events: none; background: rgba(20,16,26,.92); border: 1px solid #8fd19e; border-radius: 12px; z-index: 5; }
+  .cs-stroke { position: absolute; height: 3px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px var(--c); border-radius: 2px; z-index: 6; pointer-events: none;
+    animation: cs-stroke .45s ease-out forwards; }
+  .cs-stroke.t-perfect { height: 5px; box-shadow: 0 0 14px #fff, 0 0 30px #ffd54a; }
+  @keyframes cs-stroke { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 35% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
   .cs-hint { text-align: center; font-size: 12px; color: #9aa0b4; }
   @media (orientation: landscape) and (max-height: 500px) { #cslash { gap: 6px; } .cs-text { max-height: 26vh; font-size: 16px; } .cs-text.word { font-size: 34px; } .cs-row { min-height: 46px; } .cs-node { width: 44px; height: 44px; } .cs-q { font-size: 16px; } }
   #settings { position: fixed; z-index: 11; inset: 0; display: none; background: rgba(10,10,14,.95); padding: calc(env(safe-area-inset-top) + 16px) 22px 22px; overflow-y: auto; touch-action: pan-y; font-size: 15px; }

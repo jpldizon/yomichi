@@ -16,7 +16,7 @@ export interface SlashResult { correct: boolean; choice: number; ms: number; tim
 const SKILL_KEY = 'yomichi.slashSkill';
 let skill = (() => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.3); } catch { return 0.3; } })();
 const tune = () => ({
-  sweepMs: 1500 - 650 * skill,                 // marker travel time: 1.5 s (new) → 0.85 s (expert)
+  sweepMs: 1250 - 500 * skill,                 // marker travel time: 1.25 s (new) → 0.75 s (expert); JP: "a little faster"
   zoneCenter: 0.78,
   zoneHalf: 0.13 - 0.06 * skill,              // ideal zone half-width: 13% → 7% of the guide
 });
@@ -55,7 +55,7 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
       const correct = locked === c.answer, row = rows[locked];
       root.classList.add('done');
       row.classList.add(correct ? 'right' : 'wrong', `t-${timing}`);
-      if (correct) { learnTiming(timing); row.querySelector('.cs-guide')!.classList.add('cut'); }
+      if (correct) { learnTiming(timing); splitRow(row, timing); }
       else rows[c.answer].classList.add('right');           // show the correct answer after a mistake
       const label = document.createElement('div');
       label.className = 'cs-grade';
@@ -65,7 +65,7 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
         root.classList.remove('open');
         window.setTimeout(() => root.remove(), 200);
         resolve({ correct, choice: locked, ms: pressAt - shown, timing, execution: EXECUTION[timing] });
-      }, correct ? 650 : 1500);
+      }, correct ? 850 : 1500);
     };
     let pos = 0, t0 = 0;
     // graded at the exact release moment, not the last drawn frame (matters on slow frames)
@@ -91,6 +91,38 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
       raf = requestAnimationFrame(step);
     }));
   });
+}
+
+/**
+ * The hit: the answer row is cut along a diagonal through the point where the marker was released, and the
+ * two halves slide apart along the cut. Perfect strikes cut wider and glow.
+ */
+function splitRow(row: HTMLElement, timing: Timing) {
+  const r = row.getBoundingClientRect(), m = row.querySelector<HTMLElement>('.cs-marker')!.getBoundingClientRect();
+  const x = m.left + m.width / 2 - r.left, tilt = r.height * 0.95;          // the cut leans like a sword stroke ( / )
+  const top = x + tilt / 2, bottom = x - tilt / 2;
+  const gap = timing === 'perfect' ? 18 : timing === 'good' ? 12 : 7;
+  for (const side of [0, 1]) {
+    const piece = row.cloneNode(true) as HTMLElement;
+    piece.classList.add('cs-piece');
+    piece.querySelector('.cs-guide')?.remove(); piece.querySelector('.cs-grade')?.remove();
+    Object.assign(piece.style, { position: 'absolute', left: '0', top: '0', width: `${r.width}px`, height: `${r.height}px`, margin: '0',
+      clipPath: side === 0 ? `polygon(0 0, ${top}px 0, ${bottom}px 100%, 0 100%)` : `polygon(${top}px 0, 100% 0, 100% 100%, ${bottom}px 100%)` });
+    row.appendChild(piece);
+    // slide apart along the cut direction (perpendicular-ish to the stroke), then fade
+    const dx = side === 0 ? -gap : gap, dy = side === 0 ? gap * 0.6 : -gap * 0.6;
+    piece.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${side === 0 ? -1.5 : 1.5}deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${dx * 1.4}px,${dy * 1.4}px) rotate(${side === 0 ? -2 : 2}deg)`, opacity: 0 }],
+      { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  }
+  row.classList.add('split');
+  // the stroke itself: a bright diagonal line through the cut
+  const line = document.createElement('div');
+  line.className = `cs-stroke t-${timing}`;
+  const len = Math.hypot(r.height * 1.6, tilt * 1.6), ang = Math.atan2(r.height, -tilt) * 180 / Math.PI;
+  Object.assign(line.style, { left: `${x}px`, top: `${r.height / 2}px`, width: `${len}px`, transform: `translate(-50%,-50%) rotate(${ang}deg)` });
+  row.appendChild(line);
 }
 
 /*
