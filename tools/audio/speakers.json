@@ -1,1 +1,8 @@
-{}
+{
+  "vv-aoyama":   {"name": "青山龍星", "gender": "m", "age": "adult", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:青山龍星", "terms": "https://www.virvoxproject.com/voicevoxの利用規約", "checked": "2026-12-22"},
+  "vv-tsumugi":  {"name": "春日部つむぎ", "gender": "f", "age": "young", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:春日部つむぎ", "terms": "https://tsumugi-official.studio.site/rule", "checked": "2026-12-22"},
+  "vv-kurono":   {"name": "玄野武宏", "gender": "m", "age": "young adult", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:玄野武宏", "terms": "https://www.virvoxproject.com/voicevoxの利用規約", "checked": "2026-12-22"},
+  "vv-metan":    {"name": "四国めたん", "gender": "f", "age": "young", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:四国めたん", "terms": "https://zunko.jp/con_ongen_kiyaku.html", "checked": "2026-12-22"},
+  "vv-whitecul": {"name": "WhiteCUL", "gender": "f", "age": "adult", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:WhiteCUL", "terms": "https://www.whitecul.com/guideline", "checked": "2026-12-22"},
+  "vv-benizakura": {"name": "†聖騎士 紅桜†", "gender": "m", "age": "adult", "style": "ノーマル", "source": "VOICEVOX", "credit": "VOICEVOX:†聖騎士 紅桜†", "terms": "https://commons.nicovideo.jp/material/nc296132", "checked": "2026-12-22"}
+}

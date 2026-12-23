@@ -1,7 +1,7 @@
 import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { ISSUE_TEXT } from '../speech/grade';
-import { say, unlockAudio, stopVoice } from '../audio/voice';
+import { say, unlockAudio, stopVoice, audioManifest, sampleLine } from '../audio/voice';
 import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
@@ -231,10 +231,12 @@ export class UI {
         <option value="script">Katakana → slice the hiragana (ラ → ら)</option></select></label>
       ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}<div id="s-speech" class="note"></div>
       ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
+      <h3 style="margin-top:22px">Voices</h3><div id="s-voices" class="note">Loading…</div>
       <div class="ver"><span id="s-ver">Version ${buildLabel(__BUILD__)}</span>
         <button id="s-update" type="button">Check for updates</button><div id="s-upd" class="note"></div></div>
       <button id="s-close">Back</button>`;
     $('#s-update').addEventListener('click', () => void this.checkForUpdate());
+    void this.renderVoices();
     const bind = (id: string, fn: (v: boolean) => void) =>
       ($('#' + id) as HTMLInputElement).addEventListener('change', e => { fn((e.target as HTMLInputElement).checked); saveSettings(); onChange(); });
     bind('s-ja', v => settings.instructions = v ? 'ja' : 'en');
@@ -246,6 +248,20 @@ export class UI {
     sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });
     $('#s-close').addEventListener('click', () => box.classList.remove('open'));
     $('#gear').addEventListener('pointerdown', e => { e.stopPropagation(); box.classList.toggle('open'); if (box.classList.contains('open')) this.renderProficiency(); });
+  }
+
+  /** Voice credits (required by each voice's terms) with a sample button per voice. */
+  private async renderVoices() {
+    const box = document.getElementById('s-voices'); if (!box) return;
+    const m = await audioManifest(); const ids = Object.keys(m.speakers);
+    if (!ids.length) { box.textContent = 'Listening uses the phone’s built-in voice for now.'; return; }
+    box.innerHTML = ids.map(id => `<div class="vrow"><button type="button" data-v="${id}" aria-label="Play a sample">▶</button>
+      <span lang="ja">${m.speakers[id].name}</span><small>${m.speakers[id].credit ?? ''}</small></div>`).join('')
+      + '<p class="note">Lines without a recorded clip still use the phone’s voice.</p>';
+    box.querySelectorAll<HTMLButtonElement>('button[data-v]').forEach(b => b.addEventListener('click', () => {
+      unlockAudio();
+      const line = sampleLine(b.dataset.v!); if (line) void say(line, { speaker: b.dataset.v! });
+    }));
   }
 
   /** Compare this copy's build with the one on the server; offer to update. */

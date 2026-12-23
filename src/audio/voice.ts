@@ -22,6 +22,12 @@ export function loadAudioManifest(): Promise<void> {
     .then((m: AudioManifest | null) => { if (m?.v === 1) manifest = m; }).catch(() => undefined);
 }
 
+export async function audioManifest(): Promise<AudioManifest> { await loadAudioManifest(); return manifest; }
+/** A random line this speaker has a clip for (for previews). */
+export function sampleLine(speaker: string): string | undefined {
+  const keys = Object.keys(manifest.clips).filter(k => manifest.clips[k][speaker]);
+  return keys[Math.floor(Math.random() * keys.length)];
+}
 export const speakersFor = (text: string) => Object.keys(manifest.clips[lineKey(text)] ?? {});
 export const hasClip = (text: string) => speakersFor(text).length > 0;
 
