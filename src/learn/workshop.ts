@@ -32,7 +32,7 @@ const isKanji = (ch: string) => /[\u3400-\u9fff々]/.test(ch);
 const gloss = (v: Vocab) => v.m.split(/[;]/)[0].trim();
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const paper = (v: Vocab) => v.pos === 'verb' ? 'red' : v.pos === 'adj-i' || v.pos === 'adj-na' || v.pos.startsWith('adj') ? 'gold' : 'white';
-const STEPS = ['聴 Hear', '書 Write', '読 Name', '印 Seal', '文 Bind', '話 Speak'];
+const STEPS = ['聴 Hear', '書 Write', '読 Read', '印 Seal', '綴 Bind', '唱 Recite'];   // reviewed by the language reviewer, 23 Dec
 
 export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   const words = nextSession(town);
@@ -40,7 +40,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   const root = document.createElement('div');
   root.id = 'workshop';
   root.innerHTML = `
-    <div class="ow-top"><div class="ow-shrine">言霊工房 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
+    <div class="ow-top"><div class="ow-shrine">言霊の間 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
       <div class="ow-rack">${words.map((v, i) => `<span class="ow-slot" data-i="${i}" lang="ja">${esc(v.w)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
     <div class="ow-steps"></div>
@@ -50,7 +50,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   requestAnimationFrame(() => root.classList.add('open'));
   const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
   const stage = $('.ow-stage'), msg = $('.ow-msg'), stepsEl = $('.ow-steps');
-  const slot = (i: number, cls: string) => { const el = root.querySelector(`.ow-slot[data-i="${i}"]`); if (el) el.className = `ow-slot ${cls}`; };
+  const slot = (i: number, cls: string) => { const el = root.querySelector<HTMLElement>(`.ow-slot[data-i="${i}"]`); if (el) { el.className = `ow-slot ${cls}`; el.title = cls === 'drying' ? '乾燥中 drying' : cls === 'set' ? 'set' : ''; } };
   const evidence: WorkshopEvidence[] = [];
   const log = (v: Vocab, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, key = `vocab|${v.id}`) =>
     evidence.push({ parts: [{ key, ok, sig: `ofuda-${facet}` }], mode, ms });
@@ -222,7 +222,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     if (spoke !== null) log(v, 'speak', spoke, 'spoken', 0, `vocab|${v.id}|spoken`);
     steps(6);
     slot(i, 'drying');
-    msg.innerHTML = `<b class="gold">Ofuda made</b> · <span lang="ja">${esc(v.w)}</span> is drying`;
+    msg.innerHTML = `<b class="gold">Ofuda made</b> <span lang="ja">${ja('御札{おふだ}')}</span> · <span lang="ja">${esc(v.w)}</span> is drying`;
     await wait(800);
   };
 

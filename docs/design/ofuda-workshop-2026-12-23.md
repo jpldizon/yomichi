@@ -1,4 +1,4 @@
-# Ofuda Workshop (言霊工房 Kotodama Kōbō) — Learn activity
+# Ofuda Workshop (言霊の間 Kotodama no Ma) — Learn activity
 
 Status 23 Dec 2026: direction chosen by JP; first prototype built. ChatGPT's full narrative and art handoff is in the
 ChatGPT project chat "Learn Game Designs" (Yomichi project); its decisions are summarised here.
@@ -42,3 +42,25 @@ facet, not the paper).
 - Blessings: shortest checked sentence using the word in a beginner-friendly form; words without one write their
   reading on the ofuda instead (content gap: ChatGPT can author natural blessing lines).
 - Combat eligibility applies to vocabulary and kanji defense when Playtest mode is off; sentence-based branches next.
+
+## Language review (23 Dec 2026) — final, overrides the names above
+JP's language reviewer is the final authority on Japanese. Its approved list:
+- Activity: 言霊の間（ことだまのま）/ "Ofuda Workshop". Not 言霊工房 (工房 reads as a commercial craft studio),
+  not 札所 (Buddhist pilgrimage stops), not 言霊殿 (too close to a real worship hall).
+- Finale: 祈り（いのり）, optionally 祈りを捧げる. Not 祈祷 (a formal rite a priest performs for you).
+- Item: 御札（おふだ）, always with furigana (お札 is usually read おさつ, banknote). Optional item type 言霊札（ことだまふだ）.
+- Steps: 聴 Hear · 書 Write · 読 Read · 印 Seal (押す) · 綴 Bind (綴る) · 唱 Recite (唱える).
+- Drying: 墨が乾く as the mechanic; badge 乾燥中; flavour 墨が乾くまで、しばらく待とう。
+- Reward: 御朱印 only after an in-game 参拝, with a tooltip 「本来、御朱印は参拝の証としていただくものです。」, or a
+  fictional 言霊印 / 言霊帳. Never copy Namba Yasaka's real goshuin design.
+- Etiquette: 手水舎（ちょうずや／てみずや）・参拝（さんぱい）・二礼二拍手一礼; note some shrines use 四拍手.
+- Takeda 武田修平: fine, but never the real shrine's 宮司; a fictional 神職 or 禰宜 of the fictional side room.
+  Teaching and instruction lines in standard Japanese; greetings and encouragement in Kansai-ben:
+  - おや、見慣れん顔やな。旅の人か？
+  - ……あんたにも見えるんか。なるほどな。
+  - 字を書いただけでは、ただの紙切れだ。言葉の意味を理解して初めて、力が宿るんだ。
+  - 「休」という字は、「人」と「木」でできている。「木のそばで人が休んでいる」と覚えるといい。（memory aid, not etymology）
+  - ええよ、ええよ。焦らんでええ。もう一回やってみよか。
+  - さっきの言葉、まだ覚えてるか？ 何も見ないで書いてごらん。
+  - ようできたな。今度は町で使ってみ。言葉は使ってこそ身につくもんやからな。
+  - おかえり。ちょっと手こずったみたいやな。まあ、座り。
