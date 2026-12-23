@@ -1,8 +1,8 @@
 // Echo Ricochet (聴解): the Listening branch's minigame.
 // Hear the Japanese, read the A/B/C answers, then shoot an energy orb from the launch zone. It must bounce
 // off the walls the required number of times to charge; uncharged it passes through answer seals, charged
-// it locks the seal it hits. One wall is open: an orb leaving the field is a physical miss (shoot again),
-// never a Japanese mistake. Every layout is test-shot by a solver first, so every answer is reachable.
+// it locks the seal it hits. All four walls are closed (JP, 22 Dec: an open side made blocked layouts
+// unfair); an orb that never locks a seal is a physical miss (shoot again), never a Japanese mistake. Every layout is test-shot by a solver first, so every answer is reachable.
 // Placeholder visuals drawn on a canvas; replaceable art noted at the bottom.
 
 import { ja } from '../ui/ui';
@@ -103,7 +103,7 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
       if (sim.hit < 0) {                                // a physical miss: never a Japanese mistake
         saveSkill(-0.05);
         if (shots >= MAX_SHOTS) { msg.textContent = 'The echo faded'; finish({ answered: false, correct: false, choice: -1, bounces: sim.bounces, damageScale: 0, execution: 0 }); }
-        else { msg.textContent = sim.exited ? `Out of the field · ${MAX_SHOTS - shots} shot${MAX_SHOTS - shots > 1 ? 's' : ''} left` : `No hit · ${MAX_SHOTS - shots} left`; }
+        else { msg.textContent = `No hit · ${MAX_SHOTS - shots} left`; }
         return;
       }
       const correct = sim.hit === c.answer;

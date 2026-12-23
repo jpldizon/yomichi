@@ -1,6 +1,6 @@
 // Echo Ricochet physics: shared by the solver, the aim preview and the real shot (pure, testable).
 
-export type Side = 'top' | 'left' | 'bottom';
+export type Side = 'top' | 'left' | 'bottom' | 'none';   // 'none': all four walls closed (JP playtest, 22 Dec)
 export interface Circle { x: number; y: number; r: number }
 export interface Layout { W: number; H: number; open: Side; seals: Circle[]; bumpers: Circle[]; zone: { x0: number; y0: number; x1: number; y1: number }; orbR: number; need: number; speed: number }
 export interface Sim { hit: number; bounces: number; exited: boolean; path: { x: number; y: number; b: number }[] }
@@ -66,9 +66,9 @@ export function makeLayout(W: number, H: number, needWanted: number, bumpers: nu
   for (let attempt = 0; attempt < 40; attempt++) {
     const need = attempt < 30 ? needWanted : 1;            // never ship an unsolvable field
     const L: Layout = {
-      W, H, need, open: (['top', 'left', 'bottom'] as Side[])[Math.floor(Math.random() * 3)],
+      W, H, need, open: 'none',
       seals: [], bumpers: [], orbR: R * 0.32, speed: Math.max(W, H) * 1.5,
-      zone: { x0: W * 0.78, y0: H * 0.3, x1: W - R * 0.5, y1: H - R * 0.5 },
+      zone: { x0: W * 0.76, y0: R * 0.5, x1: W - R * 0.5, y1: H - R * 0.5 },
     };
     const clear = (c: Circle, min: number) => [...L.seals, ...L.bumpers].every(o => Math.hypot(o.x - c.x, o.y - c.y) > min);
     for (let i = 0, g = 0; i < 3 && g < 300; g++) {
