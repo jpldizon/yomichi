@@ -6,12 +6,21 @@ import { speak as phoneVoice } from '../ui/ui';
 import { toWritten, toReading } from '../language/furigana';
 
 declare const __BUILD__: string;
-export interface Speaker { name: string; gender?: 'f' | 'm'; age?: string; region?: string; source: string; credit?: string }
+export interface Speaker { name: string; gender?: 'f' | 'm'; age?: string; region?: string; source: string; credit?: string; gainDb?: number }
 export interface AudioManifest { v: 1; speakers: Record<string, Speaker>; clips: Record<string, Record<string, string>> }
 
 let manifest: AudioManifest = { v: 1, speakers: {}, clips: {} };
 let loaded: Promise<void> | null = null;
-let ctx: AudioContext | null = null, playing: AudioBufferSourceNode | null = null;
+let ctx: AudioContext | null = null, playing: AudioBufferSourceNode | null = null, limiter: DynamicsCompressorNode | null = null;
+// voices are matched for loudness by a per-speaker gain; a limiter catches the occasional peak so nothing clips
+function output(c: AudioContext): AudioNode {
+  if (!limiter) {
+    limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -2; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.12;
+    limiter.connect(c.destination);
+  }
+  return limiter;
+}
 const buffers = new Map<string, Promise<AudioBuffer>>();
 
 /** Key a line by its written text (furigana and punctuation removed), so any copy of a sentence finds its clips. */
@@ -66,7 +75,8 @@ export async function say(text: string, o: SayOptions = {}): Promise<string> {
     if (c.state === 'suspended') await c.resume();
     stopVoice();
     const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate ?? 1;
-    src.connect(c.destination); src.start(); playing = src;
+    const gain = c.createGain(); gain.gain.value = Math.pow(10, (manifest.speakers[id]?.gainDb ?? 0) / 20);
+    src.connect(gain).connect(output(c)); src.start(); playing = src;
     src.onended = () => { if (playing === src) playing = null; };
     return id;
   } catch {
