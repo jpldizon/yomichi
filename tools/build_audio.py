@@ -143,8 +143,31 @@ def cmd_status():
     print(f'{total} lines; covered by any speaker: {sum(1 for c in m["clips"].values() if c)}')
     for s, n in sorted(per.items()): print(f'  {s}: {n} ({100 * n // max(total, 1)}%)')
 
+def cmd_import_zip(zpath):
+    """Zip of <speaker>/<id>.mp3 made in the browser from VOICEVOX -> loudness-normalised mp3 (24 kHz mono 64k), registered."""
+    import zipfile, tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    keys = {r['id']: r for r in lines()}
+    m = load_manifest(); tmp = tempfile.mkdtemp(); jobs = []
+    with zipfile.ZipFile(zpath) as z:
+        for n in z.namelist():
+            spk, f = n.split('/'); cid = f.rsplit('.', 1)[0]
+            if cid not in keys: continue
+            src = os.path.join(tmp, spk + '_' + f); open(src, 'wb').write(z.read(n))
+            jobs.append((src, os.path.join(OUT, spk, cid + '.mp3'), spk, keys[cid]))
+    af = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-18:TP=-1.5:LRA=11,apad=pad_dur=0.15'
+    def run(j):
+        src, dst, spk, line = j; os.makedirs(os.path.dirname(dst), exist_ok=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', af, '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
+        return j
+    with ThreadPoolExecutor(4) as ex:
+        for i, (src, dst, spk, line) in enumerate(ex.map(run, jobs)):
+            register(m, line, spk, dst)
+            if i % 1000 == 0: print(i, 'of', len(jobs), flush=True)
+    save_manifest(m); print(len(jobs), 'clips imported')
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit(0)
     {'script': lambda: cmd_script(), 'import': lambda: cmd_import(a[1], a[2]),
-     'voicevox': lambda: cmd_voicevox(a[1], *(a[2:])), 'import-ordered': lambda: cmd_import_ordered(a[1], a[2], *(a[3:])), 'status': lambda: cmd_status()}[a[0]]()
+     'voicevox': lambda: cmd_voicevox(a[1], *(a[2:])), 'import-ordered': lambda: cmd_import_ordered(a[1], a[2], *(a[3:])), 'status': lambda: cmd_status(), 'import-zip': lambda: cmd_import_zip(a[1])}[a[0]]()
