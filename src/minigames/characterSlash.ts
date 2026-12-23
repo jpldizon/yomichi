@@ -17,8 +17,9 @@ const SKILL_KEY = 'yomichi.slashSkill';
 let skill = (() => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.3); } catch { return 0.3; } })();
 const tune = () => ({
   sweepMs: 1250 - 500 * skill,                 // marker travel time: 1.25 s (new) → 0.75 s (expert); JP: "a little faster"
-  // random each strike, never right at the start (you need a moment to react) or the very end
-  zoneCenter: 0.3 + Math.random() * 0.55,
+  // random each strike; the marker bounces, so the zone can sit anywhere except the very edges
+  zoneCenter: 0.15 + Math.random() * 0.7,
+  maxPasses: 6,                               // holding through 6 passes (3 round trips) counts as a late, poor strike
   zoneHalf: 0.13 - 0.06 * skill,              // ideal zone half-width: 13% → 7% of the guide
 });
 function learnTiming(t: Timing) {
@@ -69,8 +70,10 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
       }, correct ? 850 : 1500);
     };
     let pos = 0, t0 = 0;
+    // the marker bounces end to end: position is a triangle wave of elapsed time
+    const posAt = (now: number) => { const u = (now - t0) / T.sweepMs, k = Math.floor(u), f = u - k; return k % 2 === 0 ? f : 1 - f; };
     // graded at the exact release moment, not the last drawn frame (matters on slow frames)
-    const onUp = () => { if (locked >= 0) finish(gradeTiming(Math.min(1, (performance.now() - t0) / T.sweepMs), T.zoneCenter, T.zoneHalf)); };
+    const onUp = () => { if (locked >= 0) finish(gradeTiming(posAt(performance.now()), T.zoneCenter, T.zoneHalf)); };
 
     root.querySelectorAll<HTMLButtonElement>('.cs-node').forEach(btn => btn.addEventListener('pointerdown', e => {
       if (locked >= 0) return;
@@ -84,9 +87,10 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
       window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
       t0 = performance.now();
       const step = () => {
-        pos = Math.min(1, (performance.now() - t0) / T.sweepMs);
+        const now = performance.now();
+        pos = posAt(now);
         marker.style.left = `${pos * 100}%`;
-        if (pos >= 1) { finish('poor'); return; }           // held too long: the strike goes out late
+        if (now - t0 >= T.sweepMs * T.maxPasses) { finish('poor'); return; }   // held far too long: a late strike
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
