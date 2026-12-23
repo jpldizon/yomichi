@@ -47,6 +47,16 @@ def lines():
     for g in c['grammar']:
         for x in [g] + g.get('ctx', []): add(x['ex'], g['lv'], x.get('reg', ''), g['id'])
     for v in c['vocab']: add(v['fur'], v['lv'], 'word', v['id'])
+    # workshop: blessing lines (the answer span is stored plain, its kana in ans) and scroll examples
+    for v in c['vocab']:
+        b = v.get('bl')
+        if not b: continue
+        k = line_key(b['pre'] + b['surf'] + b['post'])
+        if k and k not in seen:
+            seen.add(k); out.append({'id': clip_id(k), 'key': k, 'text': written(b['pre']) + b['surf'] + written(b['post']),
+                                     'reading': reading(b['pre']) + b['ans'] + reading(b['post']), 'lv': v['lv'], 'reg': '', 'src': b['sid']})
+    for g in c['grammar']:
+        for x in (g.get('scroll') or {}).get('ex', []): add(x['ja'], g['lv'], '', g['id'])
     return out
 
 def load_manifest():
