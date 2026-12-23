@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
+import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
 
 // A town built from real map data (tools/osm_town.py → public/towns/<id>.json), at true scale: one world unit is
 // one metre, the protagonist is 1.75 m tall. 2:1 isometric like before. The town is far too big to build at once,
@@ -47,6 +48,10 @@ interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: num
 
 /** Where the player was, so a return from combat puts them back on the same street. */
 let lastPos: { town: string; x: number; y: number } | null = null;
+/** Coming back out of a shop: stand on the street at its door. */
+export function setReturnPos(x: number, y: number, town = 'dotonbori') { lastPos = { town, x, y }; }
+interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number }
+const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a };
 
 export class TownScene extends Phaser.Scene {
   private town = 'dotonbori';
@@ -59,6 +64,7 @@ export class TownScene extends Phaser.Scene {
   private pos = { x: 0, y: 0 };
   private flame!: Phaser.GameObjects.Container; private flamePos = { x: 0, y: 0 }; private flameHome = { x: 0, y: 0 };
   private shrineDoor = { x: -999, y: -999 };
+  private doors: Door[] = []; private dChunks = new Map<string, Door[]>(); private doorArmed = true;
   private npcs: Npc[] = [];
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
@@ -95,7 +101,7 @@ export class TownScene extends Phaser.Scene {
     this.input.addPointer(3);
     this.cameras.main.setBackgroundColor('#0e0b12');
     ensureTextures(this);
-    this.chunks.clear(); this.npcs = [];
+    this.chunks.clear(); this.npcs = []; this.doorArmed = false;   // step away from a door before it opens again
     this.loadTown();
 
     const back = lastPos && lastPos.town === this.town ? lastPos : null;
@@ -182,6 +188,18 @@ export class TownScene extends Phaser.Scene {
     this.bChunks.clear();
     for (const b of this.blds) { const k = `${Math.floor(b.cx / CH)},${Math.floor(b.cy / CH)}`; (this.bChunks.get(k) ?? this.bChunks.set(k, []).get(k)!).push(b.i); }
     if (d.shrine) this.shrineDoor = { x: d.shrine.door[0], y: d.shrine.door[1] };
+    // shops you can walk into: the door is the walkable spot in front of the place, facing its building
+    const home = new Map<number, number>();
+    d.buildings.forEach((b, i) => (b.in ?? []).forEach(j => home.set(j, i)));
+    this.doors = []; this.dChunks.clear();
+    d.pois.forEach((p, j) => {
+      const type = shopType(p as ShopPoi); if (!type) return;
+      const [x, y] = p.door, L = Math.hypot(p.x - x, p.y - y) || 1, b = home.has(j) ? this.blds[home.get(j)!] : null;
+      const frontage = b ? Math.max(5, Math.min(16, Math.max(b.maxX - b.minX, b.maxY - b.minY))) : 8;
+      const door: Door = { poi: p as ShopPoi, type, x, y, dx: (p.x - x) / L, dy: (p.y - y) / L, frontage };
+      this.doors.push(door);
+      const k = `${Math.floor(x / CH)},${Math.floor(y / CH)}`; (this.dChunks.get(k) ?? this.dChunks.set(k, []).get(k)!).push(door);
+    });
   }
   cellAt(x: number, y: number) { const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= this.W || yi >= this.H ? C.out : this.grid[yi * this.W + xi]; }
   private walkable(x: number, y: number) { return WALKABLE.has(this.cellAt(x, y)); }
@@ -243,6 +261,15 @@ export class TownScene extends Phaser.Scene {
       img.setScale(HERO_PX * 1.9 / img.height);
       const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
       extra.push(img, glow);
+    }
+    // lit doorways of the shops you can enter (noren / glow in the shop's colour)
+    for (const dr of this.dChunks.get(key) ?? []) {
+      const c = DOOR_COLOR[dr.type], gx = dr.x + dr.dx * 0.6, gy = dr.y + dr.dy * 0.6, p = iso(gx, gy);
+      const px = -dr.dy * 0.7, py = dr.dx * 0.7;
+      const mark = this.add.graphics().setDepth(depthOf(gx, gy) - 2);
+      this.quad(mark, [[gx - px, gy - py, 0.02], [gx + px, gy + py, 0.02], [gx + px + dr.dx * 0.4, gy + py + dr.dy * 0.4, 0.02], [gx - px + dr.dx * 0.4, gy - py + dr.dy * 0.4, 0.02]], 0xfff0c0, 0.55);
+      if (dr.type !== 'konbini') this.quad(mark, [[gx - px, gy - py, 2.3], [gx + px, gy + py, 2.3], [gx + px, gy + py, 1.6], [gx - px, gy - py, 1.6]], c, 0.95);
+      extra.push(mark, this.add.image(p.x, p.y, 'soft').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 70, HERO_PX / 140).setAlpha(0.5).setDepth(-99990));
     }
     // street-name signs
     for (const l of this.tf.labels) if (l.x >= x0 && l.x < x0 + CH && l.y >= y0 && l.y < y0 + CH) {
@@ -407,6 +434,7 @@ export class TownScene extends Phaser.Scene {
 
   private move(sx: number, sy: number) {
     const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
+    this.lastMove = { x: dx, y: dy };
     // slide along walls: try both axes, then each alone
     if (!this.blocked(this.pos.x + dx, this.pos.y + dy, PLAYER_R)) { this.pos.x += dx; this.pos.y += dy; }
     else if (!this.blocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
@@ -465,6 +493,7 @@ export class TownScene extends Phaser.Scene {
     this.place();
     this.updatePlace();
     this.updateShrine();
+    this.updateDoors(mag > 0.12);
 
     this.joyG.clear();
     if (this.joyId >= 0) {
@@ -495,6 +524,26 @@ export class TownScene extends Phaser.Scene {
     let best = '', bd = 30;
     for (const l of this.tf.labels) { const d = Math.hypot(l.x - this.pos.x, l.y - this.pos.y); if (d < bd) { bd = d; best = l.n; } }
     if (best !== this.lastPlace) { this.lastPlace = best; this.placeLabel.textContent = best; this.placeLabel.classList.toggle('show', !!best); }
+  }
+
+  // ---------- shop doors ----------
+  /** Walking into a lit doorway (moving toward the shop, not just past it) takes you inside. */
+  private lastMove = { x: 0, y: 0 };
+  private updateDoors(walking: boolean) {
+    if (this.starting || this.inWorkshop) return;
+    const k = `${Math.floor(this.pos.x / CH)},${Math.floor(this.pos.y / CH)}`;
+    let near: Door | null = null, nd = 99;
+    for (const dk of [k, ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => `${Math.floor(this.pos.x / CH) + a},${Math.floor(this.pos.y / CH) + b}`)])
+      for (const dr of this.dChunks.get(dk) ?? []) { const d = Math.hypot(this.pos.x - dr.x, this.pos.y - dr.y); if (d < nd) { nd = d; near = dr; } }
+    if (nd > 2.5) this.doorArmed = true;
+    if (!near || nd > 0.9 || !walking || !this.doorArmed) return;
+    const mv = Math.hypot(this.lastMove.x, this.lastMove.y) || 1;
+    if ((this.lastMove.x * near.dx + this.lastMove.y * near.dy) / mv < 0.55) return;
+    this.doorArmed = false;
+    this.joyId = -1; this.joyVec.set(0, 0);
+    this.cameras.main.fadeOut(180, 0, 0, 0);
+    const out = { x: near.x - near.dx * 1.2, y: near.y - near.dy * 1.2 };
+    this.time.delayedCall(200, () => this.scene.start('interior', { poi: near!.poi, frontage: near!.frontage, doorOut: this.walkable(out.x, out.y) ? out : { x: near!.x, y: near!.y } }));
   }
 
   // ---------- the shrine ----------

@@ -6,6 +6,7 @@ import '@fontsource/shippori-mincho/700.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
 import { TownScene } from './scenes/Town';
+import { InteriorScene } from './scenes/Interior';
 import { CombatScene } from './scenes/Combat';
 import { unlockSpeechOnFirstTap } from './ui/ui';
 import { loadLearning } from './learning/session';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
   height: s.h,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 4 },
-  scene: [TownScene, CombatScene],
+  scene: [TownScene, CombatScene, InteriorScene],
 });
 
 let pending = 0;
