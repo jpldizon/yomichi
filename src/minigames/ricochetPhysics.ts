@@ -71,9 +71,14 @@ export function makeLayout(W: number, H: number, needWanted: number, bumpers: nu
       zone: { x0: W * 0.76, y0: R * 0.5, x1: W - R * 0.5, y1: H - R * 0.5 },
     };
     const clear = (c: Circle, min: number) => [...L.seals, ...L.bumpers].every(o => Math.hypot(o.x - c.x, o.y - c.y) > min);
+    // answers spread out (JP, 22 Dec: neighbouring seals were impossible to choose between): one seal per
+    // third of the answer area along its longer side, and well apart from each other
+    const ax0 = R * 1.4, ax1 = W * 0.62, ay0 = R * 1.4, ay1 = H - R * 1.4, alongX = ax1 - ax0 >= ay1 - ay0;
+    const minGap = R * (attempt < 20 ? 4.2 : 3.4);
     for (let i = 0, g = 0; i < 3 && g < 300; g++) {
-      const c = { x: rand(R * 1.4, W * 0.62), y: rand(R * 1.4, H - R * 1.4), r: R };
-      if (clear(c, R * 3)) { L.seals.push(c); i++; }
+      const band = (lo: number, hi: number) => { const w = (hi - lo) / 3; return rand(lo + w * i + R * 0.3, lo + w * (i + 1) - R * 0.3); };
+      const c = alongX ? { x: band(ax0, ax1), y: rand(ay0, ay1), r: R } : { x: rand(ax0, ax1), y: band(ay0, ay1), r: R };
+      if (clear(c, minGap)) { L.seals.push(c); i++; }
     }
     for (let i = 0, g = 0; i < (attempt < 30 ? bumpers : 0) && g < 300; g++) {
       const c = { x: rand(W * 0.25, W * 0.7), y: rand(R * 2, H - R * 2), r: R * 0.7 };

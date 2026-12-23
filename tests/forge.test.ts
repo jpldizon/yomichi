@@ -70,3 +70,15 @@ describe('forge sentences', () => {
     }
   });
 });
+
+import { makeLayout } from '../src/minigames/ricochetPhysics';
+describe('Echo Ricochet layout', () => {
+  it('answer seals are spread apart on phone-sized fields and all walls are closed', () => {
+    for (const [W, H] of [[360, 420], [520, 260], [390, 500], [800, 300]]) for (let k = 0; k < 15; k++) {
+      const L = makeLayout(W, H, 2, 1);
+      expect(L.open).toBe('none');
+      const R = L.seals[0].r;
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(Math.hypot(L.seals[i].x - L.seals[j].x, L.seals[i].y - L.seals[j].y)).toBeGreaterThan(R * 3.3);
+    }
+  });
+});

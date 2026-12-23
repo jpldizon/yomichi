@@ -83,6 +83,9 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
     let orb = { x: (L.zone.x0 + L.zone.x1) / 2, y: (L.zone.y0 + L.zone.y1) / 2 };
     let aiming = false, aim: { x: number; y: number } | null = null, flying: Sim | null = null, flyT = 0, shots = 0, done = false;
     let ripples: { x: number; y: number; t: number }[] = [];
+    // the hit seal bursts (JP, 22 Dec) instead of the orb sticking to it
+    let burst: { x: number; y: number; r: number; i: number; t: number; col: string; sparks: { a: number; v: number; s: number }[] } | null = null;
+    const BURST_MS = 650;
     const pt = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const inZone = (p: { x: number; y: number }) => p.x >= L.zone.x0 && p.x <= L.zone.x1 && p.y >= L.zone.y0 && p.y <= L.zone.y1;
     const angleOf = () => aim ? Math.atan2(orb.y - aim.y, orb.x - aim.x) : 0;   // pull back to aim (slingshot)
@@ -109,7 +112,7 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
     const finish = (r: Omit<RicochetResult, 'replays' | 'shots' | 'need' | 'ms'>) => {
       done = true; stopVoice();
       window.setTimeout(() => { root.classList.remove('open'); window.setTimeout(() => root.remove(), 200);
-        resolve({ ...r, replays, shots, need: L.need, ms: performance.now() - shown }); }, r.answered ? (r.correct ? 700 : 1600) : 900);
+        resolve({ ...r, replays, shots, need: L.need, ms: performance.now() - shown }); }, r.answered ? (r.correct ? 900 : 1700) : 900);
     };
     const landed = (sim: Sim) => {
       if (sim.hit < 0) {                                // a physical miss: never a Japanese mistake
@@ -119,6 +122,9 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
         return;
       }
       const correct = sim.hit === c.answer;
+      const hs = L.seals[sim.hit];
+      burst = { x: hs.x, y: hs.y, r: hs.r, i: sim.hit, t: performance.now(), col: correct ? '#ffe08a' : '#ff7a5c',
+        sparks: Array.from({ length: 22 }, () => ({ a: Math.random() * Math.PI * 2, v: 0.6 + Math.random() * 1.1, s: 1.5 + Math.random() * 2.5 })) };
       root.querySelectorAll('.er-opt')[sim.hit].classList.add(correct ? 'er-right' : 'er-wrong');
       if (!correct) root.querySelectorAll('.er-opt')[c.answer].classList.add('er-right');
       saveSkill(shots === 1 ? 0.08 : shots === 2 ? 0.02 : -0.02);
@@ -159,6 +165,10 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
       L.seals.forEach((s, i) => {
         const col = charged ? '#ffe08a' : c.color;
         ctx.save();
+        if (burst && burst.i === i) {                     // the struck seal swells and vanishes
+          const k = Math.min(1, (now - burst.t) / BURST_MS);
+          ctx.globalAlpha = Math.max(0, 1 - k * 1.8); ctx.translate(s.x, s.y); ctx.scale(1 + k * 0.6, 1 + k * 0.6); ctx.translate(-s.x, -s.y);
+        }
         const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); g.addColorStop(0, 'rgba(8,6,12,.95)'); g.addColorStop(0.75, 'rgba(8,6,12,.85)'); g.addColorStop(1, 'rgba(8,6,12,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
         const art = ring(col);
@@ -180,9 +190,22 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
       // ripples and the orb
       ripples = ripples.filter(r => now - r.t < 400);
       for (const r of ripples) { const k = (now - r.t) / 400; ctx.beginPath(); ctx.arc(r.x, r.y, L.orbR * (1 + k * 4), 0, 7); ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 2; ctx.stroke(); }
-      ctx.save(); ctx.beginPath(); ctx.arc(cur.x, cur.y, L.orbR, 0, 7);
-      ctx.fillStyle = charged ? '#ffd54a' : '#8fdcff'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 20; ctx.fill(); ctx.restore();
-      if (!done || flying) requestAnimationFrame(draw);
+      if (burst) {
+        const k = Math.min(1, (now - burst.t) / BURST_MS), e = 1 - Math.pow(1 - k, 3);
+        ctx.save(); ctx.shadowColor = burst.col; ctx.shadowBlur = 24;
+        // flash, shockwave ring and sparks
+        if (k < 0.25) { ctx.globalAlpha = 1 - k / 0.25; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(burst.x, burst.y, burst.r * (0.8 + k * 2), 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1 - k; ctx.strokeStyle = burst.col; ctx.lineWidth = 4 * (1 - k) + 1;
+        ctx.beginPath(); ctx.arc(burst.x, burst.y, burst.r * (1 + e * 2.6), 0, 7); ctx.stroke();
+        ctx.fillStyle = burst.col;
+        for (const p of burst.sparks) { const d = burst.r * (0.6 + e * 3.2 * p.v); ctx.beginPath(); ctx.arc(burst.x + Math.cos(p.a) * d, burst.y + Math.sin(p.a) * d, p.s * (1 - k * 0.7), 0, 7); ctx.fill(); }
+        ctx.restore();
+        if (k >= 1) burst = null;
+      } else if (!done) {
+        ctx.save(); ctx.beginPath(); ctx.arc(cur.x, cur.y, L.orbR, 0, 7);
+        ctx.fillStyle = charged ? '#ffd54a' : '#8fdcff'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 20; ctx.fill(); ctx.restore();
+      }
+      if (!done || flying || burst) requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw);
   });
