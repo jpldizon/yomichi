@@ -5,6 +5,8 @@ import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { challengeFor, forgeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
 import { grammarForge, contextForge } from '../minigames/grammarForge';
+import { spiritEclipse } from '../minigames/spiritEclipse';
+import { recovery } from '../minigames/eclipseCore';
 import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import { echoRicochet } from '../minigames/echoRicochet';
 import type { GenChallenge } from '../learning/generator';
@@ -71,7 +73,10 @@ export class CombatScene extends Phaser.Scene {
   private enemyHp = ENEMY_MAX;
   private light = 4;               // 0..4 lit lanterns: Abura-akago's light theft
   private exposed = 0;             // bonus multiplier from parry / Grammar Break
-  private forged = 0;              // Grammar Forge enhancement: bonus on the next non-grammar ability
+  private forged = 0;              // Grammar Forge enhancement: bonus on the next offensive ability
+  private forgedDef = 0;           // ...and damage reduction during the enemy turn in between
+  private forgedUntil = 0;         // the turn by whose end it expires (spec §6: no indefinite stacking)
+  private aura: Phaser.GameObjects.Arc | null = null;
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
@@ -93,7 +98,7 @@ export class CombatScene extends Phaser.Scene {
   }
 
   init() {
-    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0;
+    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
     this.targets = []; this.afterimages = []; this.bars = []; this.seqBranch = null;
     this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
@@ -306,6 +311,7 @@ export class CombatScene extends Phaser.Scene {
     await this.intro();
     while (!this.over) {
       this.stats.turns++;
+      if (this.forgedUntil && this.stats.turns > this.forgedUntil) this.clearForge();
       await this.playerTurn();
       if (this.enemyHp <= 0) { await this.victory(); return; }
       await this.wait(350);
@@ -333,6 +339,7 @@ export class CombatScene extends Phaser.Scene {
     await this.sliceAttack(branch);
     this.ui.banner(null);
     if (branch === 'grammar') { if (Math.random() < 0.6) await this.grammarForgeTurn(); else await this.contextForgeTurn(); return; }
+    if (branch === 'speaking') { if (settings.speakingMode && speechSupported()) await this.spiritEclipseTurn(); else await this.substituteRecovery(); return; }
     const c = this.pickChallenge(branch);
     if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
     if (branch === 'listening' && c.kind === 'listen') { await this.listeningRicochet(c); return; }
@@ -356,14 +363,15 @@ export class CombatScene extends Phaser.Scene {
   }
 
   /** Reading: Character Slash. Correctness decides whether the strike lands; timing scales its damage. */
-  private async readingSlash(c: Extract<GenChallenge, { kind: 'choice' }>) {
+  private async readingSlash(c: Extract<GenChallenge, { kind: 'choice' }>, asRecovery = false) {
     const r = await characterSlash({ question: c.question, text: c.prompt, options: c.options, answer: c.answer, level: c.level,
       color: '#' + branchById('reading').color.toString(16).padStart(6, '0'), textIsWord: c.sig === 'kanji' });
     recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode: 'choice', assisted: false, ms: r.ms },
       execution: { score: r.execution, label: r.timing } }, 'combat');
-    if (!r.correct) { this.stats.wrong++; this.ui.toast('Character Slash misses'); await this.wait(400); return; }
+    if (!r.correct) { this.stats.wrong++; this.ui.toast(asRecovery ? 'No recovery' : 'Character Slash misses'); await this.wait(400); return; }
     this.stats.correct++;
     if (r.timing === 'perfect') this.stats.excellent++;
+    if (asRecovery) { await this.restore(r.timing === 'perfect' ? 1 : r.timing === 'good' ? 0.65 : 0.35); return; }
     await this.executeAbility('reading', r.timing === 'perfect', c, timingDamage[r.timing]);
     const ps = this.positions().pScale;
     await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
@@ -374,7 +382,7 @@ export class CombatScene extends Phaser.Scene {
    * Grammar: Grammar Forge. Each stage is its own evidence (build and particles are recognition, the
    * conjugation is typed production). The forge strikes lightly and enhances the next non-grammar ability.
    */
-  private async grammarForgeTurn() {
+  private async grammarForgeTurn(asRecovery = false) {
     const g = forgeFor();
     const r = await grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level,
       color: '#' + branchById('grammar').color.toString(16).padStart(6, '0') });
@@ -392,11 +400,80 @@ export class CombatScene extends Phaser.Scene {
     if (!r.stagesRight) { this.stats.wrong++; this.ui.toast('The forge cracks'); await this.wait(400); return; }
     this.stats.correct++;
     if (r.excellent) this.stats.excellent++;
-    await this.executeAbility('grammar', r.excellent, null, 0.3 + 0.15 * r.stagesRight);
-    this.forged = Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0));
-    this.ui.toast(`Forged · next ability +${Math.round(this.forged * 100)}%`);
-    await this.wait(500);
+    if (asRecovery) { await this.restore(r.stagesRight / 3); return; }
+    await this.grantForge(Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0)), Math.min(0.4, 0.1 * r.stagesRight + (r.excellent ? 0.1 : 0)));
   }
+
+  /**
+   * Speaking: Spirit Eclipse. Japanese decides whether recovery happens; the shield game scales it.
+   * Mic or speech-model failures fall back to the Speaking Mode OFF substitution (no spoken evidence).
+   */
+  private async spiritEclipseTurn() {
+    const c = this.pickChallenge('speaking');
+    if (c.kind !== 'speak') return;
+    const r = await spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#' + branchById('speaking').color.toString(16).padStart(6, '0') });
+    if (r.technical === 'mic' || r.technical === 'speech') {
+      this.ui.toast(r.technical === 'mic' ? 'The microphone isn’t available, so another technique takes over' : 'Speech recognition isn’t ready, so another technique takes over');
+      await this.wait(900); await this.substituteRecovery(); return;
+    }
+    if (r.technical === 'unclear' || !r.grade) { this.ui.toast('Couldn’t hear it clearly. No recovery this time (not counted as a mistake)'); await this.wait(700); return; }
+    recordOutcome({ language: { parts: [{ key: c.key, ok: r.grade === 'correct', score: r.grade === 'partial' ? 0.5 : undefined, sig: c.sig }],
+      mode: 'spoken', assisted: false, ms: r.ms, transcript: r.heard } }, 'combat');
+    if (r.grade === 'wrong') { this.stats.wrong++; this.ui.toast('The restoration fails'); await this.wait(500); return; }
+    this.stats.correct++;
+    if (r.grade === 'correct' && r.physical >= 0.85) this.stats.excellent++;
+    const rec = recovery(r.grade, r.stats, PLAYER_MAX);
+    await this.applyRecovery(rec.hp, rec.light, r.best ? `New best ${r.stats.score.toLocaleString()}` : '');
+  }
+
+  /**
+   * Speaking Mode OFF (spec §7): another branch's minigame plays as normal, but its effect becomes recovery.
+   * Only that branch's skill is logged; nothing counts as speaking. Kotodama Gaeshi joins once it exists.
+   */
+  private async substituteRecovery() {
+    const pick = (['reading', 'listening', 'grammar'] as const)[Math.floor(Math.random() * 3)];
+    this.ui.toast('Restoration technique');
+    if (pick === 'grammar') { await this.grammarForgeTurn(true); return; }
+    const c = this.pickChallenge(pick);
+    if (pick === 'reading' && c.kind === 'choice') await this.readingSlash(c, true);
+    else if (pick === 'listening' && c.kind === 'listen') await this.listeningRicochet(c, true);
+  }
+  /** Recovery from a substitute minigame's performance (0..1); correctness was already required. Tunable. */
+  private async restore(perf: number) {
+    const hp = Math.round(PLAYER_MAX * (0.10 + 0.25 * perf));
+    await this.applyRecovery(hp, perf >= 0.6 ? 1 : 0, '');
+  }
+  private async applyRecovery(hp: number, light: number, extra: string) {
+    const P = this.chest(), U = this.U;
+    const healed = Math.min(hp, PLAYER_MAX - this.playerHp);
+    this.playerHp += healed;
+    const lightBack = Math.min(light, 4 - this.light);
+    if (lightBack) { this.light += lightBack; this.applyLight(); }
+    for (let i = 0; i < 3; i++) {
+      const ring = this.add.circle(P.x, P.y + 30 * U, 30 * U).setStrokeStyle(4 * U, i === 1 && lightBack ? 0x9a6bff : 0xf2c14e, 0.9).setDepth(23);
+      this.tweens.add({ targets: ring, y: P.y - 60 * U, scale: 2.2, alpha: 0, duration: 700, delay: i * 140, onComplete: () => ring.destroy() });
+    }
+    if (healed) this.popNumber(P.x, P.y - 70 * U, `+${healed}`, '#8dffb0', true);
+    this.ui.hp('player', this.playerHp, PLAYER_MAX);
+    const parts = [healed ? `HP +${healed}` : this.playerHp >= PLAYER_MAX ? 'HP already full' : '', lightBack ? `light +${lightBack}` : '', extra].filter(Boolean);
+    this.ui.toast(`Restored · ${parts.join(' · ') || 'nothing to restore'}`);
+    await this.wait(800);
+  }
+
+  /** Grammar never attacks (spec §6): it grants an enhancement for the enemy turn and the next player turn. */
+  private async grantForge(dmg: number, def: number) {
+    this.forged = dmg; this.forgedDef = def; this.forgedUntil = this.stats.turns + 1;
+    const col = branchById('grammar').color, P = this.chest(), U = this.U;
+    this.pose('break');
+    this.aura?.destroy();
+    this.aura = this.add.circle(P.x, P.y, 70 * U).setStrokeStyle(5 * U, col, 0.9).setDepth(23);
+    this.tweens.add({ targets: this.aura, scale: { from: 1.6, to: 1 }, alpha: { from: 0, to: 0.9 }, duration: 380, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: this.aura, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, delay: 400 });
+    this.ui.toast(`Forged · guard −${Math.round(def * 100)}% damage · next attack +${Math.round(dmg * 100)}%`);
+    await this.wait(700);
+    this.pose('idle');
+  }
+  private clearForge() { this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.aura?.destroy(); this.aura = null; }
 
   /** Grammar: Context Forge. Grammar patterns are set into a sentence; conjugation drills are typed. */
   private async contextForgeTurn() {
@@ -410,23 +487,21 @@ export class CombatScene extends Phaser.Scene {
     if (!r.correct) { this.stats.wrong++; this.ui.toast('The forge cracks'); await this.wait(400); return; }
     this.stats.correct++;
     if (r.excellent) this.stats.excellent++;
-    await this.executeAbility('grammar', r.excellent, null, 0.6);
-    this.forged = r.excellent ? 0.45 : 0.3;
-    this.ui.toast(`Forged · next ability +${Math.round(this.forged * 100)}%`);
-    await this.wait(500);
+    await this.grantForge(r.excellent ? 0.45 : 0.3, r.excellent ? 0.3 : 0.2);
   }
 
   /** Listening: Echo Ricochet. A charged hit locks an answer; physical misses are re-shot, never graded. */
-  private async listeningRicochet(c: Extract<GenChallenge, { kind: 'listen' }>) {
+  private async listeningRicochet(c: Extract<GenChallenge, { kind: 'listen' }>, asRecovery = false) {
     const r = await echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level,
       color: '#' + branchById('listening').color.toString(16).padStart(6, '0') });
     if (!r.answered) { this.ui.toast('The echo faded'); await this.wait(400); return; }   // no language evidence: nothing was answered
     recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode: 'choice', assisted: r.replays >= 2, ms: r.ms },
       execution: { score: r.execution, label: `shots:${r.shots} bounces:${r.bounces}/${r.need} replays:${r.replays}` } }, 'combat');
-    if (!r.correct) { this.stats.wrong++; this.ui.toast('Echo Ricochet misses'); await this.wait(400); return; }
+    if (!r.correct) { this.stats.wrong++; this.ui.toast(asRecovery ? 'No recovery' : 'Echo Ricochet misses'); await this.wait(400); return; }
     this.stats.correct++;
     const excellent = r.shots === 1 && r.replays === 0;
     if (excellent) this.stats.excellent++;
+    if (asRecovery) { await this.restore(r.execution); return; }
     await this.executeAbility('listening', excellent, c, r.damageScale);
     const ps = this.positions().pScale;
     await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
@@ -575,7 +650,7 @@ export class CombatScene extends Phaser.Scene {
       this.afterimages.forEach(a => a.destroy()); this.afterimages = [];
     }
     dmg *= 1 + this.exposed; this.exposed = 0;
-    if (branch !== 'grammar' && this.forged) { dmg *= 1 + this.forged; this.forged = 0; note = note || 'Forged strike'; }
+    if (branch !== 'grammar' && this.forged) { dmg *= 1 + this.forged; note = note || 'Forged strike'; this.clearForge(); }
     if (excellent && branch === 'grammar') { this.exposed = 0.25; note = note || 'Enemy exposed'; }
     if (excellent && branch === 'listening') { this.interruptNextLight = true; note = note || 'Next light attack will be interrupted'; }
     this.enemyHp -= Math.round(dmg);
@@ -709,7 +784,7 @@ export class CombatScene extends Phaser.Scene {
     this.core.setFillStyle(0xfff1c8);
     if (r !== 'fail') this.time.delayedCall(atk.heavy ? 160 : 110, () => this.pose('parry')); // blade comes up as the shot arrives
     await this.tween({ targets: shot, x: P.x, y: P.y, duration: atk.heavy ? 320 : 240, ease: 'Quad.easeIn' });
-    const dmg = damageTaken(atk.damage, r);
+    const dmg = Math.round(damageTaken(atk.damage, r) * (1 - this.forgedDef));
     if (r === 'parry') {
       this.cutBurst(P.x, P.y, 0xffffff);
       await this.tween({ targets: shot, x: this.enemy.x, y: this.enemy.y, duration: 220 });

@@ -48,12 +48,15 @@ setTextInput(new FlickTextInput(new NativeTextInput()));   // kana answers use t
 if (location.search.includes('test')) {
   (window as unknown as { yomichiGame: unknown }).yomichiGame = game;
   // test harness: open a minigame directly
-  void Promise.all([import('./minigames/grammarForge'), import('./learning/session'), import('./minigames/echoRicochet')]).then(([gf, ss, er]) => {
+  void Promise.all([import('./minigames/grammarForge'), import('./learning/session'), import('./minigames/echoRicochet'), import('./minigames/spiritEclipse')]).then(([gf, ss, er, se]) => {
     (window as unknown as { yomichiTest: unknown }).yomichiTest = { forge: () => { const g = ss.forgeFor(); (window as unknown as { lastForge: unknown }).lastForge = g;
       return gf.grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level, color: '#e0a040' }); },
       ctx: (kind: string) => { let c; for (let i = 0; i < 40; i++) { c = ss.challengeFor('grammar') as unknown as { kind: string; typed?: { dict: string; kana: string; written: string; label: string }; question: string; prompt: string; options: string[]; answer: number; level: string }; if ((kind === 'type') === !!c.typed) break; }
         (window as unknown as { lastCtx: unknown }).lastCtx = c; const t = c!.typed;
         return gf.contextForge(t ? { mode: 'type', ...t, level: c!.level, color: '#e0a040' } : { mode: 'pick', question: c!.question, prompt: c!.prompt, options: c!.options, answer: c!.answer, level: c!.level, color: '#e0a040' }); },
+      eclipse: (heard = '') => { (window as unknown as { eclipseFake: string }).eclipseFake = heard;
+        const c = ss.challengeFor('speaking') as unknown as { situation: string; accepted: string[]; level: string };
+        return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },
       echo: () => { const c = ss.challengeFor('listening') as unknown as { question: string; audio: string; options: string[]; answer: number; level: string };
         return er.echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level, color: '#40a0e0' }); } };
   });

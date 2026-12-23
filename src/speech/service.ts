@@ -91,6 +91,8 @@ export async function openMic(): Promise<boolean> {
     held = s; return true;
   } catch { held = null; return false; }
 }
+/** The open mic stream (for the hands-free end-of-answer check), if any. */
+export const micStream = (): MediaStream | null => held?.active ? held : null;
 export function closeMic() { micGen++; held?.getTracks().forEach(t => t.stop()); held = null; }
 
 export async function startRecording(maxSeconds = 8): Promise<Recording> {
