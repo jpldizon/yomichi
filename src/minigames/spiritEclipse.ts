@@ -95,6 +95,7 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
         return { heard: { text, reading: text, seconds: 2, ms: 600 }, reason };
       }
       const rec = await startRecording(16);
+      phase = 'play'; lastFrame = performance.now();
       const stream = micStream();
       const ep = stream ? watchEndpoint(stream, { onLevel: (lv, sp) => { level = lv; speaking = sp; } }) : null;
       stopEndpoint = ep ? ep.stop : null;
@@ -118,17 +119,22 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
       return stripped.similarity >= plain.similarity ? stripped : plain;
     };
 
+    let starting = false;
     const begin = async () => {
-      phase = 'play'; t0 = performance.now();
+      if (starting) return; starting = true;
       center.textContent = '';
-      status.textContent = 'Getting ready…';
+      // orbs only start once the mic is actually recording, so every second of play is also listening time
       if (fake === undefined) {
+        status.textContent = loadPct < 1 ? `Loading speech recognition… ${Math.round(loadPct * 100)}%` : 'Opening the microphone…';
         const model = await speechLoad;
         if (!model) { finish('speech', null, ''); return; }
+        status.textContent = 'Opening the microphone…';
         if (!await openMic()) { finish('mic', null, ''); return; }
       }
+      t0 = performance.now();
       for (;;) {
-        phase = 'play'; root.classList.remove('judging'); lastFrame = performance.now();
+        root.classList.remove('judging');
+        if (fake !== undefined) { phase = 'play'; lastFrame = performance.now(); }
         const r = await listen();
         if (!r) { finish('speech', null, ''); return; }
         const g = r.reason === 'no-speech' ? null : grade(r.heard);
@@ -249,7 +255,11 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
     };
 
     // the speech model loads in the background while the player reads the prompt
-    const speechLoad = fake !== undefined ? Promise.resolve(true) : loadSpeech().then(() => true, () => false);
+    let loadPct = 0;
+    const speechLoad = fake !== undefined ? Promise.resolve(true) : loadSpeech(f => {
+      loadPct = f;
+      if (starting && phase === 'ready') status.textContent = `Loading speech recognition… ${Math.round(f * 100)}%`;
+    }).then(() => { loadPct = 1; return true; }, () => false);
     window.addEventListener('resize', size);
     raf = requestAnimationFrame(frame);
   });
