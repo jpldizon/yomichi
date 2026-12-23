@@ -21,7 +21,7 @@ import { settings } from '../core/settings';
 import { speechSupported, loadSpeech, openMic, closeMic, startRecording, gradeHeard, micStream } from '../speech/service';
 import { watchEndpoint } from '../speech/endpoint';
 import type { PartResult } from '../learning/outcome';
-import { nextSession, townInfo } from './ofuda';
+import { nextSession, townInfo, unsetKeys } from './ofuda';
 
 export interface WorkshopEvidence { parts: PartResult[]; mode: 'choice' | 'typed' | 'tiles' | 'spoken'; ms: number }
 export interface WorkshopResult { made: { key: string; set: boolean }[]; evidence: WorkshopEvidence[]; quit: boolean }
@@ -50,7 +50,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   requestAnimationFrame(() => root.classList.add('open'));
   const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
   const stage = $('.ow-stage'), msg = $('.ow-msg'), stepsEl = $('.ow-steps');
-  const slot = (i: number, cls: string) => { const el = root.querySelector(`.ow-slot[data-i="${i}"]`)!; el.className = `ow-slot ${cls}`; };
+  const slot = (i: number, cls: string) => { const el = root.querySelector(`.ow-slot[data-i="${i}"]`); if (el) el.className = `ow-slot ${cls}`; };
   const evidence: WorkshopEvidence[] = [];
   const log = (v: Vocab, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, key = `vocab|${v.id}`) =>
     evidence.push({ parts: [{ key, ok, sig: `ofuda-${facet}` }], mode, ms });
@@ -299,13 +299,19 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       const again: number[] = [];
       for (const i of shuffle(words.map((_, i) => i))) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; else again.push(i); }
       for (const i of again) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; }
+      // ofuda from earlier sessions whose ink never set get another try now
+      const byId = new Map(CURRICULUM.vocab.map(v => [`vocab|${v.id}`, v]));
+      for (const k of unsetKeys().filter(k => !made.some(m => m.key === k)).slice(0, 3)) {
+        const v = byId.get(k); if (!v || quitting) continue;
+        if (await setInk(v, -1)) made.push({ key: k, set: true });
+      }
       if (quitting) return;
       await prayer();
       if (quitting) return;
       clear(); steps(-1);
       stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${words.length} ofuda made</div>
         <div class="ow-done-list">${words.map((v, i) => `<span class="${made[i].set ? 'set' : 'drying'}" lang="ja">${esc(v.w)}<small>${esc(gloss(v))}</small></span>`).join('')}</div>
-        <div class="ow-done-n">They’re ready for battle. ${made.some(m => !m.set) ? 'The faint ones will come back in review.' : ''}</div></div>`;
+        <div class="ow-done-n">${made.some(m => m.set) ? 'The set ones are ready for battle.' : ''} ${made.some(m => !m.set) ? 'The faint ones aren’t ready yet: they come back next session.' : ''}</div></div>`;
       await button('Leave the workshop');
       done(false, made);
     })();

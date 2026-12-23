@@ -18,9 +18,16 @@ const save = () => { if (!settings.playtest) void saveSlot(SLOT, state); };
 
 export const hasOfuda = (key: string) => key in state.made;
 export const ofudaKeys = () => Object.keys(state.made);
+/** Combat-ready: the ink was set by unassisted recall (an ofuda that exists but isn't set is still being learned). */
+export const readyKeys = () => Object.values(state.made).filter(o => o.set).map(o => o.key);
+/** Ofuda made but not yet set: they come back in the next session's drying-ink round. */
+export const unsetKeys = () => Object.values(state.made).filter(o => !o.set).map(o => o.key);
 export const sessionsDone = (town: string) => state.sessions[town] ?? 0;
 export function addOfuda(keys: { key: string; set: boolean }[], town: string) {
-  for (const k of keys) state.made[k.key] = { key: k.key, at: Date.now(), town, set: k.set };
+  for (const k of keys) {
+    const prev = state.made[k.key];
+    state.made[k.key] = { key: k.key, at: prev?.at ?? Date.now(), town: prev?.town ?? town, set: k.set || !!prev?.set };
+  }
   state.sessions[town] = (state.sessions[town] ?? 0) + 1;
   save();
 }
