@@ -58,12 +58,19 @@ def word_markup(w, r):
     return f'{w}{{{r}}}'
 
 vocab, seen = [], {}
+# entries in the imported N5/N4 lists that JMdict shows are wrong
+WORD_FIX = {('伯父', 'おじさん'): ('伯父さん', 'おじさん'), ('お金持ち', 'かねもち'): ('お金持ち', 'おかねもち'),
+            ('堅', 'かたい'): ('堅い', 'かたい'), ('真中', 'まんなか'): ('真ん中', 'まんなか')}
 def add_word(w, r, m, lv, src):
     w = re.sub(r'[（(].*?[)）]', '', w).strip()
     w = re.split(r'[、,/・]', w)[0].strip().lstrip('～〜~')
     r = re.split(r'[、,/・]', r)[0].strip().lstrip('～〜~') if r else ''
     if not w or re.search(r'[A-Za-z0-9]', w): return
     if not r: r = hira(w)
+    # imported lists sometimes carry "(する)" in the reading, or the kanji form in the reading column
+    if not w.endswith('する'): r = re.sub(r'\s*[（(]?する[)）]?$', '', r).strip()
+    if re.search(r'[\u4e00-\u9fff]', r): w, r = (r, w) if not re.search(r'[\u4e00-\u9fff]', w) else (w, hira(w))
+    w, r = WORD_FIX.get((w, r), (w, r))
     key = w
     if key in seen:  # keep the lower (official) level
         return
@@ -89,7 +96,7 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
     add_word(w, r, m, int(lv), 'vocab_n3_n2')
 
 # readings UniDic gets wrong in these sentences (checked by hand)
-FIX = {'一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
+FIX = {'一点': 'いってん', '第一線': 'だいいっせん', '人手不足': 'ひとでぶそく', '睡眠不足': 'すいみんぶそく', '寝不足': 'ねぶそく', '一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
 
 # ---------- N3/N2 vocabulary with example sentences (each example also becomes a context sentence) ----------
 vocab_examples = []
@@ -174,6 +181,27 @@ def phrase_cuts(markup):
             cuts.append(pos)
     return cuts
 for s_ in sentences: s_['cut'] = phrase_cuts(s_['ja'])
+
+# ---------- dictionary check (JMdict): readings that aren't real for that word anywhere are flagged ----------
+import gzip
+_jm = os.path.join(D, 'jmdict_readings.json.gz')
+JM = json.load(gzip.open(_jm, 'rt', encoding='utf8')) if os.path.exists(_jm) else {}
+if not JM: issues.append('JMdict index missing: run tools/fetch_jmdict.sh to enable the dictionary check')
+def jm_ok(form, reading):
+    rs = JM.get(form)
+    return None if rs is None else hira(reading) in {hira(r) for r in rs}
+for v in vocab:
+    ok = jm_ok(v['w'], v['r'])
+    if ok is False: issues.append(f"JMdict: {v['w']} read {v['r']}, dictionary has {'/'.join(JM[v['w']][:4])}")
+SEG = re.compile(r'([\u4e00-\u9fff々]+)\{([^}]*)\}([\u3040-\u309f]{0,3})')
+for x in sentences:
+    for m in SEG.finditer(x['ja']):
+        run, rd, oku = m.groups()
+        # fine if any dictionary form here (the run alone, or with some okurigana) allows this reading;
+        # flagged only when known forms exist and none of them does
+        checks = [jm_ok(run + oku[:n], rd + oku[:n]) for n in range(len(oku) + 1)]
+        if False in checks and True not in checks and len(run) > 1:
+            issues.append(f"JMdict: {run}{{{rd}}}{oku} in {x['id']} — dictionary: {'/'.join((JM.get(run) or [])[:4])}")
 
 # ---------- kanji look-alikes (for the kanji defense's decoys) ----------
 # Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
