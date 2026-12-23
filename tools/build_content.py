@@ -96,7 +96,7 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
     add_word(w, r, m, int(lv), 'vocab_n3_n2')
 
 # readings UniDic gets wrong in these sentences (checked by hand)
-FIX = {'一点': 'いってん', '第一線': 'だいいっせん', '人手不足': 'ひとでぶそく', '睡眠不足': 'すいみんぶそく', '寝不足': 'ねぶそく', '一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
+FIX = {'十個': 'じっこ', '注意深': 'ちゅういぶか', '六十歳': 'ろくじゅっさい', '一点': 'いってん', '第一線': 'だいいっせん', '人手不足': 'ひとでぶそく', '睡眠不足': 'すいみんぶそく', '寝不足': 'ねぶそく', '一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
 
 # ---------- N3/N2 vocabulary with example sentences (each example also becomes a context sentence) ----------
 vocab_examples = []
@@ -144,7 +144,9 @@ for w, r, lv, ex, exen in vocab_examples:
         got = re.search(re.escape(first.group(1)) + r'\{([^}]*)\}', fur)
         issues.append(f'example reading: {w} should be {first.group(2)}, got {got.group(1) if got else "?"} in {plain_ex}')
     reg = 'polite' if re.search(r'(です|ます|ください|ました|ません|でしょう)[。？！]?$', plain_ex) else 'plain'
-    sentences.append({'id': f's:v{w}', 'ja': fur, 'en': exen, 'lv': lv, 'scene': 'example', 'reg': reg, 'word': f'v:{w}'})
+    sid = f's:v{w}'; k = 2
+    while any(x['id'] == sid for x in sentences): sid = f's:v{w}#{k}'; k += 1
+    sentences.append({'id': sid, 'ja': fur, 'en': exen, 'lv': seen[w]['lv'] if w in seen else lv, 'scene': 'example', 'reg': reg, 'word': f'v:{w}'})
 
 # N3–N2 sentences written for Yomichi: each is also an extra context for its grammar point
 G = {g['pat']: g for g in grammar}
@@ -225,6 +227,11 @@ def kanji_lookalikes(chars, top=6):
 KCH = sorted({ch for v in vocab for ch in v['w'] if re.match(r'[\u4e00-\u9fff]', ch)})
 look = kanji_lookalikes(KCH)
 
+# 明日 is あす in formal speech (forecasts, announcements) but あした in casual speech
+for x in sentences:
+    if x.get('reg') in ('plain', 'kansai'): x['ja'] = x['ja'].replace('明日{あす}', '明日{あした}')
+_ids = [x['id'] for x in vocab + grammar + sentences]
+for d_ in sorted({i for i in _ids if _ids.count(i) > 1}): issues.append(f'duplicate id: {d_}')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings, 'kanjiLook': look}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 

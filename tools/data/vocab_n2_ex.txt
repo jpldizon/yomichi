@@ -56,12 +56,10 @@
 沈める|しずめる|to sink (something)|2|体を湯船に沈めて、ゆっくり温まった。|I sank into the bathtub and warmed up slowly.
 慕う|したう|to adore; to look up to|2|あの先生はみんなに慕われている。|That teacher is adored by everyone.
 絞る|しぼる|to squeeze; to narrow down|2|候補を三つに絞った。|I narrowed the candidates down to three.
-占める|しめる|to account for|2|観光収入が町の収入の半分を占める。|Tourism income accounts for half of the town's revenue.
 生じる|しょうじる|to arise|2|計画に問題が生じた。|A problem arose with the plan.
 退く|しりぞく|to retreat; to step down|2|社長は今年で第一線を退く。|The president is stepping back from the front line this year.
 据える|すえる|to install; to set|2|部屋の真ん中にテーブルを据えた。|I set the table in the middle of the room.
 救う|すくう|to save; to rescue|2|彼の一言に救われた。|His words saved me.
-勧める|すすめる|to recommend|2|医者に運動を勧められた。|My doctor recommended that I exercise.
 済む|すむ|to be finished; to get by|2|謝って済む問題ではない。|This isn't a problem that an apology can settle.
 迫る|せまる|to approach; to press|2|締め切りが迫っている。|The deadline is approaching.
 備える|そなえる|to prepare for|2|地震に備えて、水を買っておいた。|I bought water to prepare for an earthquake.
@@ -109,7 +107,6 @@
 報じる|ほうじる|to report|2|ニュースがその事故を報じた。|The news reported the accident.
 誇る|ほこる|to be proud of|2|この町は美しい自然を誇っている。|This town is proud of its beautiful nature.
 施す|ほどこす|to give; to apply|2|この家には地震対策が施されている。|This house has earthquake protection installed.
-任される|まかされる|to be entrusted|2|新しいプロジェクトを任された。|I was put in charge of a new project.
 免れる|まぬがれる|to escape (harm)|2|幸い、大きな被害は免れた。|Fortunately, we escaped serious damage.
 見直す|みなおす|to review; to rethink|2|もう一度計画を見直す必要がある。|We need to review the plan again.
 見習う|みならう|to follow the example of|2|先輩の働き方を見習いたい。|I want to follow my senior's way of working.
@@ -123,7 +120,7 @@
 略す|りゃくす|to abbreviate|2|「スマートフォン」を略して「スマホ」と言{い}う。|"Smartphone" is abbreviated to "sumaho".
 扱う|あつかう|to handle|2|この店では外国の食品も扱っている。|This store also carries foreign foods.
 悪化|あっか|worsening|2|雨で道路の状況が悪化している。|Road conditions are worsening because of the rain.
-安易|あんい|easy-going; careless|2|安易に人を信じてはいけない。|You shouldn't trust people too easily.
+安易|あんい|too easy; thoughtless|2|安易に人を信じてはいけない。|You shouldn't trust people too easily.
 案外|あんがい|unexpectedly|2|試験は案外簡単だった。|The exam was surprisingly easy.
 意欲|いよく|motivation|2|彼は仕事への意欲が高い。|He's highly motivated about his work.
 違反|いはん|violation|2|スピード違反で罰金を払った。|I paid a fine for speeding.
@@ -162,7 +159,7 @@
 実態|じったい|actual situation|2|調査で労働の実態が明らかになった。|The survey revealed the actual working conditions.
 住民|じゅうみん|resident|2|住民の意見を聞いて計画を決めた。|We decided the plan after hearing residents' opinions.
 需要|じゅよう|demand|2|夏はエアコンの需要が高まる。|Demand for air conditioners rises in summer.
-証明書|しょうめいしょ|certificate|2|役所で住民票の証明書をもらった。|I got a residence certificate at the city office.
+証明書|しょうめいしょ|certificate|2|大学で卒業証明書をもらった。|I got my graduation certificate from the university.
 職場|しょくば|workplace|2|職場の人間関係はとても大切だ。|Relationships at work are very important.
 申請|しんせい|application (official)|2|ビザの申請に必要な書類を準備している。|I'm preparing the documents needed for my visa application.
 深刻|しんこく|serious|2|人手不足が深刻な問題になっている。|The labor shortage has become a serious problem.

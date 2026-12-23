@@ -81,10 +81,10 @@
 ～合う|3|friends|polite|みんなで話し【合って】決めましょう。|Let's talk it over together and decide.
 ～直す|3|work|polite|すみません、もう一度かけ【直します】。|Sorry, I'll call back again.
 ～ぶり|3|friends|kansai|久し【ぶり】やなあ、元気にしてた？|Long time no see! Have you been well?
-お～になる|3|shop|keigo|こちらのカードはお使い【になれます】か。|Can you use this card?
+お～になる|3|shop|keigo|申し訳ございません、こちらのカードはお使い【になれません】。|I'm very sorry, this card can't be used.
 お～する|3|shop|keigo|お荷物、お預かり【します】。|I'll hold on to your bags.
 ～させていただく|3|phone|keigo|担当の者から改めてご連絡【させていただきます】。|The person in charge will contact you again.
-～っけ|3|friends|plain|あの店、何時まで開いてた【っけ】？|What time was that shop open until again?
+～っけ|3|friends|plain|あの店、何時まで開{あ}いてた【っけ】？|What time was that shop open until again?
 ～ずつ|3|school|polite|プリントを一枚【ずつ】取って、後ろに回してください。|Take one sheet each and pass the rest back.
 ～たがる|3|school|plain|子どもたちはみんな、ALTの先生と話し【たがる】。|The kids all want to talk with the ALT.
 ～ばかりか|2|work|plain|彼は遅刻した【ばかりか】、謝りもしなかった。|Not only was he late, he didn't even apologize.
@@ -112,11 +112,11 @@
 ～をもとに|2|work|plain|アンケートの結果【をもとに】、メニューを変えた。|We changed the menu based on the survey results.
 ～を通じて|2|work|polite|知り合い【を通じて】、この仕事を紹介してもらいました。|I was introduced to this job through an acquaintance.
 ～を問わず|2|shop|keigo|年齢【を問わず】、どなたでもご参加いただけます。|Anyone may join, regardless of age.
-～にかかわらず|2|sightseeing|polite|雨天【にかかわらず】、ツアーは予定どおり行います。|The tour will go ahead as planned regardless of rain.
+～にかかわらず|2|sightseeing|polite|天候【にかかわらず】、ツアーは予定どおり行います。|The tour will go ahead as planned regardless of the weather.
 ～に限らず|2|restaurant|polite|この店は観光客【に限らず】、地元の人にも人気があります。|This restaurant is popular not just with tourists but with locals too.
-～に限って|2|station|kansai|急いでる時【に限って】、電車遅れるんよなあ。|The train is always late exactly when I'm in a hurry.
+～に限って|2|station|kansai|急いでる時【に限って】、電車遅れんねんなあ。|The train is always late exactly when I'm in a hurry.
 ～に限る|2|weather|plain|暑い日は冷たいビール【に限る】。|On a hot day, nothing beats a cold beer.
-～限り|2|talk|polite|私が知っている【限り】、あの店はもう閉まりました。|As far as I know, that shop has closed.
+～限り|2|talk|polite|私が知っている【限り】、あの店はもう閉店しました。|As far as I know, that shop has closed down.
 ～ない限り|2|health|polite|医者の許可がない【限り】、運動はしないでください。|Please don't exercise unless the doctor allows it.
 ～上で|2|home|polite|契約書をよく読んだ【上で】、サインしてください。|Please sign after reading the contract carefully.
 ～以上(は)|2|work|plain|引き受けた【以上】、最後まで責任を持つ。|Now that I've taken it on, I'll see it through to the end.
@@ -141,7 +141,7 @@
 ～得る|2|talk|polite|地震はいつでも起こり【得ます】。|An earthquake can happen at any time.
 ～っこない|2|friends|plain|こんな量、一人で食べられ【っこない】よ。|There's no way I can eat this much by myself.
 ～っぱなし|2|home|kansai|また窓開け【っぱなし】やんか。|You left the window open again!
-～きる|2|work|plain|やっと今月の仕事を終わらせ【きった】。|I finally got all of this month's work finished.
+～きる|2|work|plain|やっと今月の仕事をやり【きった】。|I finally saw this month's work through to the end.
 ～きれない|2|restaurant|polite|量が多くて、食べ【きれません】でした。|The portion was so big I couldn't finish it.
 ～かける|2|home|plain|飲み【かけ】のコーヒーが冷めてしまった。|My half-finished coffee went cold.
 ～がたい|2|work|polite|あのミスは許し【がたい】ですね。|That mistake is hard to forgive.

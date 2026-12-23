@@ -2,7 +2,7 @@
 # Readings and furigana are checked against UniDic by tools/build_content.py.
 集まる|あつまる|to gather|3|駅前に人がたくさん集まっている。|Lots of people are gathered in front of the station.
 集める|あつめる|to collect|3|子どもの頃、切手を集めていた。|I collected stamps as a child.
-暖める|あたためる|to warm up|3|お弁当を電子レンジで暖めますか。|Shall I heat your bento in the microwave?
+暖める|あたためる|to warm up|3|寒いので、部屋を暖めておきました。|It was cold, so I warmed up the room.
 温める|あたためる|to heat (food)|3|スープを温めてから飲んでください。|Please heat the soup before drinking it.
 余る|あまる|to be left over|3|料理が余ったら、持って帰ってもいいですよ。|If there's food left over, you can take it home.
 争う|あらそう|to compete; to argue|3|二つのチームが優勝を争っている。|Two teams are competing for the championship.
@@ -13,7 +13,7 @@
 浮かぶ|うかぶ|to float; to come to mind|3|いいアイデアが浮かんだ。|A good idea came to mind.
 動かす|うごかす|to move (something)|3|机を窓の近くに動かした。|I moved the desk near the window.
 映す|うつす|to reflect; to project|3|鏡に自分の顔を映してみた。|I looked at my face in the mirror.
-埋める|うめる|to bury; to fill in|3|空いているところに名前を埋めてください。|Please fill in your name in the blank space.
+埋める|うめる|to bury; to fill in|3|空欄を埋めてください。|Please fill in the blanks.
 選手|せんしゅ|athlete; player|3|あの選手は足がとても速い。|That player is really fast.
 追う|おう|to chase|3|警察が犯人を追っている。|The police are chasing the culprit.
 起こす|おこす|to wake someone; to cause|3|明日の朝、六時に起こしてください。|Please wake me up at six tomorrow morning.
@@ -81,7 +81,7 @@
 畳む|たたむ|to fold|3|洗濯物を畳んでおいてね。|Fold the laundry for me, okay?
 立てる|たてる|to stand (something) up; to make (plans)|3|夏休みの計画を立てよう。|Let's make plans for summer vacation.
 溜まる|たまる|to accumulate|3|最近、ストレスが溜まっている。|Stress has been building up lately.
-黙る|だまる|to be silent|3|彼は何も言わずに黙っていた。|He stayed silent without saying anything.
+黙る|だまる|to be silent|3|彼は何{なに}も言わずに黙っていた。|He stayed silent without saying anything.
 近づく|ちかづく|to approach|3|台風が近づいているらしい。|I hear a typhoon is approaching.
 縮む|ちぢむ|to shrink|3|セーターを洗ったら縮んでしまった。|My sweater shrank when I washed it.
 散る|ちる|to scatter; to fall (petals)|3|桜がもう散り始めている。|The cherry blossoms are already starting to fall.
@@ -231,7 +231,7 @@
 食欲|しょくよく|appetite|3|風邪で食欲がない。|I have no appetite because of my cold.
 書類|しょるい|documents|3|必要な書類をメールで送ります。|I'll send the necessary documents by email.
 信号|しんごう|traffic light|3|二つ目の信号を右に曲がってください。|Please turn right at the second traffic light.
-深夜|しんや|late at night|3|このお店は深夜まで開いている。|This shop is open until late at night.
+深夜|しんや|late at night|3|このお店は深夜まで開{あ}いている。|This shop is open until late at night.
 水道|すいどう|water supply|3|水道代を払うのを忘れていた。|I forgot to pay the water bill.
 生活|せいかつ|life; living|3|日本の生活にはもう慣れましたか。|Have you gotten used to life in Japan yet?
 請求|せいきゅう|bill; demand|3|今月の電気代の請求が来た。|This month's electricity bill came.
@@ -272,14 +272,14 @@
 振り込み|ふりこみ|bank transfer|3|家賃は毎月振り込みで払っている。|I pay the rent by bank transfer every month.
 返事|へんじ|reply|3|メールの返事がまだ来ない。|I still haven't gotten a reply to my email.
 弁当|べんとう|boxed lunch|3|毎朝、自分で弁当を作っている。|I make my own lunch every morning.
-保険証|ほけんしょう|health insurance card|3|病院に行くときは保険証を持ってきてください。|Please bring your insurance card when you go to the hospital.
+保険証|ほけんしょう|health insurance card|3|病院に行くときは保険証を持っていってください。|Please take your insurance card when you go to the hospital.
 窓口|まどぐち|counter; window|3|三番の窓口でお待ちください。|Please wait at window number three.
 満員|まんいん|full (of people)|3|朝の電車はいつも満員だ。|The morning trains are always packed.
 見本|みほん|sample|3|見本を見せていただけますか。|Could you show me a sample?
 迷子|まいご|lost child|3|デパートで迷子になった子どもを見つけた。|I found a lost child at the department store.
 申込書|もうしこみしょ|application form|3|申込書に名前と住所を書いてください。|Please write your name and address on the application form.
 役所|やくしょ|government office|3|住所が変わったら、役所に届けてください。|If your address changes, please notify the city office.
-郵便局|ゆうびんきょく|post office|3|郵便局は何時まで開いていますか。|Until what time is the post office open?
+郵便局|ゆうびんきょく|post office|3|郵便局は何時まで開{あ}いていますか。|Until what time is the post office open?
 用事|ようじ|errand|3|今日はちょっと用事があるので、先に帰ります。|I have an errand today, so I'll head home first.
 予報|よほう|forecast|3|予報では、午後から雨だそうだ。|The forecast says rain from the afternoon.
 留守|るす|being away from home|3|両親は旅行で留守にしている。|My parents are away on a trip.
@@ -323,7 +323,6 @@
 大胆|だいたん|bold|3|彼の大胆なアイデアにみんな驚いた。|Everyone was surprised by his bold idea.
 適当|てきとう|suitable; random|3|適当な大きさに切ってください。|Please cut it to a suitable size.
 得意|とくい|good at|3|姉は料理が得意です。|My older sister is good at cooking.
-苦手|にがて|weak at|3|朝早く起きるのが苦手だ。|I'm bad at getting up early.
 派手|はで|flashy|3|この服はちょっと派手すぎるかな。|Is this outfit a little too flashy?
 不思議|ふしぎ|mysterious; strange|3|不思議な夢を見た。|I had a strange dream.
 平気|へいき|fine; unconcerned|3|このくらいの寒さなら平気です。|I'm fine with this much cold.
