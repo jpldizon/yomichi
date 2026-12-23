@@ -20,6 +20,8 @@ const REG_HINT: Record<string, string> = { kansai: ' (Kansai-ben)', keigo: ' (ke
 /** For conjugation drills: what Context Forge needs to have the form typed instead of picked. */
 export interface TypedConj { dict: string; kana: string; written: string; label: string }
 export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode; typed?: TypedConj };
+export interface GaeshiSpirit { key: string; w: string; fur: string; r: string; m: string; match: boolean; why: string }
+export interface GaeshiRow { kind: 'meaning' | 'reading' | 'kanji'; prompt: string; show: 'fur' | 'plain'; spirits: GaeshiSpirit[]; level: string }
 export interface ForgeChallenge { key: string; level: string; s: ForgeSentence; decoys: string[]; particles: string[] }
 export interface DefenseChallenge { key: string; sig: 'reading' | 'meaning'; target: string; reading: string; meaning: string; by: 'reading' | 'meaning'; decoys: string[]; level: string }
 
@@ -158,6 +160,70 @@ export class Generator {
     const tray = new Set(need);
     for (const x of shuffle(['は', 'が', 'を', 'に', 'で', 'と', 'へ', 'から', 'まで', 'も'], this.rand)) { if (tray.size >= Math.max(6, need.length + 3)) break; tray.add(x); }
     return { key: `forge|${f.id}`, level: levelName(f.lv), s: f, decoys, particles: shuffle([...tray], this.rand) };
+  }
+
+  /**
+   * A Kotodama Gaeshi row: six spirits, 2–4 of which match the prompt. Targets come from the learner model
+   * (due and new words); innocents are chosen to be plausible but never also correct.
+   */
+  forGaeshi(kind: GaeshiRow['kind'], hard = false): GaeshiRow {
+    const gloss = (v: Vocab) => v.m.split(/[;,]/)[0].trim();
+    const short = (v: Vocab): boolean => v.r.length <= 6 && v.r.length >= 2 && !!v.m && gloss(v).length <= 22;
+    const want = hard ? 3 + Math.floor(this.rand() * 2) : 2 + Math.floor(this.rand() * 2);
+    const take = (ok: (v: Vocab) => boolean, n: number): Vocab[] => {
+      const out: Vocab[] = [];
+      for (let tries = 0; tries < 40 && out.length < n; tries++) {
+        const v = byId.get(this.chooseKey('vocab').split('|')[1]) as Vocab | undefined;
+        if (v && 'w' in v && ok(v) && !out.some(o => o.id === v.id || gloss(o) === gloss(v) || o.r === v.r)) out.push(v);
+      }
+      return out;
+    };
+    const near = (lv: number) => MEANINGFUL.filter(x => Math.abs(x.lv - lv) <= 1 && short(x));
+    const sp = (v: Vocab, match: boolean, why: string): GaeshiSpirit => ({ key: `vocab|${v.id}`, w: v.w, fur: v.fur, r: v.r, m: gloss(v), match, why });
+    const finish = (row: Omit<GaeshiRow, 'spirits' | 'level'>, targets: Vocab[], innocents: GaeshiSpirit[]): GaeshiRow => {
+      const lv = Math.min(...targets.map(t => t.lv));
+      this.last = [...this.last, ...targets.map(t => `vocab|${t.id}`)].slice(-12);
+      return { ...row, level: levelName(lv), spirits: shuffle([...targets.map(t => sp(t, true, '')), ...innocents.slice(0, 6 - targets.length)], this.rand) };
+    };
+
+    if (kind === 'kanji') {
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const seed = take(v => hasKanji(v.w) && short(v), 1)[0];
+        if (!seed) break;
+        const ks = [...seed.w].filter(ch => hasKanji(ch));
+        const k = ks[Math.floor(this.rand() * ks.length)];
+        const family = near(seed.lv).filter(x => x.w.includes(k) && x.id !== seed.id);
+        if (family.length < want - 1) continue;
+        const targets = [seed, ...shuffle(family, this.rand).filter((x, i, a) => a.findIndex(y => y.r === x.r) === i).slice(0, want - 1)];
+        const looks = LOOK[k] ?? [];
+        const lookalike = near(seed.lv).filter(x => !x.w.includes(k) && looks.some(l => x.w.includes(l)));
+        const others = near(seed.lv).filter(x => !x.w.includes(k) && hasKanji(x.w));
+        const inn = [...shuffle(lookalike, this.rand), ...shuffle(others, this.rand)].filter((x, i, a) => a.findIndex(y => y.id === x.id) === i)
+          .slice(0, 6 - targets.length).map(x => sp(x, false, `${x.w} (${x.r}) isn't written with ${k}`));
+        return finish({ kind, prompt: `Banish the words written with <b lang="ja">${k}</b>`, show: 'fur' }, targets, inn);
+      }
+      kind = 'meaning';
+    }
+    if (kind === 'reading') {
+      const targets = take(v => hasKanji(v.w) && short(v), want);
+      if (targets.length >= 2) {
+        const reads = new Set(targets.map(t => t.r));
+        const chars = new Set(targets.flatMap(t => [...t.w].filter(ch => hasKanji(ch))));
+        const pool = near(targets[0].lv).filter(x => hasKanji(x.w) && !reads.has(x.r) && !targets.some(t => t.w === x.w));
+        const sharing = pool.filter(x => [...x.w].some(ch => chars.has(ch)));
+        const sameLen = pool.filter(x => targets.some(t => t.r.length === x.r.length && (t.r[0] === x.r[0] || t.r.at(-1) === x.r.at(-1))));
+        const inn = [...shuffle(sharing, this.rand), ...shuffle(sameLen, this.rand), ...shuffle(pool, this.rand)]
+          .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i).slice(0, 6 - targets.length).map(x => sp(x, false, `${x.w} is read ${x.r}`));
+        return finish({ kind, prompt: `Banish: <span lang="ja">${shuffle(targets, this.rand).map(t => t.r).join(' · ')}</span>`, show: 'plain' }, targets, inn);
+      }
+    }
+    // meaning
+    const targets = take(short, want);
+    const tg = targets.map(gloss).map(g => g.toLowerCase());
+    const clash = (x: Vocab) => { const g = gloss(x).toLowerCase(); return tg.some(t => t === g || t.includes(g) || g.includes(t)); };
+    const samePos = near(targets[0]?.lv ?? 5).filter(x => !clash(x) && !targets.some(t => t.r === x.r || t.w === x.w) && targets.some(t => t.pos === x.pos));
+    const inn = shuffle(samePos, this.rand).slice(0, 6 - targets.length).map(x => sp(x, false, `${x.w} means "${gloss(x)}"`));
+    return finish({ kind: 'meaning', prompt: `Banish: ${shuffle(targets, this.rand).map(t => `<b>${gloss(t)}</b>`).join(' · ')}`, show: 'fur' }, targets, inn);
   }
 
   /** Pick a format this item hasn't been shown in recently. */

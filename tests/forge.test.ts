@@ -82,3 +82,21 @@ describe('Echo Ricochet layout', () => {
     }
   });
 });
+
+describe('Kotodama Gaeshi rows', () => {
+  it('six spirits, 2–4 matches, and no innocent also fits the prompt', () => {
+    const g = new Generator(new Learner());
+    for (let n = 0; n < 60; n++) {
+      const kind = (['meaning', 'reading', 'kanji'] as const)[n % 3];
+      const r = g.forGaeshi(kind, n % 7 === 0);
+      const m = r.spirits.filter(s => s.match);
+      expect(r.spirits.length).toBe(6);
+      expect(m.length).toBeGreaterThanOrEqual(2); expect(m.length).toBeLessThanOrEqual(4);
+      expect(new Set(r.spirits.map(s => s.w)).size).toBe(6);
+      const inn = r.spirits.filter(s => !s.match);
+      if (r.kind === 'kanji') { const k = r.prompt.match(/>(.)</)![1]; for (const s of inn) expect(s.w).not.toContain(k); for (const s of m) expect(s.w).toContain(k); }
+      if (r.kind === 'reading') { const reads = new Set(m.map(s => s.r)); for (const s of inn) expect(reads.has(s.r)).toBe(false); }
+      if (r.kind === 'meaning') { const gl = m.map(s => s.m.toLowerCase()); for (const s of inn) expect(gl).not.toContain(s.m.toLowerCase()); }
+    }
+  });
+});

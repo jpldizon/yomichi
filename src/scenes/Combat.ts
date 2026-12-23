@@ -3,9 +3,10 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { challengeFor, forgeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
+import { challengeFor, forgeFor, gaeshiRow, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
 import { grammarForge, contextForge } from '../minigames/grammarForge';
 import { spiritEclipse } from '../minigames/spiritEclipse';
+import { kotodamaGaeshi } from '../minigames/kotodamaGaeshi';
 import { recovery } from '../minigames/eclipseCore';
 import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import { echoRicochet } from '../minigames/echoRicochet';
@@ -77,7 +78,9 @@ export class CombatScene extends Phaser.Scene {
   private forgedDef = 0;           // ...and damage reduction during the enemy turn in between
   private forgedUntil = 0;         // the turn by whose end it expires (spec §6: no indefinite stacking)
   private aura: Phaser.GameObjects.Container | null = null;   // Forge buff label above the hero
-  private outline: Phaser.GameObjects.Image[] = [];           // Forge buff: glowing outline (tinted silhouettes of the hero behind them)
+  private outline: Phaser.GameObjects.Image[] = [];
+  private bound = 0;               // Vocabulary Binding for the next enemy turn (0..1.3)
+  private bindFx: Phaser.GameObjects.GameObject[] = [];           // Forge buff: glowing outline (tinted silhouettes of the hero behind them)
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
@@ -99,7 +102,7 @@ export class CombatScene extends Phaser.Scene {
   }
 
   init() {
-    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0;
+    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.bound = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
     this.targets = []; this.afterimages = []; this.bars = []; this.seqBranch = null;
     this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
@@ -317,6 +320,7 @@ export class CombatScene extends Phaser.Scene {
       if (this.enemyHp <= 0) { await this.victory(); return; }
       await this.wait(350);
       await this.enemyTurn();
+      if (this.bound) this.clearBinding();          // Binding lasts one enemy turn
       if (this.playerHp <= 0) { await this.defeat(); return; }
       await this.wait(300);
     }
@@ -340,6 +344,7 @@ export class CombatScene extends Phaser.Scene {
     await this.sliceAttack(branch);
     this.ui.banner(null);
     if (branch === 'grammar') { if (Math.random() < 0.6) await this.grammarForgeTurn(); else await this.contextForgeTurn(); return; }
+    if (branch === 'vocab') { await this.gaeshiTurn(); return; }
     if (branch === 'speaking') { if (settings.speakingMode && speechSupported()) await this.spiritEclipseTurn(); else await this.substituteRecovery(); return; }
     const c = this.pickChallenge(branch);
     if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
@@ -432,9 +437,10 @@ export class CombatScene extends Phaser.Scene {
    * Only that branch's skill is logged; nothing counts as speaking. Kotodama Gaeshi joins once it exists.
    */
   private async substituteRecovery() {
-    const pick = (['reading', 'listening', 'grammar'] as const)[Math.floor(Math.random() * 3)];
+    const pick = (['reading', 'listening', 'grammar', 'vocab'] as const)[Math.floor(Math.random() * 4)];
     this.ui.toast('Restoration technique');
     if (pick === 'grammar') { await this.grammarForgeTurn(true); return; }
+    if (pick === 'vocab') { await this.gaeshiTurn(true); return; }
     const c = this.pickChallenge(pick);
     if (pick === 'reading' && c.kind === 'choice') await this.readingSlash(c, true);
     else if (pick === 'listening' && c.kind === 'listen') await this.listeningRicochet(c, true);
@@ -459,6 +465,40 @@ export class CombatScene extends Phaser.Scene {
     const parts = [healed ? `HP +${healed}` : this.playerHp >= PLAYER_MAX ? 'HP already full' : '', lightBack ? `light +${lightBack}` : '', extra].filter(Boolean);
     this.ui.toast(`Restored · ${parts.join(' · ') || 'nothing to restore'}`);
     await this.wait(800);
+  }
+
+  /** Vocabulary: Kotodama Gaeshi. Builds Binding instead of damage (spec §8). */
+  private async gaeshiTurn(asRecovery = false) {
+    const kinds = Phaser.Utils.Array.Shuffle(['meaning', 'reading', 'kanji'] as const as unknown as ('meaning' | 'reading' | 'kanji')[]);
+    let i = 0;
+    const r = await kotodamaGaeshi({ rows: () => gaeshiRow(kinds[i++ % 3]), hardRow: () => gaeshiRow(Math.random() < 0.5 ? 'reading' : 'kanji', true),
+      color: '#' + branchById('vocab').color.toString(16).padStart(6, '0') });
+    for (const e of r.evidence) recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'combat');
+    if (!r.banished) { this.stats.wrong++; this.ui.toast(asRecovery ? 'No recovery' : 'No spirits banished'); await this.wait(400); return; }
+    this.stats.correct++;
+    if (r.banished === r.targets && !r.mistakes) this.stats.excellent++;
+    if (asRecovery) { await this.restore(Math.min(1, r.binding)); return; }
+    await this.applyBinding(r.binding, r.koikoi === 'won');
+  }
+  /** Binding: the next enemy attack is weakened and the kanji defense gets more time. Never fewer decoys. */
+  private async applyBinding(b: number, koikoi: boolean) {
+    this.bound = Math.min(1.3, b);
+    this.bindFx.forEach(o => o.destroy()); this.bindFx = [];
+    const E = { x: this.enemy.x, y: this.enemy.y }, U = this.U;
+    for (let k = 0; k < 3; k++) {
+      const ring = this.add.ellipse(E.x, E.y, (170 + k * 40) * U, (60 + k * 14) * U).setStrokeStyle(3 * U, 0xffd54a, 0.85).setDepth(26).setAngle(-15 + k * 15);
+      this.tweens.add({ targets: ring, angle: ring.angle + (k % 2 ? -360 : 360), duration: 6000 + k * 1500, repeat: -1 });
+      this.bindFx.push(ring);
+    }
+    const label = this.add.text(E.x, E.y - 150 * U, '語 BOUND', { fontFamily: 'Georgia, serif', fontSize: `${14 * U}px`, fontStyle: 'bold', color: '#ffe08a', stroke: '#3a2400', strokeThickness: 5 * U }).setOrigin(0.5).setDepth(27);
+    this.bindFx.push(label);
+    this.tweens.add({ targets: this.enemy, scale: this.positions().eScale * 0.88, duration: 400, ease: 'Back.easeOut' });   // the flames compress
+    this.ui.toast(`Bound ${Math.round(this.bound * 100)}%${koikoi ? ' · こいこい' : ''} · next attack weaker, more time to defend`);
+    await this.wait(800);
+  }
+  private clearBinding() {
+    this.bound = 0; this.bindFx.forEach(o => o.destroy()); this.bindFx = [];
+    this.tweens.add({ targets: this.enemy, scale: this.positions().eScale, duration: 300 });
   }
 
   /** Grammar never attacks (spec §6): it grants an enhancement for the enemy turn and the next player turn. */
@@ -741,7 +781,7 @@ export class CombatScene extends Phaser.Scene {
     const item = defenseFor(decoys);
     const set = Phaser.Utils.Array.Shuffle([item.target, ...item.decoys]);
     // JP playtest (22 Dec): kanji need reading time, so the window runs ~1–2 s longer than a kana round (2.8 s)
-    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7 + 2400, 4000, 5200) + (item.target.length > 1 ? 300 : 0);
+    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7 + 2400, 4000, 5200) + (item.target.length > 1 ? 300 : 0) + Math.min(1, this.bound) * 1500;   // Binding: more time, same decoys
     this.ui.banner(`🛡 ${this.ui.sliceKanjiText(item.reading, item.meaning, item.by)}`, 0xf2efe6);
     const W = this.scale.width, U = this.U;
     const legibility = 0.45 + 0.55 * (this.light / 4); // stolen light makes kanji harder to read
@@ -801,7 +841,7 @@ export class CombatScene extends Phaser.Scene {
     this.core.setFillStyle(0xfff1c8);
     if (r !== 'fail') this.time.delayedCall(atk.heavy ? 160 : 110, () => this.pose('parry')); // blade comes up as the shot arrives
     await this.tween({ targets: shot, x: P.x, y: P.y, duration: atk.heavy ? 320 : 240, ease: 'Quad.easeIn' });
-    const dmg = Math.round(damageTaken(atk.damage, r) * (1 - this.forgedDef));
+    const dmg = Math.round(damageTaken(atk.damage, r) * (1 - this.forgedDef) * (1 - 0.45 * Math.min(1, this.bound)));
     if (r === 'parry') {
       this.cutBurst(P.x, P.y, 0xffffff);
       await this.tween({ targets: shot, x: this.enemy.x, y: this.enemy.y, duration: 220 });
