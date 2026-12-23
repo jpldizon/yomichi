@@ -4,6 +4,8 @@ const KATA_START = 0x30a1, KATA_END = 0x30f6, SHIFT = 0x60;
 
 /** Katakana → hiragana (ー and other marks are kept). */
 export function toHira(s: string): string {
+  // small ヶ/ヵ in place names (霞ヶ関, 鶴ヶ城) are read が/か; they have no hiragana form of their own
+  s = s.replace(/ヶ/g, 'が').replace(/ヵ/g, 'か');
   let out = '';
   for (const c of s) { const n = c.charCodeAt(0); out += n >= KATA_START && n <= KATA_END ? String.fromCharCode(n - SHIFT) : c; }
   return out;

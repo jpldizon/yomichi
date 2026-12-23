@@ -74,3 +74,12 @@ describe('answer matching', () => {
     expect(matchAnswer('ええと大丈夫です', ['大丈夫{だいじょうぶ}です'], { contains: true }).ok).toBe(true);
   });
 });
+
+import { toHira as toHira2 } from '../src/language/kana';
+import { matchAnswer as matchAnswer2 } from '../src/language/match';
+describe('small ヶ in place names', () => {
+  it('reads as が and matches typed kana', () => {
+    expect(toHira2('ヶ')).toBe('が');
+    expect(matchAnswer2('じょうどがはま', ['浄土{じょうど}ヶ浜{はま}']).ok).toBe(true);
+  });
+});

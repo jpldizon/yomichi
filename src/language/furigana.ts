@@ -13,7 +13,7 @@ export function parseFurigana(markup: string): Segment[] {
   for (const m of markup.matchAll(SEG_RE)) {
     if (m[1] !== undefined) {
       // the braces belong to the trailing kanji run only; anything before it is plain text
-      const run = m[1].match(/([\u4e00-\u9fff\u3400-\u4dbf々〆ヶ]+)$/);
+      const run = m[1].match(/([\u4e00-\u9fff\u3400-\u4dbf々〆]+)$/);
       if (run && run.index! > 0) out.push({ text: m[1].slice(0, run.index) });
       out.push({ text: run ? run[1] : m[1], ruby: m[2] });
     } else if (m[3]) out.push({ text: m[3] });

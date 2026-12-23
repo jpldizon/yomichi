@@ -34,7 +34,7 @@ def line_key(m): return PUNCT.sub('', unicodedata.normalize('NFKC', written(m)))
 def reading(m):
     # 漢字{よみ}: the braces apply to the trailing kanji run
     return re.sub(r'[\u4e00-\u9fff々]+\{([^}]*)\}', r'\1', m)
-def hira(s): return ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヶ' else c for c in s)
+def hira(s): return ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヴ' else c for c in s.replace('ヶ', 'が').replace('ヵ', 'か'))
 def clip_id(key): return hashlib.sha1(key.encode()).hexdigest()[:12]
 
 def lines():
