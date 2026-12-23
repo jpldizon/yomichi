@@ -630,7 +630,8 @@ export class CombatScene extends Phaser.Scene {
     // content from the learner model; the window still adapts to measured reaction time, separately
     const item = defenseFor(decoys);
     const set = Phaser.Utils.Array.Shuffle([item.target, ...item.decoys]);
-    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7, 1300, 2600) + (item.target.length > 1 ? 300 : 0);
+    // JP playtest (22 Dec): kanji need reading time, so the window runs ~1–2 s longer than a kana round (2.8 s)
+    const windowMs = Phaser.Math.Clamp(this.kanjiDirector.responseEstimate() * 1.7 + 2400, 4000, 5200) + (item.target.length > 1 ? 300 : 0);
     this.ui.banner(`🛡 ${this.ui.sliceKanjiText(item.reading, item.meaning, item.by)}`, 0xf2efe6);
     const W = this.scale.width, U = this.U;
     const legibility = 0.45 + 0.55 * (this.light / 4); // stolen light makes kanji harder to read

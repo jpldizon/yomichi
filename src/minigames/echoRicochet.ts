@@ -6,7 +6,7 @@
 // Placeholder visuals drawn on a canvas; replaceable art noted at the bottom.
 
 import { ja } from '../ui/ui';
-import { say, stopVoice, unlockAudio } from '../audio/voice';
+import { say, stopVoice, unlockAudio, warmReplay } from '../audio/voice';
 
 export interface RicochetChallenge { question: string; audio: string; options: string[]; answer: number; level: string; color: string }
 export interface RicochetResult {
@@ -61,10 +61,22 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
   ctx.scale(dpr, dpr);
   const L = makeLayout(rect.width, rect.height, needFor(), bumpersFor());
   const shown = performance.now();
-  let replays = 0, lastVoice: string | undefined;
-  const play = () => { void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
+  let replays = 0, lastVoice: string | undefined, nextVoice: string | undefined;
+  // the replay voice is chosen and loaded while the first one plays, so a replay never waits on the network
+  const play = () => {
+    void say(c.audio, { speaker: nextVoice, avoid: lastVoice }).then(v => { lastVoice = v; void warmReplay(c.audio, v).then(n => { nextVoice = n; }); });
+  };
   window.setTimeout(play, 250);
-  root.querySelector('.er-replay')!.addEventListener('click', () => { unlockAudio(); replays++; play(); });
+  // pointerup rather than click: iOS can swallow the synthesized click inside this touch-action:none overlay
+  const rep = root.querySelector<HTMLElement>('.er-replay')!;
+  let lastRep = 0;
+  rep.addEventListener('pointerdown', e => { e.stopPropagation(); unlockAudio(); });
+  rep.addEventListener('pointerup', e => {
+    e.stopPropagation();
+    const now = performance.now(); if (now - lastRep < 400) return; lastRep = now;
+    unlockAudio(); stopVoice(); replays++; play();
+    rep.classList.add('pulse'); setTimeout(() => rep.classList.remove('pulse'), 300);
+  });
   msg.textContent = `Bounce ${L.need}× to charge, then hit an answer`;
 
   return new Promise(resolve => {

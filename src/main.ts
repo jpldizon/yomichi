@@ -48,9 +48,11 @@ setTextInput(new FlickTextInput(new NativeTextInput()));   // kana answers use t
 if (location.search.includes('test')) {
   (window as unknown as { yomichiGame: unknown }).yomichiGame = game;
   // test harness: open a minigame directly
-  void Promise.all([import('./minigames/grammarForge'), import('./learning/session')]).then(([gf, ss]) => {
+  void Promise.all([import('./minigames/grammarForge'), import('./learning/session'), import('./minigames/echoRicochet')]).then(([gf, ss, er]) => {
     (window as unknown as { yomichiTest: unknown }).yomichiTest = { forge: () => { const g = ss.forgeFor(); (window as unknown as { lastForge: unknown }).lastForge = g;
-      return gf.grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level, color: '#e0a040' }); } };
+      return gf.grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level, color: '#e0a040' }); },
+      echo: () => { const c = ss.challengeFor('listening') as unknown as { question: string; audio: string; options: string[]; answer: number; level: string };
+        return er.echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level, color: '#40a0e0' }); } };
   });
 }
 window.addEventListener('resize', onResize);

@@ -85,4 +85,15 @@ export async function say(text: string, o: SayOptions = {}): Promise<string> {
     phoneVoice(toReading(text)); return 'phone';
   }
 }
+/** Pick a different voice for a line's replay and start loading it now, so the replay plays at once. */
+export async function warmReplay(text: string, avoid?: string): Promise<string | undefined> {
+  await loadAudioManifest();
+  const clips = manifest.clips[lineKey(text)];
+  if (!clips) return undefined;
+  const ids = Object.keys(clips).filter(i => i !== avoid);
+  if (!ids.length) return avoid;
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  void buffer(clips[id]).catch(() => undefined);
+  return id;
+}
 export function stopVoice() { try { playing?.stop(); } catch { /* already stopped */ } playing = null; }

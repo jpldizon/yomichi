@@ -88,6 +88,7 @@
   .er-opt { display: flex; gap: 12px; align-items: center; padding: 7px 12px; border-radius: 10px; font-size: 16px; color: var(--paper); font-family: var(--jserif); }
   .er-opt b { flex: none; width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; font-family: var(--serif); color: var(--paper); margin: 0 4px; }
   .er-opt.er-right { background: #1f6b3a; border-color: #8fd19e; } .er-opt.er-wrong { background: #7a1f2b; border-color: #ff8a80; }
+  .er-replay { touch-action: manipulation; transition: transform .12s, background .12s; } .er-replay.pulse { transform: scale(.94); background: color-mix(in srgb, var(--gold) 35%, #0d0a0d); }
   .er-bar { display: flex; align-items: center; gap: 12px; } .er-replay { font-family: var(--serif); font-size: 15px; letter-spacing: .04em; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--gold); background: rgba(13,10,13,.85); color: var(--paper); }
   .er-msg { font-size: 13px; color: #cbbfa8; font-family: var(--serif); letter-spacing: .02em; }
   .er-field { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; border-radius: 12px; touch-action: none; display: block; }
