@@ -3,7 +3,8 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { challengeFor, recordAnswer, defenseFor, recordDefense } from '../learning/session';
+import { challengeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
+import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import type { GenChallenge } from '../learning/generator';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
 import { BRANCHES } from '../combat/branches';
@@ -329,6 +330,7 @@ export class CombatScene extends Phaser.Scene {
     await this.sliceAttack(branch);
     const c = this.pickChallenge(branch);
     this.ui.banner(null);
+    if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
     const res = await this.ui.challenge(c);
     recordAnswer(c, res, 'combat');   // every answer is evidence for the learner model
     const ab = ABILITIES[branch];
@@ -343,6 +345,21 @@ export class CombatScene extends Phaser.Scene {
     if (excellent) this.stats.excellent++;
     await this.executeAbility(branch, excellent, c);
     // player recovery after an ability (0.5–1 s): settle back into stance
+    const ps = this.positions().pScale;
+    await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
+    await this.wait(300);
+  }
+
+  /** Reading: Character Slash. Correctness decides whether the strike lands; timing scales its damage. */
+  private async readingSlash(c: Extract<GenChallenge, { kind: 'choice' }>) {
+    const r = await characterSlash({ question: c.question, text: c.prompt, options: c.options, answer: c.answer, level: c.level,
+      color: '#' + branchById('reading').color.toString(16).padStart(6, '0'), textIsWord: c.sig === 'kanji' });
+    recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode: 'choice', assisted: false, ms: r.ms },
+      execution: { score: r.execution, label: r.timing } }, 'combat');
+    if (!r.correct) { this.stats.wrong++; this.ui.toast('Character Slash misses'); await this.wait(400); return; }
+    this.stats.correct++;
+    if (r.timing === 'perfect') this.stats.excellent++;
+    await this.executeAbility('reading', r.timing === 'perfect', c, timingDamage[r.timing]);
     const ps = this.positions().pScale;
     await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
     await this.wait(300);
@@ -437,7 +454,7 @@ export class CombatScene extends Phaser.Scene {
   /** Gameplay asks, learning answers: the challenge comes from the learner model's generator. */
   private pickChallenge(branch: BranchId): GenChallenge { return challengeFor(branch); }
 
-  private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge) {
+  private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge, scale?: number) {
     const ab = ABILITIES[branch], col = branchById(branch).color, U = this.U;
     const P = this.chest(), E = { x: this.enemy.x, y: this.enemy.y };
     if (branch === 'reading') { // Character Slash: the slash pose and a brushed arc across the enemy
@@ -482,7 +499,7 @@ export class CombatScene extends Phaser.Scene {
     }
 
     // damage, light theft interaction, special effects
-    let dmg = excellent ? ab.excellent : ab.basic;
+    let dmg = scale !== undefined ? ab.basic * scale : excellent ? ab.excellent : ab.basic;
     let note = '';
     if (this.afterimages.length) {
       if (excellent) note = 'True body revealed';

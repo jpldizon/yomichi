@@ -25,6 +25,11 @@ const pick = <T>(xs: T[], rand: Rand) => xs[Math.floor(rand() * xs.length)];
 function shuffle<T>(xs: T[], rand: Rand): T[] { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 const { vocab: VOCAB, grammar: GRAMMAR, sentences: SENT } = CURRICULUM;
+// reading passages with questions; the first choice is the correct one in the source data
+interface PassageQ { q: string; choices: string[]; why?: string }
+interface Passage { id: string; title: string; text: string; en: string; lv: number; questions: PassageQ[] }
+const PASSAGES = CURRICULUM.readings as unknown as Passage[];
+const PASSAGE = new Map(PASSAGES.map(p => [p.id, p]));
 const byId = new Map<string, Vocab | Sentence | GrammarPoint>([...VOCAB, ...GRAMMAR, ...SENT].map(x => [x.id, x]));
 const VERBS = VOCAB.filter(v => v.cls && v.cls !== 'i-adj' && v.cls !== 'na-adj');
 const KANJI_WORDS = VOCAB.filter(v => hasKanji(v.w) && v.r.length >= 2);
@@ -51,7 +56,8 @@ const BRANCH_DOMAINS: Record<BranchId, Domain[]> = {
 export function pool(d: Domain, lv: number): string[] {
   switch (d) {
     case 'vocab': return MEANINGFUL.filter(v => v.lv === lv).map(v => v.id);
-    case 'reading': return [...KANJI_WORDS.filter(v => v.lv === lv).map(v => v.id), ...SENT.filter(s => s.lv === lv).map(s => s.id)];
+    case 'reading': return [...KANJI_WORDS.filter(v => v.lv === lv).map(v => v.id), ...SENT.filter(s => s.lv === lv).map(s => s.id),
+      ...PASSAGES.filter(p => p.lv === lv).flatMap(p => p.questions.map((_, i) => `${p.id}|q${i}`))];
     case 'listening': return SENT.filter(s => s.lv === lv).map(s => s.id);
     case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= (lv <= 3 ? 30 : 22)).map(s => s.id);
     case 'grammar': return GRAMMAR.filter(g => g.lv === lv && g.exPlain.includes(g.target)).map(g => g.id);
@@ -150,12 +156,18 @@ export class Generator {
   }
 
   private choice(branch: BranchId, key: string, sig: string, lv: number, prompt: string, question: string, answer: string, wrong: string[]): GenChallenge {
-    const options = shuffle([answer, ...wrong], this.rand);
+    // Character Slash shows three stacked answers
+    const options = shuffle([answer, ...wrong.slice(0, branch === 'reading' ? 2 : wrong.length)], this.rand);
     return { kind: 'choice', branch, level: levelName(lv), prompt, question, options, answer: options.indexOf(answer), key, sig, mode: 'choice' } as GenChallenge;
   }
 
   private build(branch: BranchId, d: Domain, key: string): GenChallenge | null {
     const parts = key.split('|'), id = parts[1], facet = parts[2];
+    if (d === 'reading' && id.startsWith('r:')) {          // a question about a short passage
+      const p = PASSAGE.get(id), q = p?.questions[Number(facet?.slice(1))];
+      if (!p || !q) return null;
+      return this.choice(branch, key, `passage:${facet}`, p.lv, p.text, q.q, q.choices[0], shuffle(q.choices.slice(1), this.rand));
+    }
     const item = byId.get(id);
     if (!item) return null;
 

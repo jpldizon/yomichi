@@ -136,3 +136,14 @@ describe('seasons (JST calendar)', () => {
     expect(streetTreeState(new Date('2027-11-15T03:00:00Z'))).toBe('autumn');
   });
 });
+
+import { gradeTiming, timingDamage } from '../src/minigames/timing';
+describe('Character Slash timing', () => {
+  it('grades the release point against the ideal zone, and timing only scales damage', () => {
+    expect(gradeTiming(0.78, 0.78, 0.1)).toBe('perfect');
+    expect(gradeTiming(0.85, 0.78, 0.1)).toBe('good');
+    expect(gradeTiming(0.5, 0.78, 0.1)).toBe('poor');
+    expect(timingDamage.perfect).toBeGreaterThan(timingDamage.good);
+    expect(timingDamage.poor).toBeGreaterThan(0);   // a correct answer always lands
+  });
+});
