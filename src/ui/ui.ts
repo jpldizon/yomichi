@@ -130,7 +130,7 @@ export class UI {
         const playBtn = panel.querySelector('.play') as HTMLElement;
         let lastVoice: string | undefined;
         // replays use another speaker when there are several, so the ear learns more than one voice
-        const play = () => { playBtn.classList.remove('pulse'); void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
+        const play = () => { unlockAudio(); playBtn.classList.remove('pulse'); void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
         playBtn.addEventListener('click', play);
         play();
         window.setTimeout(() => { try { if (!speechSynthesis.speaking && !speechSynthesis.pending) playBtn.classList.add('pulse'); } catch { /* none */ } }, 900);

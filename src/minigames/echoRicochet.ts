@@ -6,7 +6,7 @@
 // Placeholder visuals drawn on a canvas; replaceable art noted at the bottom.
 
 import { ja } from '../ui/ui';
-import { say, stopVoice } from '../audio/voice';
+import { say, stopVoice, unlockAudio } from '../audio/voice';
 
 export interface RicochetChallenge { question: string; audio: string; options: string[]; answer: number; level: string; color: string }
 export interface RicochetResult {
@@ -64,7 +64,7 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
   let replays = 0, lastVoice: string | undefined;
   const play = () => { void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
   window.setTimeout(play, 250);
-  root.querySelector('.er-replay')!.addEventListener('click', () => { replays++; play(); });
+  root.querySelector('.er-replay')!.addEventListener('click', () => { unlockAudio(); replays++; play(); });
   msg.textContent = `Bounce ${L.need}× to charge, then hit an answer`;
 
   return new Promise(resolve => {

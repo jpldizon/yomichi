@@ -45,7 +45,9 @@ function audioCtx(): AudioContext {
   return ctx ??= new Ctx();
 }
 /** iOS only starts audio from a tap: call on the first tap anywhere. */
-export function unlockAudio() { try { const c = audioCtx(); if (c.state === 'suspended') void c.resume(); } catch { /* no audio */ } }
+// iOS can leave the context 'suspended' or 'interrupted' (after the phone's speech voice or the mic); resuming
+// only works reliably inside a tap, so every play button calls this synchronously before anything async
+export function unlockAudio() { try { const c = audioCtx(); if (c.state !== 'running') void c.resume(); } catch { /* no audio */ } }
 
 function buffer(file: string): Promise<AudioBuffer> {
   let b = buffers.get(file);
@@ -72,7 +74,7 @@ export async function say(text: string, o: SayOptions = {}): Promise<string> {
   const id = o.speaker && clips![o.speaker] ? o.speaker : (pool.length ? pool : ids)[Math.floor(Math.random() * (pool.length || ids.length))];
   try {
     const buf = await buffer(clips![id]), c = audioCtx();
-    if (c.state === 'suspended') await c.resume();
+    if (c.state !== 'running') await c.resume();
     stopVoice();
     const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate ?? 1;
     const gain = c.createGain(); gain.gain.value = Math.pow(10, (manifest.speakers[id]?.gainDb ?? 0) / 20);
