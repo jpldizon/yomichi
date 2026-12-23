@@ -44,8 +44,14 @@ const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` }
 const GRAMMAR_ORDER = [5, 4, 3, 2].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
 
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
-const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
-  dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
+const TOWNS: Record<string, { name: string; shrine: string; keeper: Keeper; first: string[] }> = {
+  dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', keeper: 'takeda', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
+};
+/** The shrine keepers who teach in 言霊の間; towns alternate between them (names and lines: language review, 23 Dec). */
+export type Keeper = 'takeda' | 'mori';
+export const KEEPERS: Record<Keeper, { name: string; greet: string; en: string; img: string }> = {
+  takeda: { name: '武田{たけだ}先生{せんせい}', greet: 'こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。', en: 'Hello. Let’s learn together again today.', img: 'art/npc/keeper-takeda.webp' },
+  mori: { name: '森{もり}先生{せんせい}', greet: 'こんにちは！今日{きょう}もがんばりましょう！', en: 'Hello! Let’s do our best again today!', img: 'art/npc/keeper-mori.webp' },
 };
 export const townInfo = (town: string) => TOWNS[town] ?? TOWNS.dotonbori;
 

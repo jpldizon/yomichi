@@ -3,7 +3,7 @@
 // Japanese labels chosen by the language reviewer, 23 Dec.
 
 import { ja } from '../ui/ui';
-import { townInfo, townProgress, statusOf, readyKeys, type LearnItem } from './ofuda';
+import { townInfo, townProgress, statusOf, readyKeys, KEEPERS, type LearnItem } from './ofuda';
 
 export type ShrineChoice = 'make' | 'practice' | 'leave';
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
@@ -21,16 +21,16 @@ const KEEPER = `<svg viewBox="0 0 200 320" aria-hidden="true"><defs><linearGradi
   <path d="M100 114c-12 8-22 24-28 44l28 18 28-18c-6-20-16-36-28-44z" fill="#fff"/></svg>`;
 
 export function shrineMenu(town: string): Promise<ShrineChoice> {
-  const info = townInfo(town), prog = townProgress(town);
+  const info = townInfo(town), prog = townProgress(town), K = KEEPERS[info.keeper];
   const left = prog.plan.filter(it => statusOf(it.key) === 'none').length;
   const canPractice = readyKeys().length > 0;
   const root = document.createElement('div');
   root.id = 'shrine-menu';
   root.innerHTML = `
     <div class="sm-head"><span lang="ja">${ja('言霊{ことだま}の間{ま}')}</span> · ${esc(info.shrine)}</div>
-    <div class="sm-say mg-panel"><b lang="ja">${ja('武田{たけだ}')}</b><span lang="ja">${ja('こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。')}</span><small>Hello. Let’s learn together again today.</small></div>
+    <div class="sm-say mg-panel"><b lang="ja">${ja(K.name)}</b><span lang="ja">${ja(K.greet)}</span><small>${esc(K.en)}</small></div>
     <div class="sm-body">
-      <div class="sm-keeper">${KEEPER}
+      <div class="sm-keeper"><img src="${K.img}" alt="" onerror="this.outerHTML=window.__keeperSvg">
 
       </div>
       <div class="sm-banners">
@@ -40,6 +40,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
       </div>
     </div>
     <button class="sm-leave mg-panel"><span lang="ja">${ja('失礼{しつれい}します')}</span> · Leave</button>`;
+  (window as unknown as { __keeperSvg: string }).__keeperSvg = KEEPER;
   document.body.appendChild(root);
   requestAnimationFrame(() => root.classList.add('open'));
 
