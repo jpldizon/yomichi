@@ -1,0 +1,228 @@
+計	けい	N3	plan; sum	OK	一年の計は元旦にあり、と言います。	They say the plans for the year should be made on New Year's Day.
+計る	はかる	N3	to measure; to weigh, to survey	OK	毎朝、体温を計ります。	I take my temperature every morning.
+計算	けいさん	N3	calculation; reckoning	OK	電卓を使って計算しました。	I did the calculation with a calculator.
+訓	くん	N3	native Japanese reading of a Chinese character	OK	漢字には音と訓があります。	Kanji have on-readings and kun-readings.
+訓練	くんれん	N3	practice; training	OK	学校で、地震が起きた時の訓練をしました。	At school we held a drill for when an earthquake hits.
+記事	きじ	N3	article; news story	OK	今朝の新聞に、面白い記事がありました。	There was an interesting article in this morning's paper.
+記念	きねん	N3	commemoration; memory	REJECTED by the form check (target not found once in an allowed form)	卒業式の後、みんなで記念写真を撮りました。	After the graduation ceremony, we all took a commemorative photo.
+記憶	きおく	N3	memory; recollection, remembrance	REJECTED by the form check (target not found once in an allowed form)	祖母は記憶力がとてもいいです。	My grandmother has a very good memory.
+記者	きしゃ	N3	reporter	REJECTED by the form check (target not found once in an allowed form)	姉は新聞記者として働いています。	My older sister works as a newspaper reporter.
+記録	きろく	N3	record; minutes, document	REJECTED by the form check (target not found once in an allowed form)	彼は百メートル走で世界記録を出しました。	He set a world record in the 100-meter dash.
+訪問	ほうもん	N3	call; visit	OK	来週、お客様の会社を訪問します。	Next week, I'll visit a client's company.
+設備	せつび	N3	equipment; device, facilities	OK	このアパートは台所の設備が古いです。	The kitchen equipment in this apartment is old.
+設計	せっけい	N3	plan; design	REJECTED by the form check (target not found once in an allowed form)	新しい家の設計図を見せてもらいました。	They showed me the blueprints for the new house.
+診察	しんさつ	N3	medical examination (of a patient)	OK	病院で診察を受けました。	I had a medical examination at the hospital.
+証明	しょうめい	N3	proof; verification	REJECTED by the form check (target not found once in an allowed form)	受付で身分証明書を見せてください。	Please show your ID at the reception desk.
+評判	ひょうばん	N3	fame; reputation	OK	あの店のラーメンは評判がいいです。	That shop's ramen has a good reputation.
+試し	ためし	N3	trial; test	OK	試しに新しいシャンプーを使ってみました。	I tried a new shampoo just to see.
+試す	ためす	N3	to attempt; to test	OK	新しい仕事で自分の力を試したい。	I want to test my abilities in a new job.
+詩	し	N3	poem; poetry	OK	彼女は自然についての詩を書きました。	She wrote a poem about nature.
+詩人	しじん	N3	poet	OK	彼は有名な詩人です。	He is a famous poet.
+話し合う	はなしあう	N3	to discuss; to talk together	OK	けんかをやめて、二人で話し合いました。	We stopped arguing and talked it over together.
+誇り	ほこり	N3	pride	OK	私は自分の仕事に誇りを持っています。	I take pride in my work.
+誕生	たんじょう	N3	birth	REJECTED by the form check (target not found once in an allowed form)	来週は父の誕生日です。	Next week is my father's birthday.
+語学	ごがく	N3	language study	REJECTED by the form check (target not found once in an allowed form)	大学時代に語学留学をしました。	In college, I studied abroad to learn a language.
+誤り	あやまり	N3	error	SKIPPED: 間違い fits any blank equally with the same meaning "error/mistake" (rule 4)		
+説	せつ	N3	theory	OK	この絵の作者については、いくつかの説があります。	There are several theories about who painted this picture.
+読み	よみ	N3	reading	OK	この漢字の読みを教えてください。	Please tell me how this kanji is read.
+課	か	N3	department; division	REJECTED by the form check (target not found once in an allowed form)	今日は教科書の第三課から始めます。	Today we'll start from Lesson 3 in the textbook.
+調子	ちょうし	N3	condition; state, tune, tone	OK	部長はいつもより強い調子で話しました。	The department manager spoke in a more forceful tone than usual.
+論じる	ろんじる	N3	to argue; to discuss	REJECTED by the form check (target not found once in an allowed form)	論文で、その問題を詳しく論じました。	I discussed the issue in detail in my paper.
+論じる	ろんじる	N3	to argue; to discuss	RENAMED from 論ずる; REJECTED by the form check (target not found once in an allowed form)	それは論ずるまでもない問題だ。	That's a matter not even worth discussing.
+論争	ろんそう	N3	controversy; dispute	OK	その問題について、激しい論争が起こりました。	A fierce controversy arose over the issue.
+論文	ろんぶん	N3	thesis; paper	REJECTED by the form check (target not found once in an allowed form)	大学で卒業論文を書いています。	I'm writing my graduation thesis at university.
+ことわざ	ことわざ	N3	proverb; saying	RENAMED from 諺; SKIPPED: 諺 is not a standard (jōyō) kanji; the word is normally written ことわざ in kana, so a natural sentence can't use this spelling (rule 5)		
+謎	なぞ	N3	riddle; puzzle, enigma	OK	宇宙にはまだ多くの謎があります。	There are still many mysteries in space.
+講演	こうえん	N3	lecture; talk	OK	有名な作家の講演を聞きに行きました。	I went to hear a lecture by a famous author.
+警告	けいこく	N3	warning	OK	パソコンの画面に警告が出ました。	A warning appeared on my computer screen.
+議会	ぎかい	N3	Diet; congress, parliament	OK	市の議会で、新しい図書館の計画が決まりました。	The city council approved the plan for a new library.
+議員	ぎいん	N3	member of the Diet; congress, or parliament	OK	叔父は市の議員をしています。	My uncle is a member of the city council.
+議論	ぎろん	N3	argument; discussion, dispute	REJECTED by the form check (target not found once in an allowed form)	会議で、長い時間議論しました。	We debated for a long time at the meeting.
+議長	ぎちょう	N3	chairman	OK	彼が会議の議長に選ばれました。	He was chosen to chair the meeting.
+谷	たに	N3	valley	OK	山と山の間に深い谷があります。	There is a deep valley between the mountains.
+豆	まめ	N3	beans; peas	OK	この料理には豆がたくさん入っています。	This dish has lots of beans in it.
+豊富	ほうふ	N3	abundance; plenty	OK	この国は資源が豊富です。	This country is rich in natural resources.
+象	ぞう	N3	elephant	OK	象は鼻がとても長いです。	Elephants have very long trunks.
+豪華	ごうか	N3	luxurious; gorgeous, extravagance	OK	ホテルの朝ご飯はとても豪華でした。	The hotel breakfast was really lavish.
+負け	まけ	N3	defeat; loss	OK	今回は私の負けです。	This time, I lose.
+財産	ざいさん	N3	property; fortune, assets	OK	祖父は家族に財産を残しました。	My grandfather left his fortune to his family.
+販売	はんばい	N3	sale; selling, marketing	OK	最近、インターネットでの販売が増えました。	Online sales have increased recently.
+責める	せめる	N3	to condemn; to blame, to criticize	OK	君のせいではないので、自分を責める必要はありません。	It's not your fault, so there's no need to blame yourself.
+貯金	ちょきん	N3	(bank) savings	OK	貯金が十万円になりました。	My savings have reached 100,000 yen.
+貸し	かし	N3	loan; lending	OK	彼には一つ貸しがあります。	He owes me one.
+資本	しほん	N3	funds; capital	REJECTED by the form check (target not found once in an allowed form)	この会社の資本金は一億円です。	This company's capital is 100 million yen.
+資源	しげん	N3	resources	OK	限りある資源を大切に使いましょう。	Let's use our limited resources carefully.
+賞	しょう	N3	prize; award	OK	彼女はコンテストで賞をもらいました。	She won a prize in the contest.
+賢い	かしこい	N3	wise; clever, smart	OK	この犬はとても賢いです。	This dog is very smart.
+質	しつ	N3	quality; nature (of person)	OK	量より質が大切です。	Quality matters more than quantity.
+起こる	おこる	N3	to occur; to happen	SKIPPED: 起きる fits any "happen" blank equally (rule 4)		
+跡	あと	N3	trace; remains	OK	雪の上に、タイヤの跡が残っていました。	Tire tracks were left in the snow.
+身	み	N3	body; main part	OK	自分の身は自分で守ることが大切です。	It's important to protect yourself.
+身体	しんたい	N3	the body	REJECTED by the form check (target not found once in an allowed form)	学校で身体検査がありました。	We had physical checkups at school.
+身長	しんちょう	N3	height (of body); stature	OK	書類に身長と体重を書きました。	I wrote my height and weight on the form.
+軍	ぐん	N3	army; force, troops	REJECTED by the form check (target not found once in an allowed form)	祖父は若いころ、海軍にいました。	My grandfather was in the navy when he was young.
+軍隊	ぐんたい	N3	army; troops	OK	この部活の練習は、軍隊のように厳しいです。	This club's practice is as strict as the military.
+転ぶ	ころぶ	N3	to fall down; to fall over	OK	雪の道で滑って転びました。	I slipped and fell on the snowy road.
+輝く	かがやく	N3	to shine; to glitter, to sparkle	OK	子どもたちには、輝く未来が待っています。	A bright future awaits the children.
+輪	わ	N3	ring; hoop, circle	OK	みんなで輪になって座りました。	We all sat down in a circle.
+ひく	ひく	N3	to run over (with a vehicle)	RENAMED from 轢く; SKIPPED: Non-standard (non-jōyō) kanji; normally written ひく in kana, and the passive 轢かれる (not an allowed form) is the natural usage (rules 3, 5)		
+農家	のうか	N3	farmer; farm family	OK	この野菜は近くの農家から買いました。	I bought these vegetables from a local farmer.
+農業	のうぎょう	N3	agriculture	OK	この地域では農業が盛んです。	Agriculture thrives in this region.
+農民	のうみん	N3	farmers; peasants	OK	昔は、国民の多くが農民でした。	In the past, most of the population were peasants.
+辺り	あたり	N3	vicinity; nearby	OK	朝起きると、辺り一面が雪で真っ白でした。	When I woke up, everything around was white with snow.
+迎え	むかえ	N3	meeting; person sent to pick up an arrival	REJECTED by the form check (target not found once in an allowed form)	駅まで迎えに行きます。	I'll come pick you up at the station.
+近代	きんだい	N3	modern times	SKIPPED: Gloss "present day" is 現代, and 現代 fits any "modern" blank equally (rule 4)		
+近頃	ちかごろ	N3	lately; recently, nowadays	SKIPPED: 最近 fits any 近頃 blank equally with the same meaning "lately"; no context rules it out (rule 4)		
+追いつく	おいつく	N3	to overtake; to catch up (with)	RENAMED from 追い付く; REJECTED by the form check (target not found once in an allowed form)	走って、前の人に追い付きました。	I ran and caught up with the person ahead.
+追いかける	おいかける	N3	to chase	RENAMED from 追い掛ける	逃げた犬を走って追い掛けた。	I ran after the dog that got away.
+逆	ぎゃく	N3	reverse; opposite	REJECTED by the form check (target not found once in an allowed form)	怒るのは、逆効果だと思います。	I think getting angry would backfire.
+逆らう	さからう	N3	to go against; to oppose, to disobey	OK	子どものころ、よく親に逆らいました。	As a child, I often defied my parents.
+途端	とたん	N3	the moment (that); just as	OK	家を出た途端、雨が降り出しました。	The moment I left the house, it started raining.
+通じる	つうじる	N3	to run to; to lead to, to communicate	REJECTED by the form check (target not found once in an allowed form)	その村では英語が通じませんでした。	English wasn't understood in that village.
+通り過ぎる	とおりすぎる	N3	to pass; to pass through	OK	彼は私に気づかず、そのまま通り過ぎました。	He didn't notice me and walked right past.
+通信	つうしん	N3	correspondence; communications	REJECTED by the form check (target not found once in an allowed form)	通信教育で英語を勉強しました。	I studied English through a correspondence course.
+通学	つうがく	N3	commuting to school	OK	家から学校まで、通学に一時間かかります。	My commute from home to school takes an hour.
+通行	つうこう	N3	passage; passing	OK	大雪で、この道は通行止めです。	This road is closed due to heavy snow.
+通過	つうか	N3	passage through; passing	OK	この駅は急行が通過します。	Express trains pass through this station without stopping.
+速度	そくど	N3	speed; velocity, rate	REJECTED by the form check (target not found once in an allowed form)	この道の制限速度は四十キロです。	The speed limit on this road is 40 km/h.
+連れ	つれ	N3	companion; company	REJECTED by the form check (target not found once in an allowed form)	お連れ様は何名様ですか？	How many people are in your party?
+連想	れんそう	N3	association (of ideas); suggestion	OK	夏と言えば、海を連想します。	When I think of summer, the sea comes to mind.
+連続	れんぞく	N3	consecutive; continuity, continuing	REJECTED by the form check (target not found once in an allowed form)	三日連続で雨が降りました。	It rained three days in a row.
+逮捕	たいほ	N3	arrest; apprehension, capture	OK	警察は犯人をすぐに逮捕しました。	The police quickly arrested the culprit.
+週	しゅう	N3	week	OK	週に三回ジムに行きます。	I go to the gym three times a week.
+進める	すすめる	N3	to advance; to promote, to hasten	OK	時計を五分進めました。	I set the clock forward five minutes.
+進学	しんがく	N3	going on to higher education	OK	進学か就職か、まだ迷っています。	I still can't decide whether to go on to college or get a job.
+進歩	しんぽ	N3	improvement; progress, development	OK	技術の進歩はとても速いです。	Technology is progressing very quickly.
+ついに	ついに	N3	finally; at last	RENAMED from 遂に; SKIPPED: とうとう fits any 遂に blank equally with the same meaning "finally; at last"; no context rules it out (rule 4)		
+運	うん	N3	fortune; luck	OK	最後は運に任せるしかありません。	In the end, all we can do is leave it to luck.
+道徳	どうとく	N3	morals	OK	小学校には道徳の授業があります。	Elementary schools have moral education classes.
+道路	どうろ	N3	road	REJECTED by the form check (target not found once in an allowed form)	家の前で道路工事をしています。	There's roadwork going on in front of my house.
+達する	たっする	N3	to reach; to get to	OK	もう我慢の限界に達しました。	I've reached the limit of my patience.
+違いない	ちがいない	N3	(phrase) sure; no mistaking it, for certain	OK	この料理を作ったのは母に違いない。	My mother must be the one who made this dish.
+適する	てきする	N3	to fit; to suit	OK	この辺りは、米作りに適した土地です。	This area is land well suited to growing rice.
+適度	てきど	N3	moderate	OK	適度な運動は体にいいです。	Moderate exercise is good for your body.
+適用	てきよう	N3	application (of a rule); applying	OK	学生割引の適用には、学生証が必要です。	You need a student ID to have the student discount applied.
+選択	せんたく	N3	selection; choice	OK	仕事を辞めたのは正しい選択でした。	Quitting my job was the right choice.
+部分	ぶぶん	N3	portion; section, part	REJECTED by the form check (target not found once in an allowed form)	その意見に、社員の大部分が賛成しました。	Most of the employees agreed with that opinion.
+郵便	ゆうびん	N3	mail; postal service	OK	郵便で書類を送りました。	I sent the documents by mail.
+都会	とかい	N3	city	OK	田舎より都会のほうが便利です。	The city is more convenient than the countryside.
+酔う	よう	N3	to get drunk	OK	ビール一杯で酔いました。	I got drunk on just one beer.
+酸素	さんそ	N3	oxygen	OK	植物は光を使って酸素を作ります。	Plants use light to produce oxygen.
+重大	じゅうだい	N3	serious; important	OK	仕事で重大なミスをしました。	I made a serious mistake at work.
+重要	じゅうよう	N3	important; essential	REJECTED by the form check (target not found once in an allowed form)	このお寺は重要文化財です。	This temple is an Important Cultural Property.
+重視	じゅうし	N3	importance; stress	OK	この会社は、スピードより安全を重視します。	This company puts more importance on safety than on speed.
+野	の	N3	field	OK	山道で小さな野の花を見つけました。	I found a small wildflower on the mountain path.
+金属	きんぞく	N3	metal	OK	このコップは、金属でできています。	This cup is made of metal.
+金庫	きんこ	N3	safe; vault	OK	大切な書類を金庫にしまいました。	I put the important documents away in the safe.
+金曜	きんよう	N3	(abbr) Friday	OK	金曜の夜は、いつも外で食べます。	I always eat out on Friday nights.
+金融	きんゆう	N3	finance; money and banking	REJECTED by the form check (target not found once in an allowed form)	卒業したら、金融機関で働きたいです。	After graduating, I want to work at a financial institution.
+金銭	きんせん	N3	money; cash	REJECTED by the form check (target not found once in an allowed form)	彼は金銭感覚がしっかりしています。	He is sensible with money.
+金額	きんがく	N3	amount of money	OK	レシートの金額を確認しました。	I checked the amount on the receipt.
+針	はり	N3	needle; hand (e.g., clock)	OK	時計の針が十二時を指しています。	The clock's hands are pointing to twelve.
+鉄	てつ	N3	iron	OK	この橋は鉄でできています。	This bridge is made of iron.
+銀	ぎん	N3	silver	OK	マラソン大会で、銀メダルを取りました。	I won a silver medal in the marathon.
+銃	じゅう	N3	gun	OK	この国では、銃を持つことは法律で禁止されています。	In this country, owning a gun is prohibited by law.
+はさみ	はさみ	N3	scissors	RENAMED from 鋏; SKIPPED: Normally written はさみ/ハサミ; 鋏 is a non-standard (non-jōyō) spelling (rule 5)		
+鍋	なべ	N3	saucepan; pot	OK	鍋にお湯をわかして、野菜をゆでました。	I boiled water in a pot and cooked the vegetables.
+鎖	くさり	N3	chain	OK	庭の犬は鎖につながれています。	The dog in the yard is kept on a chain.
+長期	ちょうき	N3	long time period	OK	夏に長期の休みを取りました。	I took an extended vacation in the summer.
+開始	かいし	N3	start; commencement, beginning	REJECTED by the form check (target not found once in an allowed form)	試合開始まで、あと十分です。	There are ten minutes until the game starts.
+関する	かんする	N3	to concern; to be related	OK	図書館で、環境に関する本を借りました。	I borrowed a book about the environment from the library.
+関心	かんしん	N3	concern; interest	REJECTED by the form check (target not found once in an allowed form)	彼は周りの人に無関心です。	He is indifferent to the people around him.
+関連	かんれん	N3	relation; connection, relevance	OK	この店では、映画の関連グッズを売っています。	This store sells movie-related merchandise.
+降ろす	おろす	N3	to let off (passengers); to unload	OK	タクシーは駅の前で客を降ろしました。	The taxi dropped off the passenger in front of the station.
+限界	げんかい	N3	limit; bound	OK	もう疲れて、限界です。	I'm so tired, I've reached my limit.
+陰	かげ	N3	shade; back	OK	暑いので、木の陰で休みました。	It was hot, so I rested in the shade of a tree.
+陸	りく	N3	land; shore	SKIPPED: Data mismatch: the given meaning "six (in legal documents)" is not used in modern everyday Japanese (rule 4)		
+陽気	ようき	N3	season; weather, cheerfulness	OK	彼は陽気な性格で、友達が多いです。	He has a cheerful personality and lots of friends.
+際	さい	N3	on the occasion of; circumstances	OK	お帰りの際は、忘れ物にご注意ください。	When leaving, please be careful not to forget your belongings.
+障害	しょうがい	N3	obstacle; impediment	OK	システム障害で、電車が止まりました。	The trains stopped because of a system failure.
+隠れる	かくれる	N3	to hide; to be hidden	OK	猫がベッドの下に隠れました。	The cat hid under the bed.
+集まり	あつまり	N3	gathering; meeting, collection	OK	雨のせいで、今日は人の集まりが悪かったです。	Because of the rain, turnout was poor today.
+集団	しゅうだん	N3	group; mass	REJECTED by the form check (target not found once in an allowed form)	寮での集団生活は大変です。	Group living in a dormitory is tough.
+離す	はなす	N3	to part; to separate	OK	人が多い所で子どもの手を離すと危ないです。	It's dangerous to let go of a child's hand in crowded places.
+離婚	りこん	N3	divorce	REJECTED by the form check (target not found once in an allowed form)	二人は去年離婚しました。	The two of them got divorced last year.
+雰囲気	ふんいき	N3	atmosphere (e.g.; musical), mood, ambiance	OK	このカフェは雰囲気がいいです。	This café has a nice atmosphere.
+雷	かみなり	N3	thunder	OK	夕方、大きな雷が鳴りました。	There was a loud clap of thunder in the evening.
+電子	でんし	N3	electron; electronic	OK	電気は電子の流れです。	Electricity is a flow of electrons.
+震える	ふるえる	N3	to shiver; to shake, to quake	OK	寒くて、手が震えました。	It was so cold that my hands shook.
+霜	しも	N3	frost	OK	今朝、庭に霜が降りました。	There was frost in the garden this morning.
+霧	きり	N3	fog; mist	OK	霧が深くて、前がよく見えませんでした。	The fog was so thick I couldn't see ahead.
+青年	せいねん	N3	youth; young man	REJECTED by the form check (target not found once in an allowed form)	父は青年時代を海外で過ごしました。	My father spent his youth abroad.
+非常	ひじょう	N3	emergency; extraordinary, unusual	REJECTED by the form check (target not found once in an allowed form)	火事のときは、非常口から逃げてください。	In case of fire, please escape through the emergency exit.
+面	めん	N3	face; mask	OK	彼女には意外な面もあります。	She also has an unexpected side.
+革	かわ	N3	leather	OK	この財布は本物の革です。	This wallet is genuine leather.
+頂上	ちょうじょう	N3	top; summit, peak	OK	三時間歩いて、やっと山の頂上に着きました。	After walking for three hours, we finally reached the summit.
+頂戴	ちょうだい	N3	receiving (humble); please (give me)	OK	お客様から、おいしいお菓子を頂戴しました。	We received some delicious sweets from a customer.
+順	じゅん	N3	order; turn	REJECTED by the form check (target not found once in an allowed form)	名前をあいうえお順に並べました。	I arranged the names in Japanese syllabary order.
+順番	じゅんばん	N3	turn (in line); order of things	OK	順番を守ってください。	Please wait your turn.
+順調	じゅんちょう	N3	smooth; going well	OK	工事は順調に進んでいます。	The construction is going smoothly.
+頬	ほほ	N3	cheek (of face)	SKIPPED: Reading is ambiguous: 頬 is read both ほお and ほほ, so a player typing ほお would be marked wrong (rule 5)		
+頭痛	ずつう	N3	headache	OK	朝からひどい頭痛がします。	I've had a terrible headache since this morning.
+題	だい	N3	title; subject, theme	SKIPPED: タイトル/題名 fit any 題 blank equally with the same meaning "title"; no context rules them out (rule 4)		
+額	がく	N3	amount; frame	SKIPPED: Reading がく means frame/amount; the gloss "forehead" is the ひたい reading, so they don't match (rule 4)		
+願い	ねがい	N3	desire; wish, request	OK	流れ星に願いをかけました。	I made a wish on a shooting star.
+風景	ふうけい	N3	scenery	REJECTED by the form check (target not found once in an allowed form)	祖父は山の風景画を描くのが好きです。	My grandfather loves painting mountain landscapes.
+飛び出す	とびだす	N3	to jump out; to rush out, to fly out	OK	子どもが急に道路に飛び出しました。	A child suddenly ran out into the road.
+飛行	ひこう	N3	aviation; flight	REJECTED by the form check (target not found once in an allowed form)	ここから現地までの飛行時間は十時間です。	The flight time from here to the destination is ten hours.
+食う	くう	N3	(masculine; casual) to eat	OK	この車は、ガソリンをたくさん食う。	This car eats up a lot of gas.
+食卓	しょくたく	N3	dining table	OK	家族みんなで食卓を囲みました。	The whole family gathered around the dining table.
+食物	しょくもつ	N3	food; foodstuff	OK	息子には食物アレルギーがあります。	My son has a food allergy.
+食糧	しょくりょう	N3	provisions; rations	REJECTED by the form check (target not found once in an allowed form)	世界の食糧問題について学びました。	I learned about the world food problem.
+飯	めし	N3	meals; food	OK	腹が減ったから、飯にしよう。	I'm starving, let's grab some grub.
+飼う	かう	N3	to keep; to own (a pet)	OK	いつか大きな犬を飼いたい。	Someday I want to have a big dog.
+餌	えさ	N3	feed; bait	OK	毎朝、金魚に餌をあげます。	I feed the goldfish every morning.
+首相	しゅしょう	N3	Prime Minister	OK	各国の首相が会議に集まりました。	Prime ministers from various countries gathered for the meeting.
+首都	しゅと	N3	capital city	OK	その国の首都は海の近くにあります。	That country's capital is near the sea.
+香り	かおり	N3	aroma; fragrance	OK	コーヒーのいい香りがします。	I smell the lovely aroma of coffee.
+馬	うま	N3	horse	OK	牧場で、初めて馬に乗りました。	I rode a horse for the first time at a ranch.
+馬鹿	ばか	N3	fool; idiot	OK	彼の話を信じた私が馬鹿でした。	I was a fool to believe his story.
+駄目	だめ	N3	useless; no good, hopeless	OK	ここで写真を撮っては駄目です。	You can't take photos here.
+駐車	ちゅうしゃ	N3	parking (e.g.; car)	REJECTED by the form check (target not found once in an allowed form)	店の前の駐車場は、いつもいっぱいです。	The parking lot in front of the store is always full.
+騒ぎ	さわぎ	N3	uproar; disturbance	OK	外の騒ぎで目が覚めました。	The commotion outside woke me up.
+骨	ほね	N3	bone	OK	転んで足の骨を折りました。	I fell and broke a bone in my leg.
+骨折	こっせつ	N3	bone fracture	OK	スキーで足を骨折しました。	I broke my leg skiing.
+高価	こうか	N3	high price	OK	この指輪はとても高価で、百万円もします。	This ring is very expensive; it costs a million yen.
+高速	こうそく	N3	high speed; high gear	REJECTED by the form check (target not found once in an allowed form)	連休は高速道路がとても混みます。	The expressways get very crowded during long holidays.
+髪の毛	かみのけ	N3	hair (head)	OK	床に髪の毛が一本落ちていました。	There was a single hair on the floor.
+鬼	おに	N3	ogre; demon, 'it' (e.g., in a game of tag)	REJECTED by the form check (target not found once in an allowed form)	公園で子どもたちが鬼ごっこをしています。	Children are playing tag in the park.
+魅力	みりょく	N3	charm; fascination, appeal	OK	この町の魅力は、海がきれいなことです。	This town's charm is its beautiful sea.
+黒板	こくばん	N3	blackboard	OK	先生が黒板に字を書きました。	The teacher wrote on the blackboard.
+ネズミ	ねずみ	N3	mouse; rat	RENAMED from 鼠; SKIPPED: Normally written ネズミ/ねずみ; 鼠 is a non-standard (non-jōyō) spelling (rule 5)		
+赤ん坊	あかんぼう	N4	baby	RENAMED from あかんぼう; SKIPPED: 赤ちゃん fits any context equally well		
+ビル	びる	N4	(abbr.) building	RENAMED from ビルディング; SKIPPED: ビル fits every context equally; ビルディング is dated in modern Japanese		
+たまに	たまに	N4	occasionally	RENAMED from 偶; SKIPPED: Data error: gloss "even number; couple" belongs to 偶 (ぐう); たま "occasionally" is written たまに in kana		
+できるだけ	できるだけ	N4	if at all possible, as much as possible	RENAMED from 出来るだけ	出来るだけのことはしました。	I did everything I could.
+もちろん	もちろん	N4	certainly, of course	RENAMED from 勿論; SKIPPED: もちろん is normally written in kana; 勿論 is a non-standard (non-jōyō) spelling (rule 5)		
+または	または	N4	or, otherwise	RENAMED from 又は; SKIPPED: もしくは / か fit every context equally		
+向かう	むかう	N4	to face, to go towards	RENAMED from 向う; SKIPPED: Nonstandard okurigana (standard is 向かう); 向う reads as むこう and its conjugated forms (向いた etc.) read as 向く		
+よろしい	よろしい	N4	(hon.) good, OK, all right	RENAMED from 宜しい; SKIPPED: よろしい is normally written in kana; 宜 has no standard kun reading (rule 5)		
+彼ら	かれら	N4	they (usually male)	RENAMED from 彼等; SKIPPED: The standard spelling is 彼ら; 等 read ら is non-standard (rule 5)		
+ごちそう	ごちそう	N4	feast, treating (someone)	RENAMED from 御馳走	友達に夕飯を御馳走しました。	I treated my friend to dinner.
+漬ける	つける	N4	to soak, to moisten, to pickle	RENAMED from 浸ける	汚れが落ちるように、シャツを一晩洗剤に浸けました。	I soaked the shirt in detergent overnight so the stain would come out.
+終わり	おわり	N4	end	RENAMED from 終; SKIPPED: 終 alone is a non-standard spelling of 終わり and can't appear naturally in a sentence (rule 5)		
+見つかる	みつかる	N4	to be found (v.i.), to be discovered	RENAMED from 見付かる	なくした鍵がソファの下で見付かった。	The key I'd lost was found under the sofa.
+見つける	みつける	N4	to discover, to find (v.t.)	RENAMED from 見付ける; REJECTED by the form check (target not found once in an allowed form)	駅の近くに安くておいしい店を見付けた。	I found a cheap, tasty restaurant near the station.
+もらう	もらう	N4	to receive	RENAMED from 貰う; SKIPPED: もらう is normally written in kana; 貰う is a non-standard (non-jōyō) spelling (rule 5)		
+柔らかい	やわらかい	N4	soft (in reference to texture), tender	RENAMED from 軟らかい	お年寄りでも食べやすい軟らかいご飯を炊いた。	I cooked soft rice that's easy even for elderly people to eat.
+慣れる	なれる	N4	to grow accustomed to	RENAMED from 馴れる	人に馴れた鳥は、手から餌を食べます。	Tame birds will eat out of your hand.
+奥さん	おくさん	N5	(someone else's) wife (hon.)	RENAMED from おくさん	おくさんはお元気ですか。	How is your wife doing?
+二十歳	はたち	N5	20 years old	RENAMED from 二十; SKIPPED: 二十 is normally read にじゅう; the はたち reading is written 二十歳, so the reading is ambiguous (rule 5)		
+いつも	いつも	N5	always, usually, every time	RENAMED from 何時も	今朝も何時ものように七時に起きました。	This morning I got up at seven as usual.
+出かける	でかける	N5	to go out, to depart	RENAMED from 出掛ける	母は九時ごろ出掛けました。	My mother went out around nine.
+分かる	わかる	N5	to understand	RENAMED from 分る; SKIPPED: Nonstandard okurigana (standard is 分かる); conjugated forms like 分った look like errors		
+差す	さす	N5	to raise (stretch out) hands, to raise (e.g., umbrella)	RENAMED from 射す	雲の間から光が射しました。	Light shone through a gap in the clouds.
+いくつ	いくつ	N5	how many, how old	RENAMED from 幾つ	先生に幾つか質問があります。	I have a few questions for the teacher.
+いくら	いくら	N5	how much, how many	RENAMED from 幾ら	このかばんは幾らですか？	How much is this bag?
+お手洗い	おてあらい	N5	toilet, restroom, bathroom (lit.	RENAMED from 御手洗; SKIPPED: rare; the common word is 手水舎, and 御手洗 is normally read おてあらい (toilet)		
+なる	なる	N5	to become	RENAMED from 成る; SKIPPED: "To become" is written なる in kana; 成る in this sense looks unnatural (rule 5)		
+曇り	くもり	N5	cloudiness, cloudy weather	RENAMED from 曇	週末の天気は曇のち雨です。	The weekend weather will be cloudy, then rain.
+まだ	まだ	N5	yet, still, besides	RENAMED from 未だ; SKIPPED: Reading is ambiguous (まだ/いまだ), and まだ is normally written in kana (rule 5)		
+つける	つける	N5	to turn on (e.g., a light), to take	RENAMED from 点ける	部屋が暗いので、電気を点けました。	The room was dark, so I turned on the light.
+そう	そう	N5	yes, appears, to be the case	RENAMED from 然う; SKIPPED: Always written そう in kana; 然う is a non-standard spelling (rule 5)		
+なる	なる	N5	to become	RENAMED from 生る	庭の柿の木に、たくさん実が生りました。	The persimmon tree in the yard bore lots of fruit.
+まっすぐ	まっすぐ	N5	straight (ahead), direct	RENAMED from 真っ直ぐ	この道を真っ直ぐ行くと駅です。	Go straight down this road and you'll reach the station.
+など	など	N5	et cetera	RENAMED from 等; SKIPPED: 等 is read など or とう ambiguously and is normally written など in kana (rule 5)		
+かかる	かかる	N5	it takes (amount of time, money) (v.i.)	RENAMED from 罹る; SKIPPED: 罹 is non-standard kanji; かかる (illness) is normally written in kana (rule 5)		
+そば	そば	N5	near, close, beside	RENAMED from 蕎麦	お昼は、ざる蕎麦を食べました。	For lunch, I had chilled soba.
+かぶる	かぶる	N5	to wear, to put on (e.g., a hat on the head)	RENAMED from 被る; SKIPPED: Gloss "to suffer" is the こうむる reading; かぶる means "to wear on the head", so reading and meaning don't match (rules 4, 5)		

@@ -1,0 +1,230 @@
+滞在	たいざい	N3	stay; sojourn	REJECTED by the form check (target not found once in an allowed form)	ホテルに三日間滞在しました。	I stayed at the hotel for three days.
+演奏	えんそう	N3	musical performance	OK	コンサートでピアノを演奏しました。	I performed on the piano at a concert.
+演技	えんぎ	N3	acting; performance	OK	あの俳優の演技は、本当にすばらしいです。	That actor's acting is truly wonderful.
+演説	えんぜつ	N3	speech; address	SKIPPED: スピーチ fits any everyday blank equally ("speech"); contexts that rule it out are political (rules 4, 5)		
+激しい	はげしい	N3	violent; vehement, intense	OK	この業界は競争が激しいです。	Competition in this industry is fierce.
+濃い	こい	N3	thick (as of color; liquid), dense, strong	OK	このコーヒーは少し濃いです。	This coffee is a little strong.
+堀	ほり	N3	moat; canal	RENAMED from 濠; SKIPPED: Non-standard (non-jōyō) kanji; a moat is normally written 堀 (rule 5)		
+火曜	かよう	N3	(abbr) Tuesday	REJECTED by the form check (target not found once in an allowed form)	毎週火曜日に、ピアノを習っています。	I take piano lessons every Tuesday.
+火災	かさい	N3	conflagration; fire	REJECTED by the form check (target not found once in an allowed form)	家を買ったので、火災保険に入りました。	I bought a house, so I took out fire insurance.
+灯	ひ	N3	light	SKIPPED: Reading is ambiguous: 灯 is also read あかり or とう, and ひ is easily confused with 火 (rule 5)		
+灰	はい	N3	ash	OK	たばこの灰を床に落とさないでください。	Please don't drop cigarette ash on the floor.
+炎	ほのお	N3	flame	OK	彼の心には情熱の炎が燃えています。	A flame of passion burns in his heart.
+なし	なし	N3	without; none	RENAMED from 無し; REJECTED by the form check (target not found once in an allowed form)	傘無しで出かけて、雨にぬれました。	I went out without an umbrella and got caught in the rain.
+無事	ぶじ	N3	safety; peace	OK	台風の後、家族が無事だと聞いて安心しました。	After the typhoon, I was relieved to hear my family was safe.
+無料	むりょう	N3	free; no charge	REJECTED by the form check (target not found once in an allowed form)	三千円以上買うと、送料無料です。	Shipping is free on orders of 3,000 yen or more.
+無視	むし	N3	disregard; ignore	OK	彼は私の質問を無視しました。	He ignored my question.
+煙	けむり	N3	smoke; fumes	OK	たばこの煙が苦手です。	I can't stand cigarette smoke.
+熱中	ねっちゅう	N3	enthusiasm; zeal, mania	OK	子どものころ、虫の観察に熱中しました。	As a child, I was really into observing insects.
+熱帯	ねったい	N3	tropics	OK	この花はもともと熱帯の植物です。	This flower is originally a tropical plant.
+爆発	ばくはつ	N3	explosion; detonation, eruption	OK	実験中に小さな爆発がありました。	There was a small explosion during the experiment.
+父親	ちちおや	N3	father	OK	子育ては母親だけでなく、父親の仕事でもあります。	Raising children is not just the mother's job; it's the father's too.
+牛	うし	N3	cattle; cow	OK	この牧場では、たくさんの牛を飼っています。	This farm raises a lot of cattle.
+物事	ものごと	N3	things; everything	OK	物事には順序があります。	Everything has its proper order.
+物理	ぶつり	N3	physics	OK	私は高校のとき、物理が苦手でした。	In high school, I was bad at physics.
+物語	ものがたり	N3	tale; story, legend	SKIPPED: 話 fits any 物語 blank equally with the same English "story/tale"; no context rules it out (rule 4)		
+物質	ぶっしつ	N3	material; substance	OK	この水には有害な物質が含まれています。	This water contains harmful substances.
+物音	ものおと	N3	sounds	SKIPPED: 音 fits any 物音 blank equally with the same English "sound/noise"; no context rules it out (rule 4)		
+犯罪	はんざい	N3	crime	OK	この町は犯罪が少なくて安全です。	This town has little crime and is safe.
+状態	じょうたい	N3	condition; situation	OK	この中古の車は状態がいいです。	This used car is in good condition.
+狂う	くるう	N3	to go mad; to get out of order	OK	電車が止まって、予定が全部狂いました。	The trains stopped, and all my plans got thrown off.
+独り	ひとり	N3	alone; unmarried	OK	祖母は独りで暮らしています。	My grandmother lives alone.
+独特	どくとく	N3	peculiarity; uniqueness, characteristic	OK	このチーズは独特のにおいがします。	This cheese has a distinctive smell.
+独立	どくりつ	N3	independence (e.g.; Ind. Day), self-support	OK	兄は会社を辞めて独立しました。	My older brother quit his company and went independent.
+独身	どくしん	N3	single; unmarried	OK	兄はまだ独身です。	My older brother is still single.
+猿	さる	N3	monkey	OK	山で野生の猿を見ました。	I saw wild monkeys in the mountains.
+率	りつ	N3	rate; ratio, percentage	REJECTED by the form check (target not found once in an allowed form)	この試験の合格率はとても低いです。	The pass rate for this exam is very low.
+玉	たま	N3	ball; sphere, coin	OK	猫が毛糸の玉で遊んでいます。	The cat is playing with a ball of yarn.
+王	おう	N3	king	OK	ライオンは百獣の王と呼ばれます。	The lion is called the king of beasts.
+王子	おうじ	N3	prince	REJECTED by the form check (target not found once in an allowed form)	白い馬に乗った王子様が現れました。	A prince on a white horse appeared.
+王様	おうさま	N3	king	OK	子どものころ、絵本に出てくる王様にあこがれました。	As a child, I admired the kings in picture books.
+現す	あらわす	N3	to show; to appear, to reveal	SKIPPED: In its main use (姿を現す) 見せる fits equally (姿を見せる); other collocations are above N3 (rule 4)		
+現れ	あらわれ	N3	expression; indication, sign	OK	彼の言葉は優しさの現れだと思います。	I think his words are a sign of his kindness.
+現れる	あらわれる	N3	to appear; to come into view	OK	あの日から、彼は二度と私の前に現れなかった。	After that day, he never appeared before me again.
+現代	げんだい	N3	today; present-day	OK	美術館で現代アートを見ました。	I saw contemporary art at the museum.
+現場	げんば	N3	actual spot; scene, field	OK	兄は工事の現場で働いています。	My older brother works at a construction site.
+現実	げんじつ	N3	reality	OK	夢と現実は違います。	Dreams and reality are different.
+現状	げんじょう	N3	present condition; status quo	OK	私は現状に満足していません。	I'm not satisfied with the current situation.
+球	きゅう	N3	globe; sphere, ball	REJECTED by the form check (target not found once in an allowed form)	サッカーやテニスなどの球技が好きです。	I like ball games like soccer and tennis.
+理想	りそう	N3	ideal	OK	理想と現実は違います。	Ideals and reality are different.
+理解	りかい	N3	understanding; comprehension	OK	先生の説明をやっと理解しました。	I finally understood the teacher's explanation.
+瓶	びん	N3	bottle	OK	ジャムの瓶のふたが開きません。	I can't get the lid off the jam jar.
+生	なま	N3	raw; unprocessed	SKIPPED: Data error: 生 in the meaning "draft (beer); raw" is read なま, not せい		
+生き物	いきもの	N3	living thing; creature	OK	人も花も虫も、みんな生き物です。	People, flowers and insects are all living things.
+生命	せいめい	N3	life	OK	地球以外の星にも生命はあるのでしょうか？	Is there life on planets other than Earth?
+生地	きじ	N3	fabric; dough	SKIPPED: Gloss "birthplace" is the せいち reading; きじ means fabric/dough, so reading and meaning don't match (rule 4)		
+生物	せいぶつ	N3	living thing; organism	SKIPPED: Data error: "raw food" is 生物 read なまもの; せいぶつ means "living things"		
+成長	せいちょう	N3	growth	RENAMED from 生長	植物の生長には、日光が必要です。	Plants need sunlight to grow.
+用心	ようじん	N3	care; precaution, caution	OK	冬は特に火の用心が大切です。	Watching out for fire is especially important in winter.
+田	た	N3	rice field	REJECTED by the form check (target not found once in an allowed form)	五月になると、村では田植えが始まります。	When May comes, rice planting begins in the village.
+男の人	おとこのひと	N3	man	SKIPPED: 男性 fits any blank equally with the same meaning "man" (rule 4)		
+男子	だんし	N3	boy; male	REJECTED by the form check (target not found once in an allowed form)	兄は男子校に通っていました。	My older brother went to an all-boys school.
+画家	がか	N3	painter	OK	彼女は有名な画家です。	She is a famous painter.
+留める	とめる	N3	to fasten; to fix in place	OK	髪をピンで留めました。	I fastened my hair with a pin.
+ほぼ	ほぼ	N3	almost; roughly, approximately	RENAMED from 略; SKIPPED: ほぼ is not written 略 (略 is りゃく); ほぼ is normally written in kana (rule 5)		
+異常	いじょう	N3	strangeness; abnormality, disorder	REJECTED by the form check (target not found once in an allowed form)	最近は、世界中で異常気象が続いています。	Lately, abnormal weather has continued all over the world.
+症状	しょうじょう	N3	symptoms; condition	OK	熱やせきなど、風邪の症状があります。	I have cold symptoms, like a fever and a cough.
+痛み	いたみ	N3	pain; ache, sore	OK	急に背中に強い痛みを感じました。	I suddenly felt a sharp pain in my back.
+癖	くせ	N3	a habit (often a bad habit); peculiarity	OK	考えるとき、髪を触る癖があります。	I have a habit of touching my hair when I'm thinking.
+発展	はってん	N3	development; growth, progress	OK	この町は鉄道ができてから大きく発展しました。	This town developed greatly after the railway was built.
+発行	はっこう	N3	issue (publications)	OK	パスポートの発行には一週間かかります。	It takes a week to issue a passport.
+発表	はっぴょう	N3	announcement; publication	OK	合格者の発表は来週です。	The successful candidates will be announced next week.
+発見	はっけん	N3	discovery; detection, finding	OK	その研究者は新しい星を発見しました。	That researcher discovered a new star.
+発車	はっしゃ	N3	departure of a vehicle	OK	ホームで発車のベルが鳴りました。	The departure bell rang on the platform.
+発達	はったつ	N3	development; growth	OK	赤ちゃんの言葉の発達は人によって違います。	Babies' language development differs from child to child.
+登山	とざん	N3	mountain-climbing	REJECTED by the form check (target not found once in an allowed form)	登山口から頂上まで、三時間かかりました。	It took three hours from the trailhead to the summit.
+盛り	さかり	N3	peak; height	SKIPPED: Reading/meaning mismatch: さかり means "peak, prime", while "helping; serving" is もり (大盛り), so no sentence can match both columns		
+監督	かんとく	N3	supervision; control, (movie) director	OK	先生が試験の監督をしました。	The teacher supervised the exam.
+なお	なお	N3	furthermore; still	RENAMED from 直; SKIPPED: じき "soon" is normally written in kana (もうじき); 直 alone is read ちょく/なお/じか, and the listed meanings are garbled (rules 4, 5)		
+直ちに	ただちに	N3	at once; immediately	SKIPPED: すぐに fits any 直ちに blank equally with the same meaning "immediately"; no context rules it out (rule 4)		
+直に	じかに	N3	directly; in person	SKIPPED: 直接 fits any じかに blank equally, and 直に is also read じきに "soon", so the reading is ambiguous (rules 4, 5)		
+直接	ちょくせつ	N3	direct; immediate, firsthand	OK	大事な話なので、直接会って話したいです。	It's important, so I'd like to talk to you in person.
+相当	そうとう	N3	considerably; fairly	OK	高い給料には、それ相当の責任があります。	A high salary comes with a corresponding level of responsibility.
+相続	そうぞく	N3	succession; inheritance	OK	祖父の土地を相続しました。	I inherited my grandfather's land.
+真っ赤	まっか	N3	deep red; flushed (of face)	OK	恥ずかしくて、顔が真っ赤になりました。	I was so embarrassed that my face turned bright red.
+真似	まね	N3	mimicry; imitation, behavior	OK	子どもは親の真似をします。	Children imitate their parents.
+真剣	しんけん	N3	seriousness; earnestness	REJECTED by the form check (target not found once in an allowed form)	これは練習ではなく、真剣勝負です。	This isn't practice; it's a real, serious contest.
+眺め	ながめ	N3	scene; view	OK	この部屋は眺めがいいです。	This room has a nice view.
+瞬間	しゅんかん	N3	moment; second	OK	ゴールの瞬間を見逃しました。	I missed the moment the goal was scored.
+知らせ	しらせ	N3	notice	OK	合格の知らせを聞いて、喜びました。	I was overjoyed to hear the news that I had passed.
+知事	ちじ	N3	prefectural governor	OK	新しい知事は四十代の女性です。	The new governor is a woman in her forties.
+知恵	ちえ	N3	wisdom; wit, intelligence	OK	これは昔からの生活の知恵です。	This is a piece of household wisdom handed down from long ago.
+知能	ちのう	N3	intelligence; brains	OK	イルカは知能が高い動物です。	Dolphins are highly intelligent animals.
+知識	ちしき	N3	knowledge; information	OK	私は車についての知識があまりありません。	I don't have much knowledge about cars.
+石油	せきゆ	N3	oil; petroleum, kerosene	OK	冬は石油ストーブを使います。	I use a kerosene heater in winter.
+石炭	せきたん	N3	coal	OK	昔はこの町で石炭がたくさんとれました。	This town used to produce a lot of coal.
+砂漠	さばく	N3	desert	OK	砂漠では、昼は暑くて夜は寒いです。	In the desert, it's hot by day and cold at night.
+破産	はさん	N3	(personal) bankruptcy	OK	父の友人は事業に失敗して破産しました。	A friend of my father's failed in business and went bankrupt.
+硬貨	こうか	N3	coin	OK	この機械では、お札と硬貨が使えます。	This machine accepts bills and coins.
+確実	かくじつ	N3	certainty; reliability, soundness	OK	彼の合格は、ほぼ確実です。	His passing is almost certain.
+示す	しめす	N3	to show; to indicate	OK	このグラフが示すように、客が増えました。	As this graph shows, the number of customers has increased.
+礼	れい	N3	expression of gratitude; bow	OK	手伝ってくれた友達にお礼を言いました。	I thanked the friend who helped me.
+礼儀	れいぎ	N3	manners; courtesy, etiquette	OK	彼女はとても礼儀正しい人です。	She's a very polite person.
+祝い	いわい	N3	celebration; festival	OK	合格のお祝いに、時計をもらいました。	I got a watch as a present for passing the exam.
+神	かみ	N3	god	REJECTED by the form check (target not found once in an allowed form)	困ったときの神頼みで、お守りを買いました。	Turning to the gods only in need, I bought a good-luck charm.
+神経	しんけい	N3	nerve; sensitivity	OK	細かい作業なので、神経を使います。	It's delicate work, so it's hard on the nerves.
+祭り	まつり	N3	festival; feast	RENAMED from 祭; SKIPPED: Standard spelling is 祭り; 祭 alone is normally read さい in compounds (rule 5)		
+禁煙	きんえん	N3	no smoking	REJECTED by the form check (target not found once in an allowed form)	この店は全席禁煙です。	Smoking is not allowed at any seat in this restaurant.
+科目	かもく	N3	(school) subject; curriculum, course	REJECTED by the form check (target not found once in an allowed form)	この大学の入試科目は、英語と数学です。	This university's entrance exam subjects are English and math.
+秒	びょう	N3	second (60th min)	REJECTED by the form check (target not found once in an allowed form)	あと十秒で始まります。	It starts in ten more seconds.
+秘密	ひみつ	N3	secret; secrecy	OK	これは二人だけの秘密です。	This is a secret just between the two of us.
+移す	うつす	N3	to move; to transfer	OK	家族に風邪を移さないように、マスクをしました。	I wore a mask so I wouldn't give my family my cold.
+程度	ていど	N3	degree; amount, level	OK	日本語のニュースは、ある程度分かります。	I can understand Japanese news to some extent.
+税金	ぜいきん	N3	tax; duty	REJECTED by the form check (target not found once in an allowed form)	給料から毎月税金が引かれます。	Taxes are deducted from my salary every month.
+種	たね	N3	seed; material	OK	畑にひまわりの種をまきました。	I sowed sunflower seeds in the field.
+種類	しゅるい	N3	variety; kind	OK	この店には、パンの種類がたくさんあります。	This shop has many kinds of bread.
+稲	いね	N3	rice-plant	OK	秋になると、田んぼの稲が黄色くなります。	In autumn, the rice plants in the paddies turn yellow.
+穀物	こくもつ	N3	grain; cereal	OK	米や小麦は大切な穀物です。	Rice and wheat are important grains.
+穴	あな	N3	hole	OK	靴下に穴が開いていました。	There was a hole in my sock.
+空き	あき	N3	vacancy; opening, space	REJECTED by the form check (target not found once in an allowed form)	来週の予約に空きはありますか？	Are there any openings for appointments next week?
+突然	とつぜん	N3	abruptly; suddenly, unexpectedly	OK	突然の雨で、服がぬれました。	My clothes got wet in the sudden rain.
+章	しょう	N3	chapter; section	REJECTED by the form check (target not found once in an allowed form)	この小説は第五章が一番おもしろいです。	Chapter five is the most interesting part of this novel.
+端	はし	N3	end (e.g.; of street), edge, margin	OK	危ないから、道の端を歩いてください。	It's dangerous, so please walk at the edge of the road.
+競技	きょうぎ	N3	competition; sporting event	REJECTED by the form check (target not found once in an allowed form)	来月、陸上競技の大会に出ます。	Next month I'll compete in a track and field meet.
+笑い	わらい	N3	laugh; laughter, smile	OK	彼の話で会場は笑いに包まれました。	His talk filled the hall with laughter.
+笛	ふえ	N3	flute; whistle	OK	審判が笛を吹いて、試合が始まりました。	The referee blew the whistle and the match began.
+筆	ふで	N3	writing brush	OK	お正月に筆で字を書きました。	At New Year's, I wrote characters with a brush.
+筋	すじ	N3	muscle; string, line	OK	サッカーで足の筋を痛めました。	I strained a muscle in my leg playing soccer.
+筋肉	きんにく	N3	muscle; sinews	REJECTED by the form check (target not found once in an allowed form)	昨日たくさん走ったので、今日は筋肉痛です。	I ran a lot yesterday, so my muscles are sore today.
+答案	とうあん	N3	examination paper; examination script	OK	テストの答案が返ってきました。	I got my graded test paper back.
+管	くだ	N3	pipe; tube	SKIPPED: パイプ/チューブ fit any blank for "pipe; tube" equally; no context rules them out (rule 4)		
+管理	かんり	N3	control; management (e.g., of a business)	REJECTED by the form check (target not found once in an allowed form)	毎朝の散歩で、健康管理をしています。	I take care of my health with a walk every morning.
+節	ふし	N3	tune; tone, knob	OK	この木の板には節がたくさんあります。	This wooden board has a lot of knots.
+かご	かご	N3	basket; cage	RENAMED from 籠; REJECTED by the form check (target not found once in an allowed form)	自転車の籠に荷物を入れました。	I put my bags in the bicycle basket.
+粉	こな	N3	flour; powder	OK	この薬は粉なので、水と一緒に飲んでください。	This medicine is a powder, so take it with water.
+粗末	そまつ	N3	humble; miserable, crude	OK	昔の人々は、粗末な家に住んでいました。	In the old days, people lived in humble houses.
+せいぜい	せいぜい	N3	at the most; at best	RENAMED from 精々; REJECTED by the form check (target not found once in an allowed form)	私にできるのは精々これくらいです。	This is about the most I can do.
+精神	せいしん	N3	mind; soul, spirit	REJECTED by the form check (target not found once in an allowed form)	仕事が忙しくて、精神的に疲れました。	Work has been so busy that I'm mentally exhausted.
+約	やく	N3	approximately; about, some	SKIPPED: およそ/だいたい fit any 約 blank equally with the same English "about"; no context rules them out (rule 4)		
+ひも	ひも	N3	string; cord	RENAMED from 紐	靴の紐がほどけています。	Your shoelace is untied.
+級	きゅう	N3	class; grade, rank	REJECTED by the form check (target not found once in an allowed form)	英語の試験で、二級に合格しました。	I passed grade 2 of the English exam.
+素	もと	N3	origin; source	OK	スープの素を使って、簡単に作りました。	I made it easily using soup stock powder.
+終える	おえる	N3	to finish	OK	これで今日の授業を終えます。	That concludes today's class.
+組	くみ	N3	class; team, set	REJECTED by the form check (target not found once in an allowed form)	うちの子は一年二組です。	Our child is in first grade, class 2.
+組合	くみあい	N3	association; union	OK	会社の組合に入りました。	I joined the company's union.
+組織	そしき	N3	organization; structure	OK	来月から会社の組織が変わります。	The company's organizational structure will change starting next month.
+経つ	たつ	N3	to pass (of time); to elapse	OK	友達と話していて、時間が経つのを忘れました。	Talking with my friends, I lost track of time.
+経営	けいえい	N3	management; administration	OK	会社の経営は簡単ではありません。	Running a company is not easy.
+経由	けいゆ	N3	via; by way of	REJECTED by the form check (target not found once in an allowed form)	このバスは空港経由で駅まで行きます。	This bus goes to the station via the airport.
+結ぶ	むすぶ	N3	to tie; to bind, to link	OK	出かける前に、靴のひもを結びました。	I tied my shoelaces before going out.
+結論	けつろん	N3	conclusion	OK	話し合いましたが、結論は出ませんでした。	We discussed it, but didn't reach a conclusion.
+給料	きゅうりょう	N3	salary; wages	REJECTED by the form check (target not found once in an allowed form)	今日は給料日なので、外で食べます。	Today is payday, so I'm eating out.
+絵画	かいが	N3	picture; painting	REJECTED by the form check (target not found once in an allowed form)	週に一回、絵画教室に通っています。	I go to a painting class once a week.
+絶対	ぜったい	N3	definitely; without fail, absoluteness	OK	約束は絶対に守ります。	I will absolutely keep my promise.
+絶滅	ぜつめつ	N3	destruction; extinction	OK	この鳥は百年前に絶滅しました。	This bird went extinct a hundred years ago.
+続き	つづき	N3	sequel; continuation	OK	ドラマの続きが気になります。	I can't wait to see what happens next in the drama.
+綿	めん	N3	cotton	SKIPPED: Reading is ambiguous (めん/わた), and コットン fits any 綿 blank equally (rules 4, 5)		
+締め切り	しめきり	N3	deadline	RENAMED from 締切	原稿の締切まで、あと三日しかありません。	There are only three days left until the manuscript deadline.
+縁	ふち	N3	edge; rim	SKIPPED: Reading is ambiguous (えん/ふち/へり), and ふち means "edge/rim", not the given meaning "a means (of living)" (rules 4, 5)		
+縄	なわ	N3	rope	REJECTED by the form check (target not found once in an allowed form)	公園で子どもたちが縄跳びをしています。	Children are jumping rope in the park.
+缶	かん	N3	can; tin	OK	自動販売機で缶コーヒーを買いました。	I bought a can of coffee from a vending machine.
+罪	つみ	N3	crime; fault, indiscretion	OK	こんな夜中にラーメンを食べるのは罪ですね。	Eating ramen this late at night is a sin, isn't it?
+罰する	ばっする	N3	to punish; to penalize	OK	学校はルールを破った生徒を罰しました。	The school punished the students who broke the rules.
+署名	しょめい	N3	signature	OK	駅前で署名を集めました。	We collected signatures in front of the station.
+美人	びじん	N3	beautiful person (woman)	OK	彼の奥さんはとても美人です。	His wife is a real beauty.
+羽	はね	N3	wing	SKIPPED: Data mismatch: the counter for birds is read わ, not はね, so the given meaning can't be used with this reading (rule 4)		
+翼	つばさ	N3	wings	OK	窓から飛行機の翼が見えました。	I could see the airplane's wing from the window.
+老い	おい	N3	old age; the aged	OK	このお祭りは、老いも若きも楽しめます。	Young and old alike can enjoy this festival.
+老人	ろうじん	N3	the aged; old person	OK	祖母は老人ホームで暮らしています。	My grandmother lives in a nursing home.
+考え	かんがえ	N3	thinking; thought, ideas	REJECTED by the form check (target not found once in an allowed form)	考え事をしていて、話を聞いていませんでした。	I was lost in thought and wasn't listening.
+考慮	こうりょ	N3	consideration; taking into account	OK	子どもの意見も考慮に入れました。	We also took the children's opinions into consideration.
+者	もの	N3	person (same as 人 (ひと))	OK	すみません、店の者がすぐに参ります。	Excuse me, one of our staff will be right with you.
+職	しょく	N3	job; employment	REJECTED by the form check (target not found once in an allowed form)	職場の人と食事に行きました。	I went out to eat with people from my workplace.
+職業	しょくぎょう	N3	occupation; business	OK	この書類に職業を書いてください。	Please write your occupation on this form.
+肌	はだ	N3	skin	OK	この石けんは肌に優しいです。	This soap is gentle on the skin.
+育つ	そだつ	N3	to be brought up; to grow (up)	OK	私は海の近くの町で生まれ、山の村で育ちました。	I was born in a town by the sea and grew up in a mountain village.
+胃	い	N3	stomach	OK	健康診断で、初めて胃カメラを飲みました。	At my health checkup, I had a stomach camera exam for the first time.
+胸	むね	N3	breast; chest	OK	試験の前は、いつも胸がどきどきします。	My heart always pounds before an exam.
+能	のう	N3	ability; talent	OK	能ある鷹は爪を隠すと言います。	They say a skilled hawk hides its talons.
+能力	のうりょく	N3	ability; faculty	OK	彼女は能力が高いので、仕事が速いです。	She's very capable, so she works fast.
+脇	わき	N3	side	REJECTED by the form check (target not found once in an allowed form)	脇の下に体温計を挟みました。	I put the thermometer under my arm.
+腰	こし	N3	hip; waist	OK	重い荷物を持って、腰が痛くなりました。	I carried heavy luggage and my lower back started to hurt.
+膝	ひざ	N3	knee; lap	OK	猫が私の膝の上で寝ています。	The cat is sleeping on my lap.
+自慢	じまん	N3	pride; boast	OK	彼はいつも車の自慢ばかりします。	He's always bragging about his car.
+自殺	じさつ	N3	suicide	SKIPPED: Sensitive topic (rule 5)		
+自身	じしん	N3	oneself	OK	これは私自身の問題です。	This is my own problem.
+臭い	くさい	N3	stinky; smelly, bad-smelling	OK	ゴミ箱が臭いので、早く捨てましょう。	The trash can stinks, so let's take it out soon.
+舌	した	N3	tongue	OK	熱いスープで舌をやけどしました。	I burned my tongue on hot soup.
+舞台	ぶたい	N3	stage (theater)	OK	この小説の舞台は小さな島です。	This novel is set on a small island.
+航空	こうくう	N3	aviation; flying	REJECTED by the form check (target not found once in an allowed form)	姉は航空会社で働いています。	My older sister works for an airline.
+船	ふね	N3	ship; boat	OK	船で島に渡りました。	I crossed over to the island by ship.
+芝居	しばい	N3	play; drama	OK	祖母は昔から芝居を見るのが好きです。	My grandmother has always loved going to see plays.
+芝生	しばふ	N3	lawn	OK	芝生に入らないでください。	Please keep off the grass.
+芸術	げいじゅつ	N3	(fine) art; the arts	OK	彼女は音楽や絵などの芸術が好きです。	She loves the arts, such as music and painting.
+芽	め	N3	sprout	REJECTED by the form check (target not found once in an allowed form)	春になって、木の芽が出ました。	Spring came and the trees put out buds.
+苦しむ	くるしむ	N3	to suffer; to groan, to be worried	OK	祖父は長い間、病気に苦しみました。	My grandfather suffered from illness for a long time.
+苦痛	くつう	N3	pain; agony	OK	満員電車での通勤が苦痛です。	Commuting on packed trains is agony for me.
+ばくだい	ばくだい	N3	enormous; vast	RENAMED from 莫大; REJECTED by the form check (target not found once in an allowed form)	新しい橋の建設には莫大な費用がかかります。	Building the new bridge will cost an enormous amount.
+菓子	かし	N3	confectionery; sweet	OK	子どもたちにお菓子を配りました。	I handed out sweets to the children.
+落ち着く	おちつく	N3	to calm down	RENAMED from 落着く	温かいお茶を飲むと、気持ちが落着く。	Drinking warm tea calms me down.
+著者	ちょしゃ	N3	author; writer	OK	この歴史の本の著者は大学の先生です。	The author of this history book is a university professor.
+虎	とら	N3	tiger	OK	動物園で虎の赤ちゃんが生まれました。	A baby tiger was born at the zoo.
+虫歯	むしば	N3	cavity; tooth decay	OK	甘いものを食べすぎて、虫歯になりました。	I ate too many sweets and got a cavity.
+行儀	ぎょうぎ	N3	manners	OK	子どもたちは、お行儀よく座っていました。	The children were sitting politely.
+街	まち	N3	town; street	OK	夜の街はとてもきれいです。	The city at night is really beautiful.
+衛星	えいせい	N3	satellite	REJECTED by the form check (target not found once in an allowed form)	ロケットで人工衛星を打ち上げました。	They launched an artificial satellite on a rocket.
+衝突	しょうとつ	N3	collision; conflict	OK	交差点で車と自転車が衝突しました。	A car and a bicycle collided at the intersection.
+衣服	いふく	N3	clothes	SKIPPED: 服 fits any blank equally with the same meaning "clothes" (rule 4)		
+表情	ひょうじょう	N3	facial expression	OK	赤ちゃんは表情が豊かです。	Babies have very expressive faces.
+表面	ひょうめん	N3	surface; outside, face	OK	月の表面には穴がたくさんあります。	There are many craters on the surface of the moon.
+袋	ふくろ	N3	bag; sack	OK	お菓子の袋を開けました。	I opened the bag of snacks.
+袖	そで	N3	sleeve	OK	このシャツは袖が長すぎます。	The sleeves on this shirt are too long.
+裁判	さいばん	N3	trial; judgment	OK	その事件は裁判になりました。	That case went to trial.
+装置	そうち	N3	equipment; installation, apparatus	REJECTED by the form check (target not found once in an allowed form)	この機械には安全装置がついています。	This machine is fitted with a safety device.
+裸	はだか	N3	naked; nude	OK	温泉には水着を着ないで、裸で入ります。	You go into a hot spring naked, without a swimsuit.
+製造	せいぞう	N3	manufacture; production	REJECTED by the form check (target not found once in an allowed form)	パンの袋に製造日が書いてあります。	The manufacturing date is printed on the bread bag.
+要するに	ようするに	N3	in a word; after all, in short …	SKIPPED: つまり fits any 要するに blank equally with the same English "in short"; no context rules it out (rule 4)		
+要点	ようてん	N3	gist; main point	OK	会議の前に、話の要点をまとめました。	Before the meeting, I summarized the main points.
+要素	ようそ	N3	element	OK	成功にはいくつかの要素があります。	There are several elements to success.
+覆う	おおう	N3	to cover; to hide, to conceal	OK	黒い雲が空を覆いました。	Dark clouds covered the sky.
+見当	けんとう	N3	estimate; guess	REJECTED by the form check (target not found once in an allowed form)	彼がどこへ行ったのか、全然見当がつきません。	I have no idea where he went.
+覚ます	さます	N3	to wake (someone) up; to awaken	OK	大きな音で目を覚ましました。	A loud noise woke me up.
+覚悟	かくご	N3	resolution; resignation, readiness	OK	どんなに大変でも、やる覚悟はできています。	However hard it gets, I'm prepared to do it.
+親戚	しんせき	N3	relative(s)	OK	お正月に親戚が集まりました。	Our relatives got together for New Year's.
+観客	かんきゃく	N3	audience; spectator(s)	OK	試合には三万人の観客が集まりました。	Thirty thousand spectators gathered for the game.
+解く	とく	N3	to solve; to untie	SKIPPED: In the meaning "to unfasten/untie", 解く is normally read ほどく, so the reading とく is ambiguous (rule 5)		
+解ける	とける	N3	to come untied; to come apart	SKIPPED: In the meaning "to come untied", 解ける is commonly read ほどける, so the reading とける is ambiguous (rule 5)		
+解釈	かいしゃく	N3	explanation; interpretation	OK	この文は、いろいろな解釈ができます。	This sentence can be interpreted in many ways.
+触れる	ふれる	N3	to touch; to feel, to violate	OK	彼はその問題に触れませんでした。	He didn't touch on that issue.
+いわば	いわば	N3	so to speak	RENAMED from 言わば; REJECTED by the form check (target not found once in an allowed form)	この町は、言わば私の第二のふるさとです。	This town is, so to speak, my second home.
+言語	げんご	N3	language	OK	大学でプログラミング言語を学びました。	I studied programming languages at university.

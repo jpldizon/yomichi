@@ -1,0 +1,230 @@
+構造	こうぞう	N2	structure; construction	OK	この建物は地震に強い構造です。	This building has an earthquake-resistant structure.
+標本	ひょうほん	N2	example; specimen	OK	夏休みに昆虫の標本を作りました。	I made insect specimens over summer vacation.
+標準	ひょうじゅん	N2	standard; level	REJECTED by the form check (target not found once in an allowed form)	テレビのアナウンサーは標準語で話します。	TV announcers speak standard Japanese.
+標識	ひょうしき	N2	sign; mark	REJECTED by the form check (target not found once in an allowed form)	この先は、道路標識に従って進んでください。	From here on, please follow the road signs.
+機関車	きかんしゃ	N2	locomotive; engine	REJECTED by the form check (target not found once in an allowed form)	昔はこの線を蒸気機関車が走っていました。	Steam locomotives used to run on this line.
+くし	くし	N2	comb	RENAMED from 櫛; REJECTED by the form check (target not found once in an allowed form)	櫛で髪をとかしました。	I combed my hair with a comb.
+欄	らん	N2	column of text (e.g.; as in a newspaper)	OK	名前の欄に、ふりがなも書いてください。	Please also write the reading of your name in the name field.
+あくび	あくび	N2	yawn	RENAMED from 欠伸; REJECTED by the form check (target not found once in an allowed form)	会議中に欠伸が出て、困った。	A yawn slipped out during the meeting, which was awkward.
+次ぐ	つぐ	N2	to rank next to; to come after	OK	サッカーは野球に次ぐ人気スポーツです。	Soccer is the most popular sport after baseball.
+欧米	おうべい	N2	Europe and America; the West	OK	欧米では、家の中でも靴をはくことが多い。	In Europe and America, people often wear shoes even indoors.
+欲張り	よくばり	N2	greedy	OK	あの子は欲張りで、お菓子を全部取ろうとする。	That kid is greedy and tries to take all the snacks.
+歌謡	かよう	N2	song; ballad	REJECTED by the form check (target not found once in an allowed form)	父は昔の歌謡曲をよく聴く。	My father often listens to old Japanese pop songs.
+正味	しょうみ	N2	net (weight)	REJECTED by the form check (target not found once in an allowed form)	このお茶は、正味百グラム入りです。	This tea contains 100 grams net.
+正方形	せいほうけい	N2	square	OK	この部屋は、たて四メートル、横四メートルの正方形です。	This room is a square, four meters by four meters.
+正門	せいもん	N2	main gate; main entrance	OK	正門ではなく、裏門から入ってください。	Please come in through the back gate, not the main gate.
+武士	ぶし	N2	warrior; samurai	REJECTED by the form check (target not found once in an allowed form)	武士道の精神について、本で読みました。	I read about the spirit of bushido in a book.
+歯磨き	はみがき	N2	toothbrushing; toothpaste	OK	寝る前の歯磨きを忘れないでね。	Don't forget to brush your teeth before bed.
+歯車	はぐるま	N2	gear; cog-wheel	OK	時計の中には、小さな歯車がたくさんあります。	There are lots of tiny gears inside a clock.
+死体	したい	N2	corpse	SKIPPED: "corpse" is a sensitive topic (rule 5)		
+残らず	のこらず	N2	completely; without exception	OK	クラスの生徒は一人残らず参加しました。	Every single student in the class took part.
+殖える	ふえる	N2	to multiply; to breed	OK	春になって、池のメダカが殖えました。	When spring came, the killifish in the pond multiplied.
+殖やす	ふやす	N2	to increase; to add to	OK	メダカを殖やすのが趣味です。	My hobby is breeding killifish.
+段階	だんかい	N2	gradation; grade, stage	OK	計画は、まだ最初の段階です。	The plan is still in its first stage.
+殻	から	N2	shell; husk, hull	OK	卵の殻をむくのは難しい。	Peeling eggshells is hard.
+毎度	まいど	N2	every time; thank you (shop greeting)	OK	毎度ありがとうございます。	Thank you for your continued patronage.
+比較的	ひかくてき	N2	comparatively; relatively	REJECTED by the form check (target not found once in an allowed form)	この地域は、一年を通して比較的雨が少ないです。	This region gets relatively little rain throughout the year.
+毛皮	けがわ	N2	fur; skin, pelt	OK	毛皮のコートは高いです。	Fur coats are expensive.
+毛糸	けいと	N2	knitting wool	OK	毛糸でマフラーを編みました。	I knitted a scarf out of yarn.
+氏名	しめい	N2	full name	OK	申込書に住所と氏名を記入してください。	Please fill in your address and full name on the application form.
+民謡	みんよう	N2	folk song; popular song	OK	この地方に伝わる民謡を、祭りで歌った。	We sang a folk song from this region at the festival.
+民間	みんかん	N2	private; civilian	OK	公務員ではなく、民間の会社で働きたい。	I want to work for a private company, not in the civil service.
+気をつける	きをつける	N2	to be careful; to pay attention	RENAMED from 気を付ける; REJECTED by the form check (target not found once in an allowed form)	風邪をひかないように気を付けます。	I'll be careful not to catch a cold.
+気体	きたい	N2	vapor; gas	OK	水は熱すると気体になります。	Water turns into a gas when heated.
+気圧	きあつ	N2	atmospheric pressure	OK	台風が近づいて、気圧が下がっています。	A typhoon is approaching, and the air pressure is dropping.
+水分	すいぶん	N2	moisture	OK	暑い日は、こまめに水分をとりましょう。	On hot days, make sure to drink fluids often.
+水平	すいへい	N2	level; horizontal	OK	両腕を水平に上げてください。	Please raise both arms out horizontally.
+水平線	すいへいせん	N2	horizon	OK	海の向こうの水平線に、夕日が沈みました。	The evening sun sank below the horizon across the sea.
+水曜	すいよう	N2	Wednesday	SKIPPED: 水曜日 fits any 水曜 blank equally with the same meaning "Wednesday"; no context rules it out (rule 4)		
+水滴	すいてき	N2	drop of water	OK	冷たいコップの表面に、水滴がつきました。	Water droplets formed on the surface of the cold glass.
+水産	すいさん	N2	marine products; fisheries	REJECTED by the form check (target not found once in an allowed form)	川や海でとれる魚や貝を、水産物と言います。	Fish and shellfish caught in rivers and seas are called aquatic products.
+水筒	すいとう	N2	canteen; flask, water bottle	OK	遠足には、水筒を持ってきてください。	Please bring a water bottle on the field trip.
+水素	すいそ	N2	hydrogen	OK	水は、水素と酸素からできています。	Water is made of hydrogen and oxygen.
+水蒸気	すいじょうき	N2	water vapor; steam	OK	空気中の水蒸気が冷えて、雲になります。	Water vapor in the air cools and turns into clouds.
+永い	ながい	N2	long (lasting); eternal	OK	永い間、本当にお世話になりました。	Thank you so much for everything over all these years.
+汁	しる	N2	juice; soup	OK	魚にレモンの汁をかけて食べました。	I squeezed lemon juice on the fish and ate it.
+くむ	くむ	N2	to draw (water); to scoop	RENAMED from 汲む; REJECTED by the form check (target not found once in an allowed form)	井戸から水を汲みました。	I drew water from the well.
+油断	ゆだん	N2	negligence; unpreparedness	OK	少しの油断が、大きな事故につながる。	A moment of carelessness can lead to a major accident.
+治す	なおす	N2	to cure; to heal	OK	早く風邪を治したい。	I want to get over my cold quickly.
+治める	おさめる	N2	to govern; to manage	OK	長い間、王がこの国を治めた。	For a long time, a king ruled this country.
+泊める	とめる	N2	to have someone stay (over night) (v.t.)	OK	友達を一晩、家に泊めました。	I put my friend up at my place for the night.
+法則	ほうそく	N2	law; rule	OK	自然の法則には逆らえません。	You can't go against the laws of nature.
+洋品店	ようひんてん	N2	clothes store	OK	駅前の洋品店でセーターを買った。	I bought a sweater at the clothing store in front of the station.
+しゃれ	しゃれ	N2	joke; pun	RENAMED from 洒落; REJECTED by the form check (target not found once in an allowed form)	この暑さは、本当に洒落にならない。	This heat is seriously no joke.
+洗剤	せんざい	N2	detergent	OK	洗剤を入れて、洗濯機を回しました。	I added detergent and ran the washing machine.
+活力	かつりょく	N2	vitality; energy	OK	朝ご飯は一日の活力のもとだ。	Breakfast is the source of energy for the day.
+活字	かつじ	N2	printing type	OK	若者の活字離れが心配だ。	I'm worried about young people turning away from the printed word.
+活躍	かつやく	N2	being active; great performance	OK	新人選手の活躍でチームが勝った。	The team won thanks to the rookie's great performance.
+流域	りゅういき	N2	(river) basin	OK	この川の流域では、昔から米作りが盛んだ。	Rice farming has long thrived in this river's basin.
+さすが	さすが	N2	as expected; indeed	RENAMED from 流石	流石、プロの料理人ですね。	Just what you'd expect from a professional chef.
+流行る	はやる	N2	to be popular; to come into fashion	OK	去年はこの髪型が流行りました。	This hairstyle was in fashion last year.
+浮かべる	うかべる	N2	to float; to express	OK	彼女は目に涙を浮かべた。	Tears welled up in her eyes.
+浮く	うく	N2	to float	OK	力を抜くと、体は自然に水に浮く。	If you relax, your body naturally floats in the water.
+浮かぶ	うかぶ	N2	to float; to come to mind	RENAMED from 浮ぶ	目を閉じると、母の笑顔が浮ぶ。	When I close my eyes, my mother's smile comes to mind.
+浴衣	ゆかた	N2	yukata (light cotton summer kimono)	OK	夏祭りには、浴衣を着て行くつもりだ。	I'm planning to wear a yukata to the summer festival.
+海水浴	かいすいよく	N2	sea bathing; seawater bath	OK	夏休みに家族で海水浴に行った。	During summer vacation, my family went swimming at the beach.
+海洋	かいよう	N2	ocean	REJECTED by the form check (target not found once in an allowed form)	海洋汚染は世界の大きな問題だ。	Ocean pollution is a major problem worldwide.
+消化	しょうか	N2	digestion	OK	おかゆは消化がいいです。	Rice porridge is easy to digest.
+消極的	しょうきょくてき	N2	passive	OK	彼は何事にも消極的です。	He's passive about everything.
+消毒	しょうどく	N2	disinfection	OK	転んでできた傷を消毒しました。	I disinfected the cut I got when I fell.
+消耗	しょうもう	N2	exhaustion; consumption	REJECTED by the form check (target not found once in an allowed form)	コピー用紙やインクなどの消耗品を注文しました。	I ordered consumables such as copy paper and ink.
+消防署	しょうぼうしょ	N2	fire station	OK	学校の近くに、消防署があります。	There's a fire station near the school.
+液体	えきたい	N2	liquid; fluid	OK	液体は飛行機の中に持ち込めません。	Liquids can't be brought onto the plane.
+涼む	すずむ	N2	to cool oneself; to cool off	OK	夕方、川のそばで涼みました。	In the evening, I cooled off by the river.
+淡水	たんすい	N2	fresh water	OK	この魚は、淡水にすんでいます。	This fish lives in fresh water.
+深まる	ふかまる	N2	to deepen	OK	秋が深まると、木の葉が赤くなります。	As autumn deepens, the leaves turn red.
+混ざる	まざる	N2	to be mixed; to mingle with	OK	卵と砂糖がよく混ざるまで、かき混ぜます。	Stir until the eggs and sugar are well blended.
+混じる	まじる	N2	to be mixed; to mingle with	OK	夕方から、雨に雪が混じりました。	From the evening, snow mixed in with the rain.
+混合	こんごう	N2	mixing; mixture	REJECTED by the form check (target not found once in an allowed form)	男女混合のチームで試合に出ました。	We played the match as a mixed team of men and women.
+清い	きよい	N2	clear; pure, noble	OK	清い心を持った人になりたいです。	I want to become a person with a pure heart.
+清掃	せいそう	N2	cleaning	REJECTED by the form check (target not found once in an allowed form)	父は、ビルの清掃員として働いています。	My father works as a building cleaner.
+清書	せいしょ	N2	clean copy	OK	下書きを清書しました。	I made a clean copy of my draft.
+渇く	かわく	N2	to be thirsty	OK	走ったら、のどが渇いた。	I got thirsty after running.
+温室	おんしつ	N2	greenhouse	OK	温室でトマトを育てる農家が多い。	Many farmers grow tomatoes in greenhouses.
+温帯	おんたい	N2	temperate zone	OK	この国の大部分は温帯に属する。	Most of this country lies in the temperate zone.
+温泉	おんせん	N2	spa; hot spring	OK	週末、家族で温泉に行った。	On the weekend, I went to a hot spring with my family.
+測定	そくてい	N2	measurement	REJECTED by the form check (target not found once in an allowed form)	学校で、身体測定がありました。	We had our height and weight measured at school.
+測量	そくりょう	N2	measurement; surveying	OK	家を建てる前に、土地を測量しました。	Before building the house, we had the land surveyed.
+湧く	わく	N2	to gush forth; to well up	OK	その話を聞いて、急に興味が湧いた。	When I heard that story, I suddenly became interested.
+湯気	ゆげ	N2	steam	OK	できたてのスープから湯気が出ている。	Steam is rising from the freshly made soup.
+湯飲み	ゆのみ	N2	teacup	OK	湯飲みに熱いお茶を入れた。	I poured hot tea into the teacup.
+湿る	しめる	N2	to be wet; to be damp	OK	南から湿った空気が流れ込み、雨になりました。	Moist air flowed in from the south, bringing rain.
+湿度	しつど	N2	humidity	OK	今日は湿度が高くて蒸し暑いです。	The humidity is high today, so it's muggy.
+湿気	しっけ	N2	moisture; humidity, dampness	OK	梅雨は湿気が多くて大変です。	The rainy season is hard because of all the humidity.
+満点	まんてん	N2	perfect score	REJECTED by the form check (target not found once in an allowed form)	このテストは五十点満点です。	This test has a maximum score of fifty points.
+ためる	ためる	N2	to accumulate; to save up	RENAMED from 溜める; REJECTED by the form check (target not found once in an allowed form)	ストレスを溜めないように、よく寝ます。	I get plenty of sleep so stress doesn't build up.
+ため息	ためいき	N2	sigh	RENAMED from 溜息; REJECTED by the form check (target not found once in an allowed form)	彼女は、大きな溜息をつきました。	She let out a big sigh.
+溶かす	とかす	N2	to melt; to dissolve	OK	電子レンジでバターを溶かします。	Melt the butter in the microwave.
+溶く	とく	N2	to dissolve (paint)	OK	小麦粉を水で溶きます。	Dissolve the flour in water.
+溶け込む	とけこむ	N2	to melt into; to become a part of	SKIPPED: なじむ (socially) and 溶ける (literally) fit any 溶け込む blank equally; no context rules them out (rule 4)		
+溶岩	ようがん	N2	lava	OK	火山から溶岩が流れ出した。	Lava began to flow out of the volcano.
+漁師	りょうし	N2	fisherman	OK	父は漁師で、毎朝早く船で海に出る。	My father is a fisherman and heads out to sea by boat early every morning.
+漁業	ぎょぎょう	N2	fishing (industry)	OK	この町は昔から漁業が盛んです。	Fishing has long thrived in this town.
+演劇	えんげき	N2	play (theatrical)	REJECTED by the form check (target not found once in an allowed form)	高校では演劇部に入っていた。	In high school, I was in the drama club.
+漢和	かんわ	N2	Chinese Character-Japanese (e.g.; dictionary)	REJECTED by the form check (target not found once in an allowed form)	中学生のとき、祖父から漢和辞典をもらいました。	In junior high, my grandfather gave me a Chinese–Japanese character dictionary.
+ようやく	ようやく	N2	at last; finally	RENAMED from 漸く; SKIPPED: やっと fits any context equally well; kanji spelling 漸く is rare (normally ようやく)		
+潜る	もぐる	N2	to dive; to pass through	OK	子どもの頃から、海に潜るのが大好きだ。	I've loved diving in the sea since I was a child.
+潰れる	つぶれる	N2	to be smashed; to go bankrupt	OK	不景気で、駅前の古い本屋が潰れました。	The old bookstore by the station went under because of the recession.
+澄む	すむ	N2	to clear (e.g.; weather), to become transparent	OK	にごっていた川の水が、やっと澄みました。	The muddy river water finally cleared.
+激増	げきぞう	N2	sudden increase	SKIPPED: 急増 fits any 激増 blank equally with the same English "sharp increase"; no context rules it out (rule 4)		
+濃度	のうど	N2	concentration; density	OK	この湖の水は、塩分の濃度がとても高いです。	The water in this lake has a very high salt concentration.
+ぬらす	ぬらす	N2	to wet; to soak	RENAMED from 濡らす; REJECTED by the form check (target not found once in an allowed form)	タオルを水で濡らしました。	I wet a towel with water.
+瀬戸物	せともの	N2	earthenware; crockery, china	SKIPPED: 陶器 fits any 瀬戸物 blank equally with the same meaning "china, crockery"; no context rules it out (rule 4)		
+火傷	やけど	N2	burn; scald	OK	熱いお茶をこぼして、手に火傷をした。	I spilled hot tea and burned my hand.
+火口	かこう	N2	crater (of a volcano)	SKIPPED: listed meaning ("a burner; origin of a fire") belongs to ひぐち, not かこう (crater)		
+火山	かざん	N2	volcano	OK	この島には今も活動している火山がある。	There's still an active volcano on this island.
+灯台	とうだい	N2	lighthouse	OK	灯台の光が、夜の海を照らしています。	The lighthouse's beam is lighting up the sea at night.
+灯油	とうゆ	N2	lamp oil; kerosene	OK	冬になると、ストーブの灯油をよく買います。	When winter comes, I often buy kerosene for the heater.
+灰色	はいいろ	N2	grey; ashen	OK	空は朝から灰色の雲に覆われています。	The sky has been covered with gray clouds since morning.
+災難	さいなん	N2	calamity; misfortune	OK	財布を落とすなんて、災難でしたね。	Losing your wallet — what rotten luck.
+炊く	たく	N2	to cook (rice)	OK	夕飯のために、ご飯を炊きました。	I cooked rice for dinner.
+炊事	すいじ	N2	cooking	REJECTED by the form check (target not found once in an allowed form)	キャンプ場の炊事場で、野菜を洗いました。	I washed vegetables at the campsite's cooking area.
+炭鉱	たんこう	N2	coal mine; coal pit	OK	この町は昔、炭鉱で栄えました。	This town once prospered thanks to its coal mine.
+点々	てんてん	N2	dotted; here and there	OK	山のふもとに、小さな家が点々と見えます。	You can see small houses dotted here and there at the foot of the mountain.
+点数	てんすう	N2	marks; points, score	OK	数学のテストの点数は八十点でした。	My score on the math test was eighty points.
+なす	なす	N2	to do; to accomplish	RENAMED from 為す; REJECTED by the form check (target not found once in an allowed form)	言葉の順番が違うと、文は意味を為さない。	If the word order is wrong, the sentence doesn't make sense.
+為替	かわせ	N2	money order; exchange	OK	為替の変動で、輸入品の値段が上がった。	Import prices rose due to exchange rate fluctuations.
+たく	たく	N2	to burn; to kindle (a fire)	RENAMED from 焚く	部屋で、お香を焚きました。	I burned incense in my room.
+無地	むじ	N2	plain	OK	派手な柄より、無地のシャツのほうが好きだ。	I prefer plain shirts to ones with flashy patterns.
+無数	むすう	N2	countless number; infinite number	OK	夜空には無数の星が輝いていた。	Countless stars were shining in the night sky.
+無沙汰	ぶさた	N2	neglecting to stay in contact	OK	先生、ご無沙汰です。お元気でしたか？	It's been so long, professor. Have you been well?
+無限	むげん	N2	infinite	OK	子どもには無限の可能性がある。	Children have unlimited potential.
+焦がす	こがす	N2	to burn; to scorch	OK	ぼんやりしていて、魚を焦がしました。	I wasn't paying attention and burned the fish.
+焦点	しょうてん	N2	focus; point	OK	この本は、子どもの教育に焦点を当てています。	This book focuses on children's education.
+レンガ	れんが	N2	brick	RENAMED from 煉瓦; SKIPPED: 煉 is not a standard (jōyō) kanji; normally written レンガ		
+煎る	いる	N2	to roast	OK	フライパンでごまを煎ると、いい香りがする。	Toasting sesame seeds in a pan gives off a nice smell.
+煙い	けむい	N2	smoky	OK	たき火の近くは煙いです。	It's smoky near the bonfire.
+煙突	えんとつ	N2	chimney	OK	工場の煙突から白い煙が出ている。	White smoke is coming out of the factory chimney.
+照る	てる	N2	to shine	OK	太陽がかんかんに照る日は、帽子が必要です。	On days when the sun is blazing, you need a hat.
+煮える	にえる	N2	to boil; to cook, to be cooked	OK	じゃがいもがやわらかく煮えました。	The potatoes have simmered until tender.
+煮る	にる	N2	to boil; to cook	OK	魚をしょうゆと砂糖で甘辛く煮ました。	I simmered the fish in soy sauce and sugar until sweet and savory.
+熟語	じゅくご	N2	idiom; kanji compound	OK	この漢字を使った熟語を、三つ書いてください。	Write three kanji compounds that use this kanji.
+熱する	ねっする	N2	to heat	OK	鉄は熱すると、だんだん赤くなります。	When iron is heated, it gradually turns red.
+燃やす	もやす	N2	to burn	OK	庭でごみを燃やすのは禁止されている。	Burning trash in your yard is prohibited.
+爪	つめ	N2	fingernail or toenail	OK	寝る前に、手の爪を切りました。	I trimmed my fingernails before bed.
+父母	ふぼ	N2	father and mother; parents	REJECTED by the form check (target not found once in an allowed form)	学校の父母会に、母が出席しました。	My mother attended the school's parents' association meeting.
+片付く	かたづく	N2	to be put in order; to be settled	OK	やっと部屋が片付いた。	The room is finally tidied up.
+偏る	かたよる	N2	to be biased, to lean to one side	RENAMED from 片寄る	肉ばかり食べると、栄養が片寄る。	If you eat nothing but meat, your nutrition gets unbalanced.
+牧場	ぼくじょう	N2	farm (livestock); pasture land	OK	牧場で、しぼりたての牛乳を飲みました。	I drank fresh milk at the dairy farm.
+牧畜	ぼくちく	N2	stock-farming	OK	この地域では、牛や羊の牧畜が盛んです。	Cattle and sheep farming thrives in this region.
+ものすごい	ものすごい	N2	tremendous; terrific	RENAMED from 物凄い; SKIPPED: すごい fits any context equally well		
+物差し	ものさし	N2	ruler; measure	OK	自分の物差しだけで人を判断してはいけない。	You shouldn't judge people by your own yardstick alone.
+物置	ものおき	N2	storage room	OK	使わない自転車は物置にしまってある。	The bike we don't use is put away in the storage shed.
+物語る	ものがたる	N2	to tell; to indicate	OK	店の前の長い行列が、その人気を物語る。	The long line in front of the shop tells you how popular it is.
+物騒	ぶっそう	N2	dangerous; disturbed, insecure	OK	近くで泥棒が出たなんて、物騒な話ですね。	A burglar nearby? That's an unsettling story.
+特売	とくばい	N2	special sale	REJECTED by the form check (target not found once in an allowed form)	今日はスーパーの特売日です。	Today is the supermarket's special sale day.
+特定	とくてい	N2	specific; special, particular	OK	このカードは、特定の店でしか使えません。	This card can only be used at specific stores.
+特殊	とくしゅ	N2	special; unique	OK	特殊な形のねじなので、専用の道具が必要です。	It's an unusually shaped screw, so you need a special tool.
+特色	とくしょく	N2	characteristic; feature	OK	地元の食材を使って、店の特色を出しました。	We used local ingredients to give the restaurant its own distinctive character.
+特長	とくちょう	N2	forte; merit	OK	この掃除機の一番の特長は、音が静かなことです。	This vacuum cleaner's biggest selling point is that it's quiet.
+狙い	ねらい	N2	aim	OK	的に狙いを定めて、ボールを投げました。	I took aim at the target and threw the ball.
+狙う	ねらう	N2	to aim at	OK	彼はゴールの右上の隅を狙いました。	He aimed for the top right corner of the goal.
+ずるい	ずるい	N2	sly; cunning	RENAMED from 狡い; REJECTED by the form check (target not found once in an allowed form)	一人だけ先に食べるなんて、狡いよ。	Eating first all by yourself? That's not fair!
+独り言	ひとりごと	N2	a soliloquy; a monologue, speaking to oneself	OK	祖父はよく独り言を言います。	My grandfather often talks to himself.
+献立	こんだて	N2	menu	OK	一週間の献立を立てました。	I planned the week's meals.
+王女	おうじょ	N2	princess	OK	国王の娘である王女が、初めて会見を開いた。	The princess, the king's daughter, held a press conference for the first time.
+現に	げんに	N2	actually; really	SKIPPED: 実際 fits any 現に blank equally with the same English "actually/in fact"; no context rules it out (rule 4)		
+理科	りか	N2	science	OK	小学校の理科の授業で、植物の観察をした。	We observed plants in science class in elementary school.
+琴	こと	N2	Japanese harp	OK	お正月に琴の音楽が流れていました。	Koto music was playing over the New Year.
+瓦	かわら	N2	roof tile	OK	強い風で屋根の瓦が落ちた。	Tiles fell off the roof in the strong wind.
+瓶詰め	びんづめ	N2	bottling; bottled (food)	RENAMED from 瓶詰; REJECTED by the form check (target not found once in an allowed form)	朝ご飯に、瓶詰のジャムを開けました。	I opened a jar of jam for breakfast.
+生える	はえる	N2	to grow; to spring up	OK	赤ちゃんに初めて歯が生えました。	The baby's first tooth came in.
+生き生き	いきいき	N2	vividly; lively	OK	彼女は好きな仕事について生き生きと話した。	She spoke animatedly about the work she loves.
+生け花	いけばな	N2	flower arrangement	OK	母は週に一回、生け花を習っている。	My mother takes ikebana lessons once a week.
+生存	せいぞん	N2	existence; being, survival	REJECTED by the form check (target not found once in an allowed form)	自然の中では、生存競争が厳しいです。	In nature, the struggle for survival is fierce.
+生年月日	せいねんがっぴ	N2	birth date	OK	生年月日を、西暦で書いてください。	Please write your date of birth using the Western calendar.
+生意気	なまいき	N2	impertinent; impudent	OK	弟は最近、生意気なことばかり言います。	My little brother has been saying nothing but cheeky things lately.
+産地	さんち	N2	producing area	OK	このりんごの産地はどこですか？	Where were these apples grown?
+用語	ようご	N2	term; terminology	REJECTED by the form check (target not found once in an allowed form)	専門用語が多くて、説明が分かりにくい。	There's so much technical terminology that the explanation is hard to follow.
+用途	ようと	N2	use; usefulness	OK	この道具は用途が広く、とても便利だ。	This tool has a wide range of uses and is very handy.
+田んぼ	たんぼ	N2	rice paddy	RENAMED from 田ぼ; SKIPPED: Word column spelling 田ぼ is nonstandard (correct: 田んぼ); fix the source entry first		
+田植え	たうえ	N2	rice planting	OK	五月に、家族で田植えをしました。	In May, my family planted rice together.
+申し訳ない	もうしわけない	N2	inexcusable; I am sorry	OK	約束を忘れてしまい、申し訳ない気持ちでいっぱいです。	I forgot our promise, and I feel terribly sorry.
+とどまる	とどまる	N2	to stay; to remain	RENAMED from 留まる; REJECTED by the form check (target not found once in an allowed form)	現状に留まるか、転職するか迷っています。	I'm torn between staying where I am and changing jobs.
+留守番	るすばん	N2	care-taking; caretaker, house-watching	OK	両親が出かけている間、一人で留守番をした。	While my parents were out, I stayed home alone and watched the house.
+番地	ばんち	N2	house number; address	OK	住所の番地を間違えて書きました。	I wrote the house number in the address wrong.
+発つ	たつ	N2	to depart (on a plane; train, etc.)	OK	空港を発つ前に、家族に電話しました。	Before departing from the airport, I called my family.
+発売	はつばい	N2	sale	REJECTED by the form check (target not found once in an allowed form)	新しいゲームは来月発売です。	The new game goes on sale next month.
+発射	はっしゃ	N2	firing; shooting, discharge	REJECTED by the form check (target not found once in an allowed form)	海の近くに、ロケットの発射台があります。	There's a rocket launch pad near the sea.
+発想	はっそう	N2	idea; way of thinking	OK	問題を解決するには、発想の転換が必要です。	To solve the problem, we need a new way of thinking.
+発揮	はっき	N2	exhibition; demonstration, display	OK	彼は大事な試合で、実力を十分に発揮しました。	He showed what he was truly capable of in the big match.
+発電	はつでん	N2	generation (e.g.; power)	REJECTED by the form check (target not found once in an allowed form)	海の近くに、風力発電の施設があります。	There's a wind power generation facility near the sea.
+登場	とうじょう	N2	entry (on stage)	OK	人気歌手の登場に、会場は大いに盛り上がりました。	The venue went wild when the popular singer came on stage.
+白髪	しらが	N2	gray hair; white hair	OK	最近、白髪が増えてきました。	I've been getting more gray hair lately.
+的確	てきかく	N2	precise; accurate	OK	彼女のアドバイスはいつも的確です。	Her advice is always spot-on.
+皮肉	ひにく	N2	cynicism; sarcasm	OK	皮肉を込めて「さすがですね」と言われました。	"How impressive," someone said to me sarcastically.
+皮膚	ひふ	N2	skin	REJECTED by the form check (target not found once in an allowed form)	肌が赤くなったので、皮膚科に行きました。	My skin turned red, so I went to a dermatologist.
+盆	ぼん	N2	Festival of the Dead; tray	REJECTED by the form check (target not found once in an allowed form)	夏のお盆休みには、実家に帰ります。	During the summer Obon holidays, I go back to my parents' home.
+盆地	ぼんち	N2	basin (e.g.; between mountains)	OK	この町は盆地なので、夏はとても暑いです。	This town is in a basin, so summers are very hot.
+盗難	とうなん	N2	theft; robbery	OK	駅前では、自転車の盗難が増えています。	Bicycle thefts are increasing around the station.
+盛る	もる	N2	to serve (food); to fill up	OK	大きな皿に、山のように料理を盛った。	I piled food onto a big plate like a mountain.
+目上	めうえ	N2	person of higher status; one's senior	OK	相手が年下でも、職場の目上の人には敬語を使う。	I use polite language with my superiors at work, even if they're younger than me.
+目下	めした	N2	subordinate; one's junior	SKIPPED: Reading めした means "subordinate," but the given meaning "at present" belongs to the reading もっか; ambiguous reading		
+目印	めじるし	N2	mark; sign, landmark	OK	駅前の大きな時計台を目印にしてください。	Use the big clock tower in front of the station as a landmark.
+目安	めやす	N2	criterion; aim	OK	一日の水の量は二リットルを目安にしてください。	Aim for about two liters of water a day as a guideline.
+目次	もくじ	N2	table of contents	OK	目次を見て、読みたいページを探した。	I looked at the table of contents to find the page I wanted to read.
+目立つ	めだつ	N2	to be conspicuous; to stand out	OK	彼女の赤いコートは人ごみの中でよく目立つ。	Her red coat really stands out in a crowd.
+目覚まし	めざまし	N2	alarm clock; waking up	RENAMED from 目覚し; SKIPPED: Nonstandard okurigana (usually 目覚まし); アラーム fits any context equally well		
+直前	ちょくぜん	N2	just before	OK	試験の直前になって、慌てて勉強を始めました。	I only started studying in a panic right before the exam.
+直径	ちょっけい	N2	diameter	OK	半径が五センチなら、直径は十センチです。	If the radius is five centimeters, the diameter is ten centimeters.
+直後	ちょくご	N2	immediately following	OK	食事の直後に激しい運動をするのはよくない。	It's not good to do intense exercise immediately after a meal.
+直流	ちょくりゅう	N2	direct current	OK	家庭のコンセントは交流、電池は直流です。	Household outlets supply alternating current, and batteries supply direct current.
+直線	ちょくせん	N2	straight line	OK	定規を使って、紙に直線を引きました。	I used a ruler to draw a straight line on the paper.
+直角	ちょっかく	N2	right angle	OK	正方形の角はすべて直角です。	All the corners of a square are right angles.
+直通	ちょくつう	N2	direct connection	REJECTED by the form check (target not found once in an allowed form)	こちらは営業部への直通電話です。	This is the direct line to the sales department.
+相撲	すもう	N2	sumo wrestling	OK	テレビで相撲を見ました。	I watched sumo on TV.
+相違	そうい	N2	difference; discrepancy, variation	OK	上記の内容に相違ありません。	I certify that the above is correct.
+省略	しょうりゃく	N2	omission; abbreviation, abridgment	OK	時間がないので、あいさつは省略します。	We're short on time, so I'll skip the formalities.
+看板	かんばん	N2	sign; signboard	OK	駅前に大きな看板が立った。	A big billboard went up in front of the station.
+看病	かんびょう	N2	nursing (a patient)	OK	熱を出した弟を一晩中看病しました。	I nursed my little brother through the night when he had a fever.
+県庁	けんちょう	N2	prefectural office	OK	県庁で書類を受け取りました。	I picked up some documents at the prefectural office.
+真っ先	まっさき	N2	foremost; beginning	SKIPPED: 最初 / 一番 fit every natural context equally		
+真っ白	まっしろ	N2	pure white	OK	雪で、町が真っ白になりました。	The town turned pure white with snow.
+真っ青	まっさお	N2	deep blue; ghastly pale	OK	雲一つない、真っ青な空です。	It's a deep blue sky without a single cloud.
+真っ黒	まっくろ	N2	pitch black	OK	海で遊んで、真っ黒に日焼けしました。	I played at the beach and got deeply tanned.
+真似る	まねる	N2	to mimic; to imitate	OK	子どもは、大人の話し方を真似るものです。	Children naturally imitate the way adults talk.
+真空	しんくう	N2	vacuum	OK	宇宙は、ほとんど真空です。	Space is almost a vacuum.
+着々	ちゃくちゃく	N2	steadily	OK	新しい駅の工事が着々と進んでいます。	Construction of the new station is progressing steadily.
+着ける	つける	N2	to put on; to wear	OK	会社では、全員が胸に名札を着けます。	At the company, everyone pins a name tag to their chest.
+着せる	きせる	N2	to put on clothes	OK	寒いので、子どもにコートを着せました。	It was cold, so I put a coat on my child.
+着替え	きがえ	N2	changing clothes; change of clothes	OK	旅行には着替えを三日分持っていきます。	I'm taking three days' worth of changes of clothes on the trip.

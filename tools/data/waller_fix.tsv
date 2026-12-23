@@ -1,0 +1,638 @@
+# reviewer fixes for the Waller lists: old|reading<TAB>new<TAB>reading<TAB>meaning, or DROP<TAB>reason
+余り|あまり	あまり		not very; not much
+粗|あら	DROP	obscure standalone sense (あら "flaw" mainly in あら探し); not useful
+現れる|あらわれる	現れる		to appear; to come into view
+或|ある	ある		a certain; some
+いえ|いえ	いえ		no (softer than いいえ)
+言う|ゆう	言う	いう	
+幾つ|いくつ	いくつ		
+幾ら|いくら	いくら		
+いずれ|いずれ	いずれ		sooner or later; eventually; either; which
+悪戯|いたずら	いたずら		
+何時か|いつか	いつか		
+何時も|いつも	いつも		always; usually; every time
+従兄弟|いとこ	いとこ		cousin
+否|いや	いや		no; nay
+言わば|いわば	いわば		
+魚|うお	DROP	うお reading mainly in compounds; 魚 さかな is standard
+嗽|うがい	うがい		gargling
+兎|うさぎ	うさぎ		
+撃つ|うつ	撃つ		to shoot; to fire (a gun)
+移す|うつす	移す		to move; to transfer; to pass on (an illness)
+馬|うま	馬		horse
+梅|うめ	梅		plum (Japanese apricot); plum tree
+嬉しい|うれしい	うれしい		
+噂|うわさ	うわさ		
+エネルギー|エネルギー	エネルギー		energy
+御|お	DROP	bare honorific prefix
+追い付く|おいつく	追いつく		
+大いに|おおいに	大いに		greatly; very much
+オーバー|オーバー	オーバー		over; exaggerated; overcoat
+収める|おさめる	収める		to put away; to obtain (results); to pay
+おまえ|おまえ	おまえ		(casual, rough) you
+お目出度う|おめでとう	おめでとう		congratulations!
+お目に掛かる|おめにかかる	お目にかかる		to meet (humble)
+思わず|おもわず	思わず		unintentionally; instinctively
+おや|おや	おや		oh!; my! (surprise)
+居る|おる	おる		to be; to exist (humble/dialect of いる)
+下す|おろす	下ろす		to lower; to take down; to withdraw (money)
+降ろす|おろす	降ろす		to let off (passengers); to unload; to take down
+終|おわり	終わり		
+音|おん	音		sound; on-reading (Chinese reading of a kanji)
+温暖|おんだん	温暖		warm; mild (climate)
+カード|カード	カード		card
+罹る|かかる	かかる		to catch (an illness)
+影|かげ	影		shadow; reflection; silhouette
+陰|かげ	陰		shade; back; behind the scenes
+籠|かご	かご		
+被る|かぶる	かぶる		
+彼等|かれら	彼ら		they
+勘定|かんじょう	勘定		bill; check; calculation
+企業|きぎょう	企業		company; enterprise
+機嫌|きげん	機嫌		mood; temper
+気付く|きづく	気づく		
+気に入る|きにいる	気に入る		to like; to be pleased with
+気味|きみ	気味		feeling; tendency (e.g. 気味が悪い)
+旧|きゅう	DROP	bare prefix 旧- (ex-, former)
+競技|きょうぎ	競技		competition; sporting event
+共通|きょうつう	共通		common; shared
+切れ|きれ	切れ		piece; slice; cloth
+禁煙|きんえん	禁煙		no smoking
+食う|くう	食う		(masculine, casual) to eat
+組む|くむ	組む		to put together; to cross (arms); to team up
+曇|くもり	曇り		cloudy weather; cloudiness
+グラス|グラス	グラス		glass (for drinking)
+グランド|グランド	グランド		sports ground; field
+苦しい|くるしい	苦しい		painful; difficult; tough
+暮れ|くれ	暮れ		year-end; nightfall
+加える|くわえる	加える		to add; to include
+加わる|くわわる	加わる		to join; to be added
+景気|けいき	景気		economy; business conditions
+経由|けいゆ	経由		via; by way of
+工場|こうば	工場	こうじょう	factory; plant
+候補|こうほ	候補		candidate; candidacy
+極|ごく	ごく		very; extremely
+克服|こくふく	克服		overcoming; conquest
+穀物|こくもつ	穀物		grain; cereal
+越す|こす	越す		to go over; to cross; to move (house)
+諺|ことわざ	ことわざ		
+今回|こんかい	今回		this time
+サイン|サイン	サイン		signature; autograph; sign
+盛り|さかり	盛り		peak; height; prime
+昨|さく	DROP	bare prefix 昨- (昨年, 昨日)
+支える|ささえる	支える		to support; to hold up
+指す|さす	指す		to point to; to indicate
+札|さつ	札		bill; banknote
+覚ます|さます	覚ます		to wake (someone) up; to awaken
+更に|さらに	さらに		
+氏|し	氏		Mr./Ms. (formal); family name
+直に|じかに	直に		directly; in person
+式|しき	式		ceremony; formula; style
+従って|したがって	したがって		
+支払|しはらい	支払い		
+仕舞い|しまい	しまい		end; finish
+仕舞う|しまう	しまう		to put away; to finish; to end up doing
+仕舞った|しまった	しまった		oh no!; damn it!
+週間|しゅうかん	週間		week (period); counter for weeks
+渋滞|じゅうたい	渋滞		traffic jam; congestion
+住宅|じゅうたく	住宅		housing; residence
+主義|しゅぎ	主義		principle; -ism
+出身|しゅっしん	出身		origin; hometown; graduate of
+順調|じゅんちょう	順調		smooth; going well
+小|しょう	DROP	bare prefix 小-
+少年|しょうねん	少年		boy; juvenile
+職|しょく	職		job; employment
+進学|しんがく	進学		going on to higher education
+心理|しんり	心理		psychology; mentality
+随分|ずいぶん	ずいぶん		very; considerably
+末|すえ	末		end; close; future
+優れる|すぐれる	優れる		to excel; to be superior
+少しも|すこしも	少しも		(not) at all; (not) a bit
+済ませる|すませる	済ませる		to finish; to get done
+角|すみ	隅	すみ	corner; nook
+すてき|すてき	素敵		lovely; wonderful
+正|せい	DROP	bare prefix/fragment せい
+所為|せい	せい		fault; because of
+正確|せいかく	正確		accurate; exact; precise
+精々|せいぜい	せいぜい		
+贅沢|ぜいたく	ぜいたく		
+咳|せき	せき		
+全|ぜん	DROP	bare prefix (全~)
+全体|ぜんたい	全体		whole; entirety; the whole thing
+然う|そう	そう		
+そっくり|そっくり	そっくり		spitting image of; exactly alike; entirely
+備える|そなえる	備える		to prepare for; to provide; to be equipped with
+対|たい	対		versus; against; opposite
+大|だい	DROP	bare prefix (大~)
+対象|たいしょう	対象		target; object (of study, etc.); subject
+只|ただ	ただ		free of charge; only; merely; ordinary
+唯|ただ	DROP	duplicate of 只→ただ (ただ not a jōyō reading of 唯)
+叩く|たたく	たたく		
+経つ|たつ	経つ		to pass (of time); to elapse
+たった|たった	たった		only; merely; just
+例え|たとえ	例え		example; simile; metaphor
+偶|たま	たまに	たまに	occasionally; once in a while
+偶々|たまたま	たまたま		
+男子|だんし	男子		boy; male; man
+単純|たんじゅん	単純		simple; simplicity
+担当|たんとう	担当		being in charge; person in charge
+中|ちゅう	中		middle; during (suffix); medium
+頂戴|ちょうだい	頂戴		receiving (humble); please (give me)
+遂に|ついに	ついに		
+掴む|つかむ	つかむ		
+就く|つく	就く		to take (a post); to engage in; to study under
+繋ぐ|つなぐ	つなぐ		
+釣|つり	釣り		
+出|で	DROP	bare fragment/suffix
+定期|ていき	定期		regular; fixed term; commuter pass
+適用|てきよう	適用		application (of a rule); applying
+出来るだけ|できるだけ	できるだけ		
+ド|ド	DROP	garbled entry; not a useful standalone word
+どうか|どうか	どうか		please; somehow
+時|とき	時		time; hour; occasion; moment
+解く|とく	解く		to solve; to untie; to undo
+得意|とくい	得意		being good at; one's forte; pride
+年寄|としより	年寄り		
+途端|とたん	途端		the moment (that); just as
+飛ばす|とばす	飛ばす		to make fly; to skip; to drive fast
+留める|とめる	留める		to fasten; to fix in place; to detain
+共に|ともに	共に		together with; both; as well as
+屯|トン	トン		ton
+なかなか|なかなか	なかなか		quite; considerably; (not) easily
+無し|なし	なし		without; none
+等|など	など		
+為る|なる	DROP	為る is する; duplicate of 成る→なる
+成る|なる	なる		
+何で|なんで	何で		why; what for
+何でも|なんでも	何でも		anything; everything; whatever
+似合う|にあう	似合う		to suit; to look good on; to match
+匂い|におい	匂い		smell; scent; aroma
+濡れる|ぬれる	ぬれる		
+鼠|ねずみ	ネズミ		
+年間|ねんかん	年間		(period of) year(s); annual
+能|のう	能		ability; talent; Noh (theater)
+はあ|はあ	はあ		yes; well; huh?
+パイプ|パイプ	パイプ		pipe; connection; channel
+莫大|ばくだい	ばくだい		
+鋏|はさみ	はさみ		
+パス|パス	パス		pass (in sports); free pass; skipping
+二十|はたち	二十歳		20 years old
+張る|はる	張る		to stretch; to spread; to put up (a tent)
+番|ばん	番		number (in a series); one's turn; watch
+バン|バン	バン		van
+轢く|ひく	ひく		to run over (with a vehicle)
+ビデオ|ビデオ	ビデオ		video
+人込み|ひとごみ	人混み		
+広がる|ひろがる	広がる		to spread (out); to extend; to widen
+紐|ひも	ひも		
+打つ|ぶつ	ぶつ		to hit; to strike (a person)
+不図|ふと	ふと		suddenly; unexpectedly; by chance
+船|ふね	船		ship; boat
+平均|へいきん	平均		average; mean; balance
+ベルト|ベルト	ベルト		belt
+法|ほう	法		law; method; way
+吠える|ほえる	ほえる		
+外|ほか	DROP	duplicate of 他 ほか (standard spelling)
+埃|ほこり	ほこり		
+略|ほぼ	ほぼ		
+濠|ほり	堀		moat; canal
+本当|ほんと	本当	ほんとう	
+本人|ほんにん	本人		the person in question; oneself
+マイク|マイク	マイク		microphone; mic
+ますます|ますます	ますます		increasingly; more and more
+未だ|まだ	まだ		
+真っ直ぐ|まっすぐ	まっすぐ		
+祭|まつり	祭り		
+皆|みんな	みんな		
+見舞い|みまい	見舞い		visit to a sick person; expression of sympathy
+明後日|みょうごにち	明後日	あさって	
+未来|みらい	未来		future
+寧ろ|むしろ	むしろ		
+夢中|むちゅう	夢中		absorbed in; crazy about; engrossed
+滅多に|めったに	めったに		
+面|めん	面		face; mask; surface; aspect
+勿論|もちろん	もちろん		
+尤も|もっとも	もっとも		
+素|もと	素		origin; source; base; ingredient
+貰う|もらう	もらう		
+辞める|やめる	辞める		to quit; to resign
+様|よう	よう		way; manner; appearance
+横切る|よこぎる	横切る		to cross; to traverse; to cut across
+止す|よす	よす		
+余裕|よゆう	余裕		leeway; room; composure
+因る|よる	よる		to be due to; to depend on; to be based on
+宜しい|よろしい	よろしい		good; all right; fine (polite)
+宜しく|よろしく	よろしく		please treat me well; best regards; properly
+来|らい	DROP	bare prefix (来~)
+僅か|わずか	わずか		
+あいかわらず|あいかわらず	相変わらず		
+アイディア|アイディア	DROP	duplicate of アイデア (standard spelling)
+扇ぐ|あおぐ	あおぐ		
+あかんぼう|あかんぼう	赤ん坊		
+明き|あき	空き		vacancy; opening; empty space
+欠伸|あくび	あくび		
+飽くまで|あくまで	あくまで		
+揚げる|あげる	揚げる		to fry; to raise (a flag)
+暖める|あたためる	暖める		to warm; to heat
+あたりまえ|あたりまえ	当たり前		
+厚かましい|あつかましい	厚かましい		impudent; shameless
+宛名|あてな	宛名		addressee's name and address
+あてはまる|あてはまる	当てはまる		
+あてはめる|あてはめる	当てはめる		
+脂|あぶら	脂		fat; grease
+編物|あみもの	編み物		
+多少|たしょう	多少		a little; somewhat; more or less
+有難い|ありがたい	ありがたい		grateful; thankful; welcome
+在る|ある	ある		to be; to exist
+あわただしい|あわただしい	慌ただしい		busy; hurried; hectic
+あわてる|あわてる	慌てる		to panic; to be flustered; to rush
+安易|あんい	安易		easy; simple; easygoing; thoughtless
+言い付ける|いいつける	言いつける		to order; to tell on (someone)
+一段|いちだん	一段		even more; further; one step (level)
+佚|いつ	DROP	non-jōyō single kanji; not useful modern vocabulary
+一旦|いったん	一旦		once; temporarily; for now
+いってらっしゃい|いってらっしゃい	いってらっしゃい		see you; take care (to someone leaving)
+いってまいります|いってまいります	いってまいります		I'm off; see you later (humble)
+いつのまにか|いつのまにか	いつの間にか		before one knows it; unnoticed
+従姉妹|いとこ	いとこ		cousin
+威張る|いばる	威張る		to act arrogant; to swagger; to boss around
+嫌がる|いやがる	嫌がる		to dislike; to be unwilling
+炒る|いる	DROP	non-jōyō variant of 煎る (same word)
+インキ|インキ	インク		ink
+ウエートレス|ウエートレス	ウエイトレス		waitress
+浮ぶ|うかぶ	浮かぶ		to float; to come to mind
+承る|うけたまわる	承る		(humble) to hear; to receive (an order)
+受取|うけとり	受け取り		receipt; receiving
+打合せ|うちあわせ	打ち合わせ		meeting; preliminary arrangement
+売上|うりあげ	売り上げ		sales; proceeds
+売行き|うれゆき	売れ行き		sales; demand
+偉い|えらい	偉い		great; admirable; important
+遠足|えんそく	遠足		excursion; school trip; outing
+追い掛ける|おいかける	追いかける		to chase; to run after
+応援|おうえん	応援		cheering; support; aid
+往復|おうふく	往復		round trip; coming and going
+オーバーコート|オーバーコート	オーバーコート		overcoat
+大凡|おおよそ	おおよそ		about; roughly; approximately
+お帰り|おかえり	おかえり		welcome home; welcome back
+おかげさまで|おかげさまで	おかげさまで		thanks to you; I'm fine, thank you
+お代わり|おかわり	おかわり		second helping; refill
+おきのどくに|おきのどくに	お気の毒に		I'm sorry to hear that; what a pity
+おくさん|おくさん	奥さん		(someone's) wife; madam
+送り仮名|おくりがな	送り仮名		okurigana (kana after a kanji stem)
+元気でね|げんきでね	元気でね		take care; stay well
+押える|おさえる	押さえる		to hold down; to press; to restrain
+おさきに|おさきに	お先に		ahead; before you; excuse me for leaving first
+納める|おさめる	納める		to pay; to deliver; to store
+御辞儀|おじぎ	お辞儀		bow
+伯父さん|おじさん	伯父さん		uncle (parent's older brother)
+小父さん|おじさん	おじさん		middle-aged man; mister
+叔父さん|おじさん	叔父さん		uncle (parent's younger brother)
+おしゃれ|おしゃれ	おしゃれ		fashionable; stylish; dressing up
+おじゃまします|おじゃまします	お邪魔します		excuse me (entering someone's home)
+おだいじに|おだいじに	お大事に		take care; get well soon
+落着く|おちつく	落ち着く		to calm down; to settle down
+御手洗|みたらし	お手洗い	おてあらい	restroom; toilet
+お出掛け|おでかけ	お出かけ		going out; outing
+お手伝いさん|おてつだいさん	お手伝いさん		housekeeper; maid
+おどかす|おどかす	おどかす		to scare; to startle; to threaten
+落し物|おとしもの	落とし物		lost item; lost property
+おねがいします|おねがいします	お願いします		please
+叔母さん|おばさん	叔母さん		aunt (parent's younger sister)
+おはよう|おはよう	おはよう		good morning
+おまたせしました|おまたせしました	お待たせしました		sorry to have kept you waiting
+おまちどおさま|おまちどおさま	お待ちどおさま		sorry to have kept you waiting
+おめでたい|おめでたい	おめでたい		happy; auspicious; naive
+思い掛けない|おもいがけない	思いがけない		unexpected
+思いっ切り|おもいっきり	思いっきり		with all one's might; to one's heart's content
+思い付く|おもいつく	思いつく		to think of; to hit upon
+おやすみ|おやすみ	おやすみ		good night; rest; day off
+卸す|おろす	卸す		to sell wholesale
+御中|おんちゅう	御中		to (a company or department, in addresses)
+改札|かいさつ	改札		ticket gate; ticket inspection
+快晴|かいせい	快晴		clear weather; cloudless sky
+開通|かいつう	開通		opening (of a road or line) to traffic
+却って|かえって	かえって		on the contrary; rather
+反る|かえる	反る	そる	to bend back; to warp; to curve
+係わる|かかわる	関わる		to be involved in; to concern oneself with
+書取|かきとり	書き取り		dictation
+掻く|かく	かく		to scratch
+学部|がくぶ	学部		faculty; department; undergraduate
+学力|がくりょく	学力		academic ability
+個所|かしょ	箇所		place; spot; part; passage
+片付く|かたづく	片付く		to be put in order; to be settled
+片寄る|かたよる	偏る		to be biased; to lean to one side
+活躍|かつやく	活躍		being active; great performance
+被せる|かぶせる	かぶせる		to cover (with something); to put on
+紙屑|かみくず	紙くず		wastepaper
+剃刀|かみそり	かみそり		razor
+代る|かわる	代わる		to take the place of; to be replaced
+間隔|かんかく	間隔		interval; space; gap
+関西|かんさい	関西		Kansai region (Osaka, Kyoto, Kobe area)
+鑑賞|かんしょう	鑑賞		appreciation (of art, music, etc.)
+缶詰|かんづめ	缶詰		canned food; canning
+関東|かんとう	関東		Kanto region (Tokyo area)
+飢饉|ききん	ききん		famine
+規準|きじゅん	DROP	variant of 基準 (more standard entry)
+強化|きょうか	強化		strengthening; reinforcement
+恐縮|きょうしゅく	恐縮		feeling obliged; sorry to trouble you
+斬る|きる	DROP	non-jōyō variant of 切る
+気を付ける|きをつける	気をつける		to be careful; to pay attention
+釘|くぎ	くぎ		nail
+櫛|くし	くし		comb
+屑|くず	くず		waste; scrap; trash
+苦心|くしん	苦心		hard work; pains; effort
+工夫|くふう	工夫		ingenuity; idea; to devise
+組合せ|くみあわせ	組み合わせ		combination
+汲む|くむ	くむ		to draw (water); to scoop
+酌む|くむ	酌む		to pour (sake); to take into consideration
+くるむ|くるむ	くるむ		to wrap up
+咥える|くわえる	くわえる		to hold in the mouth
+郡|ぐん	郡		county; district
+形容動詞|けいようどうし	形容動詞		na-adjective; adjectival noun
+下旬|げじゅん	下旬		last ten days of a month
+削る|けずる	削る		to shave; to sharpen; to cut down
+下駄|げた	下駄		geta (wooden clogs)
+交差|こうさ	交差		crossing; intersection
+交替|こうたい	交代		shift; change; taking turns
+合理|ごうり	合理的	ごうりてき	rational; logical
+後輩|こうはい	後輩		junior (at school or work)
+ごくろうさま|ごくろうさま	ご苦労様		thank you for your hard work
+胡椒|こしょう	こしょう		pepper
+御馳走|ごちそう	ごちそう		feast; treat; delicious food
+御無沙汰|ごぶさた	ご無沙汰		not being in touch for a long time
+零れる|こぼれる	こぼれる		to spill; to overflow
+御免|ごめん	ごめん		sorry; pardon
+御覧|ごらん	ご覧		(hon.) look; seeing
+コレクション|コレクション	コレクション		collection
+コンセント|コンセント	コンセント		power outlet
+サークル|サークル	サークル		club (esp. university); circle
+逆様|さかさま	逆さま		upside down; reverse
+先程|さきほど	先ほど		a little while ago
+囁く|ささやく	ささやく		to whisper; to murmur
+匙|さじ	さじ		spoon
+注す|さす	DROP	nonstandard spelling of 差す (pour)
+射す|さす	差す		to shine (light); to hold up (umbrella)
+流石|さすが	さすが		as expected; indeed
+錆|さび	さび		rust
+錆びる|さびる	さびる		to rust
+さわやか|さわやか	爽やか		fresh; refreshing
+しあさって|しあさって	しあさって		three days from now
+しいん|しいん	しーん	しーん	silence (mimetic); dead quiet
+四捨五入|ししゃごにゅう	四捨五入		rounding off
+習字|しゅうじ	習字		calligraphy (practice)
+縞|しま	しま		stripe
+締切|しめきり	締め切り		deadline
+締め切る|しめきる	締め切る		to close (off); to shut
+洒落|しゃれ	しゃれ		joke; pun; witticism
+絨毯|じゅうたん	じゅうたん		carpet
+周辺|しゅうへん	周辺		surroundings; vicinity; periphery
+重量|じゅうりょう	重量		weight
+出張|しゅっちょう	出張		business trip
+しょうがない|しょうがない	しょうがない		it can't be helped
+乗車|じょうしゃ	乗車		boarding (a train or bus)
+小数|しょうすう	小数		decimal (fraction)
+醤油|しょうゆ	しょうゆ		soy sauce
+助教授|じょきょうじゅ	准教授	じゅんきょうじゅ	associate professor
+白髪|しらが	白髪		gray hair; white hair
+知合い|しりあい	知り合い		acquaintance
+人文科学|じんぶんかがく	人文科学		humanities
+ずうずうしい|ずうずうしい	図々しい		shameless; impudent
+図鑑|ずかん	図鑑		illustrated reference book
+すくなくとも|すくなくとも	少なくとも		at least
+スチュワーデス|スチュワーデス	スチュワーデス		stewardess; flight attendant (dated)
+すっきり|すっきり	すっきり		refreshed; neat; clear
+すっぱい|すっぱい	酸っぱい		sour
+棄てる|すてる	捨てる		to throw away
+清む|すむ	DROP	nonstandard variant of 澄む (duplicate)
+ずらす|ずらす	ずらす		to shift; to stagger; to put off
+狡い|ずるい	ずるい		sly; cunning; unfair
+すれちがう|すれちがう	すれ違う		to pass each other
+ずれる|ずれる	ずれる		to slip out of place; to be off; to deviate
+生長|せいちょう	成長		growth
+政党|せいとう	政党		political party
+西暦|せいれき	西暦		Western calendar; A.D.
+折角|せっかく	せっかく		with much trouble; long-awaited; kindly
+せっせと|せっせと	せっせと		diligently; busily
+先々週|せんせんしゅう	先々週		week before last
+雑巾|ぞうきん	雑巾		cleaning rag; dust cloth
+卒直|そっちょく	率直		frank; candid; straightforward
+具える|そなえる	備える		to prepare for; to be equipped with
+そのほか|そのほか	そのほか		besides; in addition; the rest
+蕎麦|そば	そば		soba (buckwheat noodles)
+剃る|そる	そる		to shave
+逸れる|それる	それる		to stray; to miss (a target); to digress
+揃う|そろう	そろう		to be complete; to be all present; to match
+揃える|そろえる	そろえる		to put in order; to arrange; to make uniform
+算盤|そろばん	そろばん		abacus
+存ずる|ぞんずる	DROP	archaic variant of 存じる (separate entry)
+田ぼ|たんぼ	田んぼ		rice paddy
+第一|だいいち	第一		first; foremost; number one
+太鼓|たいこ	太鼓		drum (esp. Japanese taiko)
+大小|だいしょう	大小		large and small; size
+大分|だいぶん	大分	だいぶ	considerably; greatly; a lot
+タイア|タイア	タイヤ		tire; tyre
+ダイヤグラム|ダイヤグラム	ダイヤグラム		diagram; train timetable
+楕円|だえん	だ円		ellipse; oval
+炊く|たく	炊く		to cook (rice)
+焚く|たく	たく		to burn; to kindle (a fire)
+但し|ただし	ただし		but; however; provided that
+建つ|たつ	建つ		to be built; to stand
+溜まる|たまる	たまる		to collect; to accumulate; to pile up
+溜息|ためいき	ため息		sigh
+溜める|ためる	ためる		to accumulate; to save up; to collect
+だらしない|だらしない	だらしない		sloppy; slovenly; undisciplined
+断定|だんてい	断定		definite conclusion; assertion
+近付ける|ちかづける	近づける		to bring near; to put close
+千切る|ちぎる	ちぎる		to tear into pieces; to pick off
+知人|ちじん	知人		acquaintance
+茶碗|ちゃわん	茶わん		rice bowl; teacup
+中旬|ちゅうじゅん	中旬		middle ten days of a month
+抽象|ちゅうしょう	抽象		abstraction
+長短|ちょうたん	長短		length; long and short; merits and demerits
+塵紙|ちりがみ	ちり紙		tissue paper
+序で|ついで	ついで		while (doing); opportunity; occasion
+通ずる|つうずる	通じる		to lead to; to be understood; to get through
+通用|つうよう	通用		being accepted; validity; general use
+付合う|つきあう	付き合う		to go out with; to keep company with
+点く|つく	つく		to be turned on; to be lit; to catch fire
+着ける|つける	着ける		to put on; to wear
+点ける|つける	つける		to turn on; to switch on; to light
+浸ける|つける	漬ける		to soak; to dip; to pickle
+繋がり|つながり	つながり		connection; link; relationship
+繋がる|つながる	つながる		to be connected; to be linked
+繋げる|つなげる	つなげる		to connect; to link
+強気|つよき	強気		confident; aggressive; bullish
+吊る|つる	つる		to hang; to suspend
+吊す|つるす	つるす		to hang; to suspend
+出合い|であい	出会い		encounter; meeting
+定員|ていいん	定員		capacity; fixed number of people
+定価|ていか	定価		list price; fixed price
+停電|ていでん	停電		power outage; blackout
+出入口|でいりぐち	出入り口		entrance and exit; doorway
+テーマ|テーマ	テーマ		theme; topic
+出掛ける|でかける	出かける		to go out; to set out
+出来上がり|できあがり	出来上がり		completion; finished product
+適確|てきかく	DROP	variant of 的確 (separate entry)
+展開|てんかい	展開		development; expansion; unfolding
+点々|てんてん	点々		dotted; here and there; in drops
+転々|てんてん	転々		moving from place to place; rolling about
+電柱|でんちゅう	電柱		utility pole; telephone pole
+電波|でんぱ	電波		radio wave; signal (reception)
+通り掛かる|とおりかかる	通りかかる		to happen to pass by
+尖る|とがる	とがる		to be pointed; to be sharp
+退く|どく	どく		to step aside; to get out of the way
+退ける|どける	どける		to move (something) out of the way
+どっと|どっと	どっと		all at once; in a rush (laughter, crowds)
+どなる|どなる	怒鳴る		to shout; to yell
+跳ぶ|とぶ	跳ぶ		to jump; to leap
+捕える|とらえる	捕らえる		to catch; to capture; to arrest
+治す|なおす	治す		to cure; to heal
+永い|ながい	永い		long (lasting); eternal
+中味|なかみ	DROP	variant of 中身 (separate entry)
+なぐる|なぐる	殴る		to hit; to punch
+為す|なす	なす		to do; to accomplish
+謎謎|なぞなぞ	なぞなぞ		riddle
+なだらか|なだらか	なだらか		gently sloping; smooth
+懐かしい|なつかしい	懐かしい		nostalgic; dear old; missed
+撫でる|なでる	なでる		to stroke; to pat
+生る|なる	なる		to bear (fruit)
+馴れる|なれる	慣れる		to get used to; to grow accustomed to
+睨む|にらむ	にらむ		to glare at; to keep an eye on
+俄|にわか	にわか		sudden; abrupt
+濡らす|ぬらす	ぬらす		to wet; to soak
+捩る|ねじる	ねじる		to twist
+寝巻|ねまき	DROP	variant of 寝間着 (separate entry)
+年度|ねんど	年度		fiscal year; school year
+覗く|のぞく	のぞく		to peek; to peep; to look in
+糊|のり	のり		glue; paste; starch
+乗換|のりかえ	乗り換え		transfer (trains, buses); change
+呑気|のんき	のんき		carefree; easygoing; careless
+這う|はう	はう		to crawl; to creep
+剥す|はがす	剥がす		to peel off; to tear off
+秤|はかり	はかり		scales; weighing machine
+量る|はかる	量る		to measure (weight, volume)
+測る|はかる	測る		to measure (length, depth, etc.)
+梯子|はしご	はしご		ladder
+始めに|はじめに	DROP	variant of 初めに (separate entry)
+斜|はす	DROP	obscure; use 斜め (separate entry)
+外れる|はずれる	外れる		to come off; to miss; to be wrong
+果して|はたして	果たして		really; as expected; I wonder if
+ｘ|バツ	バツ		cross mark (×); wrong
+発想|はっそう	発想		idea; way of thinking; conception
+話合い|はなしあい	話し合い		discussion; talk
+話し掛ける|はなしかける	話しかける		to talk to; to speak to
+話中|はなしちゅう	話し中	はなしちゅう	(phone) busy; in conversation
+放れる|はなれる	離れる		to leave; to separate; to be apart
+はめる|はめる	はめる		to fit in; to put on (ring, gloves); to trap
+パンツ|パンツ	パンツ		underpants; pants (trousers)
+日陰|ひかげ	日陰		shade
+引受る|ひきうける	引き受ける		to undertake; to take on
+引返す|ひきかえす	引き返す		to turn back; to go back
+引算|ひきざん	引き算		subtraction
+引出す|ひきだす	引き出す		to pull out; to draw out; to withdraw
+卑怯|ひきょう	ひきょう		cowardly; unfair; mean
+引分け|ひきわけ	引き分け		draw; tie game
+陽射|ひざし	日差し		sunlight; rays of the sun
+引っ繰り返す|ひっくりかえす	ひっくり返す		to turn over; to overturn; to knock over
+引っ繰り返る|ひっくりかえる	ひっくり返る		to be overturned; to fall over; to be reversed
+引越し|ひっこし	引っ越し		moving (house)
+人差指|ひとさしゆび	人差し指		index finger
+日日|ひにち	日にち		date; number of days
+捻る|ひねる	ひねる		to twist; to turn
+ひゃっかじてん|ひゃっかじてん	百科事典		encyclopedia
+美容|びよう	美容		beauty (care); cosmetic
+平仮名|ひらがな	平仮名		hiragana
+ビルディング|ビルディング	ビル		building
+瓶詰|びんづめ	瓶詰め		bottling; bottled (food)
+殖える|ふえる	殖える		to multiply; to breed
+ふざける|ふざける	ふざける		to joke around; to fool around
+襖|ふすま	ふすま		sliding paper door (fusuma)
+附属|ふぞく	付属		attached; affiliated; accessory
+ぶつける|ぶつける	ぶつける		to hit; to bump into; to throw at
+踏切|ふみきり	踏切		railroad crossing
+ぶらさげる|ぶらさげる	ぶら下げる		to hang; to dangle; to carry
+振り仮名|ふりがな	ふりがな		furigana (kana reading aid)
+振舞う|ふるまう	振る舞う		to behave; to treat (someone to)
+平気|へいき	平気		calm; unconcerned; all right
+凹む|へこむ	へこむ		to be dented; to be depressed
+臍|へそ	へそ		navel; belly button
+隔てる|へだてる	隔てる		to separate; to partition
+ペンチ|ペンチ	ペンチ		pliers
+箒|ほうき	ほうき		broom
+庖丁|ほうちょう	包丁		kitchen knife
+放る|ほうる	放る		to throw; to toss; to leave alone
+坊っちゃん|ぼっちゃん	坊ちゃん		(someone else's) son; young master
+毎度|まいど	毎度		every time; thank you (shop greeting)
+蒔く|まく	まく		to sow (seeds); to scatter
+撒く|まく	DROP	duplicate of まく (蒔く) once written in kana
+交ぜる|まぜる	交ぜる		to mix; to blend in
+又は|または	または		or; either ... or
+纏まる|まとまる	まとまる		to be gathered; to be settled; to take shape
+纏める|まとめる	まとめる		to put together; to summarize; to settle
+間も無く|まもなく	間もなく		soon; shortly
+稀|まれ	まれ		rare; seldom
+みじめ|みじめ	惨め		miserable; wretched; pitiful
+見付かる|みつかる	見つかる		to be found; to be discovered
+見付ける|みつける	見つける		to find; to discover
+ミリ|ミリ	ミリ		millimeter; milli-
+向う|むかう	向かう		to face; to head toward
+蒸す|むす	蒸す		to steam; to be humid
+姪|めい	めい		niece
+命ずる|めいずる	命じる		to order; to command; to appoint
+銘々|めいめい	めいめい		each; individually
+メーター|メーター	メーター		meter (gauge)
+目覚し|めざまし	目覚まし		alarm clock; waking up
+目下|めした	目下		subordinate; one's junior
+面倒臭い|めんどうくさい	面倒くさい		bothersome; tiresome
+儲かる|もうかる	もうかる		to be profitable; to make money
+儲ける|もうける	もうける		to make money; to profit
+モデル|モデル	モデル		model
+物凄い|ものすごい	ものすごい		tremendous; terrific; awful
+揉む|もむ	もむ		to rub; to massage; to crumple
+やかましい|やかましい	やかましい		noisy; fussy; strict
+薬缶|やかん	やかん		kettle
+軟らかい|やわらかい	柔らかい		soft; tender; flexible
+有料|ゆうりょう	有料		paid; fee-charging; toll
+浴衣|ゆかた	浴衣		yukata (light cotton summer kimono)
+漸く|ようやく	ようやく		at last; finally; barely
+余計|よけい	余計		unnecessary; extra; all the more
+余所|よそ	よそ		somewhere else; other places
+蘇る|よみがえる	よみがえる		to be revived; to come back to life
+慶び|よろこび	喜び		joy; delight
+慶ぶ|よろこぶ	喜ぶ		to be delighted; to be glad
+レクリェーション|レクリェーション	レクリエーション		recreation
+煉瓦|れんが	レンガ		brick
+蝋燭|ろうそく	ろうそく		candle
+ローマじ|ローマじ	ローマ字		romanization; Roman letters
+論ずる|ろんずる	論じる		to argue; to discuss
+分る|わかる	分かる		to understand; to know
+湧く|わく	湧く		to gush forth; to well up; to spring up
+詫びる|わびる	わびる		to apologize
+わりあいに|わりあいに	割合に		comparatively; relatively
+割算|わりざん	割り算		division (math)
+椀|わん	わん		(wooden) bowl
+碗|わん	DROP	duplicate of わん (椀)
+上|うわ	DROP	prefix
+上|かみ	DROP	obscure sense
+上|じょう	DROP	suffix
+後|うしろ	後ろ	うしろ	back; behind; rear
+後|ご	DROP	suffix
+描く|えがく		えがく	to draw; to depict
+描く|かく		かく	to draw; to paint
+軒|けん		けん	counter for houses
+直|じき	DROP	written in kana; covered by すぐ
+直|なお	なお	なお	furthermore; still
+下|げ	DROP	suffix
+下|しも	DROP	obscure sense
+生|せい	DROP	fragment
+品|ひん		ひん	elegance; refinement
+不|ふ	DROP	prefix
+不|ぶ	DROP	prefix
+無|ぶ	DROP	prefix
+無|む	DROP	prefix
+円|まる	DROP	not standard
+留まる|とどまる	とどまる	とどまる	to stay; to remain
+鈍い|のろい	のろい	のろい	slow; sluggish
+湿気|しっき	DROP	duplicate of しっけ
+文字|もんじ	DROP	archaic reading
+分|ぶ	DROP	weak entry

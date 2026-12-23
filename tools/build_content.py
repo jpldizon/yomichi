@@ -102,9 +102,28 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
 # stephenmk/yomitan-jlpt-vocab. Added after our own lists, so existing entries and levels win.
 import csv as _csv
 _waller = 0
+# Meanings from open-anki-jlpt-decks (MIT): Waller's glosses are often obscure senses.
+_deck = {}
+for f in ('deck_n3.csv', 'deck_n2.csv'):
+    for row in _csv.DictReader(open(os.path.join(D, f), encoding='utf8')):
+        _deck.setdefault((row['expression'].strip(), hira(row['reading'].strip())), row['meaning'].strip())
+# Reviewer fixes: old\tnew spelling\t[reading]\t[meaning]  or  old\tDROP\treason
+_wfix = {}
+if os.path.exists(os.path.join(D, 'waller_fix.tsv')):
+    for l in open(os.path.join(D, 'waller_fix.tsv'), encoding='utf8'):
+        p_ = l.rstrip('\n').split('\t')
+        if len(p_) >= 2 and not l.startswith('#'): _wfix[p_[0].strip()] = [x.strip() for x in p_[1:]]
 for lv, f in ((3, 'waller_n3.csv'), (2, 'waller_n2.csv')):
     for row in _csv.DictReader(open(os.path.join(D, f), encoding='utf8')):
         kana, kanji, m = row['kana'].strip(), row['kanji'].strip(), row['waller_definition'].strip()
+        m = _deck.get((kanji or kana, hira(kana)), m).replace(', ', ',')
+        fx = _wfix.get(f'{kanji or kana}|{hira(kana)}') or _wfix.get(kanji or kana)
+        if fx:
+            if fx[0] == 'DROP': continue
+            if fx[0]: kanji = fx[0] if not re.fullmatch(r'[ぁ-んァ-ンー]+', fx[0]) else ''
+            if fx[0] and not kanji: kana = fx[0]
+            if len(fx) > 1 and fx[1]: kana = fx[1]
+            if len(fx) > 2 and fx[2]: m = fx[2].replace(', ', ',')
         if not kana or not m: continue
         w = kanji or kana
         before = len(vocab)
@@ -411,6 +430,8 @@ for fn in sorted(glob.glob(os.path.join(os.path.dirname(__file__), 'data/blessin
         if not v or 'bl' in v: continue
         markup = build(ja, FIX)[0]
         bl = span_blessing(markup, en, w)
+        # HINT: a close synonym could also fill the blank, so the first kana is shown
+        if bl and len(parts) > 3 and parts[3].strip() == 'HINT': bl['hint'] = 1
         if bl: v['bl'] = bl; _authored += 1
         else: _rejected.append(w)
 # answers a player may naturally type instead (language review): accepted in the Bind step

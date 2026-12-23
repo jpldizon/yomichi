@@ -197,7 +197,8 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     clear(); steps(4);
     t0 = performance.now();
     if (v.bl) {
-      stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(v.bl.pre)}<span class="ow-blank">＿＿</span>${ja(v.bl.post)}</span><small>${esc(v.bl.en)}</small></div>`;
+      const blank = v.bl.hint ? `${esc(v.bl.ans[0])}＿＿` : '＿＿';   // first kana when a synonym could also fit
+      stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(v.bl.pre)}<span class="ow-blank">${blank}</span>${ja(v.bl.post)}</span><small>${esc(v.bl.en)}</small></div>`;
       msg.innerHTML = `Bind <b lang="ja">${esc(v.w)}</b> into the blessing, in the form it takes here.`;
       const typed = await type('type it in kana');
       const ok = toHira(typed) === v.bl.ans || typed === v.bl.surf || (v.bl.alts ?? []).includes(toHira(typed));

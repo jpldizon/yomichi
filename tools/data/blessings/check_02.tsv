@@ -1,0 +1,230 @@
+プラットホーム	ぷらっとほーむ	N2	platform	SKIPPED: ホーム fits every context equally and is the everyday word		
+プログラム	ぷろぐらむ	N2	program	OK	運動会のプログラムを見ると、次はリレーです。	According to the sports day program, the relay is next.
+ヘリコプター	へりこぷたー	N2	helicopter	SKIPPED: ヘリ fits every context equally		
+ベテラン	べてらん	N2	veteran	OK	彼はこの仕事三十年のベテランです。	He's a veteran with thirty years in this job.
+ペンチ	ぺんち	N2	pliers (lit: pinchers)	OK	ペンチで針金を切りました。	I cut the wire with pliers.
+ボーナス	ぼーなす	N2	bonus	OK	夏のボーナスで新しいパソコンを買いました。	I bought a new computer with my summer bonus.
+ポスター	ぽすたー	N2	poster	OK	壁に映画のポスターを貼りました。	I put up a movie poster on the wall.
+マイナス	まいなす	N2	minus	OK	今朝の気温はマイナス五度でした。	This morning's temperature was minus five degrees.
+マスク	ますく	N2	mask	OK	風邪をひいたので、マスクをしました。	I caught a cold, so I wore a mask.
+マフラー	まふらー	N2	a winter scarf	OK	寒いので、首にマフラーを巻いて出かけました。	It was cold, so I wrapped a scarf around my neck and went out.
+マラソン	まらそん	N2	marathon	OK	マラソンで四十二キロを走りました。	I ran 42 kilometers in a marathon.
+マンション	まんしょん	N2	multistory apartment house; condominium	OK	二十階建てのマンションに引っ越しました。	I moved into a twenty-story condominium building.
+ミシン	みしん	N2	sewing machine	OK	母はミシンでカーテンを縫ってくれた。	My mother sewed the curtains for me on her sewing machine.
+ミリ	みり	N2	milli-; 10^-3	OK	一時間に五十ミリの激しい雨が降りました。	Heavy rain fell at fifty millimeters an hour.
+メーター	めーたー	N2	meter (clock)	OK	タクシーのメーターが二千円を超えた。	The taxi meter went over 2,000 yen.
+モダン	もだん	N2	modern	OK	外は昔ながらの和風だが、中はモダンな造りだ。	The outside is traditional Japanese style, but the inside is modern.
+モデル	もでる	N2	a fashion model	OK	姉は雑誌のモデルの仕事をしている。	My older sister works as a magazine model.
+モノレール	ものれーる	N2	monorail	OK	空港まではモノレールで行ける。	You can get to the airport by monorail.
+モーター	もーたー	N2	motor	OK	この扇風機はモーターが壊れて動かない。	This fan's motor broke, so it won't run.
+ラッシュアワー	らっしゅあわー	N2	rush hour	OK	ラッシュアワーの電車はとても込んでいる。	Trains during rush hour are really crowded.
+ランチ	らんち	N2	lunch	OK	この店のランチは、千円でコーヒーも付く。	This restaurant's lunch is 1,000 yen and comes with coffee.
+ランニング	らんにんぐ	N2	running; tank top	OK	毎朝、公園でランニングをしています。	I go running in the park every morning.
+リズム	りずむ	N2	rhythm	OK	音楽のリズムに合わせて手をたたいた。	We clapped along to the rhythm of the music.
+リットル	りっとる	N2	liter	OK	二リットルのペットボトルを三本買った。	I bought three two-liter plastic bottles.
+リボン	りぼん	N2	ribbon	OK	プレゼントの箱に赤いリボンを結んだ。	I tied a red ribbon around the gift box.
+レインコート	れいんこーと	N2	raincoat	OK	雨の日は、レインコートを着て自転車に乗る。	On rainy days, I wear a raincoat when I ride my bike.
+レジャー	れじゃー	N2	leisure	OK	夏はレジャーに出かける人が多い。	Lots of people go out for leisure activities in summer.
+レベル	れべる	N2	level	OK	自分のレベルに合ったクラスを選んでください。	Please choose a class that matches your level.
+レンズ	れんず	N2	lens	OK	眼鏡のレンズに傷がついた。	My glasses lens got scratched.
+ロッカー	ろっかー	N2	locker	OK	荷物は駅のロッカーに預けた。	I left my luggage in a locker at the station.
+ロビー	ろびー	N2	lobby	OK	ホテルのロビーで友達を待った。	I waited for my friend in the hotel lobby.
+ワンピース	わんぴーす	N2	one-piece dress	OK	夏らしい白いワンピースを買った。	I bought a summery white dress.
+一休み	ひとやすみ	N2	a rest	SKIPPED: 休憩 (or plain 休み) fits every natural context equally		
+一旦	いったん	N2	once; temporarily	REJECTED by the form check (target not found once in an allowed form)	一旦家に帰ってから、また出かけます。	I'll go home first and then head out again.
+一昨年	いっさくねん	N2	year before last	SKIPPED: same kanji is usually read おととし; cannot force いっさくねん		
+一流	いちりゅう	N2	first class; leading	OK	一度、一流のホテルに泊まってみたい。	I'd like to stay at a first-class hotel at least once.
+一通り	ひととおり	N2	general; briefly	OK	新しい仕事は、一通り覚えました。	I've learned the basics of my new job.
+万歳	ばんざい	N2	banzai; Long live ~!	OK	優勝が決まると、みんなで万歳をしました。	When our victory was decided, we all gave a banzai cheer.
+三日月	みかづき	N2	crescent moon	OK	今夜は細い三日月が見えます。	Tonight you can see a thin crescent moon.
+三角	さんかく	N2	triangle; triangular	OK	サンドイッチを三角に切りました。	I cut the sandwiches into triangles.
+上り	のぼり	N2	up-train (going to Tokyo); ascent	REJECTED by the form check (target not found once in an allowed form)	自転車だと、上り坂はきついです。	Uphill slopes are tough on a bicycle.
+上下	じょうげ	N2	high and low; up and down	OK	彼は黙って、首を上下に振りました。	He silently nodded his head up and down.
+上旬	じょうじゅん	N2	first 10 days of month	OK	旅行は、来月の上旬か下旬にするつもりです。	I'm planning to take my trip either early or late next month.
+上級	じょうきゅう	N2	advanced level; high grade, senior	OK	初級、中級と進み、ついに上級クラスに入りました。	After beginner and intermediate, I finally made it into the advanced class.
+下る	くだる	N2	to get down; to descend	OK	ボートで川を下るのは楽しいです。	Going down the river by boat is fun.
+下品	げひん	N2	vulgar; indecent, coarse	OK	大声で笑うのは下品だと言われました。	I was told that laughing loudly is vulgar.
+下旬	げじゅん	N2	last ten days of a month	REJECTED by the form check (target not found once in an allowed form)	三月下旬に桜が咲きます。	The cherry blossoms bloom in late March.
+下書き	したがき	N2	rough copy; draft	OK	メールの下書きを保存しました。	I saved a draft of the email.
+下水	げすい	N2	drainage; sewage, ditch, gutter, sewerage	OK	台所の油を下水に流してはいけません。	You mustn't pour cooking oil down the drain.
+下町	したまち	N2	old parts of town	OK	下町の商店街を歩きました。	I walked through a shopping street in the old downtown area.
+下線	かせん	N2	underline; underscore	OK	大事なところに下線を引いた。	I underlined the important parts.
+下車	げしゃ	N2	alighting; getting off	OK	次の駅で下車します。	I'll get off at the next station.
+下降	かこう	N2	decline; descent, fall	OK	飛行機がゆっくりと下降を始めた。	The plane slowly began its descent.
+下駄	げた	N2	geta (wooden clogs)	OK	浴衣に下駄を履いて出かけました。	I went out in a yukata and geta.
+不潔	ふけつ	N2	unclean; dirty	OK	不潔なトイレは使いたくないです。	I don't want to use a filthy toilet.
+不規則	ふきそく	N2	irregularity; unsteadiness	OK	不規則な生活は体に悪いです。	An irregular lifestyle is bad for your health.
+不通	ふつう	N2	blockade; interruption, stoppage	REJECTED by the form check (target not found once in an allowed form)	台風で、電話が一時不通になりました。	The phone lines were temporarily cut off by the typhoon.
+両側	りょうがわ	N2	both sides	OK	道の両側に桜の木が並んでいる。	Cherry trees line both sides of the road.
+並木	なみき	N2	roadside tree; row of trees	OK	大通りには、イチョウの並木が続いています。	A row of ginkgo trees lines the main street.
+並行	へいこう	N2	(going) side by side; concurrent, at the same time	OK	この道は線路と並行に走っています。	This road runs parallel to the railroad tracks.
+中世	ちゅうせい	N2	Middle Ages; medieval times	OK	この教会は中世に建てられたものです。	This church was built in the Middle Ages.
+中年	ちゅうねん	N2	middle-aged	OK	中年の男性に道を聞かれました。	A middle-aged man asked me for directions.
+中性	ちゅうせい	N2	neuter gender; neutral	OK	この洗剤は中性なので、手に優しいです。	This detergent is pH-neutral, so it's gentle on your hands.
+中指	なかゆび	N2	middle finger	OK	右手の中指にけがをしました。	I injured the middle finger of my right hand.
+中身	なかみ	N2	content(s); substance	OK	プレゼントの中身が気になります。	I'm curious about what's inside the present.
+中途	ちゅうと	N2	in the middle; half-way	REJECTED by the form check (target not found once in an allowed form)	うちの会社は中途採用にも力を入れています。	Our company also puts effort into mid-career hiring.
+中間	ちゅうかん	N2	middle; midway, interim	OK	来週から中間テストが始まります。	Midterm exams start next week.
+主役	しゅやく	N2	leading part	OK	学校の劇で、娘が主役に選ばれました。	My daughter was chosen for the lead role in the school play.
+主語	しゅご	N2	(gram) subject	OK	「私は学生です」の主語は「私」です。	In "I am a student," the subject is "I."
+丼	どんぶり	N2	porcelain bowl; bowl of rice with food on top	OK	この店のラーメンは、大きな丼で出てきます。	This shop's ramen comes in a big bowl.
+乗り換え	のりかえ	N2	transfer (trains; buses)	RENAMED from 乗換	乗換の時間が三分しかありません。	There are only three minutes to make the transfer.
+乗車	じょうしゃ	N2	boarding (a train or bus)	OK	駆け込み乗車はおやめください。	Please do not rush onto the train.
+乱暴	らんぼう	N2	rude; violent, rough	OK	物を乱暴に扱わないでください。	Please don't handle things roughly.
+乾杯	かんぱい	N2	Cheers! (a toast)	OK	グラスを上げて、みんなで乾杯しました。	We all raised our glasses and made a toast.
+乾燥	かんそう	N2	dry; arid, dehydrated	OK	冬は空気の乾燥に気をつけましょう。	In winter, watch out for dry air.
+乾電池	かんでんち	N2	dry cell; battery	SKIPPED: 電池 fits any context equally well		
+予備	よび	N2	preparation; spare	OK	念のため、予備の電池を買っておいた。	I bought spare batteries just in case.
+五十音	ごじゅうおん	N2	the Japanese syllabary	REJECTED by the form check (target not found once in an allowed form)	辞書の言葉は五十音順に並んでいます。	Words in a dictionary are arranged in gojūon (Japanese syllabary) order.
+井戸	いど	N2	water well	OK	昔はこの村でも井戸の水を使っていた。	In the old days, this village also used water from wells.
+亡くす	なくす	N2	to lose someone	SKIPPED: Only usable for bereavement (sensitive topic), and 失う fits any such blank equally (rules 4, 5)		
+交ざる	まざる	N2	to be mixed; to mingle with	SKIPPED: same reading and meaning as 混ざる; 混じる fits equally, and natural uses need ～て/～ている		
+交じる	まじる	N2	to be mixed; to mingle with	SKIPPED: same reading and meaning as 混じる; 混ざる fits equally, and natural uses need ～て/～ている		
+交ぜる	まぜる	N2	to mix; to blend in	OK	赤い花と白い花を交ぜた花束をもらいました。	I received a bouquet mixing red and white flowers.
+交差	こうさ	N2	crossing; intersection	OK	この道は先で線路と交差します。	Up ahead, this road crosses the railway tracks.
+交代	こうたい	N2	shift; change	RENAMED from 交替; REJECTED by the form check (target not found once in an allowed form)	長距離だったので、途中で運転を交替しました。	It was a long drive, so we switched drivers partway.
+交流	こうりゅう	N2	exchange; alternating current	REJECTED by the form check (target not found once in an allowed form)	留学生との交流会に参加しました。	I took part in an exchange event with international students.
+交通機関	こうつうきかん	N2	transportation facilities	OK	台風で交通機関が止まりました。	Public transportation stopped because of the typhoon.
+人命	じんめい	N2	(human) life	REJECTED by the form check (target not found once in an allowed form)	海で人命救助をした男性が、表彰されました。	A man who saved a life at sea was given an award.
+人差し指	ひとさしゆび	N2	index finger	RENAMED from 人差指; REJECTED by the form check (target not found once in an allowed form)	親指の隣の指を人差指と言います。	The finger next to the thumb is called the index finger.
+人文科学	じんぶんかがく	N2	humanities	OK	哲学や歴史学は、人文科学に入ります。	Philosophy and history belong to the humanities.
+人通り	ひとどおり	N2	pedestrian traffic	OK	この道は、夜になると人通りが少ないです。	There are few people out on this street at night.
+人造	じんぞう	N2	man-made; synthetic, artificial	REJECTED by the form check (target not found once in an allowed form)	人造人間が出てくる映画を見ました。	I watched a movie featuring an artificial human.
+仕上がる	しあがる	N2	to be finished	OK	ケーキがきれいに仕上がりました。	The cake turned out beautifully.
+付き合う	つきあう	N2	to go out with; to keep company with	RENAMED from 付合う	友達の買い物に一日付合いました。	I spent the whole day keeping my friend company while they shopped.
+付近	ふきん	N2	neighborhood; vicinity	SKIPPED: 周辺 / 近く fit every natural context equally		
+代える	かえる	N2	to exchange; to interchange, to substitute	OK	監督は後半にピッチャーを代えた。	The manager changed pitchers in the second half.
+代わる	かわる	N2	to take the place of; to be replaced	RENAMED from 代る	来月から担当者が代ります。	The person in charge will change starting next month.
+代名詞	だいめいし	N2	pronoun	OK	「これ」や「それ」は代名詞です。	Words like "kore" and "sore" are pronouns.
+以後	いご	N2	after this; from now on	SKIPPED: 今後/以降 fit any context equally well		
+以降	いこう	N2	on and after; hereafter	REJECTED by the form check (target not found once in an allowed form)	明日以降でしたら、いつでも大丈夫です。	Any time from tomorrow on is fine.
+仮名	かな	N2	kana	SKIPPED: listed meaning ("alias; pen name") belongs to かめい; with reading かな it means kana		
+仮名遣い	かなづかい	N2	kana orthography; syllabary spelling	OK	古い文章は、今と仮名遣いが違う。	Old texts use different kana spelling from today.
+仮定	かてい	N2	assumption; supposition, hypothesis	OK	これはまだ仮定の話です。	This is still just a hypothetical.
+仲直り	なかなおり	N2	reconciliation; make peace with	OK	けんかした友達と仲直りしました。	I made up with the friend I had a fight with.
+仲良し	なかよし	N2	intimate friend; bosom buddy	OK	二人は子どものころからの仲良しです。	Those two have been best buddies since they were kids.
+休息	きゅうそく	N2	rest; relief, relaxation	SKIPPED: 休憩 and 休養 (both in common use, "rest") fit any natural 休息 blank equally; no context rules them out (rule 4)		
+休業	きゅうぎょう	N2	closure; shutdown, holiday	OK	この店は年末年始は休業します。	This store is closed over the New Year holidays.
+休講	きゅうこう	N2	lecture canceled	OK	教授が出張のため、明日の講義は休講です。	The professor is away on business, so tomorrow's lecture is cancelled.
+休養	きゅうよう	N2	rest; break, recreation	OK	選手はけがのため、しばらく休養します。	The player will take some time off to recover from an injury.
+会館	かいかん	N2	meeting hall; assembly hall	REJECTED by the form check (target not found once in an allowed form)	市民会館で音楽会が開かれる。	A concert will be held at the civic hall.
+伝わる	つたわる	N2	to be handed down; to be transmitted	OK	これは我が家に代々伝わる着物です。	This is a kimono that has been handed down in my family for generations.
+伝染	でんせん	N2	contagion	REJECTED by the form check (target not found once in an allowed form)	伝染病を防ぐには、手洗いが大切です。	Hand-washing is important for preventing contagious diseases.
+伝記	でんき	N2	biography; life story	OK	子どものころ、偉人の伝記をよく読みました。	As a child, I often read biographies of great people.
+ただし	ただし	N2	but; however	RENAMED from 但し; REJECTED by the form check (target not found once in an allowed form)	入場は無料です。但し、予約が必要です。	Admission is free. However, reservations are required.
+低下	ていか	N2	fall; decline	OK	睡眠不足は集中力の低下の原因になります。	Lack of sleep causes a decline in concentration.
+住まい	すまい	N2	dwelling; house	OK	お住まいはどちらですか。	Where do you live?
+住居	じゅうきょ	N2	dwelling; house, residence, address	OK	この辺りで、約五千年前の住居の跡が見つかりました。	The remains of dwellings from about 5,000 years ago were found around here.
+体制	たいせい	N2	order; system, structure	REJECTED by the form check (target not found once in an allowed form)	このコールセンターは、二十四時間体制で対応します。	This call center provides round-the-clock support.
+体操	たいそう	N2	gymnastics; physical exercises, calisthenics	REJECTED by the form check (target not found once in an allowed form)	プールに入る前に、準備体操をしました。	I did warm-up exercises before getting into the pool.
+体積	たいせき	N2	capacity; volume	OK	この立方体の体積を求めなさい。	Find the volume of this cube.
+体系	たいけい	N2	system; organization	REJECTED by the form check (target not found once in an allowed form)	この教科書は、文法を体系的に説明しています。	This textbook explains grammar systematically.
+何々	なになに	N2	such and such; What?	SKIPPED: 何 and これこれ fit any 何々 blank ("What?" / "such and such") equally; no context rules them out (rule 4)		
+何分	なにぶん	N2	by all means; please	SKIPPED: Reading and meaning don't match: なにぶん means "anyway; please", while "how many minutes?" is なんぷん; fix the source entry first		
+よそ	よそ	N2	somewhere else; other places	RENAMED from 余所; REJECTED by the form check (target not found once in an allowed form)	余所の家に行ったら、きちんとあいさつをしなさい。	When you visit someone else's home, greet everyone properly.
+余計	よけい	N2	unnecessary; extra	OK	心配して言ったのに、「余計なお世話だ」と言われた。	I said it because I was worried, but I was told to mind my own business.
+作成	さくせい	N2	creation; preparation, to make	OK	会議までに報告書を作成しました。	I drew up the report before the meeting.
+作者	さくしゃ	N2	author; artist	OK	この歌の作者は分かっていません。	The author of this song is unknown.
+作製	さくせい	N2	manufacture; production	OK	理科の授業で植物の標本を作製しました。	We made plant specimens in science class.
+例える	たとえる	N2	to compare; to liken	OK	彼は人生を旅に例えました。	He compared life to a journey.
+例外	れいがい	N2	exception	OK	どんな規則にも例外はある。	Every rule has its exceptions.
+侵入	しんにゅう	N2	invasion; raid, trespass	OK	ウイルスがパソコンに侵入しました。	A virus got into my computer.
+便所	べんじょ	N2	toilet; lavatory	SKIPPED: トイレ fits every context equally; 便所 is dated/coarse		
+便箋	びんせん	N2	writing paper; stationery	OK	手紙を書くために、便箋と封筒を買いました。	I bought letter paper and envelopes to write a letter.
+関わる	かかわる	N2	to be involved in; to concern oneself with	RENAMED from 係わる; REJECTED by the form check (target not found once in an allowed form)	これは会社の将来に係わる問題だ。	This is a matter that affects the company's future.
+にわか	にわか	N2	sudden; abrupt	RENAMED from 俄; SKIPPED: 急 (急に/急な) fits any 俄 "sudden" blank equally, and 俄 is a non-standard kanji normally written にわか (rules 4, 5)		
+保健	ほけん	N2	health preservation; hygiene, sanitation	REJECTED by the form check (target not found once in an allowed form)	具合が悪くなって、保健室で休みました。	I felt sick, so I rested in the school nurse's office.
+信ずる	しんずる	N2	to believe	SKIPPED: 信じる fits any 信ずる blank equally (same word, standard form); no context rules it out (rule 4)		
+修繕	しゅうぜん	N2	repair; mending	REJECTED by the form check (target not found once in an allowed form)	マンションの大規模修繕が、来月から始まります。	Large-scale repairs on our apartment building start next month.
+俳句	はいく	N2	haiku poetry	OK	祖父の趣味は俳句を作ることです。	My grandfather's hobby is writing haiku.
+倉庫	そうこ	N2	storehouse; warehouse	OK	工場でできた商品を、倉庫に運びました。	We carried the goods made at the factory to the warehouse.
+個体	こたい	N2	an individual	OK	同じ種類の動物でも、個体によって性格が違います。	Even within the same species, personality differs from one individual to another.
+箇所	かしょ	N2	place; spot	RENAMED from 個所; REJECTED by the form check (target not found once in an allowed form)	道路の二個所で工事が行われている。	Construction is underway at two places on the road.
+倣う	ならう	N2	to imitate; to follow, to emulate	OK	今年の文化祭は、去年のやり方に倣うことにしました。	For this year's school festival, we decided to model it on last year's approach.
+停止	ていし	N2	suspension; interruption, stoppage	REJECTED by the form check (target not found once in an allowed form)	大雪の影響で、電車の運転が一時停止しました。	Because of the heavy snow, train service was temporarily suspended.
+停車	ていしゃ	N2	stopping (e.g.; train)	REJECTED by the form check (target not found once in an allowed form)	この駅は急行の停車駅ではありません。	Express trains don't stop at this station.
+偶数	ぐうすう	N2	even number	OK	二、四、六のような数を偶数と言います。	Numbers like two, four and six are called even numbers.
+傑作	けっさく	N2	masterpiece; best work	OK	この絵は画家が晩年に描いた傑作です。	This painting is a masterpiece the artist painted late in life.
+催し	もよおし	N2	event; festivities, function	SKIPPED: イベント fits any context equally well		
+催促	さいそく	N2	demand; urge (action), press for	OK	貸したお金を返すように催促しました。	I pressed for the money I had lent to be paid back.
+儀式	ぎしき	N2	ceremony; rite, ritual	OK	神社で伝統的な儀式が行われました。	A traditional ritual was held at the shrine.
+もうかる	もうかる	N2	to be profitable; to make money	RENAMED from 儲かる; REJECTED by the form check (target not found once in an allowed form)	小さな店だが、意外と儲かるらしい。	It's a small shop, but apparently it's surprisingly profitable.
+もうける	もうける	N2	to make money; to profit	RENAMED from 儲ける; REJECTED by the form check (target not found once in an allowed form)	彼は株で大金を儲けた。	He made a fortune on stocks.
+元々	もともと	N2	originally; by nature, from the start	REJECTED by the form check (target not found once in an allowed form)	この建物は元々学校だった。	This building was originally a school.
+先々月	せんせんげつ	N2	month before last	OK	先々月に、この町に引っ越してきました。	I moved to this town the month before last.
+先祖	せんぞ	N2	ancestor	REJECTED by the form check (target not found once in an allowed form)	この土地は、先祖代々受け継いできたものです。	This land has been passed down in our family for generations.
+先ほど	さきほど	N2	a little while ago	RENAMED from 先程; REJECTED by the form check (target not found once in an allowed form)	先程お電話した者です。	I'm the one who called a little while ago.
+先端	せんたん	N2	pointed end; tip	OK	半島の先端に、白い灯台が立っています。	A white lighthouse stands at the tip of the peninsula.
+先頭	せんとう	N2	head; lead, vanguard	OK	行列の先頭に並びました。	I got in line at the very front.
+光線	こうせん	N2	beam; light ray	OK	ライブではレーザー光線の演出がありました。	The concert featured a laser light show.
+免税	めんぜい	N2	tax exemption	OK	この店では、旅行者は免税で買い物ができます。	At this store, travelers can shop tax-free.
+児童	じどう	N2	children; juvenile	REJECTED by the form check (target not found once in an allowed form)	放課後、児童館で遊びました。	After school, I played at the children's center.
+入れ物	いれもの	N2	container; case	OK	このクッキーは、かわいい入れ物に入っていた。	These cookies came in a cute container.
+入社	にゅうしゃ	N2	entry to a company	REJECTED by the form check (target not found once in an allowed form)	来週、入社試験を受けます。	I'm taking a company entrance exam next week.
+全般	ぜんぱん	N2	(the) whole; general	OK	スポーツ全般が好きです。	I like sports in general.
+全身	ぜんしん	N2	the whole body; full-length (portrait)	REJECTED by the form check (target not found once in an allowed form)	水泳は全身運動です。	Swimming is a full-body workout.
+全集	ぜんしゅう	N2	complete works	OK	父の本棚には、ある作家の全集が並んでいます。	My father's bookshelf holds the complete works of a certain author.
+公共	こうきょう	N2	public; community, communal	OK	公共の場では静かにしましょう。	Let's keep quiet in public places.
+公務	こうむ	N2	official business; public business	OK	市長は公務で海外へ行きました。	The mayor went abroad on official business.
+公害	こうがい	N2	public nuisance; pollution	OK	騒音も公害の一つです。	Noise is also a form of pollution.
+公式	こうしき	N2	formula; formality, official	OK	テストの前に数学の公式を覚えました。	I memorized math formulas before the test.
+公正	こうせい	N2	justice; fairness, impartiality	OK	この会社は公正な取引を心がけています。	This company makes a point of dealing fairly.
+公衆	こうしゅう	N2	the public	OK	駅の公衆トイレはきれいです。	The public restroom at the station is clean.
+公表	こうひょう	N2	official announcement; proclamation	SKIPPED: 発表 fits any 公表 blank equally with the same English "announce/make public"; no context rules it out (rule 4)		
+兵隊	へいたい	N2	soldier	OK	弟はおもちゃの兵隊で遊ぶのが好きです。	My little brother likes playing with toy soldiers.
+兼ねる	かねる	N2	to simultaneously serve two or more functions	OK	社長が店長を兼ねる小さな店です。	It's a small shop where the owner also serves as the manager.
+内科	ないか	N2	internist clinic; internal medicine	OK	熱があるので、内科で診てもらいました。	I had a fever, so I went to an internal medicine clinic.
+内線	ないせん	N2	phone extension	REJECTED by the form check (target not found once in an allowed form)	経理部の内線番号は何番ですか？	What's the accounting department's extension number?
+円周	えんしゅう	N2	circumference	OK	直径が分かれば、円周の長さが分かる。	If you know the diameter, you can find the circumference.
+再三	さいさん	N2	again and again; repeatedly	OK	会社には再三にわたって連絡しました。	I contacted the company time and time again.
+再来年	さらいねん	N2	year after next	OK	再来年、大学を卒業します。	I'll graduate from university the year after next.
+写る	うつる	N2	to be photographed; to be projected	OK	写真に写るのは、あまり好きではない。	I don't really like having my picture taken.
+写生	しゃせい	N2	sketching; drawing from nature	SKIPPED: スケッチ fits any 写生 blank equally with the same meaning (sketching from life); no context rules it out (rule 4)		
+冠	かんむり	N2	crown; wreath	OK	王様は金の冠をかぶっていた。	The king wore a golden crown.
+冷める	さめる	N2	to become cool; to wear off	OK	スープが冷めないうちに食べてください。	Please eat the soup before it gets cold.
+冷やす	ひやす	N2	to cool; to refrigerate	OK	冷蔵庫でジュースを冷やしました。	I chilled the juice in the fridge.
+冷凍	れいとう	N2	freezing; cold storage, refrigeration	OK	この魚は生ではなく、冷凍です。	This fish isn't fresh; it's frozen.
+凍える	こごえる	N2	to freeze; to be chilled, to be frozen	OK	外は凍えるほど寒いです。	It's freezing cold outside.
+凸凹	でこぼこ	N2	unevenness; roughness, ruggedness	OK	車が凸凹の道を走って、大きく揺れました。	The car shook hard as it drove along the bumpy road.
+へこむ	へこむ	N2	to be dented; to be depressed	RENAMED from 凹む; REJECTED by the form check (target not found once in an allowed form)	ボールが当たって、車のドアが凹みました。	A ball hit the car door and dented it.
+出入り	でいり	N2	in and out; coming and going	OK	この店は一日中、人の出入りが多いです。	There are lots of people coming and going at this shop all day.
+出入り口	でいりぐち	N2	entrance and exit; doorway	RENAMED from 出入口; REJECTED by the form check (target not found once in an allowed form)	この部屋の出入口は一か所しかありません。	This room has only one way in and out.
+出勤	しゅっきん	N2	going to work; at work	OK	病院で働く姉は、夜に出勤します。	My older sister works at a hospital and goes to work at night.
+出来上がり	できあがり	N2	completion; finished product	OK	あとは五分焼けば出来上がりです。	Just bake it five more minutes and it's done.
+出来上がる	できあがる	N2	to be finished; to be ready	OK	飲み会が始まって一時間で、部長はすっかり出来上がった。	An hour into the drinking party, the manager was already completely plastered.
+出迎え	でむかえ	N2	meeting; reception	OK	選手たちは空港で大勢のファンの出迎えを受けました。	The players were welcomed at the airport by a crowd of fans.
+出迎える	でむかえる	N2	to meet; to greet	SKIPPED: 迎える fits any 出迎える blank equally with the same meaning "to meet; to greet"; no context rules it out (rule 4)		
+分かれる	わかれる	N2	to branch off; to diverge from	OK	この先で道が二つに分かれます。	The road splits in two up ahead.
+分布	ぶんぷ	N2	distribution	OK	この地図は、人口の分布を表しています。	This map shows the population distribution.
+分数	ぶんすう	N2	fraction (in math)	OK	二分の一のような数を分数と言います。	Numbers like one-half are called fractions.
+分解	ぶんかい	N2	analysis; disassembly	OK	壊れたラジオを分解しました。	I took apart the broken radio.
+分量	ぶんりょう	N2	amount; quantity	OK	はかりで材料の分量を量りました。	I measured out the amounts of the ingredients on a scale.
+分類	ぶんるい	N2	classification	REJECTED by the form check (target not found once in an allowed form)	クジラは分類上、魚ではありません。	In terms of classification, whales are not fish.
+列島	れっとう	N2	chain of islands	OK	台風が列島に近づいている。	A typhoon is approaching the archipelago.
+初旬	しょじゅん	N2	first 10 days of the month	SKIPPED: 上旬 (also in this set) fits any 初旬 blank equally with the same meaning "first ten days of the month" (rule 4)		
+初級	しょきゅう	N2	elementary level	OK	この料理教室には、初級・中級・上級のコースがあります。	This cooking school has beginner, intermediate, and advanced courses.
+判事	はんじ	N2	judge; justice	SKIPPED: 裁判官 fits any 判事 "judge" blank equally; no context rules it out (rule 4)		
+判子	はんこ	N2	seal (used for signature)	OK	宅配便の受け取りに判子を押しました。	I stamped my seal to sign for the package delivery.
+別々	べつべつ	N2	separately; individually	OK	会計は別々にお願いします。	Separate checks, please.
+別荘	べっそう	N2	villa; vacation home	OK	夏は山の別荘で過ごします。	We spend summers at our villa in the mountains.
+利害	りがい	N2	advantages and disadvantages; interest	OK	両社の利害が一致して、協力することになった。	The two companies' interests aligned, so they decided to cooperate.
+制作	せいさく	N2	work (e.g.; film, book)	OK	美術の授業で、自分の作品を制作しました。	In art class, I created a piece of my own.
+刷る	する	N2	to print	OK	木の版画を、紙に刷りました。	I printed the woodblock onto paper.
+刺さる	ささる	N2	to stick; to be stuck	OK	指にとげが刺さりました。	I got a splinter in my finger.
+刺す	さす	N2	to sting; to bite (e.g., bug), to prick, to stab	OK	ハチは怒ると人を刺します。	Bees sting people when they're angry.
+刺身	さしみ	N2	sliced raw fish	OK	新鮮な刺身を食べました。	I ate fresh sashimi.
+そる	そる	N2	to shave	RENAMED from 剃る; REJECTED by the form check (target not found once in an allowed form)	父は毎朝、ひげを剃ります。	My father shaves every morning.
+かみそり	かみそり	N2	razor	RENAMED from 剃刀; REJECTED by the form check (target not found once in an allowed form)	剃刀でひげを剃るときは気をつけて。	Be careful when you shave with a razor.
+削除	さくじょ	N2	elimination; deletion	OK	間違えて大事なメールを削除しました。	I accidentally deleted an important email.
+前後	ぜんご	N2	front and back; before and after	REJECTED by the form check (target not found once in an allowed form)	前後左右をよく確認してから、車を出しました。	I checked carefully in front, behind, and to both sides before pulling out.
+剥がす	はがす	N2	to peel off; to tear off	RENAMED from 剥す; REJECTED by the form check (target not found once in an allowed form)	古い壁紙をきれいに剥しました。	I peeled the old wallpaper off cleanly.
+副詞	ふくし	N2	adverb	OK	「ゆっくり」は副詞です。	"Yukkuri" is an adverb.
+割と	わりと	N2	relatively; comparatively	SKIPPED: Interchangeable with わりあいに and けっこう in every context		
+割り算	わりざん	N2	division (math)	RENAMED from 割算; REJECTED by the form check (target not found once in an allowed form)	掛け算の反対は割算だ。	The opposite of multiplication is division.
+創作	そうさく	N2	production; creation, work	REJECTED by the form check (target not found once in an allowed form)	この店では、和と洋をまぜた創作料理が食べられます。	At this restaurant, you can eat creative dishes blending Japanese and Western styles.
+力強い	ちからづよい	N2	powerful; strong, vigorous	OK	社長は、力強い握手をしてくれました。	The company president gave me a firm handshake.
+功績	こうせき	N2	achievements; merit	SKIPPED: 業績 and 貢献 fit any 功績 blank equally with the same English "achievements/contributions"; no context rules them out (rule 4)		
+加熱	かねつ	N2	heating	REJECTED by the form check (target not found once in an allowed form)	電子レンジで二分加熱します。	Heat in the microwave for two minutes.
+加速	かそく	N2	acceleration	OK	この車は加速がとてもいい。	This car has great acceleration.
+加速度	かそくど	N2	acceleration	OK	物理の授業で加速度の計算をした。	We calculated acceleration in physics class.
+助かる	たすかる	N2	to be saved; (something) helps (v.i.)	OK	手伝ってくれて、本当に助かりました。	Thanks for helping. You really saved me.

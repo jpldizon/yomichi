@@ -1,0 +1,100 @@
+手品	SKIP	マジック fits any 手品 blank equally with the same meaning "magic trick"; no context rules it out (rule 4)
+ですから	SKIP	だから fits any ですから blank equally with the same meaning "therefore"; no context rules it out (rule 4)
+鉄	この橋は鉄でできています。	This bridge is made of iron.
+哲学	大学で哲学を勉強しました。	I studied philosophy in college.
+手伝い	週末は、家の手伝いをしました。	I helped out around the house over the weekend.
+徹夜	試験の前に徹夜しました。	I stayed up all night before the exam.
+デモ	新しいゲームのデモ版を遊んでみました。	I tried out the demo version of a new game.
+典型	彼は典型的なサラリーマンです。	He's a typical office worker.
+電子	電気は電子の流れです。	Electricity is a flow of electrons.
+テント	キャンプ場でテントを張りました。	We pitched a tent at the campsite.
+伝統	お正月には、家族で伝統的な料理を食べます。	At New Year's, we eat traditional dishes as a family.
+天然	これは天然の魚なので、少し高いです。	This is wild-caught fish, so it's a little pricey.
+問い	次の問いに、日本語で答えなさい。	Answer the following questions in Japanese.
+党	彼はどの党にも入っていません。	He doesn't belong to any political party.
+塔	このお寺には古い五重塔があります。	This temple has an old five-story pagoda.
+ド	SKIP	ド is an emphatic prefix (ど真ん中) and cannot stand alone (rule 3)
+答案	テストの答案が返ってきました。	I got my graded test paper back.
+同一	これは前回の試験と同一の問題です。	This is the exact same question as on the last exam.
+どうか	SKIP	Data error: "copper coin" is 銅貨; the kana word どうか means "please; somehow"
+当時	SKIP	その頃 fits any 当時 blank equally with the same meaning "at that time"; no context rules it out (rule 4)
+動詞	「食べる」は動詞です。	"Taberu" (to eat) is a verb.
+同時	ベルが鳴ると同時に、生徒たちは教室を出ました。	The moment the bell rang, the students left the classroom.
+道徳	小学校には道徳の授業があります。	Elementary schools have moral education classes.
+投票	いちばん好きな作品に投票しました。	I voted for my favorite piece.
+同様	同様の問題が、ほかの店でも起きています。	Similar problems are happening at other stores too.
+同僚	会社の同僚と昼ご飯を食べました。	I had lunch with a coworker.
+道路	家の前で道路工事をしています。	There's roadwork going on in front of my house.
+通り過ぎる	彼は私に気づかず、そのまま通り過ぎました。	He didn't notice me and walked right past.
+都会	田舎より都会のほうが便利です。	The city is more convenient than the countryside.
+解く	SKIP	In the meaning "to unfasten/untie", 解く is normally read ほどく, so the reading とく is ambiguous (rule 5)
+毒	このきのこには毒があります。	This mushroom is poisonous.
+独身	兄はまだ独身です。	My older brother is still single.
+独特	このチーズは独特のにおいがします。	This cheese has a distinctive smell.
+独立	兄は会社を辞めて独立しました。	My older brother quit his company and went independent.
+解ける	SKIP	In the meaning "to come untied", 解ける is commonly read ほどける, so the reading とける is ambiguous (rule 5)
+どこか	どこか静かな所で話しましょう。	Let's talk somewhere quiet.
+ところが	SKIP	しかし fits any ところが blank equally with the same meaning "however"; no context rules it out (rule 4)
+ところで	ところで、週末は何をしますか？	By the way, what are you doing this weekend?
+登山	登山口から頂上まで、三時間かかりました。	It took three hours from the trailhead to the summit.
+年月	SKIP	年月 is read としつき or ねんげつ equally, and 時間/歳月 fit the same blanks (rules 4, 5)
+図書	学校の図書室で本を借りました。	I borrowed a book from the school library.
+年寄	SKIP	Non-standard spelling: the standard form is 年寄り (お年寄り) (rule 5)
+途端	家を出た途端、雨が降り出しました。	The moment I left the house, it started raining.
+土地	駅の近くは土地の値段が高いです。	Land prices are high near the station.
+突然	突然の雨で、服がぬれました。	My clothes got wet in the sudden rain.
+トップ	テストで学年トップになりました。	I came out top of my grade on the test.
+とにかく	とにかく、一度やってみましょう。	Anyway, let's just try it once.
+飛び出す	子どもが急に道路に飛び出しました。	A child suddenly ran out into the road.
+留める	髪をピンで留めました。	I fastened my hair with a pin.
+友	類は友を呼ぶと言いますね。	They say birds of a feather flock together.
+共に	チームの仲間と、優勝の喜びを共にしました。	I shared the joy of winning with my teammates.
+土曜	毎週土曜日に、ピアノを習っています。	I take piano lessons every Saturday.
+虎	動物園で虎の赤ちゃんが生まれました。	A baby tiger was born at the zoo.
+ドライブ	週末、海までドライブしました。	Over the weekend, I went for a drive to the sea.
+トラック	大きなトラックが家の前に止まりました。	A big truck stopped in front of my house.
+ドラマ	毎晩、テレビドラマを見ています。	I watch TV dramas every night.
+トランプ	家族でトランプをして遊びました。	My family played cards together.
+取り上げる	先生は生徒からゲームを取り上げました。	The teacher confiscated the game from the student.
+ドレス	結婚式で白いドレスを着ました。	I wore a white dress at the wedding.
+取れる	シャツのボタンが取れました。	A button fell off my shirt.
+屯	SKIP	屯 is an archaic spelling; "ton" is written トン (rule 5)
+とんでもない	お礼なんて、とんでもないです。	There's no need to thank me, not at all.
+どんなに	優勝できたら、どんなにうれしいでしょう。	How happy I would be if we could win!
+トンネル	長いトンネルを抜けると、海が見えました。	When we came out of the long tunnel, we could see the sea.
+名	SKIP	名前 fits any 名 blank equally with the same meaning "name"; no context rules it out (rule 4)
+仲	二人はとても仲がいいです。	The two of them get along really well.
+半ば	兄は三十代半ばです。	My older brother is in his mid-thirties.
+仲間	私も仲間に入れてください。	Please let me join you.
+眺め	この部屋は眺めがいいです。	This room has a nice view.
+流れ	この川は流れが速いです。	This river has a fast current.
+無し	傘無しで出かけて、雨にぬれました。	I went out without an umbrella and got caught in the rain.
+なぜなら	この案には反対です。なぜなら、費用が高いからです。	I'm against this proposal, because the cost is too high.
+謎	宇宙にはまだ多くの謎があります。	There are still many mysteries in space.
+等	SKIP	等 is read など or とう ambiguously and is normally written など in kana (rule 5)
+何か	何か冷たい物でも飲みますか？	Would you like something cold to drink?
+なにも	冷蔵庫には、なにもありません。	There's nothing in the refrigerator.
+鍋	鍋にお湯をわかして、野菜をゆでました。	I boiled water in a pot and cooked the vegetables.
+怠ける	怠ける人は、なかなか成功しません。	People who are lazy rarely succeed.
+波	海は波が高くて、泳げませんでした。	The waves were high, so we couldn't swim in the sea.
+涙	映画を見て、涙が出ました。	The movie brought tears to my eyes.
+為る	SKIP	Non-standard spelling: 為る is normally read する, and なる is written in kana (rule 5)
+成る	SKIP	"To become" is written なる in kana; 成る in this sense looks unnatural (rule 5)
+縄	公園で子どもたちが縄跳びをしています。	Children are jumping rope in the park.
+何で	SKIP	どうして/なぜ fit any 何で blank equally, and 何で can also be read なにで "by what means" (rules 4, 5)
+何でも	私は好き嫌いがないので、何でも食べます。	I'm not picky, so I eat anything.
+何とか	SKIP	どうにか fits any 何とか blank equally with the same meaning "somehow"; no context rules it out (rule 4)
+日常	日常会話くらいなら英語ができます。	I can manage everyday conversation in English.
+日曜	日曜日は店が休みです。	The shop is closed on Sundays.
+日光	窓から日光が入って、部屋が明るいです。	Sunlight comes in through the window, so the room is bright.
+日中	日中の最高気温は、三十度を超えるでしょう。	Daytime highs will probably exceed 30 degrees.
+にっこり	彼女はにっこり笑いました。	She smiled sweetly.
+入場	このコンサートの入場料は三千円です。	Admission to this concert is 3,000 yen.
+人気	SKIP	Data error: "sign of life" is 人気 read ひとけ; にんき means "popularity"
+人間	新しい職場は、人間関係がいいです。	Relationships between people at my new workplace are good.
+抜く	ワインのコルクを抜きました。	I pulled the cork out of the wine bottle.
+抜ける	子どもの前歯が抜けました。	My child's front tooth fell out.
+布	古い服の布で、かばんを作りました。	I made a bag from the fabric of old clothes.
+値	この店は、夕方になるとお弁当を値下げします。	This shop marks down its boxed lunches in the evening.
+根	植物は根から水を吸います。	Plants absorb water through their roots.
+願い	流れ星に願いをかけました。	I made a wish on a shooting star.
