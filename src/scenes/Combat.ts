@@ -5,6 +5,7 @@ import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { challengeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
 import { characterSlash, timingDamage } from '../minigames/characterSlash';
+import { echoRicochet } from '../minigames/echoRicochet';
 import type { GenChallenge } from '../learning/generator';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
 import { BRANCHES } from '../combat/branches';
@@ -331,6 +332,7 @@ export class CombatScene extends Phaser.Scene {
     const c = this.pickChallenge(branch);
     this.ui.banner(null);
     if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
+    if (branch === 'listening' && c.kind === 'listen') { await this.listeningRicochet(c); return; }
     const res = await this.ui.challenge(c);
     recordAnswer(c, res, 'combat');   // every answer is evidence for the learner model
     const ab = ABILITIES[branch];
@@ -360,6 +362,23 @@ export class CombatScene extends Phaser.Scene {
     this.stats.correct++;
     if (r.timing === 'perfect') this.stats.excellent++;
     await this.executeAbility('reading', r.timing === 'perfect', c, timingDamage[r.timing]);
+    const ps = this.positions().pScale;
+    await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
+    await this.wait(300);
+  }
+
+  /** Listening: Echo Ricochet. A charged hit locks an answer; physical misses are re-shot, never graded. */
+  private async listeningRicochet(c: Extract<GenChallenge, { kind: 'listen' }>) {
+    const r = await echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level,
+      color: '#' + branchById('listening').color.toString(16).padStart(6, '0') });
+    if (!r.answered) { this.ui.toast('The echo faded'); await this.wait(400); return; }   // no language evidence: nothing was answered
+    recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode: 'choice', assisted: r.replays >= 2, ms: r.ms },
+      execution: { score: r.execution, label: `shots:${r.shots} bounces:${r.bounces}/${r.need} replays:${r.replays}` } }, 'combat');
+    if (!r.correct) { this.stats.wrong++; this.ui.toast('Echo Ricochet misses'); await this.wait(400); return; }
+    this.stats.correct++;
+    const excellent = r.shots === 1 && r.replays === 0;
+    if (excellent) this.stats.excellent++;
+    await this.executeAbility('listening', excellent, c, r.damageScale);
     const ps = this.positions().pScale;
     await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
     await this.wait(300);

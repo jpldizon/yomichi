@@ -65,6 +65,24 @@
   #card .stats { font-size: 13px; opacity: .7; }
   #card button { margin-top: 14px; font: inherit; font-size: 17px; padding: 12px 22px; border-radius: 12px; border: 0; background: #f2efe6; color: #111; font-weight: 700; }
 
+
+  /* ---- Echo Ricochet (placeholder look) ---- */
+  #echo { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 8px; background: rgba(6,4,8,.55);
+    padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px); opacity: 0; transition: opacity .18s; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #echo, #echo * { box-sizing: border-box; }
+  #echo.open { opacity: 1; }
+  #echo > * { width: 100%; max-width: 760px; margin: 0 auto; }
+  .er-head { display: flex; flex-direction: column; gap: 6px; }
+  .er-tag { color: var(--c); font-weight: 700; font-size: 13px; text-align: center; } .er-q { text-align: center; font-size: 17px; font-weight: 600; color: #f3e9d6; }
+  .er-opts { display: flex; flex-direction: column; gap: 5px; }
+  .er-opt { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(20,16,26,.85); border: 1px solid rgba(255,255,255,.12); font-size: 15px; color: #f3e9d6; }
+  .er-opt b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--c); font-size: 13px; }
+  .er-opt.er-right { background: #1f6b3a; border-color: #8fd19e; } .er-opt.er-wrong { background: #7a1f2b; border-color: #ff8a80; }
+  .er-bar { display: flex; align-items: center; gap: 12px; } .er-replay { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--c); background: transparent; color: #f3e9d6; }
+  .er-msg { font-size: 13px; color: #c9cede; }
+  .er-field { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; border-radius: 12px; touch-action: none; display: block; }
+  @media (orientation: landscape) and (max-height: 500px) { #echo { flex-direction: row; align-items: stretch; } #echo > .er-head { width: 38%; max-width: 340px; flex: none; margin: 0; justify-content: center; }
+    #echo > .er-field { width: 0; min-width: 0; max-width: none; flex: 1 1 0; height: 100%; margin: 0; } .er-q { font-size: 15px; } .er-opt { font-size: 13px; padding: 4px 8px; } }
   /* ---- Character Slash (placeholder look) ---- */
   #cslash { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px;
     padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 12px); background: rgba(6,4,8,.55);

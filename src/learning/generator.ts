@@ -173,7 +173,9 @@ export class Generator {
 
     if (d === 'vocab' && 'w' in item) {
       const v = item as Vocab;
-      const near = MEANINGFUL.filter(x => x.id !== v.id && Math.abs(x.lv - v.lv) <= 1 && x.pos === v.pos);
+      const samePos = MEANINGFUL.filter(x => x.id !== v.id && Math.abs(x.lv - v.lv) <= 1 && x.pos === v.pos);
+      // rare parts of speech (conjunctions like なお) have too few peers: widen to any nearby word
+      const near = samePos.length >= 3 ? samePos : MEANINGFUL.filter(x => x.id !== v.id && Math.abs(x.lv - v.lv) <= 1);
       // sentences that use the word as a word, not inside a longer one (そこ inside あそこ)
       const ctx = SENT.filter(s => { const w = toWritten(s.ja), at = w.indexOf(v.w); if (at < 0) return false;
         return hasKanji(v.w) || (v.w.length >= 3 && (at === 0 || !/[\u3040-\u30ff]/.test(w[at - 1]))); });
@@ -199,7 +201,8 @@ export class Generator {
     if (d === 'listening' && 'ja' in item) {
       const s = item as Sentence;
       const near = SENT.filter(x => x.id !== s.id && Math.abs(x.lv - s.lv) <= 1);
-      const options = shuffle([s.en, ...this.distractors(s, near, x => x.en).map(x => x.en)], this.rand);
+      // Echo Ricochet has three answer seals (A/B/C)
+      const options = shuffle([s.en, ...this.distractors(s, near, x => x.en, 2).map(x => x.en)], this.rand);
       return { kind: 'listen', branch: 'listening', level: levelName(s.lv), audio: s.ja, question: 'What did you hear?', options, answer: options.indexOf(s.en), key, sig: 'audio', mode: 'choice' } as GenChallenge;
     }
 

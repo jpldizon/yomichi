@@ -1,0 +1,160 @@
+// Echo Ricochet (聴解): the Listening branch's minigame.
+// Hear the Japanese, read the A/B/C answers, then shoot an energy orb from the launch zone. It must bounce
+// off the walls the required number of times to charge; uncharged it passes through answer seals, charged
+// it locks the seal it hits. One wall is open: an orb leaving the field is a physical miss (shoot again),
+// never a Japanese mistake. Every layout is test-shot by a solver first, so every answer is reachable.
+// Placeholder visuals drawn on a canvas; replaceable art noted at the bottom.
+
+import { ja } from '../ui/ui';
+import { say, stopVoice } from '../audio/voice';
+
+export interface RicochetChallenge { question: string; audio: string; options: string[]; answer: number; level: string; color: string }
+export interface RicochetResult {
+  answered: boolean; correct: boolean; choice: number; ms: number;
+  replays: number; shots: number; bounces: number; need: number;
+  damageScale: number; execution: number;
+}
+
+import { simulate, makeLayout, DT, type Sim } from './ricochetPhysics';
+const MAX_SHOTS = 3;
+const LETTERS = ['A', 'B', 'C'];
+const SKILL_KEY = 'yomichi.ricochetSkill';
+let skill = (() => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.2); } catch { return 0.2; } })();
+const saveSkill = (d: number) => { skill = Math.max(0, Math.min(1, skill + d)); try { localStorage.setItem(SKILL_KEY, String(skill)); } catch { /* */ } };
+const needFor = () => (skill < 0.35 ? 1 : skill < 0.7 ? 2 : 3);
+const bumpersFor = () => (skill < 0.5 ? 0 : skill < 0.8 ? 1 : 2);
+
+export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
+  const root = document.createElement('div');
+  root.id = 'echo';
+  root.style.setProperty('--c', c.color);
+  root.innerHTML = `
+    <div class="er-head"><span class="er-tag">聴解 Echo Ricochet <span class="lvl">${c.level}</span></span>
+      <div class="er-q" lang="ja">${ja(c.question)}</div>
+      <div class="er-opts">${c.options.map((o, i) => `<div class="er-opt" data-i="${i}"><b>${LETTERS[i]}</b><span lang="ja">${ja(o)}</span></div>`).join('')}</div>
+      <div class="er-bar"><button class="er-replay">▶ Replay</button><span class="er-msg"></span></div></div>
+    <canvas class="er-field"></canvas>`;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('open'));
+  const canvas = root.querySelector('canvas')!, msg = root.querySelector<HTMLElement>('.er-msg')!;
+  const ctx = canvas.getContext('2d')!;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const L = makeLayout(rect.width, rect.height, needFor(), bumpersFor());
+  const shown = performance.now();
+  let replays = 0, lastVoice: string | undefined;
+  const play = () => { void say(c.audio, { avoid: lastVoice }).then(v => { lastVoice = v; }); };
+  window.setTimeout(play, 250);
+  root.querySelector('.er-replay')!.addEventListener('click', () => { replays++; play(); });
+  msg.textContent = `Bounce ${L.need}× to charge, then hit an answer`;
+
+  return new Promise(resolve => {
+    let orb = { x: (L.zone.x0 + L.zone.x1) / 2, y: (L.zone.y0 + L.zone.y1) / 2 };
+    let aiming = false, aim: { x: number; y: number } | null = null, flying: Sim | null = null, flyT = 0, shots = 0, done = false;
+    let ripples: { x: number; y: number; t: number }[] = [];
+    const pt = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const inZone = (p: { x: number; y: number }) => p.x >= L.zone.x0 && p.x <= L.zone.x1 && p.y >= L.zone.y0 && p.y <= L.zone.y1;
+    const angleOf = () => aim ? Math.atan2(orb.y - aim.y, orb.x - aim.x) : 0;   // pull back to aim (slingshot)
+    const pull = () => aim ? Math.hypot(orb.x - aim.x, orb.y - aim.y) : 0;
+
+    canvas.addEventListener('pointerdown', e => {
+      if (flying || done) return;
+      const p = pt(e);
+      canvas.setPointerCapture(e.pointerId);
+      if (Math.hypot(p.x - orb.x, p.y - orb.y) < L.orbR * 4) { aiming = true; aim = p; }
+      else if (inZone(p)) orb = p;                      // tap inside the launch zone to move the orb
+    });
+    canvas.addEventListener('pointermove', e => { if (aiming) aim = pt(e); });
+    const release = () => {
+      if (!aiming) return;
+      aiming = false;
+      if (pull() < 18) { aim = null; return; }        // too small a pull: not a shot
+      shots++;
+      flying = simulate(L, orb.x, orb.y, angleOf());
+      flyT = performance.now(); aim = null; msg.textContent = '';
+    };
+    canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+
+    const finish = (r: Omit<RicochetResult, 'replays' | 'shots' | 'need' | 'ms'>) => {
+      done = true; stopVoice();
+      window.setTimeout(() => { root.classList.remove('open'); window.setTimeout(() => root.remove(), 200);
+        resolve({ ...r, replays, shots, need: L.need, ms: performance.now() - shown }); }, r.answered ? (r.correct ? 700 : 1600) : 900);
+    };
+    const landed = (sim: Sim) => {
+      if (sim.hit < 0) {                                // a physical miss: never a Japanese mistake
+        saveSkill(-0.05);
+        if (shots >= MAX_SHOTS) { msg.textContent = 'The echo faded'; finish({ answered: false, correct: false, choice: -1, bounces: sim.bounces, damageScale: 0, execution: 0 }); }
+        else { msg.textContent = sim.exited ? `Out of the field · ${MAX_SHOTS - shots} shot${MAX_SHOTS - shots > 1 ? 's' : ''} left` : `No hit · ${MAX_SHOTS - shots} left`; }
+        return;
+      }
+      const correct = sim.hit === c.answer;
+      root.querySelectorAll('.er-opt')[sim.hit].classList.add(correct ? 'er-right' : 'er-wrong');
+      if (!correct) root.querySelectorAll('.er-opt')[c.answer].classList.add('er-right');
+      saveSkill(shots === 1 ? 0.08 : shots === 2 ? 0.02 : -0.02);
+      const extra = Math.min(2, sim.bounces - L.need);
+      const damageScale = correct ? (1 + 0.1 * extra) * [1, 0.85, 0.7][shots - 1] * Math.max(0.6, 1 - 0.1 * Math.max(0, replays - 1)) : 0;
+      finish({ answered: true, correct, choice: sim.hit, bounces: sim.bounces, damageScale, execution: [1, 0.7, 0.45][shots - 1] });
+    };
+
+    // ---------- drawing ----------
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, L.W, L.H);
+      ctx.fillStyle = 'rgba(8,10,24,.78)'; ctx.fillRect(0, 0, L.W, L.H);
+      // launch zone
+      ctx.fillStyle = 'rgba(120,200,255,.08)'; ctx.fillRect(L.zone.x0, L.zone.y0, L.zone.x1 - L.zone.x0, L.zone.y1 - L.zone.y0);
+      // walls: three glowing, the open side dashed and dim
+      const wall = (x0: number, y0: number, x1: number, y1: number, open: boolean) => {
+        ctx.save(); ctx.lineWidth = open ? 2 : 4; ctx.strokeStyle = open ? 'rgba(255,120,120,.35)' : 'rgba(140,220,255,.9)';
+        ctx.shadowColor = open ? 'transparent' : 'rgba(140,220,255,.9)'; ctx.shadowBlur = open ? 0 : 12; if (open) ctx.setLineDash([8, 8]);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+      };
+      wall(1, 1, L.W - 1, 1, L.open === 'top'); wall(1, 1, 1, L.H - 1, L.open === 'left');
+      wall(1, L.H - 1, L.W - 1, L.H - 1, L.open === 'bottom'); wall(L.W - 1, 1, L.W - 1, L.H - 1, false);
+      for (const m of L.bumpers) { ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fillStyle = 'rgba(180,160,255,.25)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,180,255,.8)'; ctx.lineWidth = 2; ctx.stroke(); }
+      // flight state
+      let cur: { x: number; y: number; b: number } = { ...orb, b: 0 }, bounces = 0;
+      if (flying) {
+        const steps = Math.floor((now - flyT) / 1000 / DT / 6) + 1;        // path stores ~every 6 sim steps
+        const idx = Math.min(flying.path.length - 1, steps);
+        cur = flying.path[idx]; bounces = cur.b;
+        ctx.save(); ctx.strokeStyle = bounces >= L.need ? 'rgba(255,214,120,.5)' : 'rgba(140,220,255,.45)'; ctx.lineWidth = 3; ctx.beginPath();
+        flying.path.slice(Math.max(0, idx - 40), idx + 1).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore();
+        const prev = flying.path[Math.max(0, idx - 1)];
+        if (cur.b > prev.b) ripples.push({ x: cur.x, y: cur.y, t: now });
+        if (idx >= flying.path.length - 1) { const s = flying; flying = null; landed(s); }
+      }
+      const charged = bounces >= L.need;
+      // seals
+      L.seals.forEach((s, i) => {
+        ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7);
+        ctx.fillStyle = 'rgba(20,16,30,.9)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = charged ? '#ffd54a' : c.color; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = charged ? 18 : 8; ctx.stroke();
+        ctx.fillStyle = '#f3e9d6'; ctx.font = `700 ${s.r * 0.9}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(LETTERS[i], s.x, s.y + 1);
+        ctx.restore();
+      });
+      // aim preview: the path up to its first bounce, plus a short stub (reading the rest is the skill)
+      if (aiming && aim && pull() >= 18) {
+        const p = simulate(L, orb.x, orb.y, angleOf(), 1).path;
+        ctx.save(); ctx.setLineDash([4, 7]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.beginPath();
+        let len = 0, firstBounceAt = -1;
+        for (let i = 0; i < p.length; i++) { if (i) len += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y); if (p[i].b >= 1 && firstBounceAt < 0) firstBounceAt = len; if (firstBounceAt >= 0 && len - firstBounceAt > Math.min(L.W, L.H) * 0.18) break; i ? ctx.lineTo(p[i].x, p[i].y) : ctx.moveTo(p[i].x, p[i].y); }
+        ctx.stroke(); ctx.restore();
+      }
+      // ripples and the orb
+      ripples = ripples.filter(r => now - r.t < 400);
+      for (const r of ripples) { const k = (now - r.t) / 400; ctx.beginPath(); ctx.arc(r.x, r.y, L.orbR * (1 + k * 4), 0, 7); ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.save(); ctx.beginPath(); ctx.arc(cur.x, cur.y, L.orbR, 0, 7);
+      ctx.fillStyle = charged ? '#ffd54a' : '#8fdcff'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 20; ctx.fill(); ctx.restore();
+      if (!done || flying) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  });
+}
+
+/*
+ * Asset notes (for when the look is decided with JP): energy orb (normal and charged states), the three
+ * reflective wall styles plus an "open side" style, bumpers, A/B/C answer seals (idle/charged/hit), the
+ * launch-zone marking, the aim guide, bounce ripples and the charged impact.
+ */

@@ -147,3 +147,25 @@ describe('Character Slash timing', () => {
     expect(timingDamage.poor).toBeGreaterThan(0);   // a correct answer always lands
   });
 });
+
+import { makeLayout, simulate } from '../src/minigames/ricochetPhysics';
+describe('Echo Ricochet layouts', () => {
+  it('every answer seal is reachable with a legal charged shot, at every difficulty and screen shape', () => {
+    for (const [W, H] of [[360, 330], [700, 300], [340, 480]]) for (const need of [1, 2, 3]) for (let n = 0; n < 6; n++) {
+      const L = makeLayout(W, H, need, need - 1);
+      expect(L.seals).toHaveLength(3);
+      const found = [false, false, false];
+      const { x0, y0, x1, y1 } = L.zone;
+      for (let gx = 0; gx < 4 && !found.every(Boolean); gx++) for (let gy = 0; gy < 4; gy++)
+        for (let a = 0; a < 360; a += 2) { const s = simulate(L, x0 + (x1 - x0) * (gx + 0.5) / 4, y0 + (y1 - y0) * (gy + 0.5) / 4, a * Math.PI / 180, L.need + 3); if (s.hit >= 0) found[s.hit] = true; }
+      expect(found).toEqual([true, true, true]);
+    }
+  });
+  it('an uncharged orb passes through seals', () => {
+    const L = makeLayout(400, 300, 3, 0);
+    const s = L.seals[0];
+    // aim straight at a seal from just beside it: zero bounces, so it must not hit
+    const sim = simulate({ ...L, open: 'left' }, s.x + s.r * 2.5, s.y, Math.PI, 0);
+    expect(sim.hit).toBe(-1);
+  });
+});
