@@ -13,7 +13,7 @@ function offlineManifest(): Plugin {
       const root = 'dist', files: string[] = [];
       const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p)); } };
       walk(root);
-      const list = files.filter(f => f !== 'sw.js' && !/^audio[\/\\].+\.(m4a|mp3|ogg|wav)$/.test(f) && !/^strokes[\/\\]/.test(f)).map(f => './' + f.split('\\').join('/'));
+      const list = files.filter(f => f !== 'sw.js' && !/^audio[\/\\].+\.(m4a|mp3|ogg|wav)$/.test(f) && !/^strokes[\/\\]/.test(f) && !/^ref[\/\\]/.test(f)).map(f => './' + f.split('\\').join('/'));
       const sw = `// generated at build ${BUILD}: precaches the whole game for offline play
 const CACHE = 'yomichi-${BUILD}';
 const FILES = ${JSON.stringify(['./', ...list])};

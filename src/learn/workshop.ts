@@ -40,7 +40,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   const root = document.createElement('div');
   root.id = 'workshop';
   root.innerHTML = `
-    <div class="ow-top"><div class="ow-shrine">札所 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
+    <div class="ow-top"><div class="ow-shrine">言霊工房 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
       <div class="ow-rack">${words.map((v, i) => `<span class="ow-slot" data-i="${i}" lang="ja">${esc(v.w)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
     <div class="ow-steps"></div>
@@ -265,7 +265,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     clear(); steps(-1);
     const chunks = splitChunks(pick.ja, pick.cut);
     if (chunks.length < 2) return;
-    msg.innerHTML = `祈祷 The prayer · build it: <b>${esc(pick.en)}</b>`;
+    msg.innerHTML = `祈り The prayer · build it: <b>${esc(pick.en)}</b>`;
     stage.innerHTML = `<div class="ow-pray" lang="ja"></div><div class="ow-tiles"></div>`;
     const built: number[] = [], line = stage.querySelector<HTMLElement>('.ow-pray')!, tray = stage.querySelector<HTMLElement>('.ow-tiles')!;
     const order = shuffle(chunks.map((_, i) => i));

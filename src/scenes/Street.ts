@@ -603,7 +603,7 @@ export class StreetScene extends Phaser.Scene {
     const near = !this.starting && !this.inWorkshop && Math.hypot(this.pos.x - this.shrinePos.x, this.pos.y - this.shrinePos.y) < 2.2;
     if (near && !this.shrineBtn) {
       const b = document.createElement('button');
-      b.className = 'shrine-btn mg-panel'; b.innerHTML = '⛩ Enter the shrine · <span lang="ja">札所</span> Ofuda Workshop';
+      b.className = 'shrine-btn mg-panel'; b.innerHTML = '⛩ Enter the shrine · <span lang="ja">言霊工房</span> Ofuda Workshop';
       b.addEventListener('click', () => void this.enterWorkshop());
       document.body.appendChild(b); this.shrineBtn = b;
     } else if (!near && this.shrineBtn) { this.shrineBtn.remove(); this.shrineBtn = null; }
