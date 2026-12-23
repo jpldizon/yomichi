@@ -1,0 +1,1130 @@
+{
+ "region": "tohoku",
+ "prefectures": [
+  {
+   "pref": "Aomori",
+   "pref_ja": "青森県",
+   "towns": [
+    {
+     "id": "hirosaki",
+     "name": "Hirosaki Castle Town",
+     "ja": "弘前",
+     "tier": "easy",
+     "kind": "castle town",
+     "why": "Original Edo-era castle keep, Japan's most famous cherry-blossom park and Neputa festival culture",
+     "center": [
+      40.6075,
+      140.4647
+     ],
+     "bbox": [
+      40.6005,
+      140.458,
+      40.6145,
+      140.4715
+     ],
+     "landmarks": [
+      {
+       "name": "Hirosaki Castle keep",
+       "ja": "弘前城天守",
+       "lat": 40.60694,
+       "lon": 140.46444
+      },
+      {
+       "name": "Fujita Memorial Japanese Garden",
+       "ja": "藤田記念庭園",
+       "lat": 40.60423,
+       "lon": 140.46027
+      },
+      {
+       "name": "Aomori Bank Memorial Hall (former 59th Bank)",
+       "ja": "青森銀行記念館",
+       "lat": 40.60297,
+       "lon": 140.46858
+      },
+      {
+       "name": "Nakachō samurai district",
+       "ja": "仲町伝統的建造物群保存地区",
+       "lat": 40.6129,
+       "lon": 140.46696
+      },
+      {
+       "name": "Tsugaru-han Neputa Village",
+       "ja": "津軽藩ねぷた村",
+       "lat": 40.61159,
+       "lon": 140.46959
+      }
+     ]
+    },
+    {
+     "id": "aomori_bay",
+     "name": "Aomori Bay Waterfront",
+     "ja": "青森ベイエリア",
+     "tier": "medium",
+     "kind": "port and waterfront",
+     "why": "Home of the giant Nebuta lantern floats, the ASPAM pyramid and the Bay Bridge by the station",
+     "center": [
+      40.83,
+      140.7375
+     ],
+     "bbox": [
+      40.8245,
+      140.729,
+      40.8355,
+      140.746
+     ],
+     "landmarks": [
+      {
+       "name": "Nebuta Museum Wa Rasse",
+       "ja": "ねぶたの家 ワ・ラッセ",
+       "lat": 40.82956,
+       "lon": 140.73594
+      },
+      {
+       "name": "ASPAM (Aomori Tourist Center)",
+       "ja": "青森県観光物産館アスパム",
+       "lat": 40.82964,
+       "lon": 140.74104
+      },
+      {
+       "name": "Aomori Bay Bridge",
+       "ja": "青森ベイブリッジ",
+       "lat": 40.8303,
+       "lon": 140.7367
+      },
+      {
+       "name": "Hakkōda-maru memorial ship",
+       "ja": "八甲田丸",
+       "lat": 40.83153,
+       "lon": 140.73629
+      },
+      {
+       "name": "A-Factory",
+       "ja": "エーファクトリー",
+       "lat": 40.82999,
+       "lon": 140.73493
+      }
+     ]
+    },
+    {
+     "id": "hachinohe",
+     "name": "Hachinohe Downtown",
+     "ja": "八戸中心街",
+     "tier": "hard",
+     "kind": "shopping arcade",
+     "why": "Dense yokochō alley-bar town of a fishing port city, with old shrines of the Nanbu lords",
+     "center": [
+      40.506,
+      141.4905
+     ],
+     "bbox": [
+      40.4985,
+      141.484,
+      40.5135,
+      141.497
+     ],
+     "landmarks": [
+      {
+       "name": "Miroku Yokochō food-stall alley",
+       "ja": "みろく横丁",
+       "lat": 40.50924,
+       "lon": 141.49087
+      },
+      {
+       "name": "Hachinohe Portal Museum Hacchi",
+       "ja": "八戸ポータルミュージアム はっち",
+       "lat": 40.50999,
+       "lon": 141.49072
+      },
+      {
+       "name": "Chōjasan Shinra Shrine",
+       "ja": "長者山新羅神社",
+       "lat": 40.50288,
+       "lon": 141.49114
+      },
+      {
+       "name": "Hachinohe Nanbu clan cemetery",
+       "ja": "八戸南部家墓所",
+       "lat": 40.50286,
+       "lon": 141.48888
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Sannai-Maruyama Jōmon Site",
+     "ja": "三内丸山遺跡",
+     "lat": 40.81118,
+     "lon": 140.69564,
+     "play": "third-person walk among reconstructed Jōmon pit houses and the giant six-pillar tower"
+    },
+    {
+     "name": "Oirase Gorge (Chōshi Ōtaki falls)",
+     "ja": "奥入瀬渓流・銚子大滝",
+     "lat": 40.48878,
+     "lon": 140.95097,
+     "play": "riverside forest trail walk past mossy rocks and waterfalls"
+    },
+    {
+     "name": "Lake Towada",
+     "ja": "十和田湖",
+     "lat": 40.47307,
+     "lon": 140.87769,
+     "play": "sightseeing boat cruise on a caldera lake, ending at the Otome-no-zō maidens statue"
+    },
+    {
+     "name": "Hakkōda Ropeway",
+     "ja": "八甲田ロープウェー",
+     "lat": 40.68073,
+     "lon": 140.8318,
+     "play": "gondola ride up to snow monsters / alpine marsh viewpoint"
+    },
+    {
+     "name": "Sukayu Onsen",
+     "ja": "酸ヶ湯温泉",
+     "lat": 40.65598,
+     "lon": 140.83443,
+     "play": "giant wooden 'thousand-person' mixed bath in deep snow"
+    },
+    {
+     "name": "Jūniko Aoike (Shirakami-Sanchi)",
+     "ja": "十二湖 青池",
+     "lat": 40.56044,
+     "lon": 139.9826,
+     "play": "short beech-forest walk to an ink-blue pond in the Shirakami World Heritage area"
+    },
+    {
+     "name": "Osorezan Bodai-ji",
+     "ja": "恐山菩提寺",
+     "lat": 41.32705,
+     "lon": 141.09027,
+     "play": "eerie volcanic 'gate to the underworld' walk with pinwheels and sulfur vents"
+    },
+    {
+     "name": "Tsuru-no-Mai Bridge",
+     "ja": "鶴の舞橋",
+     "lat": 40.75206,
+     "lon": 140.37721,
+     "play": "walk across Japan's longest triple-arch wooden bridge with Mt. Iwaki behind"
+    },
+    {
+     "name": "Hotokegaura cliffs",
+     "ja": "仏ヶ浦",
+     "lat": 41.30678,
+     "lon": 140.8035,
+     "play": "boat ride along white Buddha-shaped sea cliffs"
+    },
+    {
+     "name": "Tanesashi Coast",
+     "ja": "種差海岸",
+     "lat": 40.51706,
+     "lon": 141.5912,
+     "play": "coastal grass-lawn walk by the Pacific"
+    }
+   ]
+  },
+  {
+   "pref": "Iwate",
+   "pref_ja": "岩手県",
+   "towns": [
+    {
+     "id": "hiraizumi",
+     "name": "Hiraizumi",
+     "ja": "平泉",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "World Heritage Fujiwara capital: Mōtsū-ji Pure Land garden and temple ruins by the station",
+     "center": [
+      38.9907,
+      141.112
+     ],
+     "bbox": [
+      38.9845,
+      141.1045,
+      38.997,
+      141.1195
+     ],
+     "landmarks": [
+      {
+       "name": "Mōtsū-ji Pure Land garden",
+       "ja": "毛越寺庭園",
+       "lat": 38.98786,
+       "lon": 141.10805
+      },
+      {
+       "name": "Muryōkō-in ruins",
+       "ja": "無量光院跡",
+       "lat": 38.99336,
+       "lon": 141.11578
+      },
+      {
+       "name": "Yanagi-no-Gosho site",
+       "ja": "柳之御所遺跡",
+       "lat": 38.99361,
+       "lon": 141.11917
+      },
+      {
+       "name": "Hiraizumi Station",
+       "ja": "平泉駅",
+       "lat": 38.98792,
+       "lon": 141.1178
+      }
+     ]
+    },
+    {
+     "id": "morioka",
+     "name": "Morioka Castle Town",
+     "ja": "盛岡",
+     "tier": "medium",
+     "kind": "castle town",
+     "why": "Riverside castle-ruin city of red-brick banks, the rock-splitting cherry and wanko soba",
+     "center": [
+      39.7023,
+      141.1478
+     ],
+     "bbox": [
+      39.697,
+      141.1385,
+      39.7075,
+      141.157
+     ],
+     "landmarks": [
+      {
+       "name": "Morioka Castle ruins (Iwate Park)",
+       "ja": "盛岡城跡公園",
+       "lat": 39.70066,
+       "lon": 141.15108
+      },
+      {
+       "name": "Bank of Iwate Red Brick Building",
+       "ja": "岩手銀行赤レンガ館",
+       "lat": 39.70052,
+       "lon": 141.15522
+      },
+      {
+       "name": "Ishiwari-zakura (rock-splitting cherry)",
+       "ja": "石割桜",
+       "lat": 39.7036,
+       "lon": 141.1539
+      },
+      {
+       "name": "Kaiun Bridge",
+       "ja": "開運橋",
+       "lat": 39.70245,
+       "lon": 141.13992
+      },
+      {
+       "name": "Nanshō-sō gardens",
+       "ja": "南昌荘",
+       "lat": 39.70193,
+       "lon": 141.1543
+      }
+     ]
+    },
+    {
+     "id": "tono",
+     "name": "Tōno Folklore Village (Tsuchibuchi)",
+     "ja": "遠野・土淵",
+     "tier": "hard",
+     "kind": "rural village",
+     "why": "Land of the Tōno Monogatari: kappa pond and thatched magariya farmhouses",
+     "center": [
+      39.3555,
+      141.571
+     ],
+     "bbox": [
+      39.35,
+      141.565,
+      39.361,
+      141.577
+     ],
+     "landmarks": [
+      {
+       "name": "Kappa-buchi pool",
+       "ja": "カッパ淵",
+       "lat": 39.35421,
+       "lon": 141.57051
+      },
+      {
+       "name": "Denshōen folk park",
+       "ja": "伝承園",
+       "lat": 39.35565,
+       "lon": 141.57041
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Chūson-ji Konjikidō (Golden Hall)",
+     "ja": "中尊寺金色堂",
+     "lat": 39.00136,
+     "lon": 141.09989,
+     "play": "climb the cedar-lined Tsukimizaka slope to the gold-leaf hall"
+    },
+    {
+     "name": "Geibikei Gorge",
+     "ja": "猊鼻渓",
+     "lat": 38.98931,
+     "lon": 141.25538,
+     "play": "flat-bottomed boat ride with a singing boatman between sheer cliffs"
+    },
+    {
+     "name": "Genbikei Gorge (flying dango)",
+     "ja": "厳美渓",
+     "lat": 38.94417,
+     "lon": 141.04803,
+     "play": "riverside viewpoint where dumplings fly across the gorge on a cable basket"
+    },
+    {
+     "name": "Jōdogahama Beach",
+     "ja": "浄土ヶ浜",
+     "lat": 39.6524,
+     "lon": 141.97865,
+     "play": "white-rock beach walk and sappa boat ride on the Sanriku coast"
+    },
+    {
+     "name": "Ryūsendō Cave",
+     "ja": "龍泉洞",
+     "lat": 39.86012,
+     "lon": 141.79701,
+     "play": "walk through a limestone cave with deep blue underground lakes"
+    },
+    {
+     "name": "Koiwai Farm",
+     "ja": "小岩井農場",
+     "lat": 39.75072,
+     "lon": 141.01731,
+     "play": "open pasture walk with cows and Mt. Iwate views"
+    },
+    {
+     "name": "Mt. Hayachine",
+     "ja": "早池峰山",
+     "lat": 39.53159,
+     "lon": 141.47404,
+     "play": "alpine mountain climb among rare flowers"
+    },
+    {
+     "name": "Takkoku-no-Iwaya Bishamon-dō",
+     "ja": "達谷窟毘沙門堂",
+     "lat": 38.96901,
+     "lon": 141.05814,
+     "play": "cliff-face temple hall viewpoint"
+    }
+   ]
+  },
+  {
+   "pref": "Miyagi",
+   "pref_ja": "宮城県",
+   "towns": [
+    {
+     "id": "matsushima",
+     "name": "Matsushima Bay",
+     "ja": "松島",
+     "tier": "easy",
+     "kind": "port and waterfront",
+     "why": "One of Japan's Three Great Views: pine islets, Zuigan-ji and red bridges to tiny islands",
+     "center": [
+      38.37,
+      141.0635
+     ],
+     "bbox": [
+      38.3645,
+      141.0545,
+      38.3755,
+      141.0725
+     ],
+     "landmarks": [
+      {
+       "name": "Zuigan-ji main hall",
+       "ja": "瑞巌寺本堂",
+       "lat": 38.37214,
+       "lon": 141.05956
+      },
+      {
+       "name": "Entsū-in temple",
+       "ja": "円通院",
+       "lat": 38.37129,
+       "lon": 141.05978
+      },
+      {
+       "name": "Godaidō hall",
+       "ja": "五大堂",
+       "lat": 38.3697,
+       "lon": 141.06417
+      },
+      {
+       "name": "Fukuura Bridge",
+       "ja": "福浦橋",
+       "lat": 38.36909,
+       "lon": 141.06905
+      }
+     ]
+    },
+    {
+     "id": "naruko",
+     "name": "Naruko Onsen",
+     "ja": "鳴子温泉",
+     "tier": "medium",
+     "kind": "onsen town",
+     "why": "Old hot-spring town famed for kokeshi dolls and a public bath on the station street",
+     "center": [
+      38.742,
+      140.717
+     ],
+     "bbox": [
+      38.736,
+      140.709,
+      38.748,
+      140.725
+     ],
+     "landmarks": [
+      {
+       "name": "Taki-no-yu public bath",
+       "ja": "滝の湯",
+       "lat": 38.74159,
+       "lon": 140.71789
+      },
+      {
+       "name": "Naruko-Onsen Station",
+       "ja": "鳴子温泉駅",
+       "lat": 38.7432,
+       "lon": 140.7161
+      }
+     ]
+    },
+    {
+     "id": "sendai",
+     "name": "Sendai Downtown",
+     "ja": "仙台中心部",
+     "tier": "hard",
+     "kind": "big avenue and business",
+     "why": "Tōhoku's big city: zelkova-lined Jōzenji-dōri, covered arcades and the Mediatheque",
+     "center": [
+      38.2625,
+      140.8715
+     ],
+     "bbox": [
+      38.2565,
+      140.864,
+      38.2685,
+      140.879
+     ],
+     "landmarks": [
+      {
+       "name": "Jōzenji-dōri Avenue",
+       "ja": "定禅寺通",
+       "lat": 38.26622,
+       "lon": 140.87141
+      },
+      {
+       "name": "Kōtōdai Park",
+       "ja": "勾当台公園",
+       "lat": 38.26694,
+       "lon": 140.87194
+      },
+      {
+       "name": "Sendai Mediatheque",
+       "ja": "せんだいメディアテーク",
+       "lat": 38.26537,
+       "lon": 140.86567
+      },
+      {
+       "name": "Sun Mall Ichibanchō arcade",
+       "ja": "サンモール一番町",
+       "lat": 38.25875,
+       "lon": 140.87261
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Zuihōden Mausoleum",
+     "ja": "瑞鳳殿",
+     "lat": 38.25081,
+     "lon": 140.86569,
+     "play": "cedar-forest stair walk to Date Masamune's ornate mausoleum"
+    },
+    {
+     "name": "Sendai Castle ruins (Aoba Castle)",
+     "ja": "仙台城跡",
+     "lat": 38.25325,
+     "lon": 140.85292,
+     "play": "hilltop viewpoint with the Date Masamune horse statue over the city"
+    },
+    {
+     "name": "Ōsaki Hachimangū",
+     "ja": "大崎八幡宮",
+     "lat": 38.2722,
+     "lon": 140.845,
+     "play": "National Treasure black-lacquer shrine visit"
+    },
+    {
+     "name": "Shiogama Shrine",
+     "ja": "鹽竈神社",
+     "lat": 38.31917,
+     "lon": 141.01194,
+     "play": "long stone-step climb to a grand shrine above the port"
+    },
+    {
+     "name": "Zaō Okama crater",
+     "ja": "蔵王御釜",
+     "lat": 38.13651,
+     "lon": 140.44948,
+     "play": "volcanic rim viewpoint over an emerald crater lake"
+    },
+    {
+     "name": "Naruko Gorge",
+     "ja": "鳴子峡",
+     "lat": 38.73494,
+     "lon": 140.69032,
+     "play": "autumn-leaf gorge viewpoint and trail"
+    },
+    {
+     "name": "Akiu Great Falls",
+     "ja": "秋保大滝",
+     "lat": 38.27495,
+     "lon": 140.60231,
+     "play": "walk down to a wide 55 m waterfall"
+    },
+    {
+     "name": "Miyagi Zaō Fox Village",
+     "ja": "宮城蔵王キツネ村",
+     "lat": 38.04083,
+     "lon": 140.53036,
+     "play": "walk among free-roaming foxes"
+    },
+    {
+     "name": "Taga Castle ruins",
+     "ja": "多賀城跡",
+     "lat": 38.30605,
+     "lon": 140.98842,
+     "play": "ancient frontier capital ruins walk"
+    }
+   ]
+  },
+  {
+   "pref": "Akita",
+   "pref_ja": "秋田県",
+   "towns": [
+    {
+     "id": "kakunodate",
+     "name": "Kakunodate Samurai Town",
+     "ja": "角館",
+     "tier": "easy",
+     "kind": "castle town",
+     "why": "'Little Kyoto of Tōhoku': black-fenced samurai houses under weeping cherries",
+     "center": [
+      39.5962,
+      140.5643
+     ],
+     "bbox": [
+      39.5905,
+      140.556,
+      39.602,
+      140.5725
+     ],
+     "landmarks": [
+      {
+       "name": "Bukeyashiki samurai street",
+       "ja": "角館武家屋敷通り",
+       "lat": 39.59927,
+       "lon": 140.56184
+      },
+      {
+       "name": "Kakunodate preservation district",
+       "ja": "角館伝統的建造物群保存地区",
+       "lat": 39.5938,
+       "lon": 140.56552
+      },
+      {
+       "name": "Hinokinai River cherry embankment",
+       "ja": "檜木内川堤（桜並木）",
+       "lat": 39.60083,
+       "lon": 140.55778
+      },
+      {
+       "name": "Kakunodate Station",
+       "ja": "角館駅",
+       "lat": 39.59172,
+       "lon": 140.571
+      }
+     ]
+    },
+    {
+     "id": "oga_shinzan",
+     "name": "Oga Shinzan (Namahage)",
+     "ja": "男鹿・真山",
+     "tier": "medium",
+     "kind": "rural village",
+     "why": "Mountain shrine village of the Namahage ogres, with their museum and folklore hall",
+     "center": [
+      39.928,
+      139.767
+     ],
+     "bbox": [
+      39.922,
+      139.76,
+      39.934,
+      139.774
+     ],
+     "landmarks": [
+      {
+       "name": "Shinzan Shrine",
+       "ja": "真山神社",
+       "lat": 39.92715,
+       "lon": 139.76685
+      },
+      {
+       "name": "Oga Shinzan Folklore Museum / Namahage Museum",
+       "ja": "男鹿真山伝承館・なまはげ館",
+       "lat": 39.9287,
+       "lon": 139.76669
+      }
+     ]
+    },
+    {
+     "id": "akita_city",
+     "name": "Akita City Centre",
+     "ja": "秋田市中心部",
+     "tier": "hard",
+     "kind": "big avenue and business",
+     "why": "Prefectural capital between the station and Kubota castle park, home of the Kantō lantern festival",
+     "center": [
+      39.7197,
+      140.123
+     ],
+     "bbox": [
+      39.714,
+      140.1145,
+      39.7255,
+      140.1315
+     ],
+     "landmarks": [
+      {
+       "name": "Senshū Park (Kubota Castle site)",
+       "ja": "千秋公園（久保田城跡）",
+       "lat": 39.72139,
+       "lon": 140.12333
+      },
+      {
+       "name": "Neburi Nagashi Kan (Kantō festival hall)",
+       "ja": "ねぶり流し館",
+       "lat": 39.72038,
+       "lon": 140.11703
+      },
+      {
+       "name": "Akita Museum of Art",
+       "ja": "秋田県立美術館",
+       "lat": 39.71743,
+       "lon": 140.1215
+      },
+      {
+       "name": "Akita Station",
+       "ja": "秋田駅",
+       "lat": 39.71684,
+       "lon": 140.12975
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Lake Tazawa (Tatsuko statue)",
+     "ja": "田沢湖・たつこ像",
+     "lat": 39.71406,
+     "lon": 140.63429,
+     "play": "lakeshore walk to the golden Tatsuko statue at Japan's deepest lake"
+    },
+    {
+     "name": "Tsurunoyu (Nyūtō Onsen)",
+     "ja": "鶴の湯温泉（乳頭温泉郷）",
+     "lat": 39.80517,
+     "lon": 140.77756,
+     "play": "milky outdoor bath at a thatched old inn in the snow"
+    },
+    {
+     "name": "Tamagawa Onsen",
+     "ja": "玉川温泉",
+     "lat": 39.96183,
+     "lon": 140.72838,
+     "play": "steaming acidic hot-spring field boardwalk"
+    },
+    {
+     "name": "Dakigaeri Gorge",
+     "ja": "抱返り渓谷",
+     "lat": 39.60882,
+     "lon": 140.65266,
+     "play": "forest trail over a red suspension bridge above blue water"
+    },
+    {
+     "name": "Cape Nyūdōzaki",
+     "ja": "入道崎",
+     "lat": 40.005,
+     "lon": 139.70167,
+     "play": "grassy cape and striped lighthouse viewpoint at sunset"
+    },
+    {
+     "name": "Ōyu Stone Circles",
+     "ja": "大湯環状列石",
+     "lat": 40.27138,
+     "lon": 140.80418,
+     "play": "Jōmon stone-circle field walk"
+    },
+    {
+     "name": "Kisakata",
+     "ja": "象潟",
+     "lat": 39.22,
+     "lon": 139.90778,
+     "play": "rice-field 'islands' viewpoint with Mt. Chōkai"
+    },
+    {
+     "name": "Naso Falls (Naso no Shirataki)",
+     "ja": "奈曽の白瀑谷",
+     "lat": 39.18139,
+     "lon": 139.94306,
+     "play": "stair walk down to a shrine waterfall"
+    }
+   ]
+  },
+  {
+   "pref": "Yamagata",
+   "pref_ja": "山形県",
+   "towns": [
+    {
+     "id": "ginzan",
+     "name": "Ginzan Onsen",
+     "ja": "銀山温泉",
+     "tier": "easy",
+     "kind": "onsen town",
+     "why": "Taishō-era wooden ryokan lining a gas-lit river — Tōhoku's most photographed onsen street",
+     "center": [
+      38.5705,
+      140.5305
+     ],
+     "bbox": [
+      38.565,
+      140.524,
+      38.576,
+      140.537
+     ],
+     "landmarks": [
+      {
+       "name": "Ginzan Onsen street",
+       "ja": "銀山温泉街",
+       "lat": 38.5704,
+       "lon": 140.53047
+      },
+      {
+       "name": "Shirogane Falls",
+       "ja": "白銀の滝",
+       "lat": 38.56807,
+       "lon": 140.53169
+      }
+     ]
+    },
+    {
+     "id": "yamadera",
+     "name": "Yamadera",
+     "ja": "山寺",
+     "tier": "medium",
+     "kind": "old town and temple streets",
+     "why": "Mountain temple of 1,000 stone steps where Bashō wrote his cicada haiku",
+     "center": [
+      38.3115,
+      140.435
+     ],
+     "bbox": [
+      38.305,
+      140.428,
+      38.318,
+      140.442
+     ],
+     "landmarks": [
+      {
+       "name": "Risshaku-ji (Konpon-chūdō area)",
+       "ja": "立石寺 根本中堂",
+       "lat": 38.31184,
+       "lon": 140.43485
+      },
+      {
+       "name": "Yamadera upper precinct (Hōjusan)",
+       "ja": "宝珠山立石寺",
+       "lat": 38.31375,
+       "lon": 140.43511
+      },
+      {
+       "name": "Yamadera Station",
+       "ja": "山寺駅",
+       "lat": 38.30972,
+       "lon": 140.435
+      }
+     ]
+    },
+    {
+     "id": "yonezawa",
+     "name": "Yonezawa Castle Town",
+     "ja": "米沢",
+     "tier": "hard",
+     "kind": "castle town",
+     "why": "Uesugi clan castle town: shrine on the castle mound, museum and the Count's residence",
+     "center": [
+      37.908,
+      140.1045
+     ],
+     "bbox": [
+      37.902,
+      140.097,
+      37.914,
+      140.112
+     ],
+     "landmarks": [
+      {
+       "name": "Uesugi Shrine (Yonezawa Castle site)",
+       "ja": "上杉神社（米沢城跡）",
+       "lat": 37.9093,
+       "lon": 140.10409
+      },
+      {
+       "name": "Uesugi Hakushaku-tei residence",
+       "ja": "上杉伯爵邸",
+       "lat": 37.90755,
+       "lon": 140.10504
+      },
+      {
+       "name": "Denkoku-no-Mori Uesugi Museum",
+       "ja": "伝国の杜 米沢市上杉博物館",
+       "lat": 37.90756,
+       "lon": 140.10665
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Zaō Onsen & juhyō snow monsters",
+     "ja": "蔵王温泉・樹氷",
+     "lat": 38.16107,
+     "lon": 140.39466,
+     "play": "ropeway ride up to fields of frost-covered 'snow monster' trees"
+    },
+    {
+     "name": "Mt. Haguro Five-storied Pagoda (Dewa Sanzan)",
+     "ja": "羽黒山五重塔",
+     "lat": 38.70473,
+     "lon": 139.96752,
+     "play": "climb the 2,446 stone steps through the cedar avenue past the pagoda"
+    },
+    {
+     "name": "Mogami River boat",
+     "ja": "最上川舟下り",
+     "lat": 38.7378,
+     "lon": 140.14984,
+     "play": "river boat ride with a boatman's song through the gorge"
+    },
+    {
+     "name": "Sankyo Warehouses (Sakata)",
+     "ja": "山居倉庫",
+     "lat": 38.91138,
+     "lon": 139.83696,
+     "play": "walk under zelkova trees beside old rice warehouses"
+    },
+    {
+     "name": "Kamo Aquarium",
+     "ja": "加茂水族館",
+     "lat": 38.76166,
+     "lon": 139.72467,
+     "play": "jellyfish aquarium visit"
+    }
+   ]
+  },
+  {
+   "pref": "Fukushima",
+   "pref_ja": "福島県",
+   "towns": [
+    {
+     "id": "aizu_wakamatsu",
+     "name": "Aizu-Wakamatsu",
+     "ja": "会津若松",
+     "tier": "easy",
+     "kind": "castle town",
+     "why": "Red-tiled Tsuruga-jō castle and the retro Nanukamachi-dōri of the samurai Aizu domain",
+     "center": [
+      37.4905,
+      139.9293
+     ],
+     "bbox": [
+      37.4845,
+      139.9215,
+      37.4965,
+      139.937
+     ],
+     "landmarks": [
+      {
+       "name": "Tsuruga Castle (Tsuruga-jō)",
+       "ja": "鶴ヶ城",
+       "lat": 37.4875,
+       "lon": 139.92958
+      },
+      {
+       "name": "Nanukamachi-dōri street",
+       "ja": "七日町通り",
+       "lat": 37.49358,
+       "lon": 139.93109
+      }
+     ]
+    },
+    {
+     "id": "ouchi_juku",
+     "name": "Ōuchi-juku",
+     "ja": "大内宿",
+     "tier": "medium",
+     "kind": "rural village",
+     "why": "Edo post town of thatched-roof inns where you eat soba with a leek",
+     "center": [
+      37.334,
+      139.861
+     ],
+     "bbox": [
+      37.328,
+      139.854,
+      37.34,
+      139.868
+     ],
+     "landmarks": [
+      {
+       "name": "Ōuchi-juku main street",
+       "ja": "大内宿 街道",
+       "lat": 37.33301,
+       "lon": 139.86049
+      },
+      {
+       "name": "Ōuchi-juku view point",
+       "ja": "大内宿 見晴台",
+       "lat": 37.33554,
+       "lon": 139.86193
+      }
+     ]
+    },
+    {
+     "id": "kitakata",
+     "name": "Kitakata",
+     "ja": "喜多方",
+     "tier": "hard",
+     "kind": "old town and temple streets",
+     "why": "Town of 4,000 kura storehouses and one of Japan's three great ramen styles",
+     "center": [
+      37.6493,
+      139.874
+     ],
+     "bbox": [
+      37.643,
+      139.8665,
+      37.6555,
+      139.8815
+     ],
+     "landmarks": [
+      {
+       "name": "Kitakata Station",
+       "ja": "喜多方駅",
+       "lat": 37.6439,
+       "lon": 139.8683
+      },
+      {
+       "name": "Kitakata ramen street area",
+       "ja": "喜多方ラーメン",
+       "lat": 37.65133,
+       "lon": 139.87453
+      },
+      {
+       "name": "Otazuki kura district",
+       "ja": "小田付伝統的建造物群保存地区",
+       "lat": 37.65305,
+       "lon": 139.88055
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Iimoriyama (Byakkotai & Sazae-dō)",
+     "ja": "飯盛山",
+     "lat": 37.50367,
+     "lon": 139.95623,
+     "play": "hill climb to the Byakkotai graves and the double-spiral Sazae-dō hall"
+    },
+    {
+     "name": "Oyakuen (Aizu Matsudaira garden)",
+     "ja": "御薬園",
+     "lat": 37.49096,
+     "lon": 139.94397,
+     "play": "strolling garden walk with tea house"
+    },
+    {
+     "name": "Goshikinuma Ponds",
+     "ja": "五色沼",
+     "lat": 37.65085,
+     "lon": 140.07317,
+     "play": "forest trail past multicoloured volcanic ponds below Mt. Bandai"
+    },
+    {
+     "name": "Lake Inawashiro",
+     "ja": "猪苗代湖",
+     "lat": 37.47472,
+     "lon": 140.09361,
+     "play": "swan-boat lakeshore viewpoint with Mt. Bandai"
+    },
+    {
+     "name": "Tō-no-Hetsuri",
+     "ja": "塔のへつり",
+     "lat": 37.27369,
+     "lon": 139.90589,
+     "play": "suspension bridge walk below tower-shaped river cliffs"
+    },
+    {
+     "name": "Tadami River Bridge No.1 viewpoint",
+     "ja": "只見川第一橋梁ビューポイント",
+     "lat": 37.47792,
+     "lon": 139.67271,
+     "play": "hillside viewpoint to watch the Tadami Line train cross the misty river"
+    },
+    {
+     "name": "Miharu Takizakura",
+     "ja": "三春滝桜",
+     "lat": 37.4077,
+     "lon": 140.5001,
+     "play": "walk around a 1,000-year-old weeping cherry"
+    },
+    {
+     "name": "Hanamiyama Park",
+     "ja": "花見山公園",
+     "lat": 37.73963,
+     "lon": 140.49494,
+     "play": "hill path through a flower mountain in spring"
+    },
+    {
+     "name": "Aquamarine Fukushima",
+     "ja": "アクアマリンふくしま",
+     "lat": 36.94276,
+     "lon": 140.90143,
+     "play": "aquarium visit by Onahama port"
+    },
+    {
+     "name": "Shiramizu Amidadō",
+     "ja": "白水阿弥陀堂",
+     "lat": 37.03651,
+     "lon": 140.83744,
+     "play": "National Treasure hall across a lotus pond garden"
+    },
+    {
+     "name": "Ozegahara marsh",
+     "ja": "尾瀬ヶ原",
+     "lat": 36.94276,
+     "lon": 139.23317,
+     "play": "boardwalk hike across a highland marsh"
+    }
+   ]
+  }
+ ]
+}

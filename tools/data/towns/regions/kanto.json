@@ -1,0 +1,1577 @@
+{
+ "region": "kanto",
+ "prefectures": [
+  {
+   "pref": "Ibaraki",
+   "pref_ja": "茨城県",
+   "towns": [
+    {
+     "id": "mito",
+     "name": "Mito Castle Town",
+     "ja": "水戸",
+     "tier": "easy",
+     "kind": "castle town",
+     "why": "Prefectural capital of the Tokugawa Mito clan: Kōdōkan school, Mito Kōmon statue, Art Tower.",
+     "center": [
+      36.374,
+      140.4695
+     ],
+     "bbox": [
+      36.368,
+      140.4615,
+      36.38,
+      140.4775
+     ],
+     "landmarks": [
+      {
+       "name": "Kōdōkan (Mito clan school)",
+       "ja": "弘道館",
+       "lat": 36.3769,
+       "lon": 140.4745
+      },
+      {
+       "name": "Mito Kōmon statue (Mito Station)",
+       "ja": "水戸黄門像",
+       "lat": 36.3707,
+       "lon": 140.4758
+      },
+      {
+       "name": "Art Tower Mito",
+       "ja": "水戸芸術館",
+       "lat": 36.3708,
+       "lon": 140.4638
+      },
+      {
+       "name": "Mito Tōshō-gū",
+       "ja": "水戸東照宮",
+       "lat": 36.3722,
+       "lon": 140.4713
+      }
+     ]
+    },
+    {
+     "id": "oarai",
+     "name": "Ōarai Seaside",
+     "ja": "大洗",
+     "tier": "medium",
+     "kind": "port and waterfront",
+     "why": "Pacific port town with the famous Kamiiso torii standing on rocks in the surf.",
+     "center": [
+      36.3138,
+      140.583
+     ],
+     "bbox": [
+      36.3085,
+      140.573,
+      36.319,
+      140.5915
+     ],
+     "landmarks": [
+      {
+       "name": "Ōarai Isosaki Shrine",
+       "ja": "大洗磯前神社",
+       "lat": 36.31585,
+       "lon": 140.58745
+      },
+      {
+       "name": "Kamiiso no Torii (torii in the waves)",
+       "ja": "神磯の鳥居",
+       "lat": 36.31494,
+       "lon": 140.5895
+      },
+      {
+       "name": "Ōarai Marine Tower",
+       "ja": "大洗マリンタワー",
+       "lat": 36.311,
+       "lon": 140.5745
+      }
+     ]
+    },
+    {
+     "id": "kashima",
+     "name": "Kashima Shrine Town",
+     "ja": "鹿島",
+     "tier": "hard",
+     "kind": "old town and temple streets",
+     "why": "One of Japan's oldest shrines, deep cedar forest and sacred deer; home of the Antlers.",
+     "center": [
+      35.968,
+      140.6295
+     ],
+     "bbox": [
+      35.962,
+      140.622,
+      35.974,
+      140.638
+     ],
+     "landmarks": [
+      {
+       "name": "Kashima Jingū",
+       "ja": "鹿島神宮",
+       "lat": 35.96889,
+       "lon": 140.63139
+      },
+      {
+       "name": "Kashima-Jingū Station",
+       "ja": "鹿島神宮駅",
+       "lat": 35.9668,
+       "lon": 140.6253
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Hitachi Seaside Park (Miharashi Hill nemophila)",
+     "ja": "国営ひたち海浜公園",
+     "lat": 36.4047,
+     "lon": 140.5963,
+     "play": "third-person walk up a hill of blue nemophila flowers (spring) / kochia (autumn)"
+    },
+    {
+     "name": "Kairakuen Garden",
+     "ja": "偕楽園",
+     "lat": 36.3737,
+     "lon": 140.4527,
+     "play": "garden stroll among 3,000 plum trees, visit Kōbuntei pavilion"
+    },
+    {
+     "name": "Fukuroda Falls",
+     "ja": "袋田の滝",
+     "lat": 36.7646,
+     "lon": 140.4065,
+     "play": "viewpoint deck facing a four-tier waterfall; frozen in winter"
+    },
+    {
+     "name": "Ushiku Daibutsu",
+     "ja": "牛久大仏",
+     "lat": 35.9822,
+     "lon": 140.2196,
+     "play": "approach and climb inside a 120 m bronze Buddha to its viewing windows"
+    },
+    {
+     "name": "Mount Tsukuba",
+     "ja": "筑波山",
+     "lat": 36.2253,
+     "lon": 140.1067,
+     "play": "mountain climb / ropeway to twin peaks overlooking the Kantō plain"
+    }
+   ]
+  },
+  {
+   "pref": "Tochigi",
+   "pref_ja": "栃木県",
+   "towns": [
+    {
+     "id": "nikko",
+     "name": "Nikkō Shrines & Temples",
+     "ja": "日光",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "UNESCO shrine complex of Tokugawa Ieyasu: Tōshō-gū, the red Shinkyō bridge, cedar avenues.",
+     "center": [
+      36.7565,
+      139.6
+     ],
+     "bbox": [
+      36.751,
+      139.592,
+      36.762,
+      139.61
+     ],
+     "landmarks": [
+      {
+       "name": "Nikkō Tōshō-gū",
+       "ja": "日光東照宮",
+       "lat": 36.7581,
+       "lon": 139.5988
+      },
+      {
+       "name": "Futarasan Shrine",
+       "ja": "日光二荒山神社",
+       "lat": 36.76,
+       "lon": 139.5958
+      },
+      {
+       "name": "Rinnō-ji Sanbutsudō",
+       "ja": "輪王寺三仏堂",
+       "lat": 36.7547,
+       "lon": 139.6011
+      },
+      {
+       "name": "Shinkyō Bridge",
+       "ja": "神橋",
+       "lat": 36.7536,
+       "lon": 139.6034
+      },
+      {
+       "name": "Taiyū-in (Iemitsu mausoleum)",
+       "ja": "大猷院",
+       "lat": 36.7575,
+       "lon": 139.595
+      }
+     ]
+    },
+    {
+     "id": "utsunomiya",
+     "name": "Utsunomiya Gyoza Town",
+     "ja": "宇都宮",
+     "tier": "medium",
+     "kind": "shopping arcade",
+     "why": "Gyoza capital of Japan: Orion-dōri arcade, Futarayama Shrine, the gyoza Venus statue at the station.",
+     "center": [
+      36.5595,
+      139.889
+     ],
+     "bbox": [
+      36.5545,
+      139.878,
+      36.5635,
+      139.9
+     ],
+     "landmarks": [
+      {
+       "name": "Utsunomiya Futarayama Shrine",
+       "ja": "宇都宮二荒山神社",
+       "lat": 36.5617,
+       "lon": 139.8838
+      },
+      {
+       "name": "Orion-dōri shopping arcade",
+       "ja": "オリオン通り",
+       "lat": 36.5599,
+       "lon": 139.881
+      },
+      {
+       "name": "Gyoza Venus statue (Utsunomiya Station)",
+       "ja": "餃子像",
+       "lat": 36.5592,
+       "lon": 139.8975
+      },
+      {
+       "name": "Utsunomiya Station",
+       "ja": "宇都宮駅",
+       "lat": 36.559,
+       "lon": 139.8986
+      }
+     ]
+    },
+    {
+     "id": "ashikaga",
+     "name": "Ashikaga Old Town",
+     "ja": "足利",
+     "tier": "hard",
+     "kind": "castle town",
+     "why": "Seat of the Ashikaga shoguns' clan: Japan's oldest school and a moated temple-residence.",
+     "center": [
+      36.338,
+      139.452
+     ],
+     "bbox": [
+      36.331,
+      139.445,
+      36.3455,
+      139.4585
+     ],
+     "landmarks": [
+      {
+       "name": "Ashikaga Gakkō (oldest school in Japan)",
+       "ja": "足利学校",
+       "lat": 36.33806,
+       "lon": 139.45167
+      },
+      {
+       "name": "Banna-ji Temple",
+       "ja": "鑁阿寺",
+       "lat": 36.3386,
+       "lon": 139.4537
+      },
+      {
+       "name": "Orihime Shrine",
+       "ja": "織姫神社",
+       "lat": 36.3438,
+       "lon": 139.453
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Kegon Falls",
+     "ja": "華厳の滝",
+     "lat": 36.7381,
+     "lon": 139.5022,
+     "play": "elevator down to a viewing deck at the foot of a 97 m waterfall"
+    },
+    {
+     "name": "Lake Chūzenji",
+     "ja": "中禅寺湖",
+     "lat": 36.73,
+     "lon": 139.47,
+     "play": "lakeside walk / boat ride under Mt Nantai, autumn leaves"
+    },
+    {
+     "name": "Irohazaka winding road",
+     "ja": "いろは坂",
+     "lat": 36.739,
+     "lon": 139.567,
+     "play": "drive or bus ride up 48 hairpin bends into the mountains"
+    },
+    {
+     "name": "Senjōgahara Marsh",
+     "ja": "戦場ヶ原",
+     "lat": 36.782,
+     "lon": 139.45,
+     "play": "boardwalk hike across a highland marsh"
+    },
+    {
+     "name": "Ashikaga Flower Park (great wisteria)",
+     "ja": "あしかがフラワーパーク",
+     "lat": 36.315,
+     "lon": 139.5202,
+     "play": "walk under giant wisteria trellises / winter illuminations"
+    },
+    {
+     "name": "Ōya History Museum (underground quarry)",
+     "ja": "大谷資料館",
+     "lat": 36.6013,
+     "lon": 139.8237,
+     "play": "descend into a vast cathedral-like underground stone quarry"
+    },
+    {
+     "name": "Kinugawa Onsen & river rafting",
+     "ja": "鬼怒川温泉",
+     "lat": 36.828,
+     "lon": 139.716,
+     "play": "boat ride down the Kinugawa gorge past onsen hotels"
+    }
+   ]
+  },
+  {
+   "pref": "Gunma",
+   "pref_ja": "群馬県",
+   "towns": [
+    {
+     "id": "ikaho",
+     "name": "Ikaho Onsen",
+     "ja": "伊香保温泉",
+     "tier": "easy",
+     "kind": "onsen town",
+     "why": "Hillside onsen town climbed by 365 stone steps lined with shops, ryokan and game stalls.",
+     "center": [
+      36.4945,
+      138.9175
+     ],
+     "bbox": [
+      36.489,
+      138.911,
+      36.5,
+      138.925
+     ],
+     "landmarks": [
+      {
+       "name": "Ikaho Shrine (top of the steps)",
+       "ja": "伊香保神社",
+       "lat": 36.49592,
+       "lon": 138.91583
+      },
+      {
+       "name": "Ikaho Stone Steps (Ishidan-gai)",
+       "ja": "伊香保石段街",
+       "lat": 36.4948,
+       "lon": 138.9175
+      }
+     ]
+    },
+    {
+     "id": "kusatsu",
+     "name": "Kusatsu Onsen",
+     "ja": "草津温泉",
+     "tier": "medium",
+     "kind": "onsen town",
+     "why": "Japan's most famous hot spring: steaming Yubatake field at the heart of town, yumomi shows.",
+     "center": [
+      36.6225,
+      138.5935
+     ],
+     "bbox": [
+      36.617,
+      138.5845,
+      36.628,
+      138.6025
+     ],
+     "landmarks": [
+      {
+       "name": "Yubatake (hot-water field)",
+       "ja": "湯畑",
+       "lat": 36.62297,
+       "lon": 138.59671
+      },
+      {
+       "name": "Netsu-no-yu (yumomi show)",
+       "ja": "熱乃湯",
+       "lat": 36.6227,
+       "lon": 138.5962
+      },
+      {
+       "name": "Kōsen-ji Temple",
+       "ja": "光泉寺",
+       "lat": 36.6234,
+       "lon": 138.5974
+      },
+      {
+       "name": "Sainokawara Park",
+       "ja": "西の河原公園",
+       "lat": 36.6227,
+       "lon": 138.5875
+      }
+     ]
+    },
+    {
+     "id": "tomioka",
+     "name": "Tomioka Silk Mill Town",
+     "ja": "富岡",
+     "tier": "hard",
+     "kind": "old town and temple streets",
+     "why": "UNESCO 1872 brick silk mill that launched modern Japanese industry.",
+     "center": [
+      36.2555,
+      138.889
+     ],
+     "bbox": [
+      36.25,
+      138.882,
+      36.261,
+      138.896
+     ],
+     "landmarks": [
+      {
+       "name": "Tomioka Silk Mill",
+       "ja": "富岡製糸場",
+       "lat": 36.2553,
+       "lon": 138.8877
+      },
+      {
+       "name": "Jōshū-Tomioka Station",
+       "ja": "上州富岡駅",
+       "lat": 36.2551,
+       "lon": 138.8924
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Lake Haruna & Mt Haruna",
+     "ja": "榛名湖",
+     "lat": 36.476,
+     "lon": 138.877,
+     "play": "lakeside walk / ropeway up Haruna-Fuji (Initial D's Akina)"
+    },
+    {
+     "name": "Takasaki Byakue Kannon",
+     "ja": "高崎白衣大観音",
+     "lat": 36.3155,
+     "lon": 138.979,
+     "play": "climb inside a 41 m white goddess statue for the view"
+    },
+    {
+     "name": "Fukiware Falls",
+     "ja": "吹割の滝",
+     "lat": 36.7195,
+     "lon": 139.2003,
+     "play": "riverside walk beside a 'mini Niagara' cut into the rock"
+    },
+    {
+     "name": "Oze Marshland",
+     "ja": "尾瀬ヶ原",
+     "lat": 36.933,
+     "lon": 139.23,
+     "play": "long boardwalk hike through alpine wetland with skunk cabbage"
+    },
+    {
+     "name": "Mount Myōgi",
+     "ja": "妙義山",
+     "lat": 36.295,
+     "lon": 138.752,
+     "play": "jagged rock mountain climb with chains"
+    },
+    {
+     "name": "Yugama crater lake (Kusatsu-Shirane)",
+     "ja": "湯釜",
+     "lat": 36.6448,
+     "lon": 138.528,
+     "play": "viewpoint over an emerald acidic crater lake"
+    }
+   ]
+  },
+  {
+   "pref": "Saitama",
+   "pref_ja": "埼玉県",
+   "towns": [
+    {
+     "id": "kawagoe",
+     "name": "Kawagoe 'Little Edo'",
+     "ja": "川越",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "Edo-era kurazukuri warehouse street with the Toki-no-Kane bell tower and candy alley.",
+     "center": [
+      35.9225,
+      139.485
+     ],
+     "bbox": [
+      35.916,
+      139.478,
+      35.9295,
+      139.4925
+     ],
+     "landmarks": [
+      {
+       "name": "Toki no Kane (Time Bell Tower)",
+       "ja": "時の鐘",
+       "lat": 35.92349,
+       "lon": 139.48331
+      },
+      {
+       "name": "Kurazukuri Street (Ichibangai)",
+       "ja": "蔵造りの町並み",
+       "lat": 35.923,
+       "lon": 139.4825
+      },
+      {
+       "name": "Kashiya Yokochō (candy alley)",
+       "ja": "菓子屋横丁",
+       "lat": 35.9268,
+       "lon": 139.482
+      },
+      {
+       "name": "Kawagoe Hikawa Shrine",
+       "ja": "川越氷川神社",
+       "lat": 35.9273,
+       "lon": 139.4887
+      },
+      {
+       "name": "Kita-in Temple",
+       "ja": "喜多院",
+       "lat": 35.9177,
+       "lon": 139.4908
+      }
+     ]
+    },
+    {
+     "id": "omiya",
+     "name": "Ōmiya Hikawa Shrine",
+     "ja": "大宮",
+     "tier": "medium",
+     "kind": "station-front suburb",
+     "why": "Busy rail hub whose long cedar approach leads to the great Hikawa Shrine.",
+     "center": [
+      35.9115,
+      139.627
+     ],
+     "bbox": [
+      35.9045,
+      139.62,
+      35.9195,
+      139.633
+     ],
+     "landmarks": [
+      {
+       "name": "Hikawa Shrine (Musashi Ichinomiya)",
+       "ja": "武蔵一宮氷川神社",
+       "lat": 35.9163,
+       "lon": 139.6295
+      },
+      {
+       "name": "Hikawa Sandō approach",
+       "ja": "氷川参道",
+       "lat": 35.911,
+       "lon": 139.627
+      },
+      {
+       "name": "Ōmiya Station",
+       "ja": "大宮駅",
+       "lat": 35.9064,
+       "lon": 139.6237
+      },
+      {
+       "name": "Ōmiya Park",
+       "ja": "大宮公園",
+       "lat": 35.9175,
+       "lon": 139.632
+      }
+     ]
+    },
+    {
+     "id": "chichibu",
+     "name": "Chichibu",
+     "ja": "秩父",
+     "tier": "hard",
+     "kind": "rural village",
+     "why": "Mountain town of silk, sake and the Night Festival floats, ringed by peaks.",
+     "center": [
+      35.9955,
+      139.0835
+     ],
+     "bbox": [
+      35.99,
+      139.076,
+      36.002,
+      139.0915
+     ],
+     "landmarks": [
+      {
+       "name": "Chichibu Shrine",
+       "ja": "秩父神社",
+       "lat": 35.9975,
+       "lon": 139.08417
+      },
+      {
+       "name": "Chichibu Festival Hall (Matsuri Kaikan)",
+       "ja": "秩父まつり会館",
+       "lat": 35.9966,
+       "lon": 139.0838
+      },
+      {
+       "name": "Seibu-Chichibu Station",
+       "ja": "西武秩父駅",
+       "lat": 35.991,
+       "lon": 139.0855
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Nagatoro river boat",
+     "ja": "長瀞ライン下り",
+     "lat": 36.0965,
+     "lon": 139.1105,
+     "play": "boat ride down rapids past layered Iwadatami rocks"
+    },
+    {
+     "name": "Hitsujiyama Park (moss phlox)",
+     "ja": "羊山公園",
+     "lat": 35.986,
+     "lon": 139.095,
+     "play": "walk across hills of pink shibazakura with Mt Bukō behind"
+    },
+    {
+     "name": "Mitsumine Shrine",
+     "ja": "三峯神社",
+     "lat": 35.9253,
+     "lon": 138.93,
+     "play": "mountain-top shrine walk guarded by wolf statues"
+    },
+    {
+     "name": "Railway Museum",
+     "ja": "鉄道博物館",
+     "lat": 35.9216,
+     "lon": 139.6178,
+     "play": "walk among real locomotives and shinkansen"
+    },
+    {
+     "name": "Metropolitan Underground Discharge Channel (G-Cans)",
+     "ja": "首都圏外郭放水路",
+     "lat": 35.9934,
+     "lon": 139.7684,
+     "play": "descend into the colossal pillared 'underground temple' flood tank"
+    }
+   ]
+  },
+  {
+   "pref": "Chiba",
+   "pref_ja": "千葉県",
+   "towns": [
+    {
+     "id": "narita",
+     "name": "Narita-san Omotesandō",
+     "ja": "成田",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "First-or-last stop of many trips: eel shops on Omotesandō up to the great Shinshō-ji temple.",
+     "center": [
+      35.7825,
+      140.3185
+     ],
+     "bbox": [
+      35.7755,
+      140.311,
+      35.79,
+      140.3245
+     ],
+     "landmarks": [
+      {
+       "name": "Naritasan Shinshō-ji",
+       "ja": "成田山新勝寺",
+       "lat": 35.7859,
+       "lon": 140.3185
+      },
+      {
+       "name": "Narita Omotesandō",
+       "ja": "成田山表参道",
+       "lat": 35.781,
+       "lon": 140.3175
+      },
+      {
+       "name": "Naritasan Park",
+       "ja": "成田山公園",
+       "lat": 35.7867,
+       "lon": 140.321
+      },
+      {
+       "name": "JR Narita Station",
+       "ja": "成田駅",
+       "lat": 35.7764,
+       "lon": 140.3184
+      }
+     ]
+    },
+    {
+     "id": "sawara",
+     "name": "Sawara Canal Town",
+     "ja": "佐原",
+     "tier": "medium",
+     "kind": "old town and temple streets",
+     "why": "'Little Edo' of Chiba: willow-lined Ono River canal, merchant houses and boat rides.",
+     "center": [
+      35.8905,
+      140.499
+     ],
+     "bbox": [
+      35.884,
+      140.491,
+      35.896,
+      140.507
+     ],
+     "landmarks": [
+      {
+       "name": "Inō Tadataka Museum",
+       "ja": "伊能忠敬記念館",
+       "lat": 35.8913,
+       "lon": 140.4993
+      },
+      {
+       "name": "Jā-jā Bridge (Toyohashi)",
+       "ja": "樋橋（ジャージャー橋）",
+       "lat": 35.8915,
+       "lon": 140.4995
+      },
+      {
+       "name": "Sawara Station",
+       "ja": "佐原駅",
+       "lat": 35.8853,
+       "lon": 140.5005
+      }
+     ]
+    },
+    {
+     "id": "choshi",
+     "name": "Chōshi Fishing Port",
+     "ja": "銚子",
+     "tier": "hard",
+     "kind": "port and waterfront",
+     "why": "Easternmost Kantō fishing port and soy-sauce town at the mouth of the Tone River.",
+     "center": [
+      35.7345,
+      140.829
+     ],
+     "bbox": [
+      35.7285,
+      140.8215,
+      35.7405,
+      140.837
+     ],
+     "landmarks": [
+      {
+       "name": "Chōshi Station",
+       "ja": "銚子駅",
+       "lat": 35.7297,
+       "lon": 140.8266
+      },
+      {
+       "name": "Iinuma Kannon (Enpuku-ji)",
+       "ja": "飯沼観音（圓福寺）",
+       "lat": 35.736,
+       "lon": 140.834
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Tokyo Disney Resort",
+     "ja": "東京ディズニーリゾート",
+     "lat": 35.6329,
+     "lon": 139.8804,
+     "play": "theme-park walk to Cinderella Castle"
+    },
+    {
+     "name": "Mount Nokogiri & Nihon-ji Great Buddha",
+     "ja": "鋸山・日本寺",
+     "lat": 35.16,
+     "lon": 139.84,
+     "play": "ropeway and climb to the 'Peek into Hell' cliff and Japan's largest stone Buddha"
+    },
+    {
+     "name": "Inubōsaki Lighthouse",
+     "ja": "犬吠埼灯台",
+     "lat": 35.707861,
+     "lon": 140.868639,
+     "play": "climb the lighthouse at Kantō's first sunrise point"
+    },
+    {
+     "name": "Katori Jingū",
+     "ja": "香取神宮",
+     "lat": 35.8862,
+     "lon": 140.5274,
+     "play": "forest approach to an ancient black-lacquered shrine"
+    },
+    {
+     "name": "Yōrō Valley & Awamata Falls",
+     "ja": "養老渓谷・粟又の滝",
+     "lat": 35.237,
+     "lon": 140.169,
+     "play": "riverside gorge hike, autumn leaves"
+    },
+    {
+     "name": "Kujūkuri Beach",
+     "ja": "九十九里浜",
+     "lat": 35.54,
+     "lon": 140.45,
+     "play": "walk along a 60 km Pacific surf beach"
+    }
+   ]
+  },
+  {
+   "pref": "Tokyo",
+   "pref_ja": "東京都",
+   "towns": [
+    {
+     "id": "asakusa",
+     "name": "Asakusa & Sensō-ji",
+     "ja": "浅草",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "Tokyo's oldest temple behind the giant Kaminarimon lantern, with Skytree across the Sumida.",
+     "center": [
+      35.712,
+      139.802
+     ],
+     "bbox": [
+      35.7075,
+      139.7915,
+      35.7165,
+      139.8135
+     ],
+     "landmarks": [
+      {
+       "name": "Kaminarimon (Thunder Gate)",
+       "ja": "雷門",
+       "lat": 35.7111,
+       "lon": 139.7963
+      },
+      {
+       "name": "Nakamise-dōri",
+       "ja": "仲見世通り",
+       "lat": 35.7125,
+       "lon": 139.7965
+      },
+      {
+       "name": "Hōzōmon Gate",
+       "ja": "宝蔵門",
+       "lat": 35.7138,
+       "lon": 139.7967
+      },
+      {
+       "name": "Sensō-ji Main Hall",
+       "ja": "浅草寺本堂",
+       "lat": 35.71472,
+       "lon": 139.79675
+      },
+      {
+       "name": "Sensō-ji Five-storied Pagoda",
+       "ja": "浅草寺五重塔",
+       "lat": 35.7142,
+       "lon": 139.7959
+      },
+      {
+       "name": "Asakusa Shrine",
+       "ja": "浅草神社",
+       "lat": 35.715,
+       "lon": 139.7977
+      },
+      {
+       "name": "Hanayashiki amusement park",
+       "ja": "浅草花やしき",
+       "lat": 35.7154,
+       "lon": 139.7948
+      },
+      {
+       "name": "Azumabashi Bridge",
+       "ja": "吾妻橋",
+       "lat": 35.7104,
+       "lon": 139.798
+      },
+      {
+       "name": "Asahi Beer Hall (Golden Flame)",
+       "ja": "アサヒビールタワー",
+       "lat": 35.7105,
+       "lon": 139.7984
+      },
+      {
+       "name": "Sumida Park",
+       "ja": "隅田公園",
+       "lat": 35.7135,
+       "lon": 139.801
+      },
+      {
+       "name": "Tokyo Skytree",
+       "ja": "東京スカイツリー",
+       "lat": 35.7101,
+       "lon": 139.8107
+      }
+     ]
+    },
+    {
+     "id": "yanaka",
+     "name": "Nezu & Yanaka Shitamachi",
+     "ja": "根津・谷中",
+     "tier": "easy",
+     "kind": "shitamachi residential",
+     "why": "Old-Tokyo lanes of temples, cats and wooden shops; the player's own Nezu neighbourhood.",
+     "center": [
+      35.723,
+      139.7655
+     ],
+     "bbox": [
+      35.7155,
+      139.7585,
+      35.73,
+      139.772
+     ],
+     "landmarks": [
+      {
+       "name": "Nezu Shrine",
+       "ja": "根津神社",
+       "lat": 35.7202,
+       "lon": 139.7607
+      },
+      {
+       "name": "Yanaka Ginza",
+       "ja": "谷中銀座商店街",
+       "lat": 35.7276,
+       "lon": 139.7653
+      },
+      {
+       "name": "Yūyake Dandan steps",
+       "ja": "夕やけだんだん",
+       "lat": 35.7278,
+       "lon": 139.7665
+      },
+      {
+       "name": "Yanaka Cemetery",
+       "ja": "谷中霊園",
+       "lat": 35.724,
+       "lon": 139.77
+      },
+      {
+       "name": "SCAI The Bathhouse",
+       "ja": "スカイザバスハウス",
+       "lat": 35.7213,
+       "lon": 139.771
+      },
+      {
+       "name": "Asakura Museum of Sculpture",
+       "ja": "朝倉彫塑館",
+       "lat": 35.7273,
+       "lon": 139.7676
+      },
+      {
+       "name": "Hebimichi (snake lane)",
+       "ja": "へび道",
+       "lat": 35.724,
+       "lon": 139.764
+      },
+      {
+       "name": "Nezu Station",
+       "ja": "根津駅",
+       "lat": 35.7175,
+       "lon": 139.7655
+      },
+      {
+       "name": "Nippori Station",
+       "ja": "日暮里駅",
+       "lat": 35.7281,
+       "lon": 139.771
+      }
+     ]
+    },
+    {
+     "id": "tokyotower",
+     "name": "Tokyo Tower & Shiba",
+     "ja": "東京タワー・芝",
+     "tier": "medium",
+     "kind": "big avenue and business",
+     "why": "The red-white tower rising behind Zōjō-ji temple and Shiba Park.",
+     "center": [
+      35.658,
+      139.7455
+     ],
+     "bbox": [
+      35.652,
+      139.737,
+      35.664,
+      139.7535
+     ],
+     "landmarks": [
+      {
+       "name": "Tokyo Tower",
+       "ja": "東京タワー",
+       "lat": 35.6586,
+       "lon": 139.7454
+      },
+      {
+       "name": "Zōjō-ji Temple",
+       "ja": "増上寺",
+       "lat": 35.6575,
+       "lon": 139.7484
+      },
+      {
+       "name": "Shiba Park",
+       "ja": "芝公園",
+       "lat": 35.6555,
+       "lon": 139.749
+      },
+      {
+       "name": "Azabudai Hills",
+       "ja": "麻布台ヒルズ",
+       "lat": 35.6605,
+       "lon": 139.74
+      }
+     ]
+    },
+    {
+     "id": "ginza",
+     "name": "Ginza & Tsukiji",
+     "ja": "銀座・築地",
+     "tier": "medium",
+     "kind": "big avenue and business",
+     "why": "Tokyo's luxury avenue: Wakō clock tower, Kabuki-za and the Tsukiji outer market food stalls.",
+     "center": [
+      35.67,
+      139.7655
+     ],
+     "bbox": [
+      35.663,
+      139.759,
+      35.677,
+      139.7725
+     ],
+     "landmarks": [
+      {
+       "name": "Wakō clock tower (Ginza 4-chōme crossing)",
+       "ja": "和光",
+       "lat": 35.6717,
+       "lon": 139.765
+      },
+      {
+       "name": "Kabuki-za Theatre",
+       "ja": "歌舞伎座",
+       "lat": 35.6696,
+       "lon": 139.7679
+      },
+      {
+       "name": "Ginza Six",
+       "ja": "ギンザシックス",
+       "lat": 35.6697,
+       "lon": 139.764
+      },
+      {
+       "name": "Yūrakuchō Station",
+       "ja": "有楽町駅",
+       "lat": 35.675,
+       "lon": 139.763
+      },
+      {
+       "name": "Tsukiji Outer Market",
+       "ja": "築地場外市場",
+       "lat": 35.6654,
+       "lon": 139.7707
+      },
+      {
+       "name": "Tsukiji Hongwan-ji",
+       "ja": "築地本願寺",
+       "lat": 35.6665,
+       "lon": 139.772
+      }
+     ]
+    },
+    {
+     "id": "shibuya",
+     "name": "Shibuya & Harajuku",
+     "ja": "渋谷・原宿",
+     "tier": "hard",
+     "kind": "trendy youth streets",
+     "why": "The world's busiest scramble crossing, Hachikō, Center Gai, up to Harajuku's Takeshita-dōri.",
+     "center": [
+      35.6635,
+      139.7005
+     ],
+     "bbox": [
+      35.6545,
+      139.6945,
+      35.6725,
+      139.7055
+     ],
+     "landmarks": [
+      {
+       "name": "Shibuya Scramble Crossing",
+       "ja": "渋谷スクランブル交差点",
+       "lat": 35.6595,
+       "lon": 139.7005
+      },
+      {
+       "name": "Hachikō statue",
+       "ja": "ハチ公像",
+       "lat": 35.6591,
+       "lon": 139.7006
+      },
+      {
+       "name": "Shibuya 109",
+       "ja": "渋谷109",
+       "lat": 35.6595,
+       "lon": 139.6987
+      },
+      {
+       "name": "Center Gai",
+       "ja": "センター街",
+       "lat": 35.6605,
+       "lon": 139.6985
+      },
+      {
+       "name": "Shibuya Scramble Square (Shibuya Sky)",
+       "ja": "渋谷スクランブルスクエア",
+       "lat": 35.6585,
+       "lon": 139.7022
+      },
+      {
+       "name": "Shibuya Hikarie",
+       "ja": "渋谷ヒカリエ",
+       "lat": 35.659,
+       "lon": 139.7037
+      },
+      {
+       "name": "Miyashita Park",
+       "ja": "ミヤシタパーク",
+       "lat": 35.662,
+       "lon": 139.702
+      },
+      {
+       "name": "Nonbei Yokochō",
+       "ja": "のんべい横丁",
+       "lat": 35.6605,
+       "lon": 139.703
+      },
+      {
+       "name": "Shibuya Parco",
+       "ja": "渋谷パルコ",
+       "lat": 35.662,
+       "lon": 139.6987
+      },
+      {
+       "name": "Harajuku Station",
+       "ja": "原宿駅",
+       "lat": 35.6702,
+       "lon": 139.7027
+      },
+      {
+       "name": "Takeshita-dōri",
+       "ja": "竹下通り",
+       "lat": 35.6714,
+       "lon": 139.7036
+      }
+     ]
+    },
+    {
+     "id": "shinjuku",
+     "name": "Shinjuku",
+     "ja": "新宿",
+     "tier": "hard",
+     "kind": "neon entertainment district",
+     "why": "Neon Kabukichō with the Godzilla head, Golden Gai bars, Omoide Yokochō and the world's busiest station.",
+     "center": [
+      35.691,
+      139.6985
+     ],
+     "bbox": [
+      35.6845,
+      139.6905,
+      35.6975,
+      139.7055
+     ],
+     "landmarks": [
+      {
+       "name": "Godzilla Head (Toho Building)",
+       "ja": "ゴジラヘッド",
+       "lat": 35.6951,
+       "lon": 139.702
+      },
+      {
+       "name": "Kabukichō Ichiban-gai gate",
+       "ja": "歌舞伎町一番街",
+       "lat": 35.6936,
+       "lon": 139.7023
+      },
+      {
+       "name": "Omoide Yokochō",
+       "ja": "思い出横丁",
+       "lat": 35.693,
+       "lon": 139.6996
+      },
+      {
+       "name": "Shinjuku Golden Gai",
+       "ja": "新宿ゴールデン街",
+       "lat": 35.694,
+       "lon": 139.7046
+      },
+      {
+       "name": "Hanazono Shrine",
+       "ja": "花園神社",
+       "lat": 35.6936,
+       "lon": 139.705
+      },
+      {
+       "name": "3D Cat billboard (Cross Shinjuku Vision)",
+       "ja": "新宿東口の猫",
+       "lat": 35.6912,
+       "lon": 139.7023
+      },
+      {
+       "name": "Shinjuku Station",
+       "ja": "新宿駅",
+       "lat": 35.6896,
+       "lon": 139.7006
+      },
+      {
+       "name": "Tokyo Metropolitan Government Building",
+       "ja": "東京都庁",
+       "lat": 35.6896,
+       "lon": 139.6917
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Akihabara Electric Town",
+     "ja": "秋葉原電気街",
+     "lat": 35.6984,
+     "lon": 139.7731,
+     "play": "anime/electronics street walk along Chūō-dōri"
+    },
+    {
+     "name": "Meiji Jingū",
+     "ja": "明治神宮",
+     "lat": 35.6764,
+     "lon": 139.6993,
+     "play": "forest walk under giant torii to the main shrine"
+    },
+    {
+     "name": "Imperial Palace & Nijūbashi",
+     "ja": "皇居・二重橋",
+     "lat": 35.6795,
+     "lon": 139.751,
+     "play": "moat-side walk and palace gardens viewpoint"
+    },
+    {
+     "name": "Ueno Park & Ameyoko",
+     "ja": "上野公園・アメ横",
+     "lat": 35.7146,
+     "lon": 139.7732,
+     "play": "park stroll (museums, zoo, cherry blossoms) into the Ameyoko market"
+    },
+    {
+     "name": "Odaiba (Unicorn Gundam & Rainbow Bridge)",
+     "ja": "お台場",
+     "lat": 35.625,
+     "lon": 139.7757,
+     "play": "bayfront walk to a life-size Gundam with Rainbow Bridge views"
+    },
+    {
+     "name": "Shinjuku Gyoen",
+     "ja": "新宿御苑",
+     "lat": 35.6852,
+     "lon": 139.71,
+     "play": "garden walk among cherry blossoms and greenhouses"
+    },
+    {
+     "name": "Ikebukuro Sunshine City (Pokémon Center Mega Tokyo)",
+     "ja": "池袋サンシャインシティ",
+     "lat": 35.729,
+     "lon": 139.7194,
+     "play": "mall walk to the Pokémon Center and observation deck"
+    },
+    {
+     "name": "Mount Takao",
+     "ja": "高尾山",
+     "lat": 35.6251,
+     "lon": 139.2437,
+     "play": "cable car and hike to the summit temple, Fuji views"
+    }
+   ]
+  },
+  {
+   "pref": "Kanagawa",
+   "pref_ja": "神奈川県",
+   "towns": [
+    {
+     "id": "kamakura",
+     "name": "Kamakura",
+     "ja": "鎌倉",
+     "tier": "easy",
+     "kind": "old town and temple streets",
+     "why": "Samurai capital: Komachi-dōri snacks up to Tsurugaoka Hachimangū.",
+     "center": [
+      35.3225,
+      139.553
+     ],
+     "bbox": [
+      35.316,
+      139.546,
+      35.33,
+      139.56
+     ],
+     "landmarks": [
+      {
+       "name": "Tsurugaoka Hachimangū",
+       "ja": "鶴岡八幡宮",
+       "lat": 35.326,
+       "lon": 139.5564
+      },
+      {
+       "name": "Komachi-dōri",
+       "ja": "小町通り",
+       "lat": 35.3205,
+       "lon": 139.5525
+      },
+      {
+       "name": "Dankazura approach",
+       "ja": "段葛",
+       "lat": 35.322,
+       "lon": 139.5545
+      },
+      {
+       "name": "Kamakura Station",
+       "ja": "鎌倉駅",
+       "lat": 35.319,
+       "lon": 139.55
+      }
+     ]
+    },
+    {
+     "id": "hakone",
+     "name": "Hakone-Yumoto",
+     "ja": "箱根湯本",
+     "tier": "medium",
+     "kind": "onsen town",
+     "why": "Gateway onsen town of Hakone on the Hayakawa river, souvenir street and ryokan.",
+     "center": [
+      35.232,
+      139.104
+     ],
+     "bbox": [
+      35.226,
+      139.096,
+      35.238,
+      139.112
+     ],
+     "landmarks": [
+      {
+       "name": "Hakone-Yumoto Station",
+       "ja": "箱根湯本駅",
+       "lat": 35.2326,
+       "lon": 139.1063
+      },
+      {
+       "name": "Sōun-ji Temple",
+       "ja": "早雲寺",
+       "lat": 35.2307,
+       "lon": 139.1015
+      },
+      {
+       "name": "Asahi Bridge (Hayakawa River)",
+       "ja": "あじさい橋・早川",
+       "lat": 35.2322,
+       "lon": 139.1045
+      }
+     ]
+    },
+    {
+     "id": "enoshima",
+     "name": "Enoshima Island",
+     "ja": "江の島",
+     "tier": "medium",
+     "kind": "island town",
+     "why": "Shrine island off the Shōnan surf coast, reached by a long bridge, with the Sea Candle tower.",
+     "center": [
+      35.3025,
+      139.4795
+     ],
+     "bbox": [
+      35.2945,
+      139.4735,
+      35.3115,
+      139.485
+     ],
+     "landmarks": [
+      {
+       "name": "Benten Bridge",
+       "ja": "江の島弁天橋",
+       "lat": 35.3045,
+       "lon": 139.4825
+      },
+      {
+       "name": "Enoshima Shrine (Hetsunomiya)",
+       "ja": "江島神社 辺津宮",
+       "lat": 35.2999,
+       "lon": 139.4812
+      },
+      {
+       "name": "Enoshima Sea Candle",
+       "ja": "江の島シーキャンドル",
+       "lat": 35.2995,
+       "lon": 139.479
+      },
+      {
+       "name": "Ryūren no Kane (Lovers' Bell)",
+       "ja": "龍恋の鐘",
+       "lat": 35.2985,
+       "lon": 139.477
+      },
+      {
+       "name": "Enoshima Iwaya Caves",
+       "ja": "江の島岩屋",
+       "lat": 35.2965,
+       "lon": 139.4745
+      },
+      {
+       "name": "Katase-Enoshima Station",
+       "ja": "片瀬江ノ島駅",
+       "lat": 35.3095,
+       "lon": 139.4835
+      }
+     ]
+    },
+    {
+     "id": "yokohama",
+     "name": "Yokohama Chinatown & Bay",
+     "ja": "横浜中華街・山下",
+     "tier": "hard",
+     "kind": "port and waterfront",
+     "why": "Japan's largest Chinatown next to the port: Yamashita Park, Ōsanbashi pier, Red Brick Warehouse.",
+     "center": [
+      35.4465,
+      139.6455
+     ],
+     "bbox": [
+      35.44,
+      139.638,
+      35.454,
+      139.652
+     ],
+     "landmarks": [
+      {
+       "name": "Yokohama Chinatown (Kantei-byō)",
+       "ja": "横浜中華街・関帝廟",
+       "lat": 35.4431,
+       "lon": 139.6455
+      },
+      {
+       "name": "Yamashita Park",
+       "ja": "山下公園",
+       "lat": 35.4458,
+       "lon": 139.651
+      },
+      {
+       "name": "Hikawa Maru",
+       "ja": "氷川丸",
+       "lat": 35.446,
+       "lon": 139.6513
+      },
+      {
+       "name": "Yokohama Marine Tower",
+       "ja": "横浜マリンタワー",
+       "lat": 35.4437,
+       "lon": 139.6508
+      },
+      {
+       "name": "Ōsanbashi Pier",
+       "ja": "大さん橋",
+       "lat": 35.451,
+       "lon": 139.6475
+      },
+      {
+       "name": "Red Brick Warehouse",
+       "ja": "赤レンガ倉庫",
+       "lat": 35.4525,
+       "lon": 139.6425
+      }
+     ]
+    }
+   ],
+   "special_places": [
+    {
+     "name": "Great Buddha of Kamakura (Kōtoku-in) & Hase-dera",
+     "ja": "鎌倉大仏・長谷寺",
+     "lat": 35.3167,
+     "lon": 139.5357,
+     "play": "walk around the giant open-air bronze Buddha, then Hase-dera's sea view"
+    },
+    {
+     "name": "Lake Ashi & Hakone Shrine torii",
+     "ja": "芦ノ湖・箱根神社",
+     "lat": 35.2048,
+     "lon": 139.0256,
+     "play": "pirate-ship boat ride to the red torii standing in the lake, Fuji view"
+    },
+    {
+     "name": "Ōwakudani",
+     "ja": "大涌谷",
+     "lat": 35.2423,
+     "lon": 139.0193,
+     "play": "ropeway over a steaming volcanic valley, black eggs"
+    },
+    {
+     "name": "Hakone Open-Air Museum",
+     "ja": "箱根彫刻の森美術館",
+     "lat": 35.2445,
+     "lon": 139.0505,
+     "play": "sculpture garden walk"
+    },
+    {
+     "name": "Minato Mirai (Cosmo Clock 21 & Landmark Tower)",
+     "ja": "みなとみらい",
+     "lat": 35.4555,
+     "lon": 139.637,
+     "play": "Ferris-wheel ride / night skyline viewpoint"
+    },
+    {
+     "name": "Kita-Kamakura Zen temples (Engaku-ji)",
+     "ja": "円覚寺",
+     "lat": 35.3375,
+     "lon": 139.548,
+     "play": "forest temple walk"
+    },
+    {
+     "name": "Kamakurakōkō-mae railroad crossing (Enoden)",
+     "ja": "鎌倉高校前踏切",
+     "lat": 35.307,
+     "lon": 139.5005,
+     "play": "seaside crossing viewpoint as the Enoden passes (Slam Dunk scene)"
+    }
+   ]
+  }
+ ]
+}
