@@ -17,7 +17,8 @@ const SKILL_KEY = 'yomichi.slashSkill';
 let skill = (() => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.3); } catch { return 0.3; } })();
 const tune = () => ({
   sweepMs: 1250 - 500 * skill,                 // marker travel time: 1.25 s (new) → 0.75 s (expert); JP: "a little faster"
-  zoneCenter: 0.78,
+  // random each strike, never right at the start (you need a moment to react) or the very end
+  zoneCenter: 0.3 + Math.random() * 0.55,
   zoneHalf: 0.13 - 0.06 * skill,              // ideal zone half-width: 13% → 7% of the guide
 });
 function learnTiming(t: Timing) {
