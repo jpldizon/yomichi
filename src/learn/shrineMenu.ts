@@ -3,7 +3,7 @@
 // Japanese labels chosen by the language reviewer, 23 Dec.
 
 import { ja } from '../ui/ui';
-import { townInfo, townProgress, statusOf, readyKeys, KEEPERS, type LearnItem } from './ofuda';
+import { townInfo, townProgress, statusOf, readyKeys, keeperOf, type LearnItem } from './ofuda';
 
 export type ShrineChoice = 'make' | 'practice' | 'leave';
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
@@ -21,7 +21,7 @@ const KEEPER = `<svg viewBox="0 0 200 320" aria-hidden="true"><defs><linearGradi
   <path d="M100 114c-12 8-22 24-28 44l28 18 28-18c-6-20-16-36-28-44z" fill="#fff"/></svg>`;
 
 export function shrineMenu(town: string): Promise<ShrineChoice> {
-  const info = townInfo(town), prog = townProgress(town), K = KEEPERS[info.keeper];
+  const info = townInfo(town), prog = townProgress(town), K = keeperOf(town);
   const left = prog.plan.filter(it => statusOf(it.key) === 'none').length;
   const canPractice = readyKeys().length > 0;
   const root = document.createElement('div');

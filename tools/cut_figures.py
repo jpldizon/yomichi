@@ -32,11 +32,23 @@ merged = []
 for r in runs:
     if merged and r[0] - merged[-1][1] < w * 0.02: merged[-1] = (merged[-1][0], r[1])
     else: merged.append(r)
+if len(merged) < len(names):
+    # figures touch (a sleeve, a shawl fringe): cut at the emptiest column near each expected boundary
+    cs = fg.sum(axis=0).astype(float); k = len(names); cuts = []
+    for i in range(1, k):
+        lo, hi = int(w * (i / k - 0.12)), int(w * (i / k + 0.12)); cuts.append(lo + int(np.argmin(cs[lo:hi])))
+    edges = [0] + cuts + [w]; merged = [(edges[i], edges[i + 1]) for i in range(k)]
 print('figures found:', len(merged), merged)
 os.makedirs(out, exist_ok=True)
 rgba = np.dstack([im, (alpha * 255).astype(np.uint8)])
 for (a, b), name in zip(merged, names):
-    sub = rgba[:, a:b]; ys = np.where(sub[:, :, 3].max(axis=1) > 10)[0]
+    sub = rgba[:, a:b].copy()
+    n2, lab2, st, _ = cv2.connectedComponentsWithStats((sub[:, :, 3] > 20).astype(np.uint8), connectivity=8)
+    if n2 > 2:
+        big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); keep = np.isin(lab2, [i for i in range(1, n2) if i == big or st[i, cv2.CC_STAT_AREA] > st[big, cv2.CC_STAT_AREA] * 0.02 and abs(st[i, 0] + st[i, 2] / 2 - (b - a) / 2) < (b - a) * 0.35])
+        sub[:, :, 3] = np.where(keep, sub[:, :, 3], 0)
+    xs = np.where(sub[:, :, 3].max(axis=0) > 10)[0]; sub = sub[:, xs[0]:xs[-1] + 1]
+    ys = np.where(sub[:, :, 3].max(axis=1) > 10)[0]
     sub = sub[max(0, ys[0] - 4): ys[-1] + 5]
     pad = 6; sub = cv2.copyMakeBorder(sub, 0, 0, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
     scale = min(1.0, 900 / sub.shape[0]); sub = cv2.resize(sub, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)

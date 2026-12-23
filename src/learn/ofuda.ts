@@ -44,15 +44,34 @@ const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` }
 const GRAMMAR_ORDER = [5, 4, 3, 2].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
 
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
-const TOWNS: Record<string, { name: string; shrine: string; keeper: Keeper; first: string[] }> = {
-  dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', keeper: 'takeda', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
+const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
+  dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
 };
-/** The shrine keepers who teach in 言霊の間; towns alternate between them (names and lines: language review, 23 Dec). */
-export type Keeper = 'takeda' | 'mori';
-export const KEEPERS: Record<Keeper, { name: string; greet: string; en: string; img: string }> = {
-  takeda: { name: '武田{たけだ}先生{せんせい}', greet: 'こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。', en: 'Hello. Let’s learn together again today.', img: 'art/npc/keeper-takeda.webp' },
-  mori: { name: '森{もり}先生{せんせい}', greet: 'こんにちは！今日{きょう}もがんばりましょう！', en: 'Hello! Let’s do our best again today!', img: 'art/npc/keeper-mori.webp' },
+/** The eight regions; each has its own shrine keeper (names and lines: language review, 23 Dec). */
+export type Region = 'hokkaido' | 'tohoku' | 'kanto' | 'chubu' | 'kansai' | 'chugoku' | 'shikoku' | 'kyushu';
+export const KEEPERS: Record<Region, { name: string; greet: string; en: string; img: string }> = {
+  hokkaido: { name: '高木{たかぎ}先生{せんせい}', greet: 'こんにちは。今日{きょう}もゆっくり学{まな}びましょう。', en: 'Hello. Let’s take our time learning today.', img: 'art/npc/keeper-hokkaido.webp' },
+  tohoku: { name: '今野{こんの}先生{せんせい}', greet: 'おお、よく来{き}たね。さあ、お入{はい}り。', en: 'Oh, you made it! Come on in.', img: 'art/npc/keeper-tohoku.webp' },
+  kanto: { name: '森{もり}先生{せんせい}', greet: 'こんにちは！今日{きょう}もがんばりましょう！', en: 'Hello! Let’s do our best again today!', img: 'art/npc/keeper-mori.webp' },
+  chubu: { name: '早川{はやかわ}先生{せんせい}', greet: 'あ、来{き}た来{き}た！さっそく始{はじ}めましょう！', en: 'Oh, there you are! Let’s start right away!', img: 'art/npc/keeper-chubu.webp' },
+  kansai: { name: '武田{たけだ}先生{せんせい}', greet: 'こんにちは。今日{きょう}も一緒{いっしょ}に学{まな}びましょう。', en: 'Hello. Let’s learn together again today.', img: 'art/npc/keeper-takeda.webp' },
+  chugoku: { name: '山本{やまもと}先生{せんせい}', greet: 'こんにちは。では、今日{きょう}の勉強{べんきょう}を始{はじ}めます。', en: 'Hello. Now, let’s begin today’s lesson.', img: 'art/npc/keeper-chugoku.webp' },
+  shikoku: { name: '大西{おおにし}先生{せんせい}', greet: 'あら、いらっしゃい！お茶{ちゃ}でも飲{の}みますか？', en: 'Oh, welcome! How about some tea?', img: 'art/npc/keeper-shikoku.webp' },
+  kyushu: { name: '田中{たなか}先生{せんせい}', greet: 'おう、元気{げんき}か！今日{きょう}もしっかりやろう！', en: 'Hey, how’ve you been? Let’s give it our all today!', img: 'art/npc/keeper-kyushu.webp' },
 };
+/** Prefecture → region (the usual eight-region grouping; Okinawa with Kyushu). */
+const REGION_OF: Record<string, Region> = Object.fromEntries(Object.entries({
+  hokkaido: ['Hokkaido'], tohoku: ['Aomori', 'Iwate', 'Miyagi', 'Akita', 'Yamagata', 'Fukushima'],
+  kanto: ['Ibaraki', 'Tochigi', 'Gunma', 'Saitama', 'Chiba', 'Tokyo', 'Kanagawa'],
+  chubu: ['Niigata', 'Toyama', 'Ishikawa', 'Fukui', 'Yamanashi', 'Nagano', 'Gifu', 'Shizuoka', 'Aichi'],
+  kansai: ['Mie', 'Shiga', 'Kyoto', 'Osaka', 'Hyogo', 'Nara', 'Wakayama'], chugoku: ['Tottori', 'Shimane', 'Okayama', 'Hiroshima', 'Yamaguchi'],
+  shikoku: ['Tokushima', 'Kagawa', 'Ehime', 'Kochi'], kyushu: ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima', 'Okinawa'],
+} as Record<Region, string[]>).flatMap(([r, ps]) => ps.map(p => [p, r as Region])));
+/** The keeper at a town's shrine: the one for its prefecture's region. */
+export function keeperOf(town: string) {
+  const pref = JOURNEY.find(j => j.towns.some(t => t.id === town))?.pref ?? 'Osaka';
+  return KEEPERS[REGION_OF[pref] ?? 'kansai'];
+}
 export const townInfo = (town: string) => TOWNS[town] ?? TOWNS.dotonbori;
 
 // ---------- the journey: all ofuda shared equally by Japan's 47 prefectures ----------
