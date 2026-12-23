@@ -97,6 +97,46 @@
   #s-reset.danger { margin-top: 10px; border: 1px solid rgba(224,85,63,.6); color: #ff9a85; background: rgba(60,12,8,.5); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
   /* ---- Ofuda Workshop (placeholder look) ---- */
   .shrine-btn { position: fixed; z-index: 8; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%); color: var(--paper); font-size: 16px; padding: 10px 18px; border-radius: 12px; font-family: var(--serif); }
+  /* ---- shrine menu (言霊の間): keeper left, three vertical banners right; placeholder look until the art pass ---- */
+  #shrine-menu { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px);
+    background: radial-gradient(ellipse at 30% 40%, #3a2a20, #120c0c 75%); opacity: 0; transition: opacity .2s; user-select: none; -webkit-user-select: none; }
+  #shrine-menu.open { opacity: 1; } #shrine-menu * { box-sizing: border-box; }
+  .sm-head { color: var(--gold); font-family: var(--serif); font-size: 14px; text-align: center; }
+  .sm-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .sm-keeper { flex: 0 0 38%; height: min(70vh, 520px); position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .sm-keeper svg { width: 100%; max-height: 72%; filter: drop-shadow(0 6px 18px #000); }
+  .sm-say { position: absolute; top: 4%; left: 0; right: -6%; padding: 8px 12px; border-radius: 10px; color: var(--paper); font-family: var(--jserif); font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 2px; }
+  .sm-say b { color: var(--gold); font-size: 13px; } .sm-say small { font-family: var(--sans, sans-serif); font-size: 11px; opacity: .7; }
+  .sm-banners { flex: 1; height: min(64vh, 470px); display: flex; gap: 10px; justify-content: center; align-items: stretch; }
+  .sm-banner { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 6px 12px; border: 0;
+    border-radius: 3px 3px 10px 10px; background: linear-gradient(#f6eedc, #e8dcc0); color: #1d1a22; box-shadow: 0 8px 20px rgba(0,0,0,.55), inset 0 6px 0 #9b2c2c; cursor: pointer; transition: transform .12s; }
+  .sm-banner:active { transform: translateY(2px) scale(.98); }
+  .sm-banner .v { writing-mode: vertical-rl; font-family: var(--jserif); font-size: 26px; font-weight: 700; letter-spacing: .12em; flex: 1; display: flex; align-items: center; }
+  .sm-banner .v rt { font-size: 10px; letter-spacing: 0; }
+  .sm-banner small { font-size: 12px; color: #6b5a48; text-align: center; }
+  .sm-banner.progress small { font-size: 18px; font-weight: 700; color: #9b2c2c; font-family: var(--serif); }
+  .sm-banner:disabled { opacity: .45; cursor: default; }
+  .sm-leave { align-self: center; padding: 8px 20px; border-radius: 8px; color: var(--paper); font-size: 14px; }
+  .sm-progress { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px); background: #120c0c; }
+  .sm-ptitle { color: var(--paper); font-family: var(--jserif); font-size: 18px; text-align: center; } .sm-ptitle b { color: var(--gold); margin-left: 6px; }
+  .sm-key { display: flex; gap: 12px; justify-content: center; font-size: 12px; margin-top: 4px; font-family: var(--sans, sans-serif); }
+  .sm-key .set { color: #ffd76a; } .sm-key .drying { color: #e8dcc0; } .sm-key .none { color: rgba(246,238,220,.4); }
+  .sm-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; align-content: start; max-width: 900px; width: 100%; margin: 0 auto; }
+  .sm-of { position: relative; height: 86px; border-radius: 3px; border: 0; font-family: var(--jserif); font-size: 16px; display: flex; align-items: center; justify-content: center; padding: 4px; }
+  .sm-of span { writing-mode: vertical-rl; margin-bottom: 10px; }
+  .sm-of.set { background: linear-gradient(#fff7e0, #f0dfa8); color: #1d1a22; box-shadow: 0 0 0 2px #d8a93a, 0 4px 10px rgba(0,0,0,.5); }
+  .sm-of.set i { position: absolute; right: 3px; bottom: 3px; width: 16px; height: 16px; opacity: .9; border-radius: 3px; background: #c8322a; color: #fff; font-style: normal; font-size: 12px; display: grid; place-items: center; }
+  .sm-of.drying { background: #e8dcc0; color: #6b5a48; opacity: .8; }
+  .sm-of.none { background: transparent; border: 1.5px dashed rgba(246,238,220,.25); color: rgba(246,238,220,.3); }
+  .sm-of.scroll { border-radius: 10px; } .sm-of.scroll.none { border-style: dotted; }
+  .sm-of.sel { outline: 2px solid #ffe08a; outline-offset: 2px; }
+  .sm-detail { min-height: 26px; text-align: center; color: var(--paper); font-size: 15px; }
+  .sm-back { align-self: center; padding: 8px 20px; border-radius: 8px; color: var(--paper); font-size: 14px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .sm-keeper { height: 74vh; } .sm-keeper svg { max-height: 62%; } .sm-say { font-size: 14px; } .sm-banner .v { font-size: 22px; } .sm-banners { height: 74vh; }
+    .sm-of { height: 64px; font-size: 14px; } .sm-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  }
+  .ow-steps span.skip { text-decoration: line-through; opacity: .5; }
   #workshop { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);
     background: radial-gradient(ellipse at 50% 30%, #3a2a20, #120c0c 75%); opacity: 0; transition: opacity .2s; user-select: none; -webkit-user-select: none; }
   #workshop.open { opacity: 1; } #workshop, #workshop * { box-sizing: border-box; }

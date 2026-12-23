@@ -21,7 +21,8 @@ import { settings } from '../core/settings';
 import { speechSupported, loadSpeech, openMic, closeMic, startRecording, gradeHeard, micStream } from '../speech/service';
 import { watchEndpoint } from '../speech/endpoint';
 import type { PartResult } from '../learning/outcome';
-import { nextSession, townInfo, unsetKeys } from './ofuda';
+import { nextSession, practiceSession, townInfo, unsetKeys } from './ofuda';
+import { getLearner } from '../learning/session';
 
 export interface WorkshopEvidence { parts: PartResult[]; mode: 'choice' | 'typed' | 'tiles' | 'spoken'; ms: number }
 export interface WorkshopResult { made: { key: string; set: boolean }[]; evidence: WorkshopEvidence[]; quit: boolean }
@@ -35,14 +36,22 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
 const paper = (v: Vocab) => v.pos === 'verb' ? 'red' : v.pos === 'adj-i' || v.pos === 'adj-na' || v.pos.startsWith('adj') ? 'gold' : 'white';
 const STEPS = ['聴 Hear', '書 Write', '読 Read', '印 Seal', '綴 Bind', '唱 Recite'];   // reviewed by the language reviewer, 23 Dec
 
-export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
-  const items = nextSession(town);
+/** How well an ofuda is held now: the weakest recall among its facets (0 = forgotten or never answered). */
+function holdOf(key: string): number {
+  const L = getLearner(), keys = Object.keys(L.state.items).filter(k => k === key || k.startsWith(key + '|'));
+  return keys.length ? Math.min(...keys.map(k => L.recall(k))) : 0;
+}
+
+/** mode 'make': the town's next new ofuda. 'practice': ofuda already set, weakest first, without the first-look card and brushwork. */
+export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'make'): Promise<WorkshopResult> {
+  const practice = mode === 'practice';
+  const items = practice ? practiceSession(holdOf) : nextSession(town);
   const words = items.flatMap(it => it.kind === 'word' ? [it.v] : []);
   const info = townInfo(town);
   const root = document.createElement('div');
   root.id = 'workshop';
   root.innerHTML = `
-    <div class="ow-top"><div class="ow-shrine">言霊の間 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
+    <div class="ow-top"><div class="ow-shrine">言霊の間 ${practice ? 'Practice' : 'Ofuda Workshop'} · <span>${esc(info.shrine)}</span></div>
       <div class="ow-rack">${items.map((it, i) => `<span class="ow-slot${it.kind === 'scroll' ? ' scroll' : ''}" data-i="${i}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
     <div class="ow-steps"></div>
@@ -56,7 +65,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
   const evidence: WorkshopEvidence[] = [];
   const log = (v: Vocab, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, key = `vocab|${v.id}`) =>
     evidence.push({ parts: [{ key, ok, sig: `ofuda-${facet}` }], mode, ms });
-  const steps = (active: number) => { stepsEl.innerHTML = STEPS.map((s, i) => `<span class="${i < active ? 'done' : i === active ? 'on' : ''}">${s}</span>`).join(''); };
+  const steps = (active: number) => { stepsEl.innerHTML = STEPS.map((s, i) => `<span class="${practice && i === 1 ? 'skip' : i < active ? 'done' : i === active ? 'on' : ''}">${s}</span>`).join(''); };
   const clear = () => { stage.innerHTML = ''; msg.innerHTML = ''; };
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
   const button = (label: string, cls = '') => new Promise<void>(r => {
@@ -124,6 +133,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     const kanji = [...v.w].filter(isKanji);
     // first exposure: the word, its sound, its meaning, its kanji and an example
     clear(); steps(-1);
+    if (!practice) {
     const parts = kanji.map(ch => {
       const k = KI[ch];
       return `<div class="ow-kanji"><b lang="ja">${ch}</b><div><div class="ow-km">${esc((k?.m ?? []).slice(0, 2).join(', ') || '')}</div>
@@ -144,6 +154,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     stage.querySelector('.ow-hear')!.addEventListener('click', () => void say(v.w));
     void say(v.w);
     await button('Make the ofuda');
+    }
 
     // 1 Hear
     clear(); steps(0); msg.textContent = 'Listen, then pick what you heard.';
@@ -156,7 +167,8 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     const hr = hearOpts.indexOf(v); mark(h, hr); log(v, 'hear', h === hr, 'choice', performance.now() - t0, `vocab|${v.id}|listen`);
     await wait(h === hr ? 600 : 1400);
 
-    // 2 Write
+    // 2 Write (practice skips the brushwork)
+    if (!practice) {
     clear(); steps(1);
     const toWrite = kanji.length ? kanji : [...v.w].filter(ch => ch !== 'ー');
     let assisted = 0;
@@ -174,6 +186,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     log(v, 'write', true, 'tiles');      // tracing a model is guided practice, never recall
     msg.textContent = assisted ? 'Inked (the brush helped with a stroke).' : 'Inked.';
     await wait(500);
+    }
 
     // 3 Name: the reading on the kana ring, word shown without furigana
     clear(); steps(2); msg.textContent = 'Trace its reading.';
@@ -225,7 +238,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     if (spoke !== null) log(v, 'speak', spoke, 'spoken', 0, `vocab|${v.id}|spoken`);
     steps(6);
     slot(i, 'drying');
-    msg.innerHTML = `<b class="gold">Ofuda made</b> <span lang="ja">${ja('御札{おふだ}')}</span> · <span lang="ja">${esc(v.w)}</span> is drying`;
+    msg.innerHTML = practice ? `<b class="gold">Renewed</b> · <span lang="ja">${esc(v.w)}</span>` : `<b class="gold">Ofuda made</b> <span lang="ja">${ja('御札{おふだ}')}</span> · <span lang="ja">${esc(v.w)}</span> is drying`;
     await wait(800);
   };
 
@@ -434,7 +447,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       for (let i = 0; i < items.length; i++) {
         if (quitting) return;
         const it = items[i];
-        if (it.kind === 'word') await makeOfuda(it.v, i); else await makeScroll(it.g, i);
+        if (it.kind === 'word') await makeOfuda(it.v, i); else if (!practice) await makeScroll(it.g, i);
         made.push({ key: it.key, set: false });
       }
       // the ink dries: set each one (shuffled); a miss comes back once more at the end
@@ -452,9 +465,9 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       await prayer();
       if (quitting) return;
       clear(); steps(-1);
-      stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${items.length} ofuda made</div>
+      stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${items.length} ofuda ${practice ? 'practised' : 'made'}</div>
         <div class="ow-done-list">${items.map((it, i) => `<span class="${made[i].set ? 'set' : 'drying'}${it.kind === 'scroll' ? ' scroll' : ''}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}<small>${esc(it.kind === 'word' ? gloss(it.v) : it.g.en)}</small></span>`).join('')}</div>
-        <div class="ow-done-n">${made.some(m => m.set) ? 'The set ones are ready for battle.' : ''} ${made.some(m => !m.set) ? 'The faint ones aren’t ready yet: they come back next session.' : ''}</div></div>`;
+        <div class="ow-done-n">${made.some(m => m.set) ? 'The set ones are ready for battle.' : ''} ${made.some(m => !m.set) ? (practice ? 'The faint ones slipped: practice them again soon (they stay ready for battle).' : 'The faint ones aren’t ready yet: they come back next session.') : ''}</div></div>`;
       await button('Leave the workshop');
       done(false, made);
     })();

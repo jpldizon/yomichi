@@ -60,7 +60,9 @@ if (location.search.includes('test')) {
         return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },
       gaeshi: () => { const kinds = ['meaning', 'reading', 'kanji'] as const; let i = 0;
         return kg.kotodamaGaeshi({ rows: () => { const r = ss.gaeshiRow(kinds[i++ % 3]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, hardRow: () => { const r = ss.gaeshiRow('kanji', true); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, color: '#a070e0' }); },
-      workshop: () => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori')),
+      workshop: (mode: 'make' | 'practice' = 'make') => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori', mode)),
+      shrine: () => import('./learn/shrineMenu').then(m => m.shrineMenu('dotonbori')),
+      ofuda: (keys: string[]) => import('./learn/ofuda').then(m => m.addOfuda(keys.map(key => ({ key, set: !key.includes('drying') })).map(k => ({ ...k, key: k.key.replace('drying:', '') })), 'dotonbori')),
       echo: () => { const c = ss.challengeFor('listening') as unknown as { question: string; audio: string; options: string[]; answer: number; level: string };
         return er.echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level, color: '#40a0e0' }); } };
   });

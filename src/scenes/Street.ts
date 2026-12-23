@@ -57,7 +57,6 @@ export class StreetScene extends Phaser.Scene {
   private flamePos = { x: 24, y: 10.6 };
   // the shrine (placeholder torii): its Ofuda Workshop is the Learn activity
   private shrinePos = { x: 12, y: 10.4 };
-  private shrineBtn: HTMLButtonElement | null = null;
   private inWorkshop = false;
   private blockers: Rect[] = [];
   private bridgeFronts: { b: { x0: number; x1: number }; img: Phaser.GameObjects.Image }[] = [];
@@ -147,7 +146,6 @@ export class StreetScene extends Phaser.Scene {
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
 
     // the shrine (its Ofuda Workshop is the Learn activity) is a building in the row: see buildRow
-    this.events.once('shutdown', () => { this.shrineBtn?.remove(); this.shrineBtn = null; });
 
     // generic background NPCs (sheets cut by tools/slice_npc.py); capsules stand in until art exists
     const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, NpcDef>;
@@ -587,26 +585,31 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
-  /** Near the shrine, a button offers the Ofuda Workshop. */
+  /** Walking into the shrine's door opens its menu (once per visit: step away to come back in). */
+  private shrineArmed = true;
   private updateShrine() {
-    const near = !this.starting && !this.inWorkshop && Math.hypot(this.pos.x - this.shrinePos.x, this.pos.y - this.shrinePos.y) < 2.2;
-    if (near && !this.shrineBtn) {
-      const b = document.createElement('button');
-      b.className = 'shrine-btn mg-panel'; b.innerHTML = '⛩ Enter the shrine · <span lang="ja">言霊の間</span> Ofuda Workshop';
-      b.addEventListener('click', () => void this.enterWorkshop());
-      document.body.appendChild(b); this.shrineBtn = b;
-    } else if (!near && this.shrineBtn) { this.shrineBtn.remove(); this.shrineBtn = null; }
+    const d = Math.hypot(this.pos.x - this.shrinePos.x, this.pos.y - this.shrinePos.y);
+    if (d > 2.4) this.shrineArmed = true;
+    if (d < 1.2 && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
   }
-  private async enterWorkshop() {
-    this.inWorkshop = true; this.shrineBtn?.remove(); this.shrineBtn = null;
+  private async enterShrine() {
+    this.inWorkshop = true;
     this.joyId = -1; this.joyVec.set(0, 0);
     this.input.enabled = false;
+    const town = 'dotonbori';
+    const { shrineMenu } = await import('../learn/shrineMenu');
     const { ofudaWorkshop } = await import('../learn/workshop');
     const { addOfuda } = await import('../learn/ofuda');
     const { recordWorkshop } = await import('../learning/session');
-    const r = await ofudaWorkshop('dotonbori');
-    recordWorkshop(r.evidence);
-    if (!r.quit && r.made.length) addOfuda(r.made, 'dotonbori');
+    for (;;) {
+      const c = await shrineMenu(town);
+      if (c === 'leave') break;
+      const r = await ofudaWorkshop(town, c);
+      recordWorkshop(r.evidence);
+      if (!r.quit && r.made.length) addOfuda(r.made, town, c === 'make');
+    }
+    // step back out of the doorway
+    this.pos.y = Math.max(this.pos.y, this.shrinePos.y + 1.4);
     this.input.enabled = true;
     this.inWorkshop = false;
   }
