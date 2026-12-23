@@ -1,0 +1,73 @@
+g:～ないで	～ないで	without doing	V:nai	朝ご飯を食べないで学校へ行った。	で	I went to school without eating breakfast.
+g:～なければならない	～なければならない	must, have to	V:n	明日は早く起きなければならない。	なければならない	I have to get up early tomorrow.
+g:～ないといけない	～ないといけない	have to (spoken)	V:n	もう帰らないといけない。	ないといけない	I have to go home now.
+g:～なくてもいい	～なくてもいい	don't have to	V:n	明日は来なくてもいい。	なくてもいい	You don't have to come tomorrow.
+g:～ほうがいい	～ほうがいい	had better	V:ta,V:nai	早く寝たほうがいい。	ほうがいい	You'd better go to bed early.
+g:～すぎる	～すぎる	too much	V:m,A:s	食べすぎると、おなかが痛くなる。	すぎる	If you eat too much, your stomach will hurt.
+g:～やすい	～やすい	easy to	V:m	このペンは書きやすい。	やすい	This pen is easy to write with.
+g:～にくい	～にくい	hard to	V:m	この字は読みにくい。	にくい	This handwriting is hard to read.
+g:～方	～方	how to, way of doing	V:m	漢字の読み方を教えてください。	方	Please teach me how to read the kanji.
+g:～始める	～始める	start doing	V:m	雨が降{ふ}り始めた。	始めた	It started to rain.
+g:～終わる	～終わる	finish doing	V:m	この本はもう読み終わった。	終わった	I've already finished reading this book.
+g:～続ける	～続ける	keep doing	V:m	二時間も歩き続けた。	続けた	I kept walking for two whole hours.
+g:～なさい	～なさい	do it (command, parent/teacher)	V:m	早く寝なさい。	なさい	Go to bed now.
+g:～たら	～たら	if / when (after)	V:tara	駅に着いたら、電話してください。	たら	When you get to the station, please call me.
+g:～ば	～ば	if	V:e,A:ke	もっと練習すれば、上手になる。	ば	If you practice more, you'll get better.
+g:～と（条件）	～と（条件）	when / if (natural result)	V:d	このボタンを押すと、ドアが開く。	と	When you press this button, the door opens.
+g:～なら	～なら	if (that's the case)	V:p,N:n	京都へ行くなら、新幹線が便利だ。	なら	If you're going to Kyoto, the shinkansen is convenient.
+g:～ても	～ても	even if	V:te,A:kute,N:de	雨が降っても、試合はある。	も	Even if it rains, the game is on.
+g:～のに	～のに	even though	V:p,A:d,N:na	薬を飲んだのに、まだ熱がある。	のに	Even though I took medicine, I still have a fever.
+g:～ので	～ので	because, so	V:p,A:d,N:na	道が混んでいたので、遅れた。	ので	The roads were crowded, so I was late.
+g:～ために（目的）	～ために（目的）	in order to	V:d,N:no	日本で働くために、日本語を勉強している。	ために	I'm studying Japanese in order to work in Japan.
+g:～ように（目的）	～ように（目的）	so that	V:nai,V:d	忘れないように、メモする。	ように	I take notes so that I don't forget.
+g:～ようにする	～ようにする	make a point of doing	V:d	毎日野菜を食べるようにしている。	ようにしている	I make a point of eating vegetables every day.
+g:～ようになる	～ようになる	come to (be able to) do	V:d	日本語の新聞が読めるようになった。	ようになった	I've become able to read Japanese newspapers.
+g:～ことにする	～ことにする	decide to	V:d	毎朝走ることにした。	ことにした	I decided to run every morning.
+g:～ことになる	～ことになる	it has been decided that	V:d	来月、大阪に転勤することになった。	ことになった	It's been decided that I'll transfer to Osaka next month.
+g:～ことができる	～ことができる	can, be able to	V:d	彼はピアノを弾くことができる。	ことができる	He can play the piano.
+g:～ことがある（時々）	～ことがある（時々）	sometimes (does)	V:d	時々、会社まで歩くことがある。	ことがある	Sometimes I walk to the office.
+g:～そうだ（様子）	～そうだ（様子）	looks like, seems about to	V:m,A:s	今にも雨が降{ふ}りそうだ。	そうだ	It looks like it's about to rain.
+g:～そうだ（伝聞）	～そうだ（伝聞）	I hear that	V:p,A:d,N:da	明日は雪が降るそうだ。	そうだ	I hear it will snow tomorrow.
+g:～ようだ	～ようだ	it seems (judging from evidence)	V:p,A:d,N:no	誰か来たようだ。	ようだ	It seems someone came.
+g:～みたいだ	～みたいだ	seems; like (casual)	V:p,A:d,N:n	あの人は先生みたいだ。	みたいだ	That person seems to be a teacher.
+g:～らしい（推量）	～らしい（推量）	apparently, I gather	V:p,A:d,N:n	山田さんは結婚したらしい。	らしい	Apparently Yamada got married.
+g:～かもしれない	～かもしれない	might, maybe	V:p,A:d,N:n	明日は雨かもしれない。	かもしれない	It might rain tomorrow.
+g:～はずだ	～はずだ	should be, I expect	V:p,A:d,N:no	彼はもう着いたはずだ。	はずだ	He should have arrived by now.
+g:～と思う	～と思う	I think that	V:p,A:d,N:da	彼は来ないと思う。	と思う	I don't think he'll come.
+g:～だろう	～だろう	probably (plain)	V:p,A:d,N:n	彼はもう寝ただろう。	だろう	He's probably already asleep.
+g:～かな	～かな	I wonder	V:p,A:d,N:n	明日は晴れるかな。	かな	I wonder if it'll be sunny tomorrow.
+g:～てしまう	～てしまう	end up doing / do completely	V:te	財布をなくしてしまった。	しまった	I went and lost my wallet.
+g:～ておく	～ておく	do in advance	V:te	旅行の前に、ホテルを予約しておく。	おく	I'll book the hotel before the trip.
+g:～てみる	～てみる	try doing	V:te	一度、納豆を食べてみた。	みた	I tried eating natto once.
+g:～てある	～てある	has been done (and stays so)	V:te	壁に地図が貼ってある。	ある	A map has been put up on the wall.
+g:～てあげる	～てあげる	do (something) for someone	V:te	弟に本を読んであげた。	あげた	I read a book to my little brother.
+g:～てもらう	～てもらう	have someone do (for me)	V:te	友達に駅まで送ってもらった。	もらった	My friend drove me to the station.
+g:～てくれる	～てくれる	someone does (something) for me	V:te	母がお弁当を作ってくれた。	くれた	My mom made me a lunch box.
+g:～ていく	～ていく	go on doing / change going forward	V:te	これからもっと寒くなっていく。	いく	It will keep getting colder from here.
+g:～てくる	～てくる	come to / start to (change)	V:te	だんだん暖かくなってきた。	きた	It's gradually gotten warmer.
+g:～ところだ（直前）	～ところだ（直前）	about to	V:d	今から出かけるところだ。	ところだ	I'm just about to go out.
+g:～ているところだ	～ているところだ	in the middle of doing	V:te	今、ご飯を食べているところだ。	いるところだ	I'm in the middle of eating right now.
+g:～たところだ	～たところだ	just did	V:ta	今、家に着いたところだ。	ところだ	I just got home.
+g:～たばかりだ	～たばかりだ	just did (recently)	V:ta	日本に来たばかりだ。	ばかりだ	I only just came to Japan.
+g:～し	～し	and also (listing reasons)	V:p,A:d,N:da	この店は安いし、おいしい。	し	This place is cheap, and it's tasty too.
+g:～かどうか	～かどうか	whether or not	V:p,A:d,N:n	明日行けるかどうか、わからない。	かどうか	I don't know whether I can go tomorrow.
+g:～のが好きだ	～のが好きだ	like doing	V:d	絵を描くのが好きだ。	のが好きだ	I like drawing pictures.
+g:～のが上手だ	～のが上手だ	good at doing	V:d	彼は料理を作るのが上手だ。	のが上手だ	He's good at cooking.
+g:～のを忘れる	～のを忘れる	forget to do	V:d	電気を消すのを忘れた。	のを忘れた	I forgot to turn off the light.
+g:～つもりだ	～つもりだ	intend to	V:d,V:nai	来年、日本へ行くつもりだ。	つもりだ	I intend to go to Japan next year.
+g:～(よ)うと思う	～(よ)うと思う	thinking of doing	V:v	夏休みに北海道へ行こうと思う。	と思う	I'm thinking of going to Hokkaido for summer break.
+g:～までに	～までに	by (a deadline)	N:n,V:d	金曜日までにレポートを出す。	までに	I'll hand in the report by Friday.
+g:～間に	～間に	while, during (at some point)	V:d,N:no	母が寝ている間に、部屋を掃除した。	間に	While Mom was asleep, I cleaned the room.
+g:～と言う	～と言う	say that	V:p,N:da	母は明日帰ると言った。	と言った	Mom said she'd come home tomorrow.
+g:～という	～という	called, named	N:n	「さくら」という店で会った。	という	We met at a shop called Sakura.
+g:～くする	～くする	make (something) more…	A:ku	音を小さくしてください。	して	Please turn the sound down.
+g:～にする	～にする	decide on, choose	N:n	飲み物はコーヒーにします。	にします	I'll have coffee to drink.
+g:～ばいい	～ばいい	you just need to	V:e	わからなければ、先生に聞けばいい。	ばいい	If you don't understand, just ask the teacher.
+g:～たらいい	～たらいい	what should (I) do / it'd be good to	V:tara	どうしたらいいですか。	たらいい	What should I do?
+g:～しか～ない	～しか～ない	only (nothing but)	N:n	財布に百円しかない。	しか	I only have 100 yen in my wallet.
+g:～ほど～ない	～ほど～ない	not as … as	N:n	今年は去年ほど寒くない。	ほど	This year isn't as cold as last year.
+g:～とか	～とか	things like (casual listing)	N:n	りんごとかバナナとかが好きだ。	とか	I like things like apples and bananas.
+g:～など	～など	such as, and so on	N:n	ペンやノートなどを買った。	など	I bought pens, notebooks and so on.
+g:～のです・んです	～のです・んです	(explaining a situation)	V:p,A:d,N:na	頭が痛いんです。	んです	It's that I have a headache.
+g:～まだ～ていない	～まだ～ていない	haven't … yet	V:te	まだ宿題をしていない。	いない	I haven't done my homework yet.
+g:～さ	～さ	-ness (turns い-adj into a noun)	A:s	この山の高さは三千メートルだ。	さ	This mountain's height is 3,000 meters.

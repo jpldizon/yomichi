@@ -1,0 +1,92 @@
+g:～はずがない	～はずがない	there's no way that	V:p,A:d,N:no	あの真面目な人が嘘をつくはずがない。	はずがない	There's no way that honest person would lie.
+g:～ずに	～ずに	without doing	V:z	辞書を使わずに読んだ。	ずに	I read it without using a dictionary.
+g:～うちに	～うちに	while (before it changes)	V:nai,V:d,A:d,N:no	暗くならないうちに帰ろう。	うちに	Let's go home before it gets dark.
+g:～ようとする	～ようとする	try to / be about to	V:v	ドアを開けようとしたが、開かなかった。	とした	I tried to open the door, but it wouldn't open.
+g:～ために（原因）	～ために（原因）	because of, due to	V:p,N:no	大雪のために、電車が止まった。	ために	The trains stopped because of the heavy snow.
+g:～によると	～によると	according to	N:n	天気予報によると、明日は晴れるそうだ。	によると	According to the forecast, tomorrow will be sunny.
+g:～について	～について	about, concerning	N:n	日本の歴史について調べている。	について	I'm researching Japanese history.
+g:～に対して	～に対して	toward, against, in contrast to	N:n	目上の人に対して、失礼なことを言ってはいけない。	に対して	You mustn't be rude toward your superiors.
+g:～によって	～によって	depending on; by means of	N:n	国によって習慣が違う。	によって	Customs differ from country to country.
+g:～として	～として	as (a role or status)	N:n	通訳として働いている。	として	I work as an interpreter.
+g:～にとって	～にとって	for, from the viewpoint of	N:n	私にとって、家族は一番大切だ。	にとって	For me, family is the most important thing.
+g:～おかげで	～おかげで	thanks to	N:no,V:ta	先生のおかげで合格できた。	おかげで	Thanks to my teacher, I passed.
+g:～せいで	～せいで	because of (blame)	N:no,V:ta	雨のせいで、試合が中止になった。	せいで	Because of the rain, the game was canceled.
+g:～わけだ	～わけだ	that's why, no wonder	V:p,N:na	三年も住んでいたのだから、日本語が話せるわけだ。	わけだ	He lived there three years, so no wonder he speaks Japanese.
+g:～わけがない	～わけがない	there's no way that	V:p,A:d	こんな難しい問題、子どもに解けるわけがない。	わけがない	There's no way a child could solve a problem this hard.
+g:～わけではない	～わけではない	it doesn't mean that	V:p,A:d	肉を全然食べないわけではない。	わけではない	It's not that I never eat meat.
+g:～わけにはいかない	～わけにはいかない	can't (for social or moral reasons)	V:d	大事な試験なので、休むわけにはいかない。	わけにはいかない	It's an important exam, so I can't skip it.
+g:～ことはない	～ことはない	there's no need to	V:d	そんなに心配することはない。	ことはない	There's no need to worry so much.
+g:～べきだ	～べきだ	should, ought to	V:d	約束は守るべきだ。	べきだ	You should keep your promises.
+g:～べきではない	～べきではない	should not	V:d	人の悪口を言うべきではない。	べきではない	You shouldn't speak ill of others.
+g:～ば～ほど	～ば～ほど	the more … the more	-	考えれば考えるほどわからなくなる。	ほど	The more I think about it, the less I understand.
+g:～ほど（程度）	～ほど（程度）	to the extent that	V:d,N:n	涙が出るほど笑った。	ほど	I laughed so hard I cried.
+g:～くらい	～くらい	about; so … that	V:d,N:n	声が出なくなるくらい歌った。	くらい	I sang until I nearly lost my voice.
+g:～さえ	～さえ	even	N:n	ひらがなさえ書けない。	さえ	I can't even write hiragana.
+g:～さえ～ば	～さえ～ば	if only, as long as	N:n	時間さえあれば、旅行に行ける。	さえあれば	As long as I have time, I can travel.
+g:～こそ	～こそ	precisely, (this) for sure	N:n	今度こそ合格したい。	こそ	This time for sure, I want to pass.
+g:～だらけ	～だらけ	full of, covered in (bad)	N:n	この作文は間違いだらけだ。	だらけ	This essay is full of mistakes.
+g:～っぽい	～っぽい	-ish, tends to	V:m,N:n	最近、忘れっぽくなった。	っぽく	Lately I've become forgetful.
+g:～がち	～がち	tend to (usually bad)	V:m,N:n	冬は風邪をひきがちだ。	がち	I tend to catch colds in winter.
+g:～気味	～気味	a bit, slightly (unwelcome)	V:m,N:n	最近、疲れ気味だ。	気味	I've been feeling a bit tired lately.
+g:～向き	～向き	suited to	N:n	この料理は子ども向きだ。	向き	This dish is suited to children.
+g:～向け	～向け	made for, aimed at	N:n	これは留学生向けの本だ。	向け	This book is made for international students.
+g:～最中に	～最中に	right in the middle of	N:no	会議の最中に電話が鳴った。	最中に	The phone rang right in the middle of the meeting.
+g:～たびに	～たびに	every time	V:d,N:no	この歌を聞くたびに、国を思い出す。	たびに	Every time I hear this song, I think of home.
+g:～とたん(に)	～とたん(に)	the moment, just as	V:ta	立ち上がったとたん、めまいがした。	とたん	The moment I stood up, I got dizzy.
+g:～ついでに	～ついでに	while (you're at it)	V:d,N:no	買い物に行くついでに、郵便局に寄った。	ついでに	While I was out shopping, I stopped by the post office.
+g:～ばかりでなく	～ばかりでなく	not only … but also	N:n,V:p	彼は勉強ばかりでなく、スポーツもできる。	ばかりでなく	He's good not only at studying but at sports too.
+g:～だけでなく	～だけでなく	not only … but also	A:d,V:p,N:n	この店は安いだけでなく、おいしい。	だけでなく	This place is not only cheap but tasty.
+g:～によっては	～によっては	depending on (in some cases)	N:n	人によっては、この味が苦手だ。	によっては	Some people don't like this taste.
+g:～ものだ（当然）	～ものだ（当然）	one should (it's natural to)	V:d	人の話は最後まで聞くものだ。	ものだ	You should listen to people until they finish.
+g:～ものだ（回想）	～ものだ（回想）	used to (nostalgic)	V:ta	子どもの頃、よくこの川で泳いだものだ。	ものだ	As a kid, I used to swim in this river a lot.
+g:～ものだから	～ものだから	because (giving an excuse)	V:p	道が混んでいたものだから、遅れてしまった。	ものだから	The roads were so crowded, so I ended up late.
+g:～ことだ（忠告）	～ことだ（忠告）	you should (advice)	V:d,V:nai	上手になりたければ、毎日練習することだ。	ことだ	If you want to get good, practice every day.
+g:～ように言う	～ように言う	tell (someone) to	V:d,V:nai	医者にたばこをやめるように言われた。	ように言われた	The doctor told me to quit smoking.
+g:～ような・ように（比況）	～ような・ように（比況）	like, similar to	N:no	夢のような話だ。	ような	It's like a dream.
+g:～わりに(は)	～わりに(は)	considering, for	V:p,A:d,N:no	この店は値段のわりにおいしい。	わりに	This place is tasty considering the price.
+g:～に比べて	～に比べて	compared to	N:n	去年に比べて、今年は雨が多い。	に比べて	Compared to last year, there's more rain this year.
+g:～ことにしている	～ことにしている	make it a rule to	V:d	毎晩日記を書くことにしている。	ことにしている	I make it a rule to keep a diary every night.
+g:～ことになっている	～ことになっている	it's the rule that	V:d	この寮では十時までに帰ることになっている。	ことになっている	In this dorm, the rule is to be back by ten.
+g:～とおりに	～とおりに	just as, in the way that	V:ta,N:no	説明書のとおりに組み立てた。	とおりに	I assembled it just as the manual said.
+g:～どおり	～どおり	as (planned/expected)	N:n	予定どおり、出発した。	どおり	We left as planned.
+g:～ばよかった	～ばよかった	should have, I wish I had	V:e	もっと早く来ればよかった。	ばよかった	I should have come earlier.
+g:～な（禁止）	～な（禁止）	don't! (blunt prohibition)	V:d	ここで泳ぐな。	な	Don't swim here!
+g:～てほしい	～てほしい	want (someone) to do	V:te	もっと話を聞いてほしい。	ほしい	I want you to listen to me more.
+g:～ていただけませんか	～ていただけませんか	could you please (polite)	V:te	窓を開けていただけませんか。	いただけませんか	Could you please open the window?
+g:～てもかまわない	～てもかまわない	don't mind if, it's fine to	V:te	ここで食べてもかまわない。	もかまわない	It's fine to eat here.
+g:～てばかりいる	～てばかりいる	do nothing but	V:te	弟はゲームをしてばかりいる。	ばかりいる	My brother does nothing but play games.
+g:～はもちろん	～はもちろん	not to mention, of course	N:n	彼は英語はもちろん、フランス語も話せる。	はもちろん	He speaks French, not to mention English.
+g:～なんか	～なんか	things like (casual, often dismissive)	N:n	私なんか、まだまだだ。	なんか	Someone like me still has a long way to go.
+g:～なんて	～なんて	things like (surprise/disdain)	N:n,V:p	彼が来るなんて、思わなかった。	なんて	I never thought he'd actually come.
+g:～って（話題）	～って（話題）	speaking of, (casual topic)	N:n	田中さんって、どんな人？	って	What's Tanaka like?
+g:～ということだ	～ということだ	I hear that; that means	N:n,V:p	明日は休みということだ。	ということだ	I hear tomorrow is a day off.
+g:～というのは	～というのは	what (X) means is	N:n	「DIY」というのは、自分で作ることだ。	というのは	"DIY" means making things yourself.
+g:～に違いない	～に違いない	must be, no doubt	N:n,V:p	あの人が犯人に違いない。	に違いない	That person must be the culprit.
+g:～しかない	～しかない	have no choice but to	V:d	終電がないので、歩いて帰るしかない。	しかない	There's no last train, so I have no choice but to walk home.
+g:～まま	～まま	as is, unchanged	V:ta,N:no	靴をはいたまま、部屋に入らないでください。	まま	Please don't come in with your shoes on.
+g:～たがる	～たがる	(someone else) wants to	V:m	子どもは何でも知りたがる。	たがる	Kids want to know everything.
+g:～ところだった	～ところだった	almost (happened)	V:d	もう少しで電車に遅れるところだった。	ところだった	I almost missed the train.
+g:～気がする	～気がする	have a feeling that	V:p	どこかで会った気がする。	気がする	I feel like we've met somewhere.
+g:～だろうか	～だろうか	I wonder if	V:p	彼は本当に来るだろうか。	だろうか	I wonder if he'll really come.
+g:～のに（用途）	～のに（用途）	for (the purpose of / used for)	V:d	このはさみは紙を切るのに使う。	のに	These scissors are used for cutting paper.
+g:～だって	～だって	even (casual)	N:n	先生だって間違えることがある。	だって	Even teachers make mistakes sometimes.
+g:～かわりに	～かわりに	instead of; in exchange	V:d,N:no	映画を見るかわりに、本を読んだ。	かわりに	Instead of watching a movie, I read a book.
+g:～ふりをする	～ふりをする	pretend to	V:nai,V:p	聞こえないふりをした。	ふりをした	I pretended not to hear.
+g:～に代わって	～に代わって	in place of, on behalf of	N:n	社長に代わって、部長が挨拶した。	に代わって	The manager gave a speech on behalf of the president.
+g:～に向かって	～に向かって	facing, toward	N:n	山に向かって叫んだ。	に向かって	I shouted toward the mountain.
+g:～に関して	～に関して	regarding	N:n	この件に関して、質問がある。	に関して	I have a question regarding this matter.
+g:～まで（極端）	～まで（極端）	even (to the extreme)	N:n	子どもまで、そのことを知っている。	まで	Even children know that.
+g:～らしい（典型）	～らしい（典型）	typical of, like a true	N:n	今日は春らしい天気だ。	らしい	Today's weather is truly spring-like.
+g:～的	～的	-ic, -al (makes na-adjectives)	N:n	彼は積極的に発言する。	的	He speaks up proactively.
+g:～中	～中	during, in the middle of	N:n	会議中は静かにしてください。	中	Please be quiet during the meeting.
+g:～がる	～がる	(someone) shows signs of feeling	A:s	子どもが寂しがっている。	がって	The child is acting lonely.
+g:～合う	～合う	do to each other	V:m	困った時は助け合おう。	合おう	Let's help each other when we're in trouble.
+g:～直す	～直す	redo, do over	V:m	もう一度書き直してください。	直して	Please write it over again.
+g:～出す	～出す	suddenly start	V:m	急に雨が降{ふ}り出した。	出した	It suddenly started to rain.
+g:～ぶり	～ぶり	for the first time in (a period)	N:n	三年ぶりに国へ帰った。	ぶり	I went home for the first time in three years.
+g:～おきに	～おきに	every other, at intervals of	-	二日おきにジムに行く。	おきに	I go to the gym every third day.
+g:お～になる	お～になる	(respectful: someone does)	-	先生はもうお帰りになりました。	になりました	The teacher has already gone home.
+g:お～する	お～する	(humble: I do for you)	-	荷物をお持ちします。	します	Let me carry your bags.
+g:～させていただく	～させていただく	(humble: allow me to)	-	明日、休ませていただけませんか。	せていただけませんか	Could you allow me to take tomorrow off?
+g:～っけ	～っけ	was it? (trying to recall)	-	会議は何時からだったっけ。	っけ	What time was the meeting again?
+g:～ずつ	～ずつ	each, at a time	-	一人二つずつ取ってください。	ずつ	Please take two each.

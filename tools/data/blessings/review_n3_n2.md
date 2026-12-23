@@ -1,0 +1,23 @@
+# Review of out_n3_1.tsv / out_n2_1.tsv / out_n2_2.tsv
+
+- **以前** (out_n3_1.tsv): 以前、この町に住んでいました。 | I used to live in this town. → 以前、この町に住んでいました。 | I previously lived in this town. — English: "used to" cued 昔; "previously" points to 以前
+- **贈る** (out_n3_1.tsv): 母の日に花を贈りました。 | I gave my mother flowers for Mother's Day. → 母の日に花を贈りました。 | I sent my mother flowers for Mother's Day. — English: "gave" let あげる fit; "sent" cues おくる (送る/贈る share the reading)
+- **価格** (out_n3_1.tsv): 駅の近くは土地の価格が高いです。 | Land prices are high near the station. → このパソコンの販売価格は十万円です。 | The retail price of this computer is 100,000 yen. — 値段 fit 土地の___ equally; 販売価格 is a set term 値段 can't fill
+- **加える** (out_n3_1.tsv): 最後に砂糖を少し加えます。 | Finally, add a little sugar. → 説明に例を一つ加えました。 | I added one example to the explanation. — 入れる fit 砂糖を少し___ equally; 入れる is unnatural here
+- **支える** (out_n3_1.tsv): 倒れないように、手で棚を支えました。 | I held up the shelf with my hand so it wouldn't fall. → 家族を支えるために、毎日働いています。 | I work every day to support my family. — 押さえる (also in this set) fit 棚を手で___ equally
+- **刻む** (out_n3_1.tsv): 玉ねぎを細かく刻みます。 | Chop the onion finely. → 料理に使うパセリを刻みました。 | I minced the parsley for the dish. — 細かく切る fit equally; herbs + "minced" favor 刻む
+- **組む** (out_n3_1.tsv): 友達とチームを組みました。 | I formed a team with my friends. → 彼は黙って腕を組みました。 | He silently folded his arms. — 作る fit チームを___ equally; 腕を組む is unambiguous
+- **探る** (out_n3_1.tsv): 試合の前に、相手チームの様子を探りました。 | Before the match, we scoped out the opposing team. → 話しながら、彼の本当の気持ちを探りました。 | While talking, I tried to find out how he really felt. — 調べる/見る fit 様子を___ equally; 気持ちを探る rules them out
+- **済ませる** (out_n3_1.tsv): 遊ぶ前に、宿題を済ませました。 | I got my homework done before playing. → レジで会計を済ませました。 | I settled the bill at the register. — 終わらせる fit 宿題を___ equally
+- **注ぐ** (out_n3_1.tsv): コップに水を注ぎました。 | I poured water into a glass. → 祖母は孫たちに愛情を注ぎました。 | Grandma poured her love into her grandchildren. — 入れる fit コップに水を___ equally, and 注ぐ there can be read つぐ
+- **詰める** (out_n3_1.tsv): 旅行の前に、スーツケースに服を詰めました。 | Before the trip, I packed clothes into my suitcase. → もう一人座れるように、席を詰めました。 | We squeezed together so one more person could sit. — 入れる fit スーツケースに服を___ equally; 席を詰める is unambiguous
+- **離れる** (out_n3_1.tsv): 十年前に、生まれた町を離れました。 | Ten years ago, I left the town where I was born. → 家族と離れた生活は、やっぱり寂しいです。 | Living apart from my family is lonely after all. — 出る fit 町を___ equally
+- **指定席** (out_n3_1.tsv): 特急の指定席を予約しました。 | I reserved a seat on the limited express. → 特急の指定席を予約しました。 | I booked a reserved seat on the limited express. — English: "reserved a seat" let plain 席 fit
+- **憧れる** (out_n2_1.tsv): 子どものころ、パイロットに憧れました。 | As a child, I looked up to pilots. → 子どものころ、パイロットに憧れました。 | As a child, I longed to be a pilot. — English: "looked up to pilots" misrenders パイロットに憧れる
+- **応募** (out_n2_1.tsv): このコンテストには三百人が応募しました。 | Three hundred people entered this contest. → このコンテストには三百件の応募がありました。 | This contest received 300 entries. — 参加 fit 三百人が___しました equally
+- **修正** (out_n2_1.tsv): 資料の誤りを修正しました。 | I corrected the errors in the document. → 資料のデザインを少し修正しました。 | I made a few revisions to the document's design. — 訂正 fit 誤りを___ equally; 訂正 doesn't suit design
+- **貯蓄** (out_n2_1.tsv): 給料の一部を貯蓄に回しています。 | I put part of my salary into savings. → この国は貯蓄率が高いと言われています。 | This country is said to have a high savings rate. — 貯金 fit 貯蓄に回す equally; 貯蓄率 is the set term
+- **濃厚** (out_n2_1.tsv): このラーメンはスープが濃厚です。 | This ramen has a rich broth. → 私は濃厚なチーズケーキが好きです。 | I love rich cheesecake. — 濃い fit スープが___です equally; ___な rules out い-adjectives
+- **予測** (out_n2_2.tsv): 過去のデータから売り上げを予測しました。 | We predicted sales based on past data. → 過去のデータから売り上げを予測しました。 | We forecast sales based on past data. — English: "predicted" fits 予想 too; "forecast" favors 予測
+- **慕う** (out_n2_2.tsv): 子どもたちは優しい先生を慕いました。 | The children adored their kind teacher. → 彼は生徒みんなが慕う先生です。 | He's a teacher all his students look up to. — 慕いました (one-off past) is unnatural for an ongoing feeling
+- **担う** (out_n2_2.tsv): 次の時代を担うのは若い人たちです。 | It is young people who will carry the next generation. → 次の時代を担うのは若い人たちです。 | It is young people who will shoulder the coming era. — English: "carry the next generation" was unnatural/inaccurate

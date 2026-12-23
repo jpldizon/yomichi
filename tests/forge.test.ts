@@ -148,3 +148,20 @@ describe('combat eligibility', () => {
     }
   });
 });
+
+import { addOfuda, resetOfuda } from '../src/learn/ofuda';
+describe('workshop progression', () => {
+  it('after every N5 word and pattern, sessions move on to N4', async () => {
+    const n5w = CUR.vocab.filter(v => v.lv === 5 && v.m).map(v => ({ key: `vocab|${v.id}`, set: true }));
+    const n5g = CUR.grammar.filter(g => Number(g.lv) === 5).map(g => ({ key: `grammar|${g.id}`, set: true }));
+    addOfuda([...n5w, ...n5g], 'dotonbori');
+    const s = nextSession('dotonbori');
+    const byW = new Map(CUR.vocab.map(v => [v.id, v]));
+    for (const it of s) {
+      if (it.kind === 'word') expect(byW.get(it.v.id)!.lv).toBe(4);
+      else expect(Number(it.g.lv)).toBe(4);
+    }
+    expect(s.length).toBeGreaterThanOrEqual(6);
+    await resetOfuda().catch(() => undefined);
+  });
+});

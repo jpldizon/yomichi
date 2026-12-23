@@ -352,6 +352,12 @@ for v in vocab:
     bl = blessing_for(v)
     if bl: v['bl'] = bl
 
+# words with two equally common readings (language review, 23 Dec): accept either when typed
+ALT_READ = {'毎月': ['まいげつ', 'まいつき'], '毎年': ['まいねん', 'まいとし'], '昨夜': ['ゆうべ', 'さくや'], '今日': ['こんにち'] * 0}
+for v in vocab:
+    alt = [a for a in ALT_READ.get(v['w'], []) if a != v['r']]
+    if alt: v['alt'] = alt
+
 # blessing sentences written by the language reviewer (tools/data/blessings/out*.tsv) fill the gaps; they go
 # through the same furigana build, reading fixes and form rules as every other sentence
 def span_blessing(markup, en, w):
@@ -391,11 +397,14 @@ for fn in sorted(glob.glob(os.path.join(os.path.dirname(__file__), 'data/blessin
         bl = span_blessing(markup, en, w)
         if bl: v['bl'] = bl; _authored += 1
         else: _rejected.append(w)
+# answers a player may naturally type instead (language review): accepted in the Bind step
+BLESS_ALT = {'やはり': ['やっぱり'], '一度': ['いっかい'], '看護婦': ['かんごし']}
+for v in vocab:
+    if 'bl' in v and v['w'] in BLESS_ALT and v['bl']['ans'] == v['r']: v['bl']['alts'] = BLESS_ALT[v['w']]
 print('authored blessings', _authored, '| rejected by form rules', len(_rejected), ' '.join(_rejected[:20]))
 
 # grammar scrolls: the reviewer's rule line and two more examples per N5 point
-_gs = os.path.join(os.path.dirname(__file__), 'data/blessings/grammar_n5_out.tsv')
-if os.path.exists(_gs):
+for _gs in sorted(glob.glob(os.path.join(os.path.dirname(__file__), 'data/blessings/grammar_*_out.tsv'))):
     gby = {g['id']: g for g in grammar}
     for line in open(_gs, encoding='utf-8'):
         p2 = line.rstrip('\n').split('\t')

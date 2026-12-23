@@ -29,6 +29,7 @@ export interface WorkshopResult { made: { key: string; set: boolean }[]; evidenc
 const KI = KANJI as Record<string, { m: string[]; on: string[]; kun: string[]; n: number | null }>;
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 const isKanji = (ch: string) => /[\u3400-\u9fff々]/.test(ch);
+const readingOk = (typed: string, v: Vocab) => [v.r, ...(v.alt ?? [])].some(r => toHira(typed) === toHira(r));
 const gloss = (v: Vocab) => v.m.split(/[;]/)[0].trim();
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const paper = (v: Vocab) => v.pos === 'verb' ? 'red' : v.pos === 'adj-i' || v.pos === 'adj-na' || v.pos.startsWith('adj') ? 'gold' : 'white';
@@ -199,7 +200,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(v.bl.pre)}<span class="ow-blank">＿＿</span>${ja(v.bl.post)}</span><small>${esc(v.bl.en)}</small></div>`;
       msg.innerHTML = `Bind <b lang="ja">${esc(v.w)}</b> into the blessing, in the form it takes here.`;
       const typed = await type('type it in kana');
-      const ok = toHira(typed) === v.bl.ans || typed === v.bl.surf;
+      const ok = toHira(typed) === v.bl.ans || typed === v.bl.surf || (v.bl.alts ?? []).includes(toHira(typed));
       log(v, 'bind', ok, 'typed', performance.now() - t0, `vocab|${v.id}|use`);
       stage.querySelector('.ow-blank')!.outerHTML = `<span class="ow-blank ${ok ? 'right' : 'wrong'}" lang="ja">${ja(v.bl.surf.length ? v.bl.surf : v.bl.ans)}</span>`;
       stage.querySelector('.ow-type')?.remove();
@@ -209,7 +210,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(v.w)}</div>`;
       msg.textContent = 'Write its name on the ofuda.';
       const typed = await type('its reading, in kana');
-      const ok = toHira(typed) === toHira(v.r);
+      const ok = readingOk(typed, v);
       log(v, 'bind', ok, 'typed', performance.now() - t0, `vocab|${v.id}|kana`);
       stage.querySelector('.ow-type')?.remove();
       msg.innerHTML = ok ? '<b class="good">Bound</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>`;
@@ -326,7 +327,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), set: true, scroll: true });
     if (!bl) return true;
     stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(bl.pre)}<span class="ow-blank">＿＿</span>${ja(bl.post)}</span><small>${esc(e.en)}</small></div>`;
-    msg.textContent = 'Set the ink: fill in the pattern, no help this time.';
+    msg.innerHTML = `Set the ink: fill in the pattern that means <b>${esc(g.en)}</b>, no other help this time.`;
     const t0 = performance.now();
     const typed = await type('in kana');
     const ok = toHira(typed) === toHira(g.target) || typed === g.target;
@@ -370,7 +371,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(v.w)}</div>`;
       msg.textContent = 'Set the ink: type its reading, no help this time.';
       const typed = await type('reading in kana');
-      const ok = toHira(typed) === toHira(v.r);
+      const ok = readingOk(typed, v);
       log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|kana`);
       stage.querySelector('.ow-type')?.remove();
       msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>; it will come back`;
@@ -381,7 +382,7 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     stage.innerHTML = `<div class="ow-seal-word en">${esc(gloss(v))}</div>`;
     msg.textContent = 'Set the ink: write the word for this, no help this time.';
     const typed = await type('the word in kana');
-    const ok = toHira(typed) === toHira(v.r);
+    const ok = readingOk(typed, v);
     log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|recall`);
     stage.querySelector('.ow-type')?.remove();
     msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.w)}</span>; it will come back`;

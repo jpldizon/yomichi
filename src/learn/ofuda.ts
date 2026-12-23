@@ -40,12 +40,13 @@ const hasKanji = (s: string) => /[\u3400-\u9fff]/.test(s);
 
 export type LearnItem = { kind: 'word'; v: Vocab; key: string } | { kind: 'scroll'; g: GrammarPoint; key: string };
 const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` });
-const N5_GRAMMAR = CURRICULUM.grammar.filter(g => Number(g.lv) === 5 && g.exPlain.includes(g.target));
+// grammar in level order (N5 first), then curriculum order within a level
+const GRAMMAR_ORDER = [5, 4, 3, 2].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
 
 /** The next grammar scroll: the first N5 point not yet made, preferring one whose example uses known words. */
 function nextScroll(extraWords: string[]): LearnItem | null {
   const known = new Set([...ofudaKeys().filter(k => k.startsWith('vocab|')).map(k => k.slice(8)), ...extraWords]);
-  const todo = N5_GRAMMAR.filter(g => !hasOfuda(`grammar|${g.id}`));
+  const todo = GRAMMAR_ORDER.filter(g => !hasOfuda(`grammar|${g.id}`));
   const fits = todo.find(g => (g.kw ?? []).every(k => known.has(k)));
   const g = fits ?? todo[0];
   return g ? { kind: 'scroll', g, key: `grammar|${g.id}` } : null;
@@ -75,7 +76,9 @@ export function nextWords(town: string, size = 6): Vocab[] {
     if (first.length >= 4) return first.slice(0, size);
   }
   const known = new Set(ofudaKeys().flatMap(k => [...(byWord.get(k.split('|')[1]?.slice(2) ?? '')?.w ?? '')].filter(ch => hasKanji(ch))));
-  const pool = VOCAB.filter(v => v.lv === 5 && v.m && v.r.length <= 6 && !hasOfuda(`vocab|${v.id}`));
+  // the lowest level that still has words to learn: N5, then N4, N3, N2
+  const lvl = [5, 4, 3, 2].find(lv => VOCAB.some(v => v.lv === lv && v.m && !hasOfuda(`vocab|${v.id}`))) ?? 2;
+  const pool = VOCAB.filter(v => v.lv === lvl && v.m && !hasOfuda(`vocab|${v.id}`));
   const score = (v: Vocab) => {
     const ks = [...v.w].filter(ch => hasKanji(ch));
     const fresh = ks.filter(ch => !known.has(ch)).length;

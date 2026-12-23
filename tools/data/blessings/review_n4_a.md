@@ -1,0 +1,24 @@
+# Review of out_n4_1.tsv / out_n4_2.tsv
+
+- **テキスト** (out_n4_1.tsv): 英語のテキストを忘れました。 | I forgot my English textbook. → 英会話教室のテキストを家に忘れました。 | I left my English conversation class textbook at home. — 教科書 fit the old blank equally; a conversation-school context calls for テキスト
+- **会** (out_n4_1.tsv): 次の会は来月です。 | The next meeting is next month. → 来週の金曜日に食事会があります。 | There is a dinner gathering next Friday. — 会議 fit 次の＿ equally; suffix use in 食事会 rules it out
+- **僕** (out_n4_1.tsv): 弟は「僕がやる！」と言いました。 | My little brother said, "I'll do it!" → 五歳の弟が「僕も行く！」と言いました。 | My five-year-old brother said, "I'm going too!" — 俺 fit an unspecified brother; a five-year-old points to 僕
+- **怒る** (out_n4_1.tsv): 宿題を忘れて、先生が怒りました。 | I forgot my homework, and my teacher got angry. → 宿題を忘れたので、先生が怒りました。 | I forgot my homework, so my teacher got angry. — て-clause with switched subjects read awkwardly
+- **オートバイ** (out_n4_1.tsv): 兄はオートバイで会社へ行きます。 | My older brother goes to work by motorcycle. → SKIP | バイク fits any blank equally with the same meaning; context cannot rule it out (rule 4) — バイク is an equally common synonym in every context
+- **機会** (out_n4_1.tsv): 日本語を話す機会があまりありません。 | I don't have many chances to speak Japanese. → 日本語を話す機会があまりありません。 | I don't have many opportunities to speak Japanese. — English "opportunities" cues 機会 over チャンス
+- **大事** (out_n4_1.tsv): ちょっと大事な話があります。 | I have something important to talk to you about. → 来週、大事な試合があります。 | I have an important match next week. — 大切な話 fit the old blank equally; 大事な試合 is the set collocation
+- **贈り物** (out_n4_1.tsv): 母の誕生日に贈り物をしました。 | I gave my mother a gift for her birthday. → お世話になった先生にお礼の贈り物をしました。 | I gave a thank-you gift to a teacher who had helped me a lot. — プレゼント fit the casual birthday context equally; formal thank-you context favours 贈り物
+- **ちっとも** (out_n4_1.tsv): その映画はちっとも面白くありませんでした。 | That movie wasn't interesting at all. → SKIP | 全然 fits any ちっとも blank equally with the same meaning (rule 4) — 全然 is an equally common synonym in every context
+- **落ちる** (out_n4_1.tsv): SKIP | Nonstandard spelling: the standard form is 落ちる, and 落る cannot be written correctly in a natural sentence. → テーブルからコップが落ちました。 | A cup fell off the table. — source spelling corrected; new sentence
+- **悲しい** (out_n4_1.tsv): 友達が引っ越して、悲しいです。 | My friend moved away, and I'm sad. → 悲しい映画を見て、泣きました。 | I watched a sad movie and cried. — さびしい fit "friend moved away" equally
+- **盛ん** (out_n4_1.tsv): この町は野球が盛んです。 | Baseball is very popular in this town. → この町は昔から産業が盛んです。 | Industry has long thrived in this town. — 人気 fit 野球が＿です equally (and matched the English "popular")
+- **アルバイト** (out_n4_1.tsv): 週末は本屋でアルバイトをしています。 | I work part-time at a bookstore on weekends. → 大学生のとき、本屋でアルバイトをしました。 | When I was a university student, I worked part-time at a bookstore. — パート fit equally; student context calls for アルバイト
+- **だから** (out_n4_2.tsv): 明日はテストだよ。だから早く寝なさい。 | You have a test tomorrow. So go to bed early. → 雨が降っています。だから、傘を持って行きます。 | It's raining, so I'm taking an umbrella. — avoid 明日 (あした/あす)
+- **けんかする** (out_n4_2.tsv): 昨日、弟とけんかしました。 | I had a fight with my little brother yesterday. → 先週、弟とけんかしました。 | I had a fight with my little brother last week. — avoid 昨日 (きのう/さくじつ)
+- **頑張る** (out_n4_2.tsv): 明日の試合、頑張ります。 | I'll do my best in tomorrow's game. → 来週の試合、頑張ります。 | I'll do my best in next week's game. — avoid 明日
+- **準備** (out_n4_2.tsv): 旅行の準備をしました。 | I got ready for the trip. → 試験の準備で忙しいです。 | I'm busy preparing for my exams. — 用意 fit 旅行の＿ equally
+- **夫** (out_n4_2.tsv): 夫は毎朝早く起きます。 | My husband gets up early every morning. → 妻は料理をして、夫は掃除をします。 | The wife cooks and the husband cleans. — 主人 fit 夫は毎朝… equally; pairing with 妻 calls for 夫
+- **雲** (out_n4_2.tsv): 今日は雲が多いですね。 | There are a lot of clouds today, aren't there? → 空に雲が一つもありません。 | There isn't a single cloud in the sky. — avoid 今日
+- **客** (out_n4_2.tsv): 今日は家に客が来るので、掃除します。 | I'm cleaning because we have guests coming over today. → 週末、家に客が来るので、掃除します。 | We have guests coming this weekend, so I'm cleaning. — avoid 今日
+- **なさる** (out_n4_2.tsv): お客様、お飲み物は何になさいますか？ | What would you like to drink, sir/ma'am? → コーヒーと紅茶、どちらになさいますか？ | Which would you like, coffee or tea? — avoid 何 (なに/なん)
+- **知らせる** (out_n4_2.tsv): 日にちが決まったら、皆に知らせます。 | Once the date is set, I'll notify everyone. → 日にちが決まったら、みんなに知らせます。 | Once the date is set, I'll let everyone know. — avoid 皆 (みんな/みな)
