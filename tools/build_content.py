@@ -205,6 +205,108 @@ for x in sentences:
         if False in checks and True not in checks and len(run) > 1:
             issues.append(f"JMdict: {run}{{{rd}}}{oku} in {x['id']} — dictionary: {'/'.join((JM.get(run) or [])[:4])}")
 
+# ---------- Grammar Forge sentences: pieces (dictionary forms), particle slots, conjugated predicate ----------
+# Only clean structures are used: 2–4 noun/adverb pieces (each with at most one particle) and one verb or
+# i-adjective predicate at the end, so every stage has an unambiguous, checkable answer.
+FORGE_PARTICLES = {'は', 'が', 'を', 'に', 'で', 'と', 'へ', 'も', 'から', 'まで', 'より', 'には', 'では', 'へは', 'とは'}
+FORM_LABELS = [('ていません', 'polite ている negative', None), ('ていました', 'polite ている past', None), ('ています', 'polite ている', None),
+               ('でいます', 'polite ている', None), ('ていた', 'plain ている past', None), ('でいた', 'plain ている past', None), ('ている', 'plain ている', None), ('でいる', 'plain ている', None),
+               ('ませんでした', 'polite past negative', 'masendeshita'), ('ました', 'polite past', 'mashita'), ('ません', 'polite negative', 'masen'),
+               ('ましょう', "polite 'let's'", 'mashou'), ('ます', 'polite present', 'masu'), ('なかった', 'plain past negative', 'nakatta'),
+               ('たい', "'want to'", 'tai'), ('ない', 'plain negative', 'nai'),
+               ('た', 'plain past', 'ta'), ('だ', 'plain past', 'ta')]
+_UNIT = re.compile(r'([\u3400-\u9fff々〆ヶ0-9０-９]+)\{([^}]*)\}|(.)', re.S)
+def markup_slice(markup, a, b):
+    """The furigana markup for plain-text characters a..b of a sentence (its checked readings), or None if a reading group is cut."""
+    out, pos = [], 0
+    for m in _UNIT.finditer(markup):
+        txt = m.group(1) or m.group(3); n = len(txt)
+        if pos >= a and pos + n <= b: out.append(m.group(0))
+        elif pos < b and pos + n > a: return None
+        pos += n
+    return ''.join(out)
+
+def forge_of(sent):
+    plain = re.sub(r'\{[^}]*\}', '', sent['ja'])
+    if not plain.endswith('。') or plain.count('。') > 1: return None
+    allt = list(T(plain[:-1])); start = {}; q = 0
+    for t in allt: q = plain.find(t.surface, q); start[id(t)] = q; q += len(t.surface)
+    toks = [t for t in allt if t.surface not in ('、',)]
+    if not toks: return None
+    # predicate: the last verb or i-adjective; a て+いる/ある tail belongs to the verb before it
+    idx = [i for i, t in enumerate(toks) if t.feature.pos1 in ('動詞', '形容詞')]
+    if not idx: return None
+    p = idx[-1]
+    if toks[p].feature.pos2 == '非自立可能' and toks[p].feature.orthBase in ('いる', '居る', 'ある', '有る') and p >= 2 and toks[p - 1].surface in ('て', 'で'):
+        p = p - 2 if toks[p - 2].feature.pos1 == '動詞' else p
+    tail = toks[p + 1:]
+    if any(t.feature.pos1 not in ('助動詞', '動詞') and t.surface not in ('て', 'で') for t in tail): return None
+    main = toks[p]
+    suru_noun = ''
+    if main.feature.pos1 == '動詞' and main.feature.orthBase in ('為る', 'する') and p > 0 and toks[p - 1].feature.pos1 == '名詞' and 'サ変' in (toks[p - 1].feature.pos3 or ''):
+        suru_noun = toks[p - 1].surface; p -= 1              # 勉強します → 勉強する
+    elif main.feature.pos1 == '動詞' and main.feature.pos2 == '非自立可能' and p > 0 and toks[p - 1].feature.pos1 == '名詞': return None
+    chunks, cur, curp = [], [], ''
+    def close():
+        nonlocal cur, curp
+        if cur: chunks.append((''.join(t.surface for t in cur), curp, cur))
+        cur, curp = [], ''
+    pre = toks[:p]
+    for i, t in enumerate(pre):
+        f = t.feature
+        nxt = pre[i + 1] if i + 1 < len(pre) else None
+        # modifiers stay with their noun: この本, 赤い車, 静かな部屋
+        if f.pos1 == '連体詞' or (f.pos1 == '形容詞' and nxt is not None and nxt.feature.pos1 == '名詞') or f.pos1 == '形状詞':
+            close(); cur.append(t); continue
+        if f.pos1 == '助動詞' and t.surface == 'な' and cur and cur[-1].feature.pos1 == '形状詞':
+            cur.append(t); continue
+        if f.pos1 in ('名詞', '代名詞', '接頭辞', '接尾辞'):
+            if curp: close()
+            if cur and cur[-1].surface in ('ごろ', '頃', 'ころ') and f.pos1 != '接尾辞': close()
+            if cur and cur[-1].feature.pos3 == '副詞可能' and cur[-1].feature.pos1 == '名詞' and f.pos1 == '名詞' and len(cur) == 1 and f.pos2 != '数詞': close()
+            cur.append(t)
+        elif f.pos1 == '副詞':
+            close(); cur.append(t)
+            close()
+        elif f.pos1 == '助詞' and f.pos2 in ('格助詞', '係助詞', '副助詞') and cur:
+            curp += t.surface
+            if curp not in FORGE_PARTICLES and not any(x.startswith(curp) for x in FORGE_PARTICLES): return None
+        else: return None
+    close()
+    if any(w.endswith(('こと', 'うえ', 'ところ', 'わけ')) for w, _, _ in chunks) or main.feature.orthBase in ('限る',): return None
+    if any(w in ('一段', '一層', 'それ') and prt == 'と' for w, prt, _ in chunks) or main.feature.orthBase in ('過ぎる',) and any(prt == 'に' for _, prt, _ in chunks): return None
+    if not 2 <= len(chunks) <= 4 or any(c[1] and c[1] not in FORGE_PARTICLES for c in chunks): return None
+    if not any(c[1] for c in chunks): return None
+    if any(c[2] and c[2][-1].feature.pos1 == '形状詞' and not c[1] for c in chunks): return None   # a bare na-adjective piece is a predicate, not a piece
+    dict_form = (suru_noun + 'する') if suru_noun else main.feature.orthBase
+    if dict_form == '為る': dict_form = 'する'
+    conj = ''.join(t.surface for t in toks[p:])
+    a0 = start[id(toks[p])]
+    conj_m = markup_slice(sent['ja'], a0, len(plain) - 1)
+    if conj_m is None: return None
+    conj_r = re.sub(r'[\u3400-\u9fff々〆ヶ0-9０-９]+\{([^}]*)\}', r'\1', conj_m)
+    label = next(((lab, key) for end, lab, key in FORM_LABELS if conj.endswith(end)), None)
+    if label and any(t.feature.pos1 == '助動詞' and t.feature.orthBase in ('れる', 'られる') for t in toks[p + 1:]):
+        label = ('passive ' + label[0], None)
+    if conj == dict_form: label = ('plain present', None)
+    if main.feature.pos1 == '形容詞' and conj.endswith('です'): label = ('polite' + (' past' if 'かった' in conj else ''), None)
+    if not label: return None
+    fur = lambda w: seen[w]['fur'] if w in seen else build(w, FIX)[0].replace('言{ゆ}う', '言{い}う')
+    groups = re.findall(r'[\u3400-\u9fff々〆ヶ0-9０-９]+\{[^}]*\}', conj_m)
+    runs = re.findall(r'[\u3400-\u9fff々〆ヶ]+', dict_form)
+    if runs and len(runs) == len(groups) and all(g.startswith(r + '{') for r, g in zip(runs, groups)):
+        it = iter(groups); dict_m = re.sub(r'[\u3400-\u9fff々〆ヶ]+', lambda m: next(it), dict_form)
+    elif not runs: dict_m = dict_form
+    else: return None   # irregular stem (来る) or a reading we can't carry over: skip rather than guess
+    def piece_markup(w, c):
+        a = start[id(c[0])]; b = start[id(c[-1])] + len(c[-1].surface)
+        return markup_slice(sent['ja'], a, b) or fur(w)
+    pieces = [{'w': piece_markup(w, c), 'p': prt, 'adv': c[0].feature.pos1 == '副詞' or c[0].feature.pos3 == '副詞可能'} for w, prt, c in chunks]
+    motion = dict_form in ('行く', '来る', '帰る', '戻る', '向かう', '出かける')
+    return {'id': 'f:' + sent['id'], 'lv': sent['lv'], 'en': sent['en'], 'reg': sent.get('reg', ''), 'pieces': pieces,
+            'pred': {'dict': dict_m, 'conj': conj, 'conjR': conj_r, 'label': label[0], 'form': label[1], 'verb': f'v:{dict_form}' if dict_form in seen else None, 'motion': motion}}
+forge = [f for f in (forge_of(x) for x in sentences) if f]
+
 # ---------- kanji look-alikes (for the kanji defense's decoys) ----------
 # Render every kanji in the vocabulary with a Japanese font and compare the shapes: blurred bitmaps,
 # cosine similarity. Decoys are drawn from kanji the curriculum teaches, so they are real characters.
@@ -233,7 +335,7 @@ for x in sentences:
 _ids = [x['id'] for x in vocab + grammar + sentences]
 for d_ in sorted({i for i in _ids if _ids.count(i) > 1}): issues.append(f'duplicate id: {d_}')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings, 'kanjiLook': look}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'vocab': vocab, 'grammar': grammar, 'sentences': sentences, 'readings': readings, 'kanjiLook': look, 'forge': forge}, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 def count(xs, k='lv'):
     c = {}
@@ -242,6 +344,7 @@ def count(xs, k='lv'):
 print('vocab', len(vocab), count(vocab), '| with conjugation class', sum(1 for v in vocab if 'cls' in v))
 print('grammar', len(grammar), count(grammar))
 print('sentences', len(sentences), count(sentences), '| readings', len(readings))
+print('forge sentences', len(forge), count(forge))
 print('kanji look-alikes for', len(look), 'kanji, e.g.', {k: look[k][:4] for k in ['駅', '雨', '待', '晴', '話'] if k in look})
 print('size', os.path.getsize(OUT) // 1024, 'KB')
 print(f'{len(issues)} issues')

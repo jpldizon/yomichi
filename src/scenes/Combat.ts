@@ -3,7 +3,8 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { challengeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
+import { challengeFor, forgeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
+import { grammarForge } from '../minigames/grammarForge';
 import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import { echoRicochet } from '../minigames/echoRicochet';
 import type { GenChallenge } from '../learning/generator';
@@ -70,6 +71,7 @@ export class CombatScene extends Phaser.Scene {
   private enemyHp = ENEMY_MAX;
   private light = 4;               // 0..4 lit lanterns: Abura-akago's light theft
   private exposed = 0;             // bonus multiplier from parry / Grammar Break
+  private forged = 0;              // Grammar Forge enhancement: bonus on the next non-grammar ability
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
@@ -91,7 +93,7 @@ export class CombatScene extends Phaser.Scene {
   }
 
   init() {
-    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0;
+    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
     this.targets = []; this.afterimages = []; this.bars = []; this.seqBranch = null;
     this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
@@ -329,8 +331,9 @@ export class CombatScene extends Phaser.Scene {
   private async playerTurn() {
     const branch = await this.selectBranch();
     await this.sliceAttack(branch);
-    const c = this.pickChallenge(branch);
     this.ui.banner(null);
+    if (branch === 'grammar' && Math.random() < 0.65) { await this.grammarForgeTurn(); return; }
+    const c = this.pickChallenge(branch);
     if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
     if (branch === 'listening' && c.kind === 'listen') { await this.listeningRicochet(c); return; }
     const res = await this.ui.challenge(c);
@@ -365,6 +368,34 @@ export class CombatScene extends Phaser.Scene {
     const ps = this.positions().pScale;
     await this.tween({ targets: this.player, scaleY: ps * 0.94, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
     await this.wait(300);
+  }
+
+  /**
+   * Grammar: Grammar Forge. Each stage is its own evidence (build and particles are recognition, the
+   * conjugation is typed production). The forge strikes lightly and enhances the next non-grammar ability.
+   */
+  private async grammarForgeTurn() {
+    const g = forgeFor();
+    const r = await grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level,
+      color: '#' + branchById('grammar').color.toString(16).padStart(6, '0') });
+    const nPrt = r.prt.grades.length;
+    recordOutcome({ language: { parts: [
+      { key: g.key, ok: r.build.ok, sig: 'build' },
+      ...(nPrt ? [{ key: `${g.key}|prt`, ok: r.prt.ok, score: r.prt.grades.filter(x => x !== 'wrong').length / nPrt, sig: 'prt' }] : []),
+    ], mode: 'choice', assisted: false, ms: r.build.ms + r.prt.ms } }, 'combat');
+    if (!r.conj.skipped) {
+      const p = g.s.pred;
+      recordOutcome({ language: { parts: [{ key: `${g.key}|conj`, ok: r.conj.ok, sig: 'conj' },
+        ...(p.verb && p.form ? [{ key: `conj|${p.verb}|${p.form}`, ok: r.conj.ok, sig: 'forge' }] : [])],
+        mode: 'typed', assisted: false, ms: r.conj.ms } }, 'combat');
+    }
+    if (!r.stagesRight) { this.stats.wrong++; this.ui.toast('The forge cracks'); await this.wait(400); return; }
+    this.stats.correct++;
+    if (r.excellent) this.stats.excellent++;
+    await this.executeAbility('grammar', r.excellent, null, 0.3 + 0.15 * r.stagesRight);
+    this.forged = Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0));
+    this.ui.toast(`Forged · next ability +${Math.round(this.forged * 100)}%`);
+    await this.wait(500);
   }
 
   /** Listening: Echo Ricochet. A charged hit locks an answer; physical misses are re-shot, never graded. */
@@ -473,7 +504,7 @@ export class CombatScene extends Phaser.Scene {
   /** Gameplay asks, learning answers: the challenge comes from the learner model's generator. */
   private pickChallenge(branch: BranchId): GenChallenge { return challengeFor(branch); }
 
-  private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge, scale?: number) {
+  private async executeAbility(branch: BranchId, excellent: boolean, c: Challenge | null, scale?: number) {
     const ab = ABILITIES[branch], col = branchById(branch).color, U = this.U;
     const P = this.chest(), E = { x: this.enemy.x, y: this.enemy.y };
     if (branch === 'reading') { // Character Slash: the slash pose and a brushed arc across the enemy
@@ -505,7 +536,7 @@ export class CombatScene extends Phaser.Scene {
         }
       }, 460);
     } else { // Word Projectile: the throw pose, the talisman (cut from the art) flies at the enemy carrying the answer
-      const word = c.kind === 'choice' ? c.options[c.answer].replace(/\{[^}]*\}/g, '') : '言葉';
+      const word = c?.kind === 'choice' ? c.options[c.answer].replace(/\{[^}]*\}/g, '') : '言葉';
       await this.strike('vocab', () => {
         const h = this.heroArt ? this.artPoint('vocab', 1010, 235) : P;
         const tal = this.textures.exists('talisman')
@@ -526,6 +557,7 @@ export class CombatScene extends Phaser.Scene {
       this.afterimages.forEach(a => a.destroy()); this.afterimages = [];
     }
     dmg *= 1 + this.exposed; this.exposed = 0;
+    if (branch !== 'grammar' && this.forged) { dmg *= 1 + this.forged; this.forged = 0; note = note || 'Forged strike'; }
     if (excellent && branch === 'grammar') { this.exposed = 0.25; note = note || 'Enemy exposed'; }
     if (excellent && branch === 'listening') { this.interruptNextLight = true; note = note || 'Next light attack will be interrupted'; }
     this.enemyHp -= Math.round(dmg);

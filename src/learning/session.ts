@@ -3,7 +3,7 @@
 
 import { Learner, newLearnerState, type LearnerState, type AnswerMode, type EvidenceContext } from './learner';
 import type { ChallengeOutcome } from './outcome';
-import { Generator, type GenChallenge, type DefenseChallenge } from './generator';
+import { Generator, type GenChallenge, type DefenseChallenge, type ForgeChallenge } from './generator';
 import { loadSlot, saveSlot, requestPersistence } from '../save/db';
 import { World, newWorld, type WorldState } from '../dialogue/world';
 import { CURRICULUM } from '../content/curriculum';
@@ -29,6 +29,7 @@ export async function loadLearning(): Promise<void> {
 export const getLearner = () => learner;
 export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
+export const forgeFor = (): ForgeChallenge => generator.forForge();
 export const defenseFor = (nDecoys: number): DefenseChallenge => generator.forDefense(nDecoys);
 
 /** Report a kanji defense: a correct slice (parry or block) is knowledge, a decoy is a miss, a timeout is neither. */

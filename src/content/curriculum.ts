@@ -8,7 +8,11 @@ export interface GrammarPoint extends GrammarContext { id: string; pat: string; 
 export interface Sentence { id: string; ja: string; en: string; lv: number; scene: string; reg: string; g?: string; cut?: number[]; word?: string }
 export interface Reading { id: string; title: string; text: string; en: string; lv: number; questions: unknown[] }
 
-export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[]; kanjiLook: Record<string, string[]> };
+/** A Grammar Forge sentence: pieces in dictionary form with their particles, and the conjugated predicate. */
+export interface ForgePiece { w: string; p: string; adv: boolean }
+export interface ForgePred { dict: string; conj: string; conjR: string; label: string; form: string | null; verb: string | null; motion: boolean }
+export interface ForgeSentence { id: string; lv: number; en: string; reg: string; pieces: ForgePiece[]; pred: ForgePred }
+export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[]; kanjiLook: Record<string, string[]>; forge: ForgeSentence[] };
 
 export const LEVELS = [5, 4, 3, 2] as const;
 export const levelName = (lv: number) => `N${lv}`;

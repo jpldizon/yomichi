@@ -1,6 +1,5 @@
-// Text input for typed answers and conversation. The custom kana flick keyboard is Confirmed but its
-// UX isn't designed yet, so everything goes through this interface; the temporary provider below uses
-// the phone's own keyboard and will be swapped for the flick keyboard without touching callers.
+// Text input for typed answers and conversation. Everything goes through this interface: kana answers
+// (kanaOnly) open the custom flick keyboard (src/ui/flickKeyboard.ts), free text uses the phone's keyboard.
 
 export interface TextRequest {
   placeholder?: string;
@@ -10,7 +9,7 @@ export interface TextRequest {
 }
 export interface TextInputProvider { open(req: TextRequest): Promise<string | null> }  // null = cancelled
 
-/** TEMPORARY: native keyboard in an overlay. Replace with the flick keyboard when it is designed. */
+/** The phone's own keyboard in an overlay (free text; kana answers go to the flick keyboard). */
 export class NativeTextInput implements TextInputProvider {
   open(req: TextRequest): Promise<string | null> {
     return new Promise(resolve => {

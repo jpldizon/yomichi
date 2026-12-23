@@ -6,7 +6,7 @@
 
 import { forget, initD, initS, nextD, sForget, sRecall, intervalDays, type Grade } from './fsrs';
 
-export type Domain = 'reading' | 'listening' | 'grammar' | 'speaking' | 'vocab' | 'conj' | 'kanji';
+export type Domain = 'reading' | 'listening' | 'grammar' | 'speaking' | 'vocab' | 'conj' | 'kanji' | 'forge';
 /** Where the answer happened. Combat answers count fully; conversation and arena answers are practical use. */
 export type EvidenceContext = 'combat' | 'conversation' | 'arena' | 'study';
 /** How it was answered. Recognition (choice, tiles) moves memory less than recall (typed, spoken). */

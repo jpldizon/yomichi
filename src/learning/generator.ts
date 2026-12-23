@@ -7,7 +7,7 @@
 // and sentence contexts, and the last ones used for that item are avoided, so material reappears in a
 // different context instead of as the identical question.
 
-import { CURRICULUM, levelName, type Vocab, type Sentence, type GrammarPoint } from '../content/curriculum';
+import { CURRICULUM, type ForgeSentence, levelName, type Vocab, type Sentence, type GrammarPoint } from '../content/curriculum';
 import { Learner, type Domain, type AnswerMode } from './learner';
 import { conjugateVerb, FORM_LABEL, type VerbForm } from '../language/conjugate';
 import { toWritten, parseFurigana } from '../language/furigana';
@@ -18,13 +18,15 @@ import type { Challenge } from '../combat/content';
 const REG_HINT: Record<string, string> = { kansai: ' (Kansai-ben)', keigo: ' (keigo)', plain: ' (casual)' };
 
 export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode };
+export interface ForgeChallenge { key: string; level: string; s: ForgeSentence; decoys: string[]; particles: string[] }
 export interface DefenseChallenge { key: string; sig: 'reading' | 'meaning'; target: string; reading: string; meaning: string; by: 'reading' | 'meaning'; decoys: string[]; level: string }
 
 type Rand = () => number;
 const pick = <T>(xs: T[], rand: Rand) => xs[Math.floor(rand() * xs.length)];
 function shuffle<T>(xs: T[], rand: Rand): T[] { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-const { vocab: VOCAB, grammar: GRAMMAR, sentences: SENT } = CURRICULUM;
+const { vocab: VOCAB, grammar: GRAMMAR, sentences: SENT, forge: FORGE } = CURRICULUM;
+const FORGE_BY = new Map(FORGE.map(f => [f.id, f]));
 // reading passages with questions; the first choice is the correct one in the source data
 interface PassageQ { q: string; choices: string[]; why?: string }
 interface Passage { id: string; title: string; text: string; en: string; lv: number; questions: PassageQ[] }
@@ -62,6 +64,7 @@ export function pool(d: Domain, lv: number): string[] {
     case 'speaking': return SENT.filter(s => s.lv === lv && toWritten(s.ja).length <= (lv <= 3 ? 30 : 22)).map(s => s.id);
     case 'grammar': return GRAMMAR.filter(g => g.lv === lv && g.exPlain.includes(g.target)).map(g => g.id);
     case 'kanji': return KANJI_TARGETS.filter(v => v.lv === lv).map(v => v.id);
+    case 'forge': return FORGE.filter(f => f.lv === lv).map(f => f.id);
     case 'conj': return VERBS.filter(v => v.lv >= Math.max(lv, 4)).flatMap(v => (FORMS_BY_LEVEL[lv] ?? []).map(f => `${v.id}|${f}`));
     default: return [];
   }
@@ -139,6 +142,20 @@ export class Generator {
       if (fake !== v.w && !(VOCAB_WRITTEN.has(fake) && VOCAB.find(x => x.w === fake)?.r === v.r)) decoys.add(fake);
     }
     return { key, sig: by, target: v.w, reading: v.r, meaning: v.m.split(/[;,]/)[0].trim(), by, decoys: shuffle([...decoys], this.rand).slice(0, nDecoys), level: levelName(v.lv) };
+  }
+
+  /** A Grammar Forge sentence chosen by the learner model, with decoy pieces and a particle tray. */
+  forForge(): ForgeChallenge {
+    const key = this.chooseKey('forge');
+    this.last = [...this.last, key].slice(-8);
+    const f = FORGE_BY.get(key.split('|')[1]) ?? FORGE[0];
+    const inSentence = new Set(f.pieces.map(p => toWritten(p.w)));
+    const nouns = MEANINGFUL.filter(v => v.pos === 'noun' && Math.abs(v.lv - f.lv) <= 1 && !inSentence.has(v.w) && v.w.length <= 6);
+    const decoys = shuffle(nouns, this.rand).slice(0, f.pieces.length >= 3 ? 2 : 1).map(v => v.fur);
+    const need = [...new Set(f.pieces.map(p => p.p).filter(Boolean))];
+    const tray = new Set(need);
+    for (const x of shuffle(['は', 'が', 'を', 'に', 'で', 'と', 'へ', 'から', 'まで', 'も'], this.rand)) { if (tray.size >= Math.max(6, need.length + 3)) break; tray.add(x); }
+    return { key: `forge|${f.id}`, level: levelName(f.lv), s: f, decoys, particles: shuffle([...tray], this.rand) };
   }
 
   /** Pick a format this item hasn't been shown in recently. */

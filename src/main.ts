@@ -1,3 +1,5 @@
+import { FlickTextInput } from './ui/flickKeyboard';
+import { NativeTextInput, setTextInput } from './ui/textInput';
 import * as Phaser from 'phaser';
 import '@fontsource/shippori-mincho/600.css';
 import '@fontsource/shippori-mincho/700.css';
@@ -42,7 +44,15 @@ const onResize = () => {
     game.scale.setZoom(1 / dpr);
   });
 };
-if (location.search.includes('test')) (window as unknown as { yomichiGame: unknown }).yomichiGame = game;
+setTextInput(new FlickTextInput(new NativeTextInput()));   // kana answers use the flick keyboard
+if (location.search.includes('test')) {
+  (window as unknown as { yomichiGame: unknown }).yomichiGame = game;
+  // test harness: open a minigame directly
+  void Promise.all([import('./minigames/grammarForge'), import('./learning/session')]).then(([gf, ss]) => {
+    (window as unknown as { yomichiTest: unknown }).yomichiTest = { forge: () => { const g = ss.forgeFor(); (window as unknown as { lastForge: unknown }).lastForge = g;
+      return gf.grammarForge({ s: g.s, decoys: g.decoys, particles: g.particles, level: g.level, color: '#e0a040' }); } };
+  });
+}
 window.addEventListener('resize', onResize);
 window.visualViewport?.addEventListener('resize', onResize);
 
