@@ -68,7 +68,8 @@ def add_word(w, r, m, lv, src):
     if not w or re.search(r'[A-Za-z0-9]', w): return
     if not r: r = hira(w)
     # imported lists sometimes carry "(する)" in the reading, or the kanji form in the reading column
-    if not w.endswith('する'): r = re.sub(r'\s*[（(]?する[)）]?$', '', r).strip()
+    # (only nouns: a verb like 擦る really is read こする)
+    if not w.endswith('る'): r = re.sub(r'\s*[（(]?する[)）]?$', '', r).strip()
     if re.search(r'[\u4e00-\u9fff]', r): w, r = (r, w) if not re.search(r'[\u4e00-\u9fff]', w) else (w, hira(w))
     w, r = WORD_FIX.get((w, r), (w, r))
     key = w
@@ -79,7 +80,9 @@ def add_word(w, r, m, lv, src):
     meaning = re.sub(r'\s*,?\s*--.*$', '', meaning)
     meaning = re.sub(r'\s+', ' ', meaning)[:60].rstrip(', ')
     if not meaning: meaning = re.sub(r'\s+', ' ', m.replace('--', '')).strip()[:60]
-    item = {'id': f'v:{w}', 'w': w, 'r': hira(r), 'm': meaning, 'lv': lv, 'pos': pos_of(w), 'fur': word_markup(w, hira(r))}
+    fur = word_markup(w, hira(r))
+    if '{}' in fur or (re.search(r'[\u4e00-\u9fff]', w) and '{' not in fur): fur = f'{w}{{{hira(r)}}}'   # never empty furigana
+    item = {'id': f'v:{w}', 'w': w, 'r': hira(r), 'm': meaning, 'lv': lv, 'pos': pos_of(w), 'fur': fur}
     c = word_class(w)
     if c: item['cls'] = c
     seen[key] = item; vocab.append(item)
@@ -94,6 +97,19 @@ for line in open(os.path.join(D, 'vocab_n3_n2.txt'), encoding='utf8'):
     ur = unidic_reading(w)
     if hira(ur) != hira(r): issues.append(f'reading check: {w} written {r}, UniDic {ur}')
     add_word(w, r, m, int(lv), 'vocab_n3_n2')
+
+# Jonathan Waller's N3/N2 lists (tanos.co.uk, CC BY), with JMdict ids and common spellings from
+# stephenmk/yomitan-jlpt-vocab. Added after our own lists, so existing entries and levels win.
+import csv as _csv
+_waller = 0
+for lv, f in ((3, 'waller_n3.csv'), (2, 'waller_n2.csv')):
+    for row in _csv.DictReader(open(os.path.join(D, f), encoding='utf8')):
+        kana, kanji, m = row['kana'].strip(), row['kanji'].strip(), row['waller_definition'].strip()
+        if not kana or not m: continue
+        w = kanji or kana
+        before = len(vocab)
+        add_word(w, kana, m.replace(',', '; ', 1).replace(',', ', '), lv, f)
+        _waller += len(vocab) - before
 
 # readings UniDic gets wrong in these sentences (checked by hand)
 FIX = {'十個': 'じっこ', '注意深': 'ちゅういぶか', '六十歳': 'ろくじゅっさい', '一点': 'いってん', '第一線': 'だいいっせん', '人手不足': 'ひとでぶそく', '睡眠不足': 'すいみんぶそく', '寝不足': 'ねぶそく', '一晩中': 'ひとばんじゅう', '一日中': 'いちにちじゅう', '一晩': 'ひとばん', '一週間': 'いっしゅうかん', '三十分': 'さんじゅっぷん', '三分': 'さんぷん', '今夜中': 'こんやじゅう', '日曜日': 'にちようび', '火曜日': 'かようび', '水曜日': 'すいようび', '木曜日': 'もくようび', '金曜日': 'きんようび', '土曜日': 'どようび', '誕生日': 'たんじょうび', '古新聞': 'ふるしんぶん', '日本': 'にほん', '一回': 'いっかい', '何時': 'なんじ', '富士山': 'ふじさん', '月曜日': 'げつようび', '洗濯物': 'せんたくもの', '私': 'わたし'}
@@ -401,6 +417,7 @@ for fn in sorted(glob.glob(os.path.join(os.path.dirname(__file__), 'data/blessin
 BLESS_ALT = {'やはり': ['やっぱり'], '一度': ['いっかい'], '看護婦': ['かんごし']}
 for v in vocab:
     if 'bl' in v and v['w'] in BLESS_ALT and v['bl']['ans'] == v['r']: v['bl']['alts'] = BLESS_ALT[v['w']]
+print('Waller words added', _waller)
 print('authored blessings', _authored, '| rejected by form rules', len(_rejected), ' '.join(_rejected[:20]))
 
 # grammar scrolls: the reviewer's rule line and two more examples per N5 point
