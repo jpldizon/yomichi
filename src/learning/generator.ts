@@ -200,7 +200,7 @@ export class Generator {
         const others = near(seed.lv).filter(x => !x.w.includes(k) && hasKanji(x.w));
         const inn = [...shuffle(lookalike, this.rand), ...shuffle(others, this.rand)].filter((x, i, a) => a.findIndex(y => y.id === x.id) === i)
           .slice(0, 6 - targets.length).map(x => sp(x, false, `${x.w} (${x.r}) isn't written with ${k}`));
-        return finish({ kind, prompt: `Banish the words written with <b lang="ja">${k}</b>`, show: 'fur' }, targets, inn);
+        return finish({ kind, prompt: `Banish the words written with <b lang="ja">${k}</b>`, show: 'plain' }, targets, inn);
       }
       kind = 'meaning';
     }
@@ -223,7 +223,7 @@ export class Generator {
     const clash = (x: Vocab) => { const g = gloss(x).toLowerCase(); return tg.some(t => t === g || t.includes(g) || g.includes(t)); };
     const samePos = near(targets[0]?.lv ?? 5).filter(x => !clash(x) && !targets.some(t => t.r === x.r || t.w === x.w) && targets.some(t => t.pos === x.pos));
     const inn = shuffle(samePos, this.rand).slice(0, 6 - targets.length).map(x => sp(x, false, `${x.w} means "${gloss(x)}"`));
-    return finish({ kind: 'meaning', prompt: `Banish: ${shuffle(targets, this.rand).map(t => `<b>${gloss(t)}</b>`).join(' · ')}`, show: 'fur' }, targets, inn);
+    return finish({ kind: 'meaning', prompt: `Banish: ${shuffle(targets, this.rand).map(t => `<b>${gloss(t)}</b>`).join(' · ')}`, show: 'plain' }, targets, inn);
   }
 
   /** Pick a format this item hasn't been shown in recently. */

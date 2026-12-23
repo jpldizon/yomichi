@@ -105,8 +105,10 @@ export function kotodamaGaeshi(c: GaeshiInput): Promise<GaeshiResult> {
       const ms = performance.now() - t0;
       // choosing the spirit is recognition; tracing its reading is cued recall of the reading
       evidence.push({ parts: [{ key: s.key, ok: true, sig: `gaeshi-${row.kind}` }], mode: 'choice', ms: 0 });
-      // with furigana on the spirit the reading was visible: that tracing is assisted, not recall
-      evidence.push({ parts: [{ key: `${s.key}|kana`, ok, sig: 'gaeshi-kana' }], mode: row.show === 'fur' ? 'tiles' : 'typed', ms });
+      // spirits never show furigana (JP, 23 Dec: it gave the spelling away); a word written only in kana
+      // (テスト) is copied, not recalled, so its tracing counts as assisted
+      const visible = row.show === 'fur' || !/[\u3400-\u9fff]/.test(s.w);
+      evidence.push({ parts: [{ key: `${s.key}|kana`, ok, sig: 'gaeshi-kana' }], mode: visible ? 'tiles' : 'typed', ms });
       b.classList.remove('chosen');
       if (ok) {
         state[i].gone = true; banished++; banishedTotal++; energy += 1; setEnergy();
