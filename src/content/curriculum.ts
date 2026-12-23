@@ -5,7 +5,7 @@ import type { WordClass } from '../language/conjugate';
 export interface Blessing { pre: string; post: string; ans: string; surf: string; en: string; sid: string }
 export interface Vocab { id: string; w: string; r: string; m: string; lv: number; pos: string; fur: string; cls?: WordClass; bl?: Blessing }
 export interface GrammarContext { ex: string; exPlain: string; target: string; exEn: string; reg?: string }
-export interface GrammarPoint extends GrammarContext { id: string; pat: string; lv: number; conn: string; fn: string; en: string; ctx?: GrammarContext[]; kw?: string[] }
+export interface GrammarPoint extends GrammarContext { id: string; pat: string; lv: number; conn: string; fn: string; en: string; ctx?: GrammarContext[]; kw?: string[]; scroll?: { rule: string; ex: { ja: string; en: string }[] } }
 export interface Sentence { id: string; ja: string; en: string; lv: number; scene: string; reg: string; g?: string; cut?: number[]; word?: string; kw?: string[] }
 export interface Reading { id: string; title: string; text: string; en: string; lv: number; questions: unknown[] }
 

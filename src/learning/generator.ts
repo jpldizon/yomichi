@@ -85,6 +85,7 @@ export class Generator {
    * taken from words made into ofuda at a shrine; never from unseen material. Unset in Playtest mode.
    */
   eligibleWords: (() => string[]) | null = null;
+  private readyGrammar = new Set<string>();
 
   /** Whether an item only needs words the player has learned (all its kanji words are set ofuda). */
   private itemOk(d: Domain, id: string, ready: Set<string>, readyList: string[]): boolean {
@@ -97,7 +98,7 @@ export class Generator {
       }
       case 'listening': case 'speaking': { const s = SENT_BY.get(id); return !!s && covered(s.kw, toWritten(s.ja)); }
       case 'forge': { const s = SENT_BY.get(id.slice(2)); return !!s && covered(s.kw, toWritten(s.ja)); }
-      case 'grammar': { const g = GRAMMAR.find(x => x.id === id); return !!g && covered(g.kw, g.exPlain); }
+      case 'grammar': { const g = GRAMMAR.find(x => x.id === id); return !!g && this.readyGrammar.has(id) && covered(g.kw, g.exPlain); }
       case 'conj': return ready.has(id.split('|')[0].slice(2));
       default: return true;
     }
@@ -125,7 +126,7 @@ export class Generator {
   private chooseKey(d: Domain): string {
     const prefix = `${d}|`;
     if (this.eligibleWords && (d === 'vocab' || d === 'kanji')) {
-      const ids = this.eligibleWords().map(k => k.split('|')[1]);
+      const ids = this.eligibleWords().filter(k => k.startsWith('vocab|')).map(k => k.split('|')[1]);
       const keys = ids.map(id => prefix + id).filter(k => d === 'vocab' || KANJI_TARGET_IDS.has(k.split('|')[1]));
       if (keys.length) {
         const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
@@ -135,7 +136,9 @@ export class Generator {
     }
     // sentence-based items: only those made entirely of learned words; if none qualify yet, the usual pool
     if (this.eligibleWords && d !== 'vocab' && d !== 'kanji') {
-      const readyList = this.eligibleWords().map(k => k.split('|')[1]?.slice(2) ?? '').filter(Boolean);
+      const all = this.eligibleWords();
+      this.readyGrammar = new Set(all.filter(k => k.startsWith('grammar|')).map(k => k.slice(8)));
+      const readyList = all.filter(k => k.startsWith('vocab|')).map(k => k.slice(8).slice(2)).filter(Boolean);
       if (readyList.length) {
         const ready = new Set(readyList);
         const keys = [5, 4, 3, 2].flatMap(lv => pool(d, lv)).filter(id => this.itemOk(d, id, ready, readyList)).map(id => prefix + id);

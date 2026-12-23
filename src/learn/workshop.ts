@@ -10,7 +10,7 @@ import { ja } from '../ui/ui';
 import { say } from '../audio/voice';
 import { toHira } from '../language/kana';
 import { toWritten } from '../language/furigana';
-import { CURRICULUM, type Vocab } from '../content/curriculum';
+import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
 import KANJI from '../content/kanji_info.json';
 import { loadStrokes } from './strokes';
 import { brushPad } from './brushPad';
@@ -35,13 +35,14 @@ const paper = (v: Vocab) => v.pos === 'verb' ? 'red' : v.pos === 'adj-i' || v.po
 const STEPS = ['聴 Hear', '書 Write', '読 Read', '印 Seal', '綴 Bind', '唱 Recite'];   // reviewed by the language reviewer, 23 Dec
 
 export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
-  const words = nextSession(town);
+  const items = nextSession(town);
+  const words = items.flatMap(it => it.kind === 'word' ? [it.v] : []);
   const info = townInfo(town);
   const root = document.createElement('div');
   root.id = 'workshop';
   root.innerHTML = `
     <div class="ow-top"><div class="ow-shrine">言霊の間 Ofuda Workshop · <span>${esc(info.shrine)}</span></div>
-      <div class="ow-rack">${words.map((v, i) => `<span class="ow-slot" data-i="${i}" lang="ja">${esc(v.w)}</span>`).join('')}</div>
+      <div class="ow-rack">${items.map((it, i) => `<span class="ow-slot${it.kind === 'scroll' ? ' scroll' : ''}" data-i="${i}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
     <div class="ow-steps"></div>
     <div class="ow-stage"></div>
@@ -226,6 +227,140 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     await wait(800);
   };
 
+  // ---------- a grammar scroll (巻物): the pattern, how it attaches, examples; then the same six steps ----------
+  const blankOf = (markup: string, target: string) => {
+    const plain = toWritten(markup), at = plain.indexOf(target);
+    if (at < 0) return null;
+    // rebuild around the target in the plain text, keeping furigana for the rest
+    let pos = 0, pre = '', post = '';
+    for (const m of markup.matchAll(/([\u3400-\u9fff々〆ヶ0-9０-９]+)\{([^}]*)\}|(.)/gs)) {
+      const txt = m[1] ?? m[3] ?? ''; const n = txt.length;
+      if (pos + n <= at) pre += m[0]; else if (pos >= at + target.length) post += m[0]; else if (pos < at || pos + n > at + target.length) return null;
+      pos += n;
+    }
+    return { pre, post };
+  };
+  const scrollExamples = (g: GrammarPoint) => [{ ja: g.ex, en: g.exEn }, ...(g.scroll?.ex ?? [])];
+  const RULES: Record<string, string> = { 'V:m': 'verb ます-stem', 'V:d': 'verb dictionary form', 'V:te': 'verb て-form', 'V:ta': 'verb た-form', 'V:nai': 'verb ない-form', 'V:p': 'plain form', 'N:n': 'noun', 'N:no': 'noun + の', 'A:d': 'adjective' };
+  const makeScroll = async (g: GrammarPoint, i: number) => {
+    slot(i, 'inking');
+    const exs = scrollExamples(g);
+    const plainEx = toWritten(g.ex);
+    root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), ex: g.exEn, scroll: true });
+    clear(); steps(-1);
+    const rule = g.scroll?.rule ?? g.conn.split(',').map(c => RULES[c] ?? c).join(' / ') + ' + ' + g.pat.replace(/^～/, '');
+    stage.innerHTML = `<div class="ow-card intro scroll">
+      <div class="ow-paper scroll"><span lang="ja">${esc(g.pat)}</span></div>
+      <div class="ow-mean">${esc(g.en)} <small>grammar</small> <button class="ow-hear" aria-label="Hear the example">▶</button></div>
+      <div class="ow-rule">${esc(rule)}</div>
+      ${exs.map(e => `<div class="ow-ex"><span lang="ja">${ja(e.ja)}</span><small>${esc(e.en)}</small></div>`).join('')}
+    </div>`;
+    stage.querySelector('.ow-hear')!.addEventListener('click', () => void say(plainEx));
+    void say(plainEx);
+    await button('Make the scroll');
+
+    // 聴 Hear: what did the example mean?
+    clear(); steps(0); msg.textContent = 'Listen, then pick what it means.';
+    stage.insertAdjacentHTML('beforeend', `<button class="ow-big-hear mg-panel">▶ Hear again</button>`);
+    stage.querySelector('.ow-big-hear')!.addEventListener('click', () => void say(plainEx));
+    await wait(200); void say(plainEx);
+    const othersG = shuffle(CURRICULUM.grammar.filter(x => x.id !== g.id && Number(x.lv) === 5 && x.exEn !== g.exEn)).slice(0, 2);
+    const hOpts = shuffle([g.exEn, ...othersG.map(x => x.exEn)]);
+    let t0 = performance.now();
+    const h = await choose(hOpts.map(esc), 'seal');
+    mark(h, hOpts.indexOf(g.exEn)); log0(g, 'hear', h === hOpts.indexOf(g.exEn), 'choice', performance.now() - t0, 'listen');
+    await wait(h === hOpts.indexOf(g.exEn) ? 600 : 1400);
+
+    // 書 Write: put the example back together, piece by piece
+    clear(); steps(1);
+    const chunks = splitChunks(g.ex);
+    if (chunks.length >= 2) {
+      msg.innerHTML = `Build it: <b>${esc(g.exEn)}</b>`;
+      const ok = await buildTiles(chunks);
+      log0(g, 'build', ok, 'tiles', 0, 'build');
+    }
+
+    // 読 Read: the pattern's kana on the ring
+    clear(); steps(2); msg.textContent = 'Trace the pattern.';
+    t0 = performance.now();
+    const named = await kanaRing(stage, { w: g.pat, r: toHira(g.target) });
+    log0(g, 'name', named, 'tiles', performance.now() - t0, 'form');
+
+    // 印 Seal: what the pattern means
+    clear(); steps(3);
+    stage.innerHTML = `<div class="ow-seal-word" lang="ja">${esc(g.pat)}</div>`;
+    msg.textContent = 'Stamp the seal on its meaning.';
+    const sOpts = shuffle([g.en, ...shuffle(CURRICULUM.grammar.filter(x => x.id !== g.id && Number(x.lv) >= 4 && x.en !== g.en)).slice(0, 2).map(x => x.en)]);
+    t0 = performance.now();
+    const sc = await choose(sOpts.map(esc), 'seal');
+    mark(sc, sOpts.indexOf(g.en)); log0(g, 'seal', sc === sOpts.indexOf(g.en), 'choice', performance.now() - t0);
+    await wait(sc === sOpts.indexOf(g.en) ? 600 : 1400);
+
+    // 綴 Bind: write the pattern into a new sentence
+    clear(); steps(4);
+    const bindEx = exs[1] ?? exs[0], bl = blankOf(bindEx.ja, g.target);
+    t0 = performance.now();
+    if (bl) {
+      stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(bl.pre)}<span class="ow-blank">＿＿</span>${ja(bl.post)}</span><small>${esc(bindEx.en)}</small></div>`;
+      msg.innerHTML = `Bind <b lang="ja">${esc(g.pat)}</b> into the blessing.`;
+      const typed = await type('type it in kana');
+      const ok = toHira(typed) === toHira(g.target) || typed === g.target;
+      log0(g, 'bind', ok, 'typed', performance.now() - t0, 'use');
+      stage.querySelector('.ow-blank')!.outerHTML = `<span class="ow-blank ${ok ? 'right' : 'wrong'}" lang="ja">${esc(g.target)}</span>`;
+      stage.querySelector('.ow-type')?.remove();
+      msg.innerHTML = ok ? '<b class="good">Bound</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(g.target)}</span>`;
+      await wait(ok ? 800 : 1800);
+    }
+
+    // 唱 Recite
+    clear(); steps(5);
+    const spoke = await recite(g.ex, plainEx);
+    if (spoke !== null) log0(g, 'speak', spoke, 'spoken', 0, 'spoken');
+    steps(6); slot(i, 'drying');
+    msg.innerHTML = `<b class="gold">Scroll made</b> · <span lang="ja">${esc(g.pat)}</span> is drying`;
+    await wait(800);
+  };
+  const setScroll = async (g: GrammarPoint, i: number): Promise<boolean> => {
+    clear(); steps(-1);
+    const exs = scrollExamples(g), e = exs[2] ?? exs[0], bl = blankOf(e.ja, g.target);
+    root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), set: true, scroll: true });
+    if (!bl) return true;
+    stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(bl.pre)}<span class="ow-blank">＿＿</span>${ja(bl.post)}</span><small>${esc(e.en)}</small></div>`;
+    msg.textContent = 'Set the ink: fill in the pattern, no help this time.';
+    const t0 = performance.now();
+    const typed = await type('in kana');
+    const ok = toHira(typed) === toHira(g.target) || typed === g.target;
+    log0(g, 'set', ok, 'typed', performance.now() - t0, 'use');
+    stage.querySelector('.ow-type')?.remove();
+    msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(g.target)}</span>; it will come back`;
+    slot(i, ok ? 'set' : 'drying');
+    await wait(ok ? 700 : 1700);
+    return ok;
+  };
+  const log0 = (g: GrammarPoint, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, sub = '') =>
+    evidence.push({ parts: [{ key: `grammar|${g.id}${sub ? '|' + sub : ''}`, ok, sig: `scroll-${facet}` }], mode, ms });
+  /** Tap chunks into order; resolves with whether the order was the original. */
+  const buildTiles = (chunks: string[]) => new Promise<boolean>(r => {
+    stage.innerHTML = `<div class="ow-pray" lang="ja"></div><div class="ow-tiles"></div>`;
+    const built: number[] = [], line = stage.querySelector<HTMLElement>('.ow-pray')!, tray = stage.querySelector<HTMLElement>('.ow-tiles')!;
+    const order = shuffle(chunks.map((_, i) => i));
+    if (order.every((v, i) => v === i) && order.length > 1) [order[0], order[1]] = [order[1], order[0]];
+    const draw = () => {
+      line.innerHTML = built.map(i => `<span>${ja(chunks[i])}</span>`).join('') || '<span class="ph">tap the pieces in order</span>';
+      tray.innerHTML = order.filter(i => !built.includes(i)).map(i => `<button class="ow-tile mg-panel" data-i="${i}" lang="ja">${ja(chunks[i])}</button>`).join('');
+    };
+    draw();
+    tray.addEventListener('click', async e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.ow-tile'); if (!b) return;
+      built.push(Number(b.dataset.i)); draw();
+      if (built.length < chunks.length) return;
+      const ok = built.every((v, i) => v === i);
+      line.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) line.innerHTML = chunks.map(c => `<span>${ja(c)}</span>`).join('');
+      await wait(ok ? 600 : 1600); r(ok);
+    });
+  });
+
   // ---------- setting the ink: unassisted recall after the other words ----------
   const setInk = async (v: Vocab, i: number): Promise<boolean> => {
     clear(); steps(-1);
@@ -294,11 +429,17 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
     void quit.then(() => done(true, []));
     void (async () => {
       const made: { key: string; set: boolean }[] = [];
-      for (let i = 0; i < words.length; i++) { if (quitting) return; await makeOfuda(words[i], i); made.push({ key: `vocab|${words[i].id}`, set: false }); }
+      for (let i = 0; i < items.length; i++) {
+        if (quitting) return;
+        const it = items[i];
+        if (it.kind === 'word') await makeOfuda(it.v, i); else await makeScroll(it.g, i);
+        made.push({ key: it.key, set: false });
+      }
       // the ink dries: set each one (shuffled); a miss comes back once more at the end
+      const setOne = (i: number) => { const it = items[i]; return it.kind === 'word' ? setInk(it.v, i) : setScroll(it.g, i); };
       const again: number[] = [];
-      for (const i of shuffle(words.map((_, i) => i))) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; else again.push(i); }
-      for (const i of again) { if (quitting) return; if (await setInk(words[i], i)) made[i].set = true; }
+      for (const i of shuffle(items.map((_, i) => i))) { if (quitting) return; if (await setOne(i)) made[i].set = true; else again.push(i); }
+      for (const i of again) { if (quitting) return; if (await setOne(i)) made[i].set = true; }
       // ofuda from earlier sessions whose ink never set get another try now
       const byId = new Map(CURRICULUM.vocab.map(v => [`vocab|${v.id}`, v]));
       for (const k of unsetKeys().filter(k => !made.some(m => m.key === k)).slice(0, 3)) {
@@ -309,8 +450,8 @@ export function ofudaWorkshop(town = 'dotonbori'): Promise<WorkshopResult> {
       await prayer();
       if (quitting) return;
       clear(); steps(-1);
-      stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${words.length} ofuda made</div>
-        <div class="ow-done-list">${words.map((v, i) => `<span class="${made[i].set ? 'set' : 'drying'}" lang="ja">${esc(v.w)}<small>${esc(gloss(v))}</small></span>`).join('')}</div>
+      stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${items.length} ofuda made</div>
+        <div class="ow-done-list">${items.map((it, i) => `<span class="${made[i].set ? 'set' : 'drying'}${it.kind === 'scroll' ? ' scroll' : ''}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}<small>${esc(it.kind === 'word' ? gloss(it.v) : it.g.en)}</small></span>`).join('')}</div>
         <div class="ow-done-n">${made.some(m => m.set) ? 'The set ones are ready for battle.' : ''} ${made.some(m => !m.set) ? 'The faint ones aren’t ready yet: they come back next session.' : ''}</div></div>`;
       await button('Leave the workshop');
       done(false, made);

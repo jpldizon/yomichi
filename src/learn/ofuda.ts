@@ -3,7 +3,7 @@
 
 import { loadSlot, saveSlot } from '../save/db';
 import { settings } from '../core/settings';
-import { CURRICULUM, type Vocab } from '../content/curriculum';
+import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
 
 export interface Ofuda { key: string; at: number; town: string; set: boolean }
 interface OfudaState { v: 1; made: Record<string, Ofuda>; sessions: Record<string, number> }
@@ -38,6 +38,19 @@ const VOCAB = CURRICULUM.vocab;
 const byWord = new Map(VOCAB.map(v => [v.w, v]));
 const hasKanji = (s: string) => /[\u3400-\u9fff]/.test(s);
 
+export type LearnItem = { kind: 'word'; v: Vocab; key: string } | { kind: 'scroll'; g: GrammarPoint; key: string };
+const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` });
+const N5_GRAMMAR = CURRICULUM.grammar.filter(g => Number(g.lv) === 5 && g.exPlain.includes(g.target));
+
+/** The next grammar scroll: the first N5 point not yet made, preferring one whose example uses known words. */
+function nextScroll(extraWords: string[]): LearnItem | null {
+  const known = new Set([...ofudaKeys().filter(k => k.startsWith('vocab|')).map(k => k.slice(8)), ...extraWords]);
+  const todo = N5_GRAMMAR.filter(g => !hasOfuda(`grammar|${g.id}`));
+  const fits = todo.find(g => (g.kw ?? []).every(k => known.has(k)));
+  const g = fits ?? todo[0];
+  return g ? { kind: 'scroll', g, key: `grammar|${g.id}` } : null;
+}
+
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
 const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
   dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
@@ -48,7 +61,14 @@ export const townInfo = (town: string) => TOWNS[town] ?? TOWNS.dotonbori;
  * The next session's six words: never already made; words sharing kanji with ones you have come first (kanji
  * families), new kanji per session are capped so a session never stacks up unknown characters.
  */
-export function nextSession(town: string, size = 6): Vocab[] {
+export function nextSession(town: string, size = 6): LearnItem[] {
+  const words = nextWords(town, size);
+  const scroll = nextScroll(words.map(v => v.w));
+  // a session is its words plus one grammar scroll; with a scroll, one word fewer (six or seven items in all)
+  return [...(scroll && sessionsDone(town) > 0 ? words.slice(0, size - 1) : words).map(word), ...(scroll ? [scroll] : [])];
+}
+
+export function nextWords(town: string, size = 6): Vocab[] {
   const t = townInfo(town);
   if (sessionsDone(town) === 0) {
     const first = t.first.map(w => byWord.get(w)).filter((v): v is Vocab => !!v && !hasOfuda(`vocab|${v.id}`));

@@ -10,7 +10,7 @@ UniDic (fugashi) gives part of speech, verb class for the conjugator, and furiga
 examples. Anything it cannot align or that disagrees with a written reading is reported, never guessed.
 Run: python3 tools/build_content.py
 """
-import json, re, sys, os
+import json, glob, re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from jacheck import T, hira, has_kanji, build  # noqa: E402
@@ -351,6 +351,59 @@ def blessing_for(v):
 for v in vocab:
     bl = blessing_for(v)
     if bl: v['bl'] = bl
+
+# blessing sentences written by the language reviewer (tools/data/blessings/out*.tsv) fill the gaps; they go
+# through the same furigana build, reading fixes and form rules as every other sentence
+def span_blessing(markup, en, w):
+    plain = re.sub(r'\{[^}]*\}', '', markup)
+    allt = list(T(plain)); q = 0; start = {}
+    for t in allt: q = plain.find(t.surface, q); start[id(t)] = q; q += len(t.surface)
+    for i, t in enumerate(allt):
+        if (t.feature.orthBase or t.surface) != w and t.surface != w:
+            # multi-token words (e.g. 日曜日 split by the tokenizer): match by surface run
+            if not plain[start[id(t)]:].startswith(w) or len(t.surface) >= len(w): continue
+            k = i; acc = ''
+            while k < len(allt) and len(acc) < len(w): acc += allt[k].surface; k += 1
+            if acc != w: continue
+            a = start[id(t)]; b = a + len(w)
+        else:
+            j = i + 1
+            if t.feature.pos1 in ('動詞', '形容詞'):
+                while j < len(allt) and (allt[j].feature.pos1 == '助動詞' or allt[j].surface in ('て', 'で', 'た', 'だ')): j += 1
+                surf = ''.join(x.surface for x in allt[i:j])
+                if not (surf == (t.feature.orthBase or t.surface) or surf.endswith(GOOD_TAILS)): continue
+            a = start[id(t)]; b = start[id(allt[j - 1])] + len(allt[j - 1].surface)
+        span = markup_slice(markup, a, b); before = markup_slice(markup, 0, a); after = markup_slice(markup, b, len(plain))
+        if span is None or before is None or after is None: return None
+        ans = re.sub(r'[\u3400-\u9fff々〆ヶ0-9０-９]+\{([^}]*)\}', r'\1', span)
+        if re.search(r'[\u3400-\u9fff]', ans): return None
+        return {'pre': before, 'post': after, 'ans': hira(ans), 'surf': re.sub(r'\{[^}]*\}', '', span), 'en': en, 'sid': 'bl:' + w}
+    return None
+_authored = 0; _rejected = []
+for fn in sorted(glob.glob(os.path.join(os.path.dirname(__file__), 'data/blessings/out*.tsv'))):
+    for line in open(fn, encoding='utf-8'):
+        parts = line.rstrip('\n').split('\t')
+        if len(parts) < 3 or parts[1].strip() in ('', 'SKIP'): continue
+        w, ja, en = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        v = seen.get(w)
+        if not v or 'bl' in v: continue
+        markup = build(ja, FIX)[0]
+        bl = span_blessing(markup, en, w)
+        if bl: v['bl'] = bl; _authored += 1
+        else: _rejected.append(w)
+print('authored blessings', _authored, '| rejected by form rules', len(_rejected), ' '.join(_rejected[:20]))
+
+# grammar scrolls: the reviewer's rule line and two more examples per N5 point
+_gs = os.path.join(os.path.dirname(__file__), 'data/blessings/grammar_n5_out.tsv')
+if os.path.exists(_gs):
+    gby = {g['id']: g for g in grammar}
+    for line in open(_gs, encoding='utf-8'):
+        p2 = line.rstrip('\n').split('\t')
+        if len(p2) < 6 or p2[0] not in gby: continue
+        g = gby[p2[0]]
+        exs = [{'ja': build(p2[2], FIX)[0], 'en': p2[3]}, {'ja': build(p2[4], FIX)[0], 'en': p2[5]}]
+        g['scroll'] = {'rule': p2[1], 'ex': [e for e in exs if re.sub(r'\{[^}]*\}', '', e['ja']).count(g['target']) == 1]}
+    print('grammar scrolls', sum(1 for g in grammar if 'scroll' in g))
 
 # ---------- combat eligibility: the kanji words each item needs ----------
 # Every content word written with kanji (by dictionary form). Combat only uses an item when all of them are words

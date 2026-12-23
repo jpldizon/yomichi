@@ -1,0 +1,25 @@
+g:～たい	～たい	want to	V:m	水が飲みたいです。	たい	I want to drink some water.
+g:～ましょう	～ましょう	let's	V:m	一緒に行きましょう。	ましょう	Let's go together.
+g:～ましょうか	～ましょうか	shall I / shall we	V:m	窓を開けましょうか。	ましょうか	Shall I open the window?
+g:～ませんか	～ませんか	won't you… (invitation)	V:m	映画を見に行きませんか。	ませんか	Won't you come see a movie?
+g:～に行く	～に行く	go (somewhere) to do	V:m	パンを買いに行く。	に行く	I'm going to buy bread.
+g:～ながら	～ながら	while (doing two things at once)	V:m	音楽を聞きながら勉強する。	ながら	I study while listening to music.
+g:～てください	～てください	please do	V:te	ここに名前を書いてください。	ください	Please write your name here.
+g:～てもいい	～てもいい	may, it's OK to	V:te	ここで写真を撮ってもいいですか。	もいい	May I take pictures here?
+g:～てはいけない	～てはいけない	must not	V:te	ここでたばこを吸ってはいけない。	はいけない	You must not smoke here.
+g:～ている	～ている	is doing / ongoing state	V:te	今、雨が降っている。	いる	It's raining now.
+g:～てから	～てから	after doing	V:te	ご飯を食べてから出かける。	から	I'll go out after I eat.
+g:～たことがある	～たことがある	have done before	V:ta	日本に行ったことがある。	ことがある	I have been to Japan.
+g:～たり～たりする	～たり～たりする	do things like A and B	V:tari	週末は本を読んだり、映画を見たりする。	だり	On weekends I do things like read books and watch movies.
+g:～ないでください	～ないでください	please don't	V:nai	ここに座らないでください。	でください	Please don't sit here.
+g:～前に	～前に	before	V:d,N:no	寝る前に歯を磨く。	前に	I brush my teeth before I sleep.
+g:～後で	～後で	after	V:ta,N:no	授業が終わった後で、図書館へ行く。	後で	After class ends, I'll go to the library.
+g:～とき	～とき	when	V:p,A:d,N:no	子どものとき、よく川で泳いだ。	とき	When I was a child, I often swam in the river.
+g:～から（理由）	～から（理由）	because (reason)	V:p,A:d,N:da	雨が降っているから、傘を持っていく。	から	It's raining, so I'll take an umbrella.
+g:～が（逆接）	～が（逆接）	but	V:p,A:d,N:da	日本語は難しいが、面白い。	が	Japanese is hard, but it's interesting.
+g:～でしょう	～でしょう	probably	V:p,A:d,N:n	明日は雨でしょう。	でしょう	It will probably rain tomorrow.
+g:～より～のほうが	～より～のほうが	(B) is more … than (A)	N:no	バスより電車のほうが速い。	ほうが	The train is faster than the bus.
+g:～がほしい	～がほしい	want (a thing)	N:n	新しい靴がほしい。	がほしい	I want new shoes.
+g:～くなる	～くなる	become (い-adjective)	A:ku	部屋が暖かくなった。	なった	The room got warm.
+g:～になる	～になる	become (noun)	N:n	もうすぐ春になる。	になる	It will soon be spring.
+g:～だけ	～だけ	only, just	N:n,V:d	水だけ飲んだ。	だけ	I only drank water.

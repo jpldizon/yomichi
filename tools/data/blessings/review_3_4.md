@@ -1,0 +1,27 @@
+# Review of out3.tsv / out4.tsv
+
+- **字引** (out3.tsv): おじいさんは古い字引を使います。 | My grandfather uses an old dictionary. → SKIP | 辞書 always fits the blank equally well with the same English "dictionary"; 字引 is dated and cannot be uniquely cued — SKIP: 辞書 fits any blank equally (rule 4)
+- **自分** (out3.tsv): 自分の部屋を掃除します。 | I clean my own room. → 自分で晩ご飯を作ります。 | I make dinner myself. — 私の fit the old blank equally; 自分で is unambiguous
+- **じゃ** (out3.tsv): じゃ、また明日ね。 | Well then, see you tomorrow. → じゃ、また来週ね。 | Well then, see you next week. — avoid 明日 (あした/あす)
+- **中** (out3.tsv): 昨日は一日中雨でした。 | It rained all day yesterday. → この町は一年中暖かいです。 | This town is warm all year round. — avoid 一日 and 昨日 reading ambiguity
+- **外** (out3.tsv): 今日は外で遊びましょう。 | Let's play outside today. → 天気がいいので、外で遊びましょう。 | The weather is nice, so let's play outside. — avoid 今日
+- **空** (out3.tsv): 今日は空がきれいです。 | The sky is beautiful today. → 青い空がきれいですね。 | The blue sky is beautiful, isn't it? — avoid 今日
+- **大使館** (out3.tsv): 明日、大使館へ行きます。 | I'm going to the embassy tomorrow. → 来週、大使館へ行きます。 | I'm going to the embassy next week. — avoid 明日
+- **大変** (out3.tsv): 今日の仕事は大変でした。 | Today's work was hard. → 宿題が多くて大変でした。 | I had a lot of homework, so it was tough. — avoid 今日
+- **多分** (out3.tsv): 明日は多分雨でしょう。 | It will probably rain tomorrow. → 午後は多分雨でしょう。 | It will probably rain in the afternoon. — avoid 明日
+- **食べ物** (out3.tsv): 好きな食べ物は何ですか？ | What is your favorite food? → 好きな食べ物はすしです。 | My favorite food is sushi. — avoid 何 (なに/なん)
+- **誕生日** (out3.tsv): 明日は母の誕生日です。 | Tomorrow is my mother's birthday. → 来週は母の誕生日です。 | My mother's birthday is next week. — avoid 明日
+- **小さな** (out3.tsv): 小さな声で話してください。 | Please speak in a small (quiet) voice. → 小さな声で話してください。 | Please speak in a quiet voice. — English fix: unnatural "small (quiet) voice"
+- **テスト** (out3.tsv): 明日、テストがあります。 | There's a test tomorrow. → 来週、テストがあります。 | There's a test next week. — avoid 明日
+- **天気** (out3.tsv): 今日はいい天気ですね。 | The weather is nice today, isn't it? → 週末はいい天気でした。 | The weather was nice over the weekend. — avoid 今日
+- **電話** (out4.tsv): 昨日、母に電話をかけました。 | I called my mom yesterday. → 先週、母に電話をかけました。 | I called my mom last week. — avoid 昨日 (きのう/さくじつ)
+- **動物** (out4.tsv): 好きな動物は何ですか？ | What's your favorite animal? → 私は動物が大好きです。 | I love animals. — avoid 何
+- **どっち** (out4.tsv): 駅はどっち？ | Which way is the station? → 駅はどっちですか？ | Which way is the station? — too short (6 chars)
+- **隣** (out4.tsv): 駅の隣にコンビニがあります。 | There's a convenience store next to the station. → 駅の隣に銀行があります。 | There's a bank next to the station. — コンビニ is not N5 vocab
+- **飛ぶ** (out4.tsv): 鳥のように空を飛びたい。 | I want to fly in the sky like a bird. → いつか空を飛びたいです。 | I want to fly in the sky someday. — ～ように is above N5
+- **など** (out4.tsv): 机の上に本やノートなどがあります。 | There are books, notebooks, and so on on the desk. → 机の上に本やノートなどがあります。 | On the desk there are books, notebooks, and so on. — English fix: awkward "and so on on"
+- **飲み物** (out4.tsv): 何か飲み物はいかがですか？ | Would you like something to drink? → 飲み物はいかがですか？ | Would you like a drink? — avoid 何か
+- **晴れ** (out4.tsv): 明日は晴れです。 | Tomorrow will be sunny. → 土曜日は晴れでした。 | It was sunny on Saturday. — avoid 明日
+- **晩御飯** (out4.tsv): 今日の晩御飯は何ですか？ | What's for dinner tonight? → 七時に晩御飯を食べます。 | I eat dinner at seven. — avoid 今日 and 何
+- **引く** (out4.tsv): 十から三を引くと七です。 | Ten minus three is seven. → ドアを強く引きました。 | I pulled the door hard. — ～と conditional above N5
+- **暇** (out4.tsv): 明日は暇ですか？ | Are you free tomorrow? → 週末は暇ですか？ | Are you free this weekend? — avoid 明日

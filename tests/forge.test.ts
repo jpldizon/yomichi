@@ -122,8 +122,10 @@ describe('brush stroke grading', () => {
 
 import { nextSession } from '../src/learn/ofuda';
 describe('workshop curriculum', () => {
-  it('Dōtonbori opens with the eating-and-drinking session', () => {
-    expect(nextSession('dotonbori').map(v => v.w)).toEqual(['食べる', '飲む', '水', '肉', '店', 'お茶']);
+  it('Dōtonbori opens with the eating-and-drinking session and the ～たい scroll', () => {
+    const s = nextSession('dotonbori');
+    expect(s.flatMap(it => it.kind === 'word' ? [it.v.w] : [])).toEqual(['食べる', '飲む', '水', '肉', '店', 'お茶']);
+    expect(s.flatMap(it => it.kind === 'scroll' ? [it.g.pat] : [])).toEqual(['～たい']);
   });
 });
 
