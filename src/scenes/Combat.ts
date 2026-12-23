@@ -4,7 +4,7 @@ import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { challengeFor, forgeFor, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
-import { grammarForge } from '../minigames/grammarForge';
+import { grammarForge, contextForge } from '../minigames/grammarForge';
 import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import { echoRicochet } from '../minigames/echoRicochet';
 import type { GenChallenge } from '../learning/generator';
@@ -332,7 +332,7 @@ export class CombatScene extends Phaser.Scene {
     const branch = await this.selectBranch();
     await this.sliceAttack(branch);
     this.ui.banner(null);
-    if (branch === 'grammar' && Math.random() < 0.65) { await this.grammarForgeTurn(); return; }
+    if (branch === 'grammar') { if (Math.random() < 0.6) await this.grammarForgeTurn(); else await this.contextForgeTurn(); return; }
     const c = this.pickChallenge(branch);
     if (branch === 'reading' && c.kind === 'choice') { await this.readingSlash(c); return; }
     if (branch === 'listening' && c.kind === 'listen') { await this.listeningRicochet(c); return; }
@@ -394,6 +394,24 @@ export class CombatScene extends Phaser.Scene {
     if (r.excellent) this.stats.excellent++;
     await this.executeAbility('grammar', r.excellent, null, 0.3 + 0.15 * r.stagesRight);
     this.forged = Math.min(0.6, 0.15 * r.stagesRight + (r.excellent ? 0.15 : 0));
+    this.ui.toast(`Forged · next ability +${Math.round(this.forged * 100)}%`);
+    await this.wait(500);
+  }
+
+  /** Grammar: Context Forge. Grammar patterns are set into a sentence; conjugation drills are typed. */
+  private async contextForgeTurn() {
+    const c = this.pickChallenge('grammar');
+    if (c.kind !== 'choice') return;
+    const color = '#' + branchById('grammar').color.toString(16).padStart(6, '0');
+    const t = c.typed;
+    const r = await contextForge(t ? { mode: 'type', dict: t.dict, kana: t.kana, written: t.written, label: t.label, level: c.level, color }
+      : { mode: 'pick', question: c.question, prompt: c.prompt, options: c.options, answer: c.answer, level: c.level, color });
+    recordOutcome({ language: { parts: [{ key: c.key, ok: r.correct, sig: c.sig }], mode: t ? 'typed' : 'choice', assisted: false, ms: r.ms } }, 'combat');
+    if (!r.correct) { this.stats.wrong++; this.ui.toast('The forge cracks'); await this.wait(400); return; }
+    this.stats.correct++;
+    if (r.excellent) this.stats.excellent++;
+    await this.executeAbility('grammar', r.excellent, null, 0.6);
+    this.forged = r.excellent ? 0.45 : 0.3;
     this.ui.toast(`Forged · next ability +${Math.round(this.forged * 100)}%`);
     await this.wait(500);
   }

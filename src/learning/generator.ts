@@ -17,7 +17,9 @@ import type { Challenge } from '../combat/content';
 
 const REG_HINT: Record<string, string> = { kansai: ' (Kansai-ben)', keigo: ' (keigo)', plain: ' (casual)' };
 
-export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode };
+/** For conjugation drills: what Context Forge needs to have the form typed instead of picked. */
+export interface TypedConj { dict: string; kana: string; written: string; label: string }
+export type GenChallenge = Challenge & { key: string; sig: string; mode: AnswerMode; typed?: TypedConj };
 export interface ForgeChallenge { key: string; level: string; s: ForgeSentence; decoys: string[]; particles: string[] }
 export interface DefenseChallenge { key: string; sig: 'reading' | 'meaning'; target: string; reading: string; meaning: string; by: 'reading' | 'meaning'; decoys: string[]; level: string }
 
@@ -257,7 +259,9 @@ export class Generator {
         try { const x = conjugateVerb(v.w, v.cls!, f); if (x !== answer) wrong.add(x); } catch { /* skip */ }
       }
       const lvForm = Number(Object.entries(FORMS_BY_LEVEL).find(([, fs]) => fs.includes(form))?.[0] ?? 5);
-      return this.choice(branch, key, 'conj', Math.min(v.lv, lvForm), v.fur, `Make the ${FORM_LABEL[form]} form`, answer, [...wrong].slice(0, 3));
+      const ch = this.choice(branch, key, 'conj', Math.min(v.lv, lvForm), v.fur, `Make the ${FORM_LABEL[form]} form`, answer, [...wrong].slice(0, 3));
+      try { ch.typed = { dict: v.fur, kana: conjugateVerb(v.r, v.cls!, form), written: answer, label: FORM_LABEL[form] }; } catch { /* picked instead */ }
+      return ch;
     }
     return null;
   }

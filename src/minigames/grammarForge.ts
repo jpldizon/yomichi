@@ -201,3 +201,101 @@ function shuffleIdx(n: number): number[] {
 /* Art (placeholder now; one consolidated request later): anvil surface, piece tiles (idle / placed /
    correct / cracked), particle tokens, strike hammer button, stage marks, forge sparks for each stage,
    flick keyboard skin. */
+
+// ---------------------------------------------------------------------------------------------------
+// Context Forge: the grammar-pattern and conjugation-drill mode of the same forge.
+//   pick — a sentence with a blank; set the grammar pattern that fits (all 330 JLPT points rotate here).
+//   type — make a verb's form on the flick keyboard (production, not recognition).
+// ---------------------------------------------------------------------------------------------------
+export type ContextInput =
+  | { mode: 'pick'; question: string; prompt: string; options: string[]; answer: number; level: string; color: string }
+  | { mode: 'type'; dict: string; kana: string; written: string; label: string; level: string; color: string };
+export interface ContextResult { correct: boolean; choice: number; typed: string; ms: number; excellent: boolean }
+
+export function contextForge(c: ContextInput): Promise<ContextResult> {
+  const root = document.createElement('div');
+  root.id = 'forge';
+  root.style.setProperty('--c', c.color);
+  const title = c.mode === 'pick' ? `Set the pattern that fits <span>${esc(c.question.replace(/^Complete it · /, ''))}</span>` : `Make the <b>${esc(c.label)}</b> form`;
+  root.innerHTML = `
+    <div class="gf-banner mg-banner"><span class="gf-tag">文法 Context Forge <span class="lvl">${c.level}</span></span>
+      <div class="gf-stage ctx">${title}</div></div>
+    <div class="gf-body">
+      <div class="gf-work">
+        <div class="gf-anvil mg-paper ctx" lang="ja"></div>
+        <div class="gf-tray"></div>
+        <div class="gf-act"><div class="gf-msg"></div><button class="gf-strike mg-panel">Strike ⚒</button></div>
+      </div>
+      <div class="gf-keys"></div>
+    </div>`;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('open'));
+  const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+  const anvil = $('.gf-anvil'), tray = $('.gf-tray'), msg = $('.gf-msg'), strike = $<HTMLButtonElement>('.gf-strike'), keys = $('.gf-keys');
+  const shown = performance.now();
+  let choice = -1, typed = '';
+  let kb: Flick | null = null;
+
+  const draw = (state?: 'right' | 'wrong') => {
+    if (c.mode === 'pick') {
+      const fill = choice >= 0 ? ja(c.options[choice]) : '　　';
+      const cls = state === 'right' ? ' g-exact' : state === 'wrong' ? ' g-wrong' : choice >= 0 ? ' filled' : '';
+      const slot = `<span class="gf-blank${cls}">${fill}</span>`;
+      const html = ja(c.prompt);
+      anvil.innerHTML = /[＿_]{2,}/.test(html) ? html.replace(/[＿_]{2,}/, slot) : `${html} ${slot}`;
+      if (!state) tray.innerHTML = c.options.map((o, i) => `<button class="gf-tile mg-panel${i === choice ? ' used' : ''}" data-i="${i}" lang="ja">${ja(o)}</button>`).join('');
+      strike.disabled = choice < 0;
+    } else {
+      const cls = state === 'right' ? ' g-exact' : state === 'wrong' ? ' g-wrong' : '';
+      anvil.innerHTML = `<span class="gf-pred typing big${cls}"><small>${ja(c.dict)} →</small><b class="${typed ? '' : 'ph'}">${typed ? esc(typed) : '…'}</b></span>`;
+      strike.disabled = !typed;
+    }
+  };
+
+  return new Promise(resolve => {
+    let busy = false;
+    const submit = async () => {
+      if (busy || strike.disabled) return;
+      busy = true;
+      const ms = performance.now() - shown;
+      let correct: boolean;
+      if (c.mode === 'pick') {
+        correct = choice === c.answer;
+        draw(correct ? 'right' : 'wrong');
+        tray.querySelectorAll<HTMLElement>('.gf-tile').forEach(b => {
+          const i = Number(b.dataset.i);
+          if (i === c.answer) b.classList.add('g-exact'); else if (i === choice) b.classList.add('g-wrong'); else b.classList.add('dim');
+        });
+        msg.innerHTML = correct ? '<b class="good">Forged</b>' : `<b class="bad">Cracked</b> · <span lang="ja">${ja(c.options[c.answer])}</span>`;
+      } else {
+        const r = checkConj(typed, c.kana, c.written);
+        correct = r.ok;
+        draw(correct ? 'right' : 'wrong');
+        msg.innerHTML = correct ? `<b class="good">Tempered</b> · <span lang="ja">${esc(c.written)}</span>`
+          : `<b class="bad">${r.stemOk ? 'Right verb, wrong form' : 'Cracked'}</b> · <span lang="ja">${esc(c.written)}</span> (${esc(c.kana)})`;
+      }
+      await wait(correct ? 900 : 2200);
+      kb?.destroy();
+      root.classList.remove('open');
+      setTimeout(() => root.remove(), 200);
+      const excellent = correct && ms <= (c.mode === 'pick' ? 9000 : 12000);
+      resolve({ correct, choice, typed, ms, excellent });
+    };
+    strike.addEventListener('click', () => void submit());
+    if (c.mode === 'pick') {
+      tray.addEventListener('click', e => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+        if (!b || busy) return;
+        choice = Number(b.dataset.i); draw();
+      });
+      anvil.addEventListener('click', e => { if (!busy && (e.target as HTMLElement).closest('.gf-blank')) { choice = -1; draw(); } });
+    } else {
+      root.classList.add('typing');
+      kb = flickKeyboard({ onChange: v => { typed = v; draw(); }, onSubmit: () => void submit(), maxLength: 16 });
+      keys.appendChild(kb.el);
+    }
+    draw();
+  });
+}
+
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
