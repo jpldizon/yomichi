@@ -7,6 +7,14 @@
   "oy": 0.99,
   "scale": 0.495
  },
+ "shrine-workshop": {
+  "url": "art/world/shrine-workshop.webp",
+  "w": 5.24,
+  "d": 6.5,
+  "ox": 0.4465,
+  "oy": 0.9934,
+  "scale": 0.4651
+ },
  "konbini-lawson": {
   "url": "art/world/konbini-lawson.webp",
   "w": 10.63,

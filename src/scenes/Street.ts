@@ -56,7 +56,6 @@ export class StreetScene extends Phaser.Scene {
   private flame!: Phaser.GameObjects.Container;
   private flamePos = { x: 24, y: 10.6 };
   // the shrine (placeholder torii): its Ofuda Workshop is the Learn activity
-  private shrine!: Phaser.GameObjects.Container;
   private shrinePos = { x: 12, y: 10.4 };
   private shrineBtn: HTMLButtonElement | null = null;
   private inWorkshop = false;
@@ -147,19 +146,8 @@ export class StreetScene extends Phaser.Scene {
     this.flame = this.add.container(0, 0, [glow, body]);
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
 
-    // shrine marker: a small torii and lanterns (placeholder art)
-    {
-      const g = this.add.graphics();
-      g.fillStyle(0xc8322a, 1).fillRect(-26, -78, 6, 78).fillRect(20, -78, 6, 78).fillRect(-34, -84, 68, 7).fillRect(-30, -70, 60, 5);
-      g.fillStyle(0x1a1012, 1).fillRect(-36, -88, 72, 4);
-      const lamp = this.add.image(0, -40, 'soft').setTint(0xffb050).setBlendMode(Phaser.BlendModes.ADD).setScale(1.2).setAlpha(0.35);
-      const label = this.add.text(0, -102, '⛩ 神社', { fontFamily: 'serif', fontSize: '16px', color: '#ffe4b0', stroke: '#2a1408', strokeThickness: 4 }).setOrigin(0.5);
-      this.shrine = this.add.container(0, 0, [lamp, g, label]);
-      const q = iso(this.shrinePos.x, this.shrinePos.y);
-      this.shrine.setPosition(q.x, q.y).setDepth(this.depthOf(this.shrinePos.x, this.shrinePos.y));
-      this.tweens.add({ targets: lamp, alpha: 0.2, yoyo: true, repeat: -1, duration: 1400 });
-      this.events.once('shutdown', () => { this.shrineBtn?.remove(); this.shrineBtn = null; });
-    }
+    // the shrine (its Ofuda Workshop is the Learn activity) is a building in the row: see buildRow
+    this.events.once('shutdown', () => { this.shrineBtn?.remove(); this.shrineBtn = null; });
 
     // generic background NPCs (sheets cut by tools/slice_npc.py); capsules stand in until art exists
     const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, NpcDef>;
@@ -346,11 +334,12 @@ export class StreetScene extends Phaser.Scene {
       const y = FRONT - b.d, c = iso(x + b.w, FRONT);
       const img = this.add.image(c.x, c.y, key).setOrigin(b.ox, b.oy).setScale(b.scale);
       this.buildings.push({ x, y, w: b.w, d: b.d, obj: img });
+      if (key === 'shrine-workshop') this.shrinePos = { x: x + b.w * 0.5, y: FRONT + 0.9 };   // the workshop door faces the street here
       this.buildingBase(x, b.w);
       this.blockers.push({ x, y: -10, w: b.w, h: FRONT + 10 });
       const p = iso(x + b.w * 0.5, FRONT + 1.2); // warm light pool in front of the shop
       this.add.image(p.x, p.y, 'soft').setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2, 1.6).setAlpha(0.35).setDepth(-998);
-      x += b.w + 1.6;
+      x += b.w + 1.6 + (key === 'shrine-workshop' ? 4.5 : 0);   // room beside the shrine so its annex and ofuda rack show
     }
     // the dark block behind the row closes off the far end of the alleys
     const g = this.add.graphics().setDepth(-997);
