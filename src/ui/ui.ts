@@ -3,7 +3,7 @@ import { ABILITIES, type Challenge } from '../combat/content';
 import { ISSUE_TEXT } from '../speech/grade';
 import { say, unlockAudio, stopVoice, audioManifest, sampleLine } from '../audio/voice';
 import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
-import { knowsKanjiRun, getLearner } from '../learning/session';
+import { knowsKanjiRun, getLearner, resetLearning } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
 
@@ -231,6 +231,8 @@ export class UI {
         <option value="script">Katakana → slice the hiragana (ラ → ら)</option></select></label>
       ${row('s-speak', 'Speaking Mode (use the microphone)', settings.speakingMode)}<div id="s-speech" class="note"></div>
       ${row('s-left', 'Left-handed joystick in the street', settings.leftHanded)}
+      ${row('s-play', 'Playtest mode (answers don’t count as progress)', settings.playtest)}
+      <button id="s-reset" type="button" class="danger">Reset learning progress</button>
       <h3 style="margin-top:22px">Voices</h3><div id="s-voices" class="note">Loading…</div>
       <div class="ver"><span id="s-ver">Version ${buildLabel(__BUILD__)}</span>
         <button id="s-update" type="button">Check for updates</button><div id="s-upd" class="note"></div></div>
@@ -243,6 +245,14 @@ export class UI {
     bind('s-speak', v => { settings.speakingMode = v; if (v) this.prepareSpeech(); });
     if (settings.speakingMode) this.prepareSpeech();
     bind('s-left', v => settings.leftHanded = v);
+    bind('s-play', v => settings.playtest = v);
+    const reset = $('#s-reset') as HTMLButtonElement;
+    let armed = 0;
+    reset.addEventListener('click', () => {
+      if (!armed) { reset.textContent = 'Tap again to erase all progress'; armed = window.setTimeout(() => { armed = 0; reset.textContent = 'Reset learning progress'; }, 3000); return; }
+      clearTimeout(armed); armed = 0;
+      void resetLearning().then(() => { reset.textContent = 'Progress erased'; this.renderProficiency(); });
+    });
     const sel = $('#s-kana') as HTMLSelectElement;
     sel.value = settings.kanaPrompt;
     sel.addEventListener('change', () => { settings.kanaPrompt = sel.value as typeof settings.kanaPrompt; saveSettings(); onChange(); });

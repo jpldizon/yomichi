@@ -8,8 +8,10 @@ import { loadSlot, saveSlot, requestPersistence } from '../save/db';
 import { World, newWorld, type WorldState } from '../dialogue/world';
 import { CURRICULUM } from '../content/curriculum';
 import type { BranchId } from '../combat/branches';
+import { settings } from '../core/settings';
 
 const SLOT = 'learner';
+const WIPE_KEY = 'yomichi.learnerWipe', WIPE_ID = '2026-12-23';
 let learner = new Learner();
 let world = new World();
 let generator = new Generator(learner);
@@ -18,6 +20,10 @@ let saveTimer = 0;
 export async function loadLearning(): Promise<void> {
   const saved = await loadSlot<LearnerState>(SLOT);
   learner = new Learner(saved && saved.v === 1 ? { ...newLearnerState(), ...saved } : newLearnerState());
+  // one-time wipe of everything recorded while the game was being built and tested (JP, 23 Dec 2026)
+  try {
+    if (localStorage.getItem(WIPE_KEY) !== WIPE_ID) { learner = new Learner(newLearnerState()); await saveSlot(SLOT, learner.state); localStorage.setItem(WIPE_KEY, WIPE_ID); }
+  } catch { /* storage unavailable */ }
   const w = await loadSlot<WorldState>('world');
   world = new World(w && w.v === 1 ? { ...newWorld(), ...w } : newWorld());
   generator = new Generator(learner);
@@ -27,6 +33,8 @@ export async function loadLearning(): Promise<void> {
 }
 
 export const getLearner = () => learner;
+/** Erase all learning progress (settings button). */
+export async function resetLearning() { learner = new Learner(newLearnerState()); generator = new Generator(learner); await saveSlot(SLOT, learner.state); }
 export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
 export const gaeshiRow = (kind: GaeshiRow['kind'], hard = false): GaeshiRow => generator.forGaeshi(kind, hard);
@@ -35,6 +43,7 @@ export const defenseFor = (nDecoys: number): DefenseChallenge => generator.forDe
 
 /** Report a kanji defense: a correct slice (parry or block) is knowledge, a decoy is a miss, a timeout is neither. */
 export function recordDefense(d: DefenseChallenge, outcome: 'correct' | 'wrong' | 'timeout', ms: number) {
+  if (settings.playtest) return;              // playtest mode: nothing counts as learning progress
   if (outcome === 'timeout') learner.note(d.key, { ctx: 'combat', mode: 'choice', ms });
   else learner.review(d.key, { ok: outcome === 'correct', ms, ctx: 'combat', mode: 'choice', sig: d.sig });
   saveSoon();
@@ -49,7 +58,7 @@ function saveSoon() { window.clearTimeout(saveTimer); saveTimer = window.setTime
  */
 export function recordOutcome(o: ChallengeOutcome, ctx: EvidenceContext) {
   const L = o.language;
-  if (L.uncertain) return;
+  if (L.uncertain || settings.playtest) return;
   const each = L.ms / Math.max(1, L.parts.length);
   for (const p of L.parts) learner.review(p.key, { ok: p.ok, score: p.score, hinted: L.assisted, ms: each, ctx, mode: L.mode, sig: p.sig });
   saveSoon();

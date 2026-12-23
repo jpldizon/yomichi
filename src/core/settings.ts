@@ -4,10 +4,11 @@ export interface Settings {
   kanaPrompt: 'romaji' | 'reverse' | 'script'; // romaji→kana, kana→romaji, katakana→hiragana
   speakingMode: boolean;      // mic on, or the silent alternative
   leftHanded: boolean;        // joystick side in the street
+  playtest: boolean;          // testing the game: answers are not recorded as learning progress
 }
 
 const KEY = 'yomichi.settings';
-const defaults: Settings = { instructions: 'en', kanaPrompt: 'romaji', speakingMode: false, leftHanded: false };
+const defaults: Settings = { instructions: 'en', kanaPrompt: 'romaji', speakingMode: false, leftHanded: false, playtest: true };
 
 export const settings: Settings = (() => {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...defaults }; }
