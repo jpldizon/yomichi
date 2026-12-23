@@ -41,8 +41,8 @@ export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x
 const depthOf = (x: number, y: number) => (x + y) * 100;
 const hash = (n: number) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
-interface Bld { i: number; p: [number, number][]; h: number; k: string; n?: string; cx: number; cy: number; g?: Phaser.GameObjects.Graphics; cut?: Phaser.GameObjects.Graphics; isCut?: boolean; signs?: Phaser.GameObjects.GameObject[]; minX: number; maxX: number; minY: number; maxY: number; shrine?: boolean }
-interface Chunk { key: string; ground: Phaser.GameObjects.Graphics; extra: Phaser.GameObjects.GameObject[] }
+interface Bld { i: number; p: [number, number][]; h: number; k: string; n?: string; cx: number; cy: number; g?: Phaser.GameObjects.Graphics; cut?: Phaser.GameObjects.Graphics; isCut?: boolean; signs?: Phaser.GameObjects.GameObject[]; minX: number; maxX: number; minY: number; maxY: number; shrine?: boolean; box?: Phaser.Geom.Rectangle; inView?: boolean }
+interface Chunk { key: string; ground: Phaser.GameObjects.Graphics; extra: Phaser.GameObjects.GameObject[]; box: Phaser.Geom.Rectangle }
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne' }
 
 /** Where the player was, so a return from combat puts them back on the same street. */
@@ -249,7 +249,8 @@ export class TownScene extends Phaser.Scene {
       const p = iso(l.x, l.y, 4.2);
       extra.push(this.add.text(p.x, p.y, l.n, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.42)}px`, color: '#f6eedc', backgroundColor: '#1d3a5acc', padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setDepth(depthOf(l.x, l.y) + 50));
     }
-    this.chunks.set(key, { key, ground: g, extra });
+    const c0 = iso(x0, y0 + CH), c1 = iso(x0 + CH, y0), top = iso(x0, y0, 60), bot = iso(x0 + CH, y0 + CH);
+    this.chunks.set(key, { key, ground: g, extra, box: new Phaser.Geom.Rectangle(c0.x, top.y, c1.x - c0.x, bot.y - top.y) });
     for (const i of this.bChunks.get(key) ?? []) this.makeBuilding(this.blds[i]);
   }
 
@@ -273,6 +274,7 @@ export class TownScene extends Phaser.Scene {
     const cut = this.add.graphics(); this.drawBlock(cut, b, Math.min(b.h, 3.4), false); cut.setVisible(false);
     b.cut = cut; b.isCut = false;
     g.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
+    { const l = iso(b.minX, b.maxY), r = iso(b.maxX, b.minY), t = iso(b.minX, b.minY, b.h + 6), d = iso(b.maxX, b.maxY); b.box = new Phaser.Geom.Rectangle(l.x - 40, t.y, r.x - l.x + 80, d.y - t.y + 20); b.inView = true; }
     b.g = g;
     const H = b.h, seed = b.i * 131;
     // vertical shop signs (kanji to read as you walk): the names of the places inside
@@ -365,7 +367,9 @@ export class TownScene extends Phaser.Scene {
         // cutaway: a building between the player and the camera drops to its ground floor
         // only if its walls are tall enough to reach the player on screen (a metre of depth is half a metre of height)
         const cutNow = front === 1 && near - pv < b.h * 2 + 2;
-        if (cutNow !== b.isCut) { b.isCut = cutNow; b.g.setVisible(!cutNow); b.cut?.setVisible(cutNow); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(!cutNow)); }
+        b.isCut = cutNow;
+        const seen = b.inView !== false;
+        b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
@@ -457,6 +461,7 @@ export class TownScene extends Phaser.Scene {
         }
       } else { n.tx = n.x; n.ty = n.y; }
     }
+    this.cull();
     this.place();
     this.updatePlace();
     this.updateShrine();
@@ -466,6 +471,19 @@ export class TownScene extends Phaser.Scene {
       const max = 70 * this.U;
       this.joyG.lineStyle(3, 0xffffff, 0.35).strokeCircle(this.joyBase.x, this.joyBase.y, max)
         .fillStyle(0xffffff, 0.55).fillCircle(this.joyBase.x + this.joyVec.x * max, this.joyBase.y + this.joyVec.y * max, 26 * this.U);
+    }
+  }
+
+  /** Camera culling: anything whose screen box is outside the view (plus a margin) is not drawn this frame. */
+  private cullT = 0;
+  private cull() {
+    if (this.time.now < this.cullT) return;
+    this.cullT = this.time.now + 120;
+    const v = this.cameras.main.worldView, m = 200, view = new Phaser.Geom.Rectangle(v.x - m, v.y - m, v.width + 2 * m, v.height + 2 * m);
+    for (const ch of this.chunks.values()) {
+      const on = Phaser.Geom.Intersects.RectangleToRectangle(view, ch.box);
+      ch.ground.setVisible(on); ch.extra.forEach(o => (o as Phaser.GameObjects.Image).setVisible(on));
+      for (const i of this.bChunks.get(ch.key) ?? []) { const b = this.blds[i]; if (b.box) b.inView = Phaser.Geom.Intersects.RectangleToRectangle(view, b.box); }
     }
   }
 
