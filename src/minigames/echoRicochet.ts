@@ -24,14 +24,31 @@ const saveSkill = (d: number) => { skill = Math.max(0, Math.min(1, skill + d)); 
 const needFor = () => (skill < 0.35 ? 1 : skill < 0.7 ? 2 : 3);
 const bumpersFor = () => (skill < 0.5 ? 0 : skill < 0.8 ? 1 : 2);
 
+// the same smoky seal ring as the kana targets, tinted for the canvas
+const ringImg = new Image(); ringImg.src = 'art/ui/seal-ring.webp';
+const tinted = new Map<string, HTMLCanvasElement>();
+function ring(color: string): HTMLCanvasElement | null {
+  if (!ringImg.complete || !ringImg.naturalWidth) return null;
+  let t = tinted.get(color);
+  if (!t) {
+    t = document.createElement('canvas'); t.width = ringImg.naturalWidth; t.height = ringImg.naturalHeight;
+    // multiply keeps the dark smoke dark and colours only the light ring (like the combat seals' tint)
+    const g = t.getContext('2d')!; g.drawImage(ringImg, 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = color; g.fillRect(0, 0, t.width, t.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(ringImg, 0, 0);
+    tinted.set(color, t);
+  }
+  return t;
+}
+
 export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
   const root = document.createElement('div');
   root.id = 'echo';
   root.style.setProperty('--c', c.color);
   root.innerHTML = `
-    <div class="er-head"><span class="er-tag">聴解 Echo Ricochet <span class="lvl">${c.level}</span></span>
-      <div class="er-q" lang="ja">${ja(c.question)}</div>
-      <div class="er-opts">${c.options.map((o, i) => `<div class="er-opt" data-i="${i}"><b>${LETTERS[i]}</b><span lang="ja">${ja(o)}</span></div>`).join('')}</div>
+    <div class="er-head"><div class="mg-banner"><span class="er-tag">聴解 Echo Ricochet <span class="lvl">${c.level}</span></span>
+      <div class="er-q" lang="ja">${ja(c.question)}</div></div>
+      <div class="er-opts">${c.options.map((o, i) => `<div class="er-opt mg-panel" data-i="${i}"><b class="mg-seal">${LETTERS[i]}</b><span lang="ja">${ja(o)}</span></div>`).join('')}</div>
       <div class="er-bar"><button class="er-replay">▶ Replay</button><span class="er-msg"></span></div></div>
     <canvas class="er-field"></canvas>`;
   document.body.appendChild(root);
@@ -101,13 +118,13 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
     // ---------- drawing ----------
     const draw = (now: number) => {
       ctx.clearRect(0, 0, L.W, L.H);
-      ctx.fillStyle = 'rgba(8,10,24,.78)'; ctx.fillRect(0, 0, L.W, L.H);
+      ctx.fillStyle = 'rgba(10,8,16,.72)'; ctx.fillRect(0, 0, L.W, L.H);
       // launch zone
       ctx.fillStyle = 'rgba(120,200,255,.08)'; ctx.fillRect(L.zone.x0, L.zone.y0, L.zone.x1 - L.zone.x0, L.zone.y1 - L.zone.y0);
       // walls: three glowing, the open side dashed and dim
       const wall = (x0: number, y0: number, x1: number, y1: number, open: boolean) => {
-        ctx.save(); ctx.lineWidth = open ? 2 : 4; ctx.strokeStyle = open ? 'rgba(255,120,120,.35)' : 'rgba(140,220,255,.9)';
-        ctx.shadowColor = open ? 'transparent' : 'rgba(140,220,255,.9)'; ctx.shadowBlur = open ? 0 : 12; if (open) ctx.setLineDash([8, 8]);
+        ctx.save(); ctx.lineWidth = open ? 2 : 3; ctx.strokeStyle = open ? 'rgba(220,90,80,.45)' : 'rgba(232,196,128,.85)';
+        ctx.shadowColor = open ? 'transparent' : 'rgba(255,190,110,.9)'; ctx.shadowBlur = open ? 0 : 12; if (open) ctx.setLineDash([8, 8]);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
       };
       wall(1, 1, L.W - 1, 1, L.open === 'top'); wall(1, 1, 1, L.H - 1, L.open === 'left');
@@ -128,10 +145,16 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
       const charged = bounces >= L.need;
       // seals
       L.seals.forEach((s, i) => {
-        ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7);
-        ctx.fillStyle = 'rgba(20,16,30,.9)'; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = charged ? '#ffd54a' : c.color; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = charged ? 18 : 8; ctx.stroke();
-        ctx.fillStyle = '#f3e9d6'; ctx.font = `700 ${s.r * 0.9}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(LETTERS[i], s.x, s.y + 1);
+        const col = charged ? '#ffe08a' : c.color;
+        ctx.save();
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); g.addColorStop(0, 'rgba(8,6,12,.95)'); g.addColorStop(0.75, 'rgba(8,6,12,.85)'); g.addColorStop(1, 'rgba(8,6,12,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+        const art = ring(col);
+        ctx.shadowColor = col; ctx.shadowBlur = charged ? 22 : 10;
+        if (art) { const d = s.r * 2.75; ctx.drawImage(art, s.x - d / 2, s.y - d / 2, d, d); }
+        else { ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.stroke(); }
+        ctx.shadowColor = col; ctx.shadowBlur = 10;
+        ctx.fillStyle = '#f6efe2'; ctx.font = `700 ${s.r * 0.95}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(LETTERS[i], s.x, s.y + 2);
         ctx.restore();
       });
       // aim preview: the path up to its first bounce, plus a short stub (reading the rest is the skill)

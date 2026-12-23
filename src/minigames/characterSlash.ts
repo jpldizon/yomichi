@@ -33,12 +33,12 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
   root.id = 'cslash';
   root.style.setProperty('--c', c.color);
   root.innerHTML = `
-    <div class="cs-banner"><span class="cs-tag">読解 Character Slash <span class="lvl">${c.level}</span></span><div class="cs-q" lang="ja">${ja(c.question)}</div></div>
-    <div class="cs-text${c.textIsWord ? ' word' : ''}" lang="ja">${ja(c.textIsWord ? c.text.replace(/^\[|\]$/g, '') : c.text)}</div>
+    <div class="cs-banner mg-banner"><span class="cs-tag">読解 Character Slash <span class="lvl">${c.level}</span></span><div class="cs-q" lang="ja">${ja(c.question)}</div></div>
+    <div class="cs-text mg-paper${c.textIsWord ? ' word' : ''}" lang="ja">${ja(c.textIsWord ? c.text.replace(/^\[|\]$/g, '') : c.text)}</div>
     <div class="cs-answers">${c.options.map((o, i) => `
-      <div class="cs-row" data-i="${i}"><div class="cs-ans" lang="ja">${ja(o)}</div>
+      <div class="cs-row mg-panel" data-i="${i}"><div class="cs-ans" lang="ja">${ja(o)}</div>
         <div class="cs-guide"><div class="cs-zone"></div><div class="cs-marker"></div></div>
-        <button class="cs-node" data-i="${i}" aria-label="Strike answer ${i + 1}"></button></div>`).join('')}
+        <button class="cs-node mg-seal" data-i="${i}" aria-label="Strike answer ${i + 1}"></button></div>`).join('')}
     </div>
     <div class="cs-hint">Press and hold the node of your answer · release in the bright zone</div>`;
   document.body.appendChild(root);
