@@ -56,9 +56,9 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
       window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
       const correct = locked === c.answer, row = rows[locked];
       root.classList.add('done');
-      row.classList.add(correct ? 'right' : 'wrong', `t-${timing}`);
+      row.classList.add(correct ? 'cs-right' : 'cs-wrong', `t-${timing}`);
       if (correct) { learnTiming(timing); splitRow(row, timing); }
-      else rows[c.answer].classList.add('right');           // show the correct answer after a mistake
+      else rows[c.answer].classList.add('cs-right');           // show the correct answer after a mistake
       const label = document.createElement('div');
       label.className = 'cs-grade';
       label.textContent = correct ? timing.toUpperCase() : 'MISS';

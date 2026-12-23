@@ -93,13 +93,13 @@
   .cs-marker { position: absolute; top: -9px; width: 4px; height: 28px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; border-radius: 2px; }
   .cs-guide.cut::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 4px; background: #fff; box-shadow: 0 0 14px var(--c); animation: cs-cut .35s ease-out forwards; }
   @keyframes cs-cut { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
-  .cs-row.right { border-color: #8fd19e; box-shadow: 0 0 0 2px rgba(143,209,158,.5) inset; opacity: 1 !important; }
-  .cs-row.wrong { border-color: #ff8a80; box-shadow: 0 0 0 2px rgba(255,138,128,.5) inset; }
+  .cs-row.cs-right { background: #1f6b3a; border-color: #8fd19e; box-shadow: 0 0 0 2px rgba(143,209,158,.5) inset; opacity: 1 !important; }
+  .cs-row.cs-wrong { background: #7a1f2b; border-color: #ff8a80; box-shadow: 0 0 0 2px rgba(255,138,128,.5) inset; }
   .cs-grade { position: absolute; right: 74px; top: -12px; font-weight: 800; font-size: 14px; letter-spacing: .08em; padding: 1px 8px; border-radius: 8px; background: #111; color: #ffd54a; z-index: 4; }
-  .cs-row.wrong .cs-grade { color: #ff8a80; }
+  .cs-row.cs-wrong .cs-grade { color: #ff8a80; }
   .cs-row.split > :not(.cs-piece):not(.cs-stroke):not(.cs-grade) { visibility: hidden; }
-  .cs-row.split { background: transparent; border-color: transparent; box-shadow: none; }
-  .cs-piece { pointer-events: none; background: rgba(20,16,26,.92); border: 1px solid #8fd19e; border-radius: 12px; z-index: 5; }
+  .cs-row.split { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  .cs-piece { pointer-events: none; z-index: 5; }
   .cs-stroke { position: absolute; height: 3px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px var(--c); border-radius: 2px; z-index: 6; pointer-events: none;
     animation: cs-stroke .45s ease-out forwards; }
   .cs-stroke.t-perfect { height: 5px; box-shadow: 0 0 14px #fff, 0 0 30px #ffd54a; }
