@@ -76,7 +76,8 @@ export class CombatScene extends Phaser.Scene {
   private forged = 0;              // Grammar Forge enhancement: bonus on the next offensive ability
   private forgedDef = 0;           // ...and damage reduction during the enemy turn in between
   private forgedUntil = 0;         // the turn by whose end it expires (spec §6: no indefinite stacking)
-  private aura: Phaser.GameObjects.Container | null = null;   // Forge buff: a glow behind the hero plus a label, following them
+  private aura: Phaser.GameObjects.Container | null = null;   // Forge buff label above the hero
+  private outline: Phaser.GameObjects.Image[] = [];           // Forge buff: glowing outline (tinted silhouettes of the hero behind them)
   private interruptNextLight = false;
   private selection = new Selection();
   private kanjiDirector = new Director({ baseTelegraphMs: 900, marginMs: 300, defaultResponseMs: 1100, minGapMs: 0 });
@@ -463,22 +464,33 @@ export class CombatScene extends Phaser.Scene {
   /** Grammar never attacks (spec §6): it grants an enhancement for the enemy turn and the next player turn. */
   private async grantForge(dmg: number, def: number, partial = false) {
     this.forged = dmg; this.forgedDef = def; this.forgedUntil = this.stats.turns + 1;
-    const col = branchById('grammar').color, P = this.chest(), U = this.U;
+    const U = this.U;
     this.pose('break');
     this.aura?.destroy();
     const h = this.heroArt ? this.heroH * this.player.scaleY : 120 * U;
-    const glows = [1.25, 1.0, 0.78].map((k, i) => this.add.ellipse(0, 0, h * 0.62 * k, h * 1.05 * k, col, [0.18, 0.26, 0.34][i]).setBlendMode(Phaser.BlendModes.ADD));
-    const label = this.add.text(0, -h * 0.62, '文 FORGED', { fontFamily: 'Georgia, serif', fontSize: `${13 * U}px`, color: '#ffe8a8', stroke: '#000', strokeThickness: 4 * U }).setOrigin(0.5);
-    this.aura = this.add.container(0, 0, [...glows, label]).setDepth(3.5);   // behind the hero (4), in front of the enemy glow
+    // outline: solid gold silhouettes of the current pose, nudged in a ring behind the hero; a wider, fainter ring glows
+    this.outline.forEach(o => o.destroy()); this.outline = [];
+    if (this.heroImg) {
+      const img = this.heroImg, idx = (this.player as Phaser.GameObjects.Container).getIndex(img);
+      for (const [rad, alpha, n] of [[7, 0.22, 16], [3.2, 0.95, 12]] as const) for (let i = 0; i < n; i++) {
+        const o = this.add.image(0, 0, img.texture.key).setTint(0xffd54a).setTintMode(Phaser.TintModes.FILL).setAlpha(alpha);
+        if (rad > 5) o.setBlendMode(Phaser.BlendModes.ADD);
+        o.setData('dx', Math.cos(i / n * Math.PI * 2) * rad).setData('dy', Math.sin(i / n * Math.PI * 2) * rad);
+        (this.player as Phaser.GameObjects.Container).addAt(o, idx);
+        this.outline.push(o);
+      }
+      this.syncOutline();
+      this.tweens.add({ targets: this.outline.slice(0, 16), alpha: 0.08, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 300 });
+    }
+    const label = this.add.text(0, -h * 0.6, '文 FORGED', { fontFamily: 'Georgia, serif', fontSize: `${14 * U}px`, fontStyle: 'bold', color: '#ffe08a', stroke: '#3a2400', strokeThickness: 5 * U }).setOrigin(0.5);
+    this.aura = this.add.container(0, 0, [label]).setDepth(6);
     this.followAura();
-    this.tweens.add({ targets: this.aura, alpha: { from: 0, to: 1 }, duration: 350 });
-    this.tweens.add({ targets: glows, scaleX: 1.06, scaleY: 1.04, alpha: '*=0.75', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    void P;
+    this.tweens.add({ targets: label, y: label.y - 4 * U, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.ui.toast(`${partial ? 'Partly forged' : 'Forged'} · guard −${Math.round(def * 100)}% damage · next attack +${Math.round(dmg * 100)}%`);
     await this.wait(700);
     this.pose('idle');
   }
-  private clearForge() { this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.aura?.destroy(); this.aura = null; }
+  private clearForge() { this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.aura?.destroy(); this.aura = null; this.outline.forEach(o => o.destroy()); this.outline = []; }
 
   /** Grammar: Context Forge. Grammar patterns are set into a sentence; conjugation drills are typed. */
   private async contextForgeTurn() {
@@ -845,8 +857,19 @@ export class CombatScene extends Phaser.Scene {
     const h = this.heroArt ? this.heroH * this.player.scaleY : 120 * this.U;
     this.aura.setPosition(this.player.x + (this.heroArt ? h * 0.05 : 0), this.player.y - h * 0.5);
   }
+  /** The outline copies track the hero's current pose image (texture, origin, scale, breathing). */
+  private syncOutline() {
+    const img = this.heroImg;
+    if (!img || !this.outline.length) return;
+    const k = 1 / Math.max(0.01, this.player.scaleX);     // offsets in screen pixels, whatever the hero's scale
+    for (const o of this.outline) {
+      if (o.texture.key !== img.texture.key) o.setTexture(img.texture.key);
+      o.setOrigin(img.originX, img.originY).setScale(img.scaleX, img.scaleY).setAngle(img.angle)
+        .setPosition(img.x + o.getData('dx') * this.U * k, img.y + o.getData('dy') * this.U * k).setVisible(img.visible);
+    }
+  }
   update() {
-    this.followAura();
+    this.followAura(); this.syncOutline();
     this.trail.clear();
     for (const s of this.strokes.values()) {
       for (let i = 1; i < s.length; i++) this.trail.lineStyle((3 + i * 0.8) * this.U, 0xffffff, (i / s.length) * 0.85).lineBetween(s[i - 1].x, s[i - 1].y, s[i].x, s[i].y);
