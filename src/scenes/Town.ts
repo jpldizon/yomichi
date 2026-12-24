@@ -1002,12 +1002,13 @@ export class TownScene extends Phaser.Scene {
         const d = front === 1 ? Math.max(base, pd + 2) : front === -1 ? Math.min(base, pd - 2) : base;
         // cutaway: a building between the player and the camera drops to its ground floor
         // only if its walls are tall enough to reach the player on screen (a metre of depth is half a metre of height)
-        const cutNow = front === 1 && near - pv < b.h * 2 + 2;
+        const low = -this.playerZ() * 2;   // down on the river walk, buildings must cut from further away
+        const cutNow = front === 1 && near - pv < b.h * 2 + 2 + low;
         b.isCut = cutNow;
         const seen = b.inView !== false;
         b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow);
         // a building that still covers the player (a cut base right in front, or one too short to cut) is see-through
-        const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5;
+        const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5 + low;
         if (hides) covered = true;
         b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
         b.g.setDepth(d); b.cut?.setDepth(d);
