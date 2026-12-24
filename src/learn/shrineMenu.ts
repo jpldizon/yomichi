@@ -5,7 +5,7 @@
 import { ja } from '../ui/ui';
 import { townInfo, townProgress, statusOf, readyKeys, keeperOf, type LearnItem } from './ofuda';
 
-export type ShrineChoice = 'make' | 'practice' | 'leave';
+export type ShrineChoice = 'make' | 'practice' | 'battle' | 'leave';
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 const label = (it: LearnItem) => it.kind === 'word' ? it.v.w : it.g.pat;
 const meaning = (it: LearnItem) => it.kind === 'word' ? it.v.m.split(';')[0].trim() : it.g.en;
@@ -39,6 +39,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
         <button class="sm-banner progress" data-c="progress"><span class="v" lang="ja">${ja('町{まち}の御札{おふだ}')}</span><small>${prog.set}/${prog.total}</small></button>
       </div>
     </div>
+    <button class="sm-battle mg-panel">⚔ Tower battle <small>prototype</small></button>
     <button class="sm-leave mg-panel"><span lang="ja">${ja('失礼{しつれい}します')}</span> · Leave</button>`;
   (window as unknown as { __keeperSvg: string }).__keeperSvg = KEEPER;
   document.body.appendChild(root);
@@ -72,6 +73,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
   return new Promise(resolve => {
     const close = (c: ShrineChoice) => { root.classList.remove('open'); setTimeout(() => root.remove(), 200); resolve(c); };
     root.querySelector('.sm-leave')!.addEventListener('click', () => close('leave'));
+    root.querySelector('.sm-battle')!.addEventListener('click', () => close('battle'));   // until the challengers move into the shops
     root.querySelector('.sm-banners')!.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.sm-banner'); if (!b || b.disabled) return;
       if (b.dataset.c === 'progress') showProgress(); else close(b.dataset.c as ShrineChoice);
