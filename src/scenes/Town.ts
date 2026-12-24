@@ -78,7 +78,7 @@ interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: num
 let lastPos: { town: string; x: number; y: number } | null = null;
 /** Coming back out of a shop: stand on the street at its door. */
 export function setReturnPos(x: number, y: number, town = 'dotonbori') { lastPos = { town, x, y }; }
-interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number }
+interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number; bi?: number }
 const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a, boutique: 0xe8d8b0, sweets: 0x7aa86a };
 
 export class TownScene extends Phaser.Scene {
@@ -118,6 +118,7 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
+    for (const k of ['staff-chef-idle', 'staff-chef-greet', 'staff-chef-welcome', 'staff-clerk-idle', 'staff-clerk-bow', 'staff-clerk-invite']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
     for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2', 'tex-road', 'tex-slabs', 'tex-arcadefloor', 'tex-earth', 'tex-grass2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
     for (const k of KITS) if (!this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
@@ -264,9 +265,10 @@ export class TownScene extends Phaser.Scene {
     this.doors = []; this.dChunks.clear();
     d.pois.forEach((p, j) => {
       const type = shopType(p as ShopPoi); if (!type) return;
+      if (d.canal?.grid && !(p as { play?: boolean }).play) return;   // in the small Dōtonbori only the chosen street-level shops open
       const [x, y] = p.door, L = Math.hypot(p.x - x, p.y - y) || 1, b = home.has(j) ? this.blds[home.get(j)!] : null;
       const frontage = b ? Math.max(5, Math.min(16, Math.max(b.maxX - b.minX, b.maxY - b.minY))) : 8;
-      const door: Door = { poi: p as ShopPoi, type, x, y, dx: (p.x - x) / L, dy: (p.y - y) / L, frontage };
+      const door: Door = { poi: p as ShopPoi, type, x, y, dx: (p.x - x) / L, dy: (p.y - y) / L, frontage, bi: home.get(j) };
       this.doors.push(door);
       const k = `${Math.floor(x / CH)},${Math.floor(y / CH)}`; (this.dChunks.get(k) ?? this.dChunks.set(k, []).get(k)!).push(door);
     });
@@ -575,12 +577,12 @@ export class TownScene extends Phaser.Scene {
   /** The playable part of Dōtonbori: the river walk (both levels, both banks) from just west of Ebisubashi to just past
    *  Tazaemonbashi, the pavement along the top of the river wall, and one side street (Ebisubashi-suji) north to the
    *  first cross street. Everything else is scenery you can see but not walk into. */
-  static readonly AREA = { x0: 705, x1: 995, side: [752, 768] as [number, number] };
+  static readonly AREA = { x0: 705, x1: 995, sides: [[752, 768], [937, 943]] as [number, number][] };
   private inPlayArea(x: number, y: number) {
     const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return true;
     const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
     if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
-    return x >= A.side[0] && x <= A.side[1] && d < 0 && ad <= gd.p1;
+    return A.sides.some(([a, b]) => x >= a && x <= b && d < 0 && ad <= gd.p1);
   }
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
@@ -723,23 +725,6 @@ export class TownScene extends Phaser.Scene {
           if (y % 2 === 0) post(ex, y, 0, 1.0);
         }
       }
-    }
-    // railings closing off the ends of the play area (river walk and the pavement above it), and the end of the side street
-    if (this.tf.canal?.grid) {
-      const cn = this.tf.canal, gd = cn.grid!, OUT = cn.water + cn.walk, A = TownScene.AREA, rg = this.add.graphics().setDepth(base + 2.5); extra.push(rg);
-      const rail = (ax: number, ay: number, bx: number, by: number, z: number) => {
-        if (Math.max(ax, bx) < x0 - 1 || Math.min(ax, bx) > x0 + CH + 1 || Math.max(ay, by) < y0 - 1 || Math.min(ay, by) > y0 + CH + 1) return;
-        const a = iso(ax, ay, z + 1), b = iso(bx, by, z + 1); rg.lineStyle(3, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y); rg.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
-        const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 1.5));
-        for (let k = 0; k <= n; k++) { const px = ax + (bx - ax) * k / n, py = ay + (by - ay) * k / n, p0 = iso(px, py, z), p1 = iso(px, py, z + 1); rg.lineStyle(2, 0x2a2228, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); }
-      };
-      for (const ex of [A.x0, A.x1]) for (const sg of [-1, 1]) {
-        const c = this.canalY(ex);
-        rail(ex, c + sg * OUT, ex, c + sg * (OUT + gd.rw), 0);                                            // street level
-        rail(ex, c + sg * cn.water, ex, c + sg * (cn.water + 3), PROM_Z - LOWER_STEP);                   // boardwalk
-        rail(ex, c + sg * (cn.water + 3), ex, c + sg * OUT, PROM_Z);                                     // upper river walk
-      }
-      const ye = this.canalY(760) - gd.p1; rail(A.side[0], ye, A.side[1], ye, 0);
     }
     // bridge railings: a stone parapet along every bridge edge that faces the water, with lamp posts now and then
     {
@@ -1059,14 +1044,20 @@ export class TownScene extends Phaser.Scene {
       img.setScale(metres * T / img.width).setTint(0xc8bcd8);
       extra.push(img);
     }
-    // lit doorways of the shops you can enter (noren / glow in the shop's colour)
+    // doorways of the shops you can enter, drawn in the shop's wall: a lit doorway with noren hanging in it, or for a
+    // konbini glass sliding doors (they open as you walk up) under a lit brand band; staff stand beside the door
     for (const dr of this.dChunks.get(key) ?? []) {
-      const c = DOOR_COLOR[dr.type], gx = dr.x + dr.dx * 0.6, gy = dr.y + dr.dy * 0.6, p = iso(gx, gy);
-      const px = -dr.dy * 0.7, py = dr.dx * 0.7;
-      const mark = this.add.graphics().setDepth(depthOf(gx, gy) - 2);
-      this.quad(mark, [[gx - px, gy - py, 0.02], [gx + px, gy + py, 0.02], [gx + px + dr.dx * 0.4, gy + py + dr.dy * 0.4, 0.02], [gx - px + dr.dx * 0.4, gy - py + dr.dy * 0.4, 0.02]], 0xfff0c0, 0.55);
-      if (dr.type !== 'konbini') this.quad(mark, [[gx - px, gy - py, 2.3], [gx + px, gy + py, 2.3], [gx + px, gy + py, 1.6], [gx - px, gy - py, 1.6]], c, 0.95);
-      extra.push(mark, this.add.image(p.x, p.y, 'soft').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 70, HERO_PX / 140).setAlpha(0.5).setDepth(-99990));
+      const g = this.add.graphics(); extra.push(g);
+      const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, nextGreet: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
+      this.doorArt.add(rec); g.once('destroy', () => { this.doorArt.delete(rec); rec.staff?.destroy(); rec.bubble?.destroy(); });
+      this.drawDoor(rec);
+      const chef = dr.type === 'noodle' || dr.type === 'teishoku' || dr.type === 'izakaya', idle = chef ? 'staff-chef-idle' : 'staff-clerk-idle';
+      if (this.textures.exists(idle)) {
+        const ax = -dr.dy, ay = dr.dx;   // along the wall
+        rec.sx = dr.x + ax * 1.5 - dr.dx * 0.2; rec.sy = dr.y + ay * 1.5 - dr.dy * 0.2;
+        const q = iso(rec.sx, rec.sy), im = this.add.image(q.x, q.y, idle).setOrigin(0.5, 0.994).setDepth(depthOf(rec.sx, rec.sy));
+        im.setScale(HERO_PX * 0.95 / (im.height * 0.985)); rec.staff = im;
+      }
     }
     // street-name signs
     for (const l of this.tf.labels) if (l.x >= x0 && l.x < x0 + CH && l.y >= y0 && l.y < y0 + CH) {
@@ -1422,6 +1413,54 @@ export class TownScene extends Phaser.Scene {
     n.x = n.tx = p[0]; n.y = n.ty = p[1];
   }
 
+  private doorArt = new Set<{ dr: Door; g: Phaser.GameObjects.Graphics; open: number; staff?: Phaser.GameObjects.Image; sx: number; sy: number; step: number; until: number; nextGreet: number; bubble?: Phaser.GameObjects.Text }>();
+  /** One shop doorway, in the plane of its wall (the wall is where the door point steps back 0.6 m into the shop). */
+  private drawDoor(r: { dr: Door; g: Phaser.GameObjects.Graphics; open: number }) {
+    const { dr, g } = r, wx = dr.x + dr.dx * 1.0, wy = dr.y + dr.dy * 1.0, ax = -dr.dy, ay = dr.dx, W = 0.85;
+    const P = (t: number, z: number): [number, number, number] => [wx + ax * t, wy + ay * t, z];
+    g.clear();
+    this.quad(g, [P(-W - 0.12, 0), P(W + 0.12, 0), P(W + 0.12, 2.35), P(-W - 0.12, 2.35)], 0x1e161a, 1);          // frame
+    this.quad(g, [P(-W, 0), P(W, 0), P(W, 2.2), P(-W, 2.2)], dr.type === 'konbini' ? 0xeaf6ff : 0xffcf8a, 0.95);   // lit inside
+    if (dr.type === 'konbini') {
+      const brand = /セブン|7-ELEVEN/i.test(dr.poi.n + (dr.poi.brand ?? '')) ? 0xf58220 : /ローソン|LAWSON/i.test(dr.poi.n + (dr.poi.brand ?? '')) ? 0x1d6fd6 : 0x1aa34a;
+      this.quad(g, [P(-W - 0.3, 2.35), P(W + 0.3, 2.35), P(W + 0.3, 2.8), P(-W - 0.3, 2.8)], brand, 1);
+      const o = r.open * (W - 0.05);
+      for (const side of [-1, 1]) {   // each glass panel slides outward by `o`
+        const a0 = side < 0 ? -W - o : o, a1 = side < 0 ? -o : W + o, c0 = Math.max(-W, Math.min(W, a0)), c1 = Math.max(-W, Math.min(W, a1));
+        if (c1 - c0 < 0.02) continue;
+        this.quad(g, [P(c0, 0.02), P(c1, 0.02), P(c1, 2.18), P(c0, 2.18)], 0x9fd0ec, 0.55);
+        const e = side < 0 ? c1 : c0, t = iso(...P(e, 2.18)), bt = iso(...P(e, 0.02)); g.lineStyle(2, 0x5a6670, 1).lineBetween(t.x, t.y, bt.x, bt.y);
+      }
+    } else {
+      const col = DOOR_COLOR[dr.type];
+      for (let k = 0; k < 3; k++) {   // three noren panels with small gaps
+        const t0 = -W + k * (2 * W / 3) + 0.03, t1 = t0 + 2 * W / 3 - 0.06;
+        this.quad(g, [P(t0, 2.2), P(t1, 2.2), P(t1, 1.45), P(t0, 1.45)], col, 1);
+      }
+      const rod0 = iso(...P(-W - 0.1, 2.22)), rod1 = iso(...P(W + 0.1, 2.22)); g.lineStyle(2, 0x3a2a20, 1).lineBetween(rod0.x, rod0.y, rod1.x, rod1.y);
+    }
+  }
+  /** Doors follow their building's depth; konbini doors slide open as you come near; staff greet you when you walk up. */
+  private updateDoorArt(now: number) {
+    for (const r of this.doorArt) {
+      const b = r.dr.bi !== undefined ? this.blds[r.dr.bi] : undefined, d = Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y);
+      r.g.setDepth((b?.g ? (b.isCut ? b.cut!.depth : b.g.depth) : depthOf(r.dr.x, r.dr.y)) + 0.5);
+      if (r.dr.type === 'konbini') { const tgt = d < 3.2 ? 1 : 0, o = Phaser.Math.Linear(r.open, tgt, 0.15); if (Math.abs(o - r.open) > 0.002) { r.open = o; this.drawDoor(r); } }
+      if (!r.staff) continue;
+      const chef = r.staff.texture.key.startsWith('staff-chef'), greet = chef ? ['staff-chef-greet', 'staff-chef-welcome'] : ['staff-clerk-bow', 'staff-clerk-invite'];
+      const near = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy) < 3.5;
+      if (near && now > r.nextGreet && r.step < 0) {
+        r.step = 0; r.until = now + 1100; r.nextGreet = now + 12000;
+        const q = iso(r.sx, r.sy, 2.3);
+        r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
+        this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
+      }
+      if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
+      const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
+      if (this.textures.exists(key) && r.staff.texture.key !== key) r.staff.setTexture(key);
+      r.staff.setDepth(depthOf(r.sx, r.sy));
+    }
+  }
   // ---------- per frame ----------
   private lip?: Phaser.GameObjects.GameObject;
   private arcRoof = new Set<{ g: Phaser.GameObjects.Graphics; xa: number; xb: number; ys: number }>();
@@ -1636,6 +1675,7 @@ export class TownScene extends Phaser.Scene {
     this.driftSmoke(dms / 1000);
     this.placeCanal();
     this.moveTraffic(Math.min(0.05, dms / 1000));
+    this.updateDoorArt(now);
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
     if (this.vEdges.length) {
       const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.62;

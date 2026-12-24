@@ -360,6 +360,26 @@ if canal:
                             dx_ = face + (0.6 if face == aw else -0.6); dy_ = yc(face) + sgn * (r0 + r1) / 2
                             nb['n'] = nm; nb['k'] = kk; arc_pois.append((nb, {'n': nm, 'k': kk, 'x': round(dx_ - (0.6 if face == aw else -0.6) * 4, 1), 'y': round(dy_, 1), 'door': [round(dx_, 1), round(dy_, 1)], **tags}))
                         buildings.append(nb); nid -= 1; made += 1; x = x2
+    # the shops you can go into, all at street level and facing the camera: along the north bank (fronts facing the
+    # river) and on the west side of the two side streets (fronts facing the street)
+    PLAY = [('ローソン 道頓堀店', {'shop': 'convenience', 'brand': 'LAWSON'}, 'shop'), ('ラーメン 浪花屋', {'cuisine': 'ramen'}, 'food'),
+            ('串カツ 天馬', {}, 'food'), ('甘味処 ふじ', {'amenity': 'cafe'}, 'food'), ('定食 ひなた', {}, 'food'),
+            ('セブン-イレブン 戎橋店', {'shop': 'convenience', 'brand': '7-ELEVEN'}, 'shop'), ('うどん 道頓', {'cuisine': 'udon'}, 'food'), ('ブティック 銀糸', {'shop': 'clothes'}, 'shop')]
+    play_shops = []
+    north = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and 712 < b['p'][0][0] < 980 and abs(b['p'][0][1] - (yc(b['p'][0][0]) - (OUT + RW))) < 0.2 and b['p'][1][0] - b['p'][0][0] >= 6], key=lambda b: b['p'][0][0])
+    picks = [north[i] for i in range(1, len(north), 3)][:6]
+    for b in picks:
+        xm = (b['p'][0][0] + b['p'][1][0]) / 2; wall = yc(xm) - (OUT + RW)
+        play_shops.append((b, xm, wall - 3.0, xm, wall + 1.0))
+    for sx0 in (752, 937):   # Ebisubashi, Tazaemonbashi: the lot whose east face is the street's west edge, nearest the river
+        side = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and abs(b['p'][1][0] - sx0) < 0.2 and b['p'][0][1] < yc(sx0) - OUT], key=lambda b: -b['p'][0][1])
+        if side:
+            b = side[0]; ym = (b['p'][1][1] + b['p'][2][1]) / 2
+            play_shops.append((b, sx0 - 3.0, ym, sx0 + 1.0, ym))
+    for (b, px, py, dx_, dy_), (nm, tags, kk) in zip(play_shops, PLAY):
+        b['n'] = nm; b['k'] = kk; b['h'] = max(b['h'], 3.4 * 4)
+        arc_pois.append((b, {'n': nm, 'k': kk, 'x': round(px, 1), 'y': round(py, 1), 'door': [round(dx_, 2), round(dy_, 2)], 'play': True, **tags}))
+    print('grid: play-area shops', len(play_shops))
     for xs0, xs1, inward in ((GX0 - EDGE, GX0 - 3, -1), (GX1 + 3, GX1 + EDGE, 1)):
         cols = [(xs1 - 14, xs1), (xs1 - 28, xs1 - 14), (xs1 - 42, xs1 - 28)] if inward < 0 else [(xs0, xs0 + 14), (xs0 + 14, xs0 + 28), (xs0 + 28, xs0 + 42)]
         cols += [(xs0, xs1 - 42)] if inward < 0 else [(xs0 + 42, xs1)]
@@ -486,6 +506,7 @@ if canal:
                     yy = yc(fx) + sgn * d
                     if not (6 < yy < HEI - 6): break
                     if any(band(d + t) in ('road', 'walk') and band(d + t) != band(OUT + RW + 6) or (P1 - 6 < d + t < P1 + ST + 6) or (P2 - 6 < d + t < P2 + ST + 6) for t in (-3, 0, 3)) or gr.random() < 0.3: d += 8; continue
+                    if any(math.hypot(fx - ddx, yy - ddy) < 5 for _b, _px, _py, ddx, ddy in play_shops): d += 6; continue   # keep shop doors clear
                     kind = gr.choice([2, 2, 3, 4, 4])
                     furn.append([round(fx, 1), round(yy, 1), kind, side])
                     if kind == 3:
