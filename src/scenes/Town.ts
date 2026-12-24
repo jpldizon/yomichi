@@ -251,7 +251,8 @@ export class TownScene extends Phaser.Scene {
     this.grid = g;
     this.blds = d.buildings.map((b, i) => {
       const xs = b.p.map(p => p[0]), ys = b.p.map(p => p[1]);
-      return { i, p: b.p, h: b.h, k: b.k, n: b.n, shrine: b.shrine, cx: xs.reduce((a, v) => a + v, 0) / xs.length, cy: ys.reduce((a, v) => a + v, 0) / ys.length, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+      return { i, p: b.p, h: b.shrine ? b.h : Math.max(3.4, Math.round(b.h / 2 / 3.4) * 3.4), k: b.k,   // half the mapped height, in whole floors: Dōtonbori is low and close
+         n: b.n, shrine: b.shrine, cx: xs.reduce((a, v) => a + v, 0) / xs.length, cy: ys.reduce((a, v) => a + v, 0) / ys.length, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
     });
     this.bChunks.clear();
     for (const b of this.blds) { const k = `${Math.floor(b.cx / CH)},${Math.floor(b.cy / CH)}`; (this.bChunks.get(k) ?? this.bChunks.set(k, []).get(k)!).push(b.i); }
@@ -298,7 +299,7 @@ export class TownScene extends Phaser.Scene {
     for (const b of this.tf.bridges ?? []) {
       const c = this.add.container(0, 0);
       const m = (b.x0 + b.x1) / 2, cy = this.canalY(m);
-      const look = b.style === 'wood' ? { tex: this.textures.exists('p-planks') ? 'p-planks' : 'g-wood', tile: 3, tint: 0xe8d8c8, side: 0x5a3e2c, rail: 0x6b4a32 } : b.style === 'road' ? { tex: this.textures.exists('p-road') ? 'p-road' : 'g-asphalt', tile: 7, tint: 0xc8bcc4, side: 0x4a4450, rail: 0x6a6470 } : { tex: this.textures.exists('p-granite') ? 'p-granite' : 'g-stone', tile: 4, tint: 0xe0d8d4, side: 0x6a6068, rail: 0x9a9098 };
+      const look = b.style === 'wood' ? { tex: this.textures.exists('p-planks') ? 'p-planks' : 'g-wood', tile: 3, tint: 0xe8d8c8, side: 0x5a3e2c, rail: 0x6b4a32 } : b.style === 'road' ? { tex: this.textures.exists('p-slabs') ? 'p-slabs' : 'g-asphalt', tile: 4, tint: 0xd0c4bc, side: 0x4a4450, rail: 0x6a6470 } : { tex: this.textures.exists('p-granite') ? 'p-granite' : 'g-stone', tile: 4, tint: 0xe0d8d4, side: 0x6a6068, rail: 0x9a9098 };
       // the deck in strips across the canal, following the arch and the oval plan
       const N = 24, ys: number[] = [], V: number[] = [], I: number[] = [];
       for (let i = 0; i <= N; i++) ys.push(cy - OUT - 0.5 + (2 * OUT + 1) * i / N);
@@ -309,7 +310,7 @@ export class TownScene extends Phaser.Scene {
         if (i) { const k = (i - 1) * 2; I.push(k, k + 1, k + 3, 0, k, k + 3, k + 2, 0); }
       });
       const deck = this.add.mesh2d(0, 0, look.tex, V, I, true).setTint(look.tint);
-      const g = this.add.graphics(), r = this.add.graphics(); const FV: number[] = [], FI: number[] = [];
+      const g = this.add.graphics(), r = this.add.graphics(); const FV: number[] = [], FI: number[] = [], RV: number[] = [], RI: number[] = [];
       for (let i = 1; i < ys.length; i++) {
         const ya = ys[i - 1], yb = ys[i], za = zAt(ya), zb = zAt(yb);
         // the east edge shows its thickness (the fascia); the soffit underneath shows from the river walk
@@ -322,11 +323,17 @@ export class TownScene extends Phaser.Scene {
         // railings on both edges, following the arch
         for (const side of [-1, 1]) {
           const pa = edge(ya, side), pb = edge(yb, side);
-          if (b.style === 'stone') this.quad(r, [[pa, ya, za], [pb, yb, zb], [pb, yb, zb + 1.0], [pa, ya, za + 1.0]], look.rail, 0.95);
-          else if (b.style === 'road') this.quad(r, [[pa, ya, za], [pb, yb, zb], [pb, yb, zb + 0.8], [pa, ya, za + 0.8]], look.rail, 0.95);
+          if (b.style !== 'wood') {
+            const hh = b.style === 'road' ? 0.8 : 1.0;
+            if (this.textures.exists('p-bridgeside')) {
+              const n0 = RV.length / 4;
+              for (const [px, py, pz, u, v] of [[pa, ya, za + hh, ya / 3, 0.02], [pb, yb, zb + hh, yb / 3, 0.02], [pb, yb, zb, yb / 3, 0.3], [pa, ya, za, ya / 3, 0.3]]) { const q = iso(px, py, pz); RV.push(q.x, q.y, u, v); }
+              RI.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
+            } else this.quad(r, [[pa, ya, za], [pb, yb, zb], [pb, yb, zb + hh], [pa, ya, za + hh]], look.rail, 0.95);
+          }
           else { const p0 = iso(pa, ya, za), p1 = iso(pa, ya, za + 1.1); r.lineStyle(3, 0x4a3020, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); }
           const t0 = iso(pa, ya, za + (b.style === 'road' ? 1.1 : 1.0)), t1 = iso(pb, yb, zb + (b.style === 'road' ? 1.1 : 1.0));
-          r.lineStyle(b.style === 'wood' ? 4 : 3, b.style === 'wood' ? look.rail : 0xb0a4a8, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
+          r.lineStyle(b.style === 'wood' ? 4 : 2.5, b.style === 'wood' ? look.rail : 0x2a2024, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
           if (b.style === 'wood') { const m0 = iso(pa, ya, za + 0.55), m1 = iso(pb, yb, zb + 0.55); r.lineStyle(2.5, look.rail, 1).lineBetween(m0.x, m0.y, m1.x, m1.y); }
         }
       }
@@ -336,7 +343,10 @@ export class TownScene extends Phaser.Scene {
         r.lineStyle(3, 0x2a2228, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); r.fillStyle(0xffd08a, 1).fillCircle(p1.x, p1.y - 4, 5);
       }
       const fascia = FV.length ? [this.add.mesh2d(0, 0, 'p-bridgeside', FV, FI, true).setTint(0xd8ccc8)] : [];
-      c.add([g, ...fascia, deck, r]);
+      const rails = RV.length ? [this.add.mesh2d(0, 0, 'p-bridgeside', RV, RI, true).setTint(0xc8bcb8)] : [];
+      // the flights behind the deck (north bank) show through it faintly, so you can always see where the stairs are
+      const ghost = this.stairMesh((this.tf.stairs ?? []).filter(t => t.bank < 0 && t.x1 > b.x0 - 9 && t.x0 < b.x1 + 9)).map(o => (o as Phaser.GameObjects.Mesh2D).setAlpha(0.6));
+      c.add([g, ...fascia, deck, ...rails, r, ...ghost]);
       const yS = (_x: number) => cy + OUT + 0.5;
       this.bridgeObjs.push({ b, c, south: depthOf((b.x0 + b.x1) / 2, yS((b.x0 + b.x1) / 2)) });
     }
@@ -368,13 +378,35 @@ export class TownScene extends Phaser.Scene {
       this.boats.push({ c, x: cn.x0 + 80 + i * 400, y: 0, dir: i ? -1 : 1, speed: 1.6 + i * 0.3, kind: i, painted });
     }
   }
+  /** Stair treads (granite, one per metre at its height) and their risers, as meshes: for a chunk, or for given flights. */
+  private stairMesh(flights?: { x0: number; x1: number; bank: number }[], cx0 = 0, cy0 = 0): Phaser.GameObjects.GameObject[] {
+    const tex = this.textures.exists('p-granite') ? 'p-granite' : '__WHITE';
+    const TV: number[] = [], TI: number[] = [], SV: number[] = [], SI: number[] = [];
+    const add = (V: number[], I: number[], pts: number[][]) => { const n0 = V.length / 4; for (const [px, py, pz, u, v] of pts) { const q = iso(px, py, pz); V.push(q.x, q.y, u, v); } I.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0); };
+    const cells: [number, number][] = [];
+    if (flights) { const cn = this.tf.canal!, R = cn.water + cn.walk + 2; for (const t of flights) for (let x = Math.floor(t.x0) - 1; x <= Math.ceil(t.x1) + 1; x++) { const c = this.canalY(x + 0.5); for (let y = Math.floor(c - R); y <= Math.ceil(c + R); y++) if (Math.sign(y + 0.5 - c) === t.bank && this.cellAt(x, y) === C.stairs) cells.push([x, y]); } }
+    else for (let y = cy0; y < cy0 + CH; y++) for (let x = cx0; x < cx0 + CH; x++) if (this.cellAt(x, y) === C.stairs) cells.push([x, y]);
+    for (const [x, y] of cells) {
+      const z = this.stairZ(x + 0.5, y + 0.5), zE = this.cellAt(x + 1, y) === C.stairs ? this.stairZ(x + 1.5, y + 0.5) : z, zW = this.cellAt(x - 1, y) === C.stairs ? this.stairZ(x - 0.5, y + 0.5) : z;
+      add(TV, TI, [[x, y, z, x / 3, y / 3], [x + 1, y, z, (x + 1) / 3, y / 3], [x + 1, y + 1, z, (x + 1) / 3, (y + 1) / 3], [x, y + 1, z, x / 3, (y + 1) / 3]]);
+      if (zE < z) add(SV, SI, [[x + 1, y, z, y / 3, 0], [x + 1, y + 1, z, (y + 1) / 3, 0], [x + 1, y + 1, zE, (y + 1) / 3, (z - zE) / 3], [x + 1, y, zE, y / 3, (z - zE) / 3]]);
+      // the camera sees the south face of the flight's outer edge too
+      if (this.cellAt(x, y + 1) === C.promenade && z > PROM_Z + 0.05) add(SV, SI, [[x, y + 1, z, x / 3, 0], [x + 1, y + 1, z, (x + 1) / 3, 0], [x + 1, y + 1, PROM_Z, (x + 1) / 3, (z - PROM_Z) / 3], [x, y + 1, PROM_Z, x / 3, (z - PROM_Z) / 3]]);
+      void zW;
+    }
+    const out: Phaser.GameObjects.GameObject[] = [];
+    if (SI.length) out.push(this.add.mesh2d(0, 0, tex, SV, SI, true).setTint(0x7a6e70));
+    if (TI.length) out.push(this.add.mesh2d(0, 0, tex, TV, TI, true).setTint(0xd8ccc4));
+    return out;
+  }
   private placeCanal() {
     const dt = Math.min(0.05, this.game.loop.delta / 1000), cn = this.tf.canal; if (!cn) return;
     const pd = depthOf(this.pos.x, this.pos.y);
     for (const o of this.bridgeObjs) {
       const onDeck = this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b;
       const under = this.level === 'river' && this.pos.x >= o.b.x0 - 1.5 && this.pos.x <= o.b.x1 + 1.5;
-      o.c.setDepth(onDeck ? pd - 1 : under ? 9.3e8 : o.south).setAlpha(under ? 0.3 : 1);
+      const behind = !onDeck && this.cellAt(this.pos.x, this.pos.y) === C.stairs && this.pos.y < this.canalY(this.pos.x) && this.pos.x > o.b.x0 - 10 && this.pos.x < o.b.x1 + 10;
+      o.c.setDepth(onDeck ? pd - 1 : under ? 9.3e8 : o.south).setAlpha(under ? 0.3 : behind ? 0.45 : 1);
     }
     for (const bt of this.boats) {
       bt.x += bt.dir * bt.speed * dt;
@@ -383,8 +415,12 @@ export class TownScene extends Phaser.Scene {
       const im = bt.c.list[0] as Phaser.GameObjects.Image;
       if (bt.painted) {
         const q = iso(bt.x, bt.y + 1.6, WATER_Z);
-        bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
-        im.setFrame(`boat-${bt.kind * 2 + (bt.dir > 0 ? 0 : 1)}`);
+        let dep = depthOf(bt.x + 6, bt.y + 1.6);
+        for (const o of this.bridgeObjs) { const m = (o.b.x0 + o.b.x1) / 2, hw = (o.b.x1 - o.b.x0) * 0.75; if (Math.abs(bt.x - m) < hw + 9) dep = Math.min(dep, o.c.depth - 1); }
+        bt.c.setPosition(q.x, q.y).setDepth(dep);
+        const fr = bt.kind * 2 + (bt.dir > 0 ? 0 : 1);
+        // the painted hulls lean a little steeper than the 2:1 iso axis (measured: 30.3°, 32.5°, 33.3°, 30.0° vs 26.6°)
+        im.setFrame(`boat-${fr}`).setRotation(Phaser.Math.DegToRad([-3.7, -5.9, -6.7, -3.4][fr]));
       } else {
         const q = iso(bt.x - 6, bt.y - 1.6, WATER_Z);
         bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
@@ -471,10 +507,13 @@ export class TownScene extends Phaser.Scene {
     // ground: runs of equal cells along each row. Paving, asphalt and water are textured meshes that repeat in
     // world metres (so the pattern lines up across chunks); everything else stays a flat fill under the buildings.
     const LOOK: Record<number, { tex: string; tile: number; tint: number }> = {
-      [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd8ccc4 }, [C.arcade]: { tex: 'p-arcade', tile: 3.5, tint: 0xffffff },
+      // one street surface everywhere (roads, pavements, open ground): no patchwork of dirt and paving
+      [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.arcade]: { tex: 'p-arcade', tile: 3.5, tint: 0xffffff },
       [C.promenade]: { tex: 'p-cobble', tile: 3, tint: 0xd0c4bc }, [C.bridge]: { tex: 'p-cobble', tile: 3, tint: 0xb8aca8 },
-      [C.road]: { tex: 'p-road', tile: 7, tint: 0xd0c4c0 }, [C.ground]: { tex: 'p-earth', tile: 6, tint: 0xc8b8b0 },
+      [C.road]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.ground]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'p-grass', tile: 5, tint: 0xe0d8d0 },
+      // footprint cells that peek out round a building (rounding, pulled-back walls) are pavement too, never a flat grey fill
+      [C.building]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.out]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
     };
     const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
@@ -524,24 +563,16 @@ export class TownScene extends Phaser.Scene {
     for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
       const v = this.cellAt(x, y), n = this.cellAt(x, y - 1), w = this.cellAt(x - 1, y);
       const zv = this.cellZ(v, x + 0.5, y + 0.5), zn = this.cellZ(n, x + 0.5, y - 0.5), zw = this.cellZ(w, x - 0.5, y + 0.5);
-      if (zv < zn - 0.05 && n !== C.building) {
+      // a building standing right at the bank still needs the bank wall under it, down to the river walk
+      if (zv < zn - 0.05 && (n !== C.building || RIVER.has(v))) {
         wallQuad(x, y, x + 1, y, zn, zv, x, x + 1, v === C.stairs || n === C.stairs ? 0x4a4248 : 0x3a3440);
         const a = iso(x, y, zn), b = iso(x + 1, y, zn); walls.lineStyle(1.5, 0x1e1418, 1).lineBetween(a.x, a.y, b.x, b.y);
       }
-      if (zv < zw - 0.05 && w !== C.building) wallQuad(x, y, x, y + 1, zw, zv, y, y + 1, 0x2e2934);
+      if (zv < zw - 0.05 && (w !== C.building || RIVER.has(v))) wallQuad(x, y, x, y + 1, zw, zv, y, y + 1, 0x2e2934);
     }
     if (WV.length) extra.push(this.add.mesh2d(0, 0, 'p-bankwall', WV, WI, true).setDepth(base + 1.9).setTint(0xc8bcb8));
     // stairs: each metre its own tread at its height, with the riser facing the camera
-    {
-      const st = this.add.graphics().setDepth(base + 2.2); extra.push(st);
-      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
-        if (this.cellAt(x, y) !== C.stairs) continue;
-        const z = this.stairZ(x + 0.5, y + 0.5), zE = this.cellAt(x + 1, y) === C.stairs ? this.stairZ(x + 1.5, y + 0.5) : z;
-        this.quad(st, [[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]], 0x8a8088);
-        if (zE < z) this.quad(st, [[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, zE], [x + 1, y, zE]], 0x5a5258);
-        const a = iso(x, y + 1, z), b = iso(x + 1, y + 1, z); st.lineStyle(1, 0x2a2430, 0.6).lineBetween(a.x, a.y, b.x, b.y);
-      }
-    }
+    for (const o of this.stairMesh(undefined, x0, y0)) { (o as Phaser.GameObjects.Mesh2D).setDepth(base + 2.2); extra.push(o); }
     // railings: along the water's edge on the river walk, and along the top of the bank on the street
     {
       const rl = this.add.graphics().setDepth(base + 2.4); extra.push(rl);
@@ -727,6 +758,7 @@ export class TownScene extends Phaser.Scene {
    * for shops and restaurants, warm light spilling out of the shopfront onto the street.
    */
   private groundFx(b: Bld, faces: { a: [number, number]; b: [number, number] }[]): Phaser.GameObjects.GameObject[] {
+    if (new URLSearchParams(location.search).get('gfx') !== '1') return [];   // the flat bands read as grey patches on the painted ground
     const ao = this.add.graphics(), spill = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
     const shopish = b.k === 'shop' || b.k === 'food';
     for (const f of faces) {
@@ -774,7 +806,12 @@ export class TownScene extends Phaser.Scene {
     }
     const full: Block = fullM ? this.add.container(0, 0, parts) : g;
     const cutM = this.wallMesh(b, Math.min(b.h, 3.4), faces);
-    const cut: Block = cutM ? this.add.container(0, 0, [...this.groundFx(b, faces), cg, cutM, shadeOf(faces as any, Math.min(b.h, 3.4))]) : cg;
+    // the cut-away stub gets a painted floor on top, not a flat grey lid
+    const capH = Math.min(b.h, 3.4), capTex = this.textures.exists('p-slabs') ? 'p-slabs' : '__WHITE';
+    const CV: number[] = []; b.p.forEach(([x, y]) => { const q = iso(x, y, capH); CV.push(q.x, q.y, x / 4, y / 4); });
+    const tri = Phaser.Geom.Polygon.Earcut(b.p.flat()), CI: number[] = []; for (let i = 0; i < tri.length; i += 3) CI.push(tri[i], tri[i + 1], tri[i + 2], 0);
+    const cap = CI.length ? [this.add.mesh2d(0, 0, capTex, CV, CI, true).setTint(0x8a7c74)] : [];
+    const cut: Block = cutM ? this.add.container(0, 0, [...this.groundFx(b, faces), cg, cutM, shadeOf(faces as any, capH), ...cap]) : cg;
     cut.setVisible(false);
     b.cut = cut; b.isCut = false;
     full.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
@@ -1151,7 +1188,7 @@ export class TownScene extends Phaser.Scene {
     // 1-3. vignette: clear centre, dark corners (a screen-space overlay; camera filters crushed the image)
     // the concept board's look: a warm sepia-charcoal grade (pulls the purple and cyan back toward ink and lamplight)
     // and a fine paper grain over everything, so painted and drawn pieces read as one picture
-    const warm = Number(q.get('warm') ?? 0.42), grainA = Number(q.get('grain') ?? 0.5);
+    const warm = Number(q.get('warm') ?? 0), grainA = Number(q.get('grain') ?? 0);
     if (warm > 0) this.paper.push(this.add.rectangle(0, 0, 10, 10, 0xffcf9e).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setAlpha(warm).setDepth(1e9 - 2));
     if (grainA > 0) {
       if (!this.textures.exists('paper-grain')) {
@@ -1166,7 +1203,7 @@ export class TownScene extends Phaser.Scene {
       this.paper.push(this.add.tileSprite(0, 0, 10, 10, 'paper-grain').setOrigin(0).setAlpha(grainA).setDepth(1e9 - 1));
     }
     // eerie vignette in the corners only: four quarter-circle shadows, the edges between them stay clear
-    const vs = Number(q.get('vs') ?? 1);
+    const vs = Number(q.get('vs') ?? 0.45);
     if (!this.textures.exists('corner-dark')) {
       const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
       const gr = x.createRadialGradient(0, 0, 0, 0, 0, 256);
@@ -1183,14 +1220,14 @@ export class TownScene extends Phaser.Scene {
       gr.addColorStop(0, `rgba(${r},${gg},${bb},0.35)`); gr.addColorStop(0.5, `rgba(${r},${gg},${bb},0.1)`); gr.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
       x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas(glowKey, c);
     }
-    this.cornerGlow = [0, 1].map(() => this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9 + 2).setAlpha(Number(q.get('glow') ?? 0.6)));
+    this.cornerGlow = [0, 1].map(() => this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9 + 2).setAlpha(Number(q.get('glow') ?? 0)));
     // 5. smoke in the signature colour, drifting low
     if (!this.textures.exists('smoke-blob')) {
       const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
       const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('smoke-blob', c);
     }
-    const puffs = Number(q.get('smoke') ?? 1);
+    const puffs = Number(q.get('smoke') ?? 0);
     for (let i = 0; i < Math.round(10 * puffs); i++) {
       const im = this.add.image(0, 0, 'smoke-blob').setTint(m.accent).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.5e8)
         .setAlpha(0.06 + Math.random() * 0.07).setScale((5 + Math.random() * 7) * T / 256, (2 + Math.random() * 3) * T / 256);

@@ -200,7 +200,7 @@ if town == 'dotonbori':
         sides = ['east', 'west'] if style != 'road' else (['east'] if name == '道頓堀橋' else [])
         for bank in (-1, 1):
             for side in sides:
-                sx0, sx1 = (x1 + 0.5, x1 + 7.5) if side == 'east' else (x0 - 7.5, x0 - 0.5)
+                sx0, sx1 = (float(math.floor(x1)), x1 + 7.5) if side == 'east' else (x0 - 7.5, float(math.ceil(x0)))
                 stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west' if side == 'east' else 'east'})
                 for x in range(int(sx0), int(math.ceil(sx1))):
                     c = yc(x + 0.5)
@@ -210,6 +210,32 @@ if town == 'dotonbori':
                     yt = int(c + bank * (OUT + 1))
                     for y in range(yt, yt + bank * 3, bank):
                         if 0 <= y < HEI and g[y, x] == CODE['building']: g[y, x] = CODE['walk']
+
+if canal:
+    # a building standing on a stair flight or the landing at its top is a leftover: drop it (it floated over the stairs)
+    sm = cv2.dilate((g == CODE['stairs']).astype(np.uint8), np.ones((7, 3), np.uint8))
+    keep2 = []
+    for b in buildings:
+        bm1 = np.zeros(g.shape, np.uint8); cv2.fillPoly(bm1, [np.round(np.array(b['p'], np.float32)).astype(np.int32)], 1)
+        if (bm1 & sm).sum() > 2: print('dropping building over stairs at', b['p'][0]); continue
+        keep2.append(b)
+    buildings[:] = keep2
+    wy_, wx_ = np.where(g == CODE['water'])
+    outside = [(x_, y_) for x_, y_ in zip(wx_, wy_) if not (CX0 <= x_ <= CX1 and abs(y_ + 0.5 - yc(x_ + 0.5)) <= HW + 0.6)]
+    if outside:
+        xs_ = [o[0] for o in outside]; ys_ = [o[1] for o in outside]
+        print('water outside corridor', len(outside), 'x', min(xs_), max(xs_), 'y', min(ys_), max(ys_))
+        near = [(x_, y_) for x_, y_ in outside if CX0 - 5 <= x_ <= CX1 + 5 and abs(y_ + 0.5 - yc(x_ + 0.5)) < OUT + 25]
+        print('  of which next to the corridor', len(near))
+        for x_, y_ in near: g[y_, x_] = CODE['walk']
+# building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
+if canal:
+    bm = np.zeros(g.shape, np.uint8)
+    for b in buildings: cv2.fillPoly(bm, [np.round(np.array(b['p'], np.float32)).astype(np.int32)], 1)
+    bm = cv2.dilate(bm, np.ones((3, 3), np.uint8))
+    orphan = (g == CODE['building']) & (bm == 0)
+    print('orphan building cells ->', int(orphan.sum()))
+    g[orphan] = CODE['walk']
 
 # outside the extract edge is not walkable; keep a 2 m border
 g[:2, :] = g[-2:, :] = CODE['out']; g[:, :2] = g[:, -2:] = CODE['out']
