@@ -802,7 +802,7 @@ export class TownScene extends Phaser.Scene {
       this.smoke.push(im);
     }
     // 6. motes: tiny sparks rising in the signature colour
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < Number(q.get('motes') ?? 2); i++) {   // rare: one or two around you at a time
       const im = this.add.image(0, 0, 'smoke-blob').setTint(m.accent).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.6e8).setScale(0.1 + Math.random() * 0.12).setAlpha(0.5 + Math.random() * 0.5);
       im.setData('v', { sx: (Math.random() * 2 - 1) * 0.12, sy: (Math.random() * 2 - 1) * 0.12, z: Math.random() * 3, rise: 0.35 + Math.random() * 0.5, span: 5 + Math.random() * 5, peak: im.alpha, life: Math.random() });
       this.smoke.push(im);
@@ -821,7 +821,7 @@ export class TownScene extends Phaser.Scene {
       if (v.rise) {
         v.z += v.rise * dt; v.life = (v.life ?? Math.random()) + dt / v.span;
         const t = v.life % 1; im.setAlpha(v.peak * Math.sin(Math.PI * t));
-        if (v.life >= 1) { v.life = 0; v.z = Math.random() * 1.5; reborn(v, 18); }
+        if (v.life >= 1) { v.life = 0; v.z = Math.random() * 1.5; reborn(v, 30); }
       }
       if (Math.hypot(v.wx - px, v.wy - py) > 32) reborn(v, v.rise ? 18 : 26);
       const p = iso(v.wx, v.wy, v.z ?? 1); im.setPosition(p.x, p.y);
