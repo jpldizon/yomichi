@@ -252,7 +252,7 @@ if canal:
     EW = 16.0                                   # the end roads (2 m pavement, 12 m road, 2 m pavement)
     GX0, GX1 = CX0 - EW, CX1 + EW
     # streets across the river's line: (centre x, width, kind) — bridge streets, the two end roads, and lanes between
-    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'road' if b['style'] == 'road' else 'foot') for b in bridges_out]
+    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'road' if b['style'] == 'road' else 'arcade' if b['n'] == '戎橋' else 'foot') for b in bridges_out]
     cross += [(CX0 - EW / 2, EW, 'end'), (CX1 + EW / 2, EW, 'end')]
     cross.sort()
     lanes = []
@@ -270,10 +270,13 @@ if canal:
             if p0 < d <= p0 + ST: return 'walk' if (d - p0 < 1.5 or p0 + ST - d < 1.5) else 'road'
         if d <= DB: return 'block'
         return None
-    def crosscell(x, d):
+    def crosscell(x, d, sgn=1):
         for cx, w, kind in cross:
             if abs(x + 0.5 - cx) <= w / 2:
                 if kind == 'lane': return 'walk' if d <= DB else None
+                if kind == 'arcade':
+                    if sgn < 0 and d > OUT: return 'arcade'   # north of Ebisubashi: the covered Shinsaibashi-suji, all the way up
+                    kind = 'foot'
                 edge = w / 2 - abs(x + 0.5 - cx)
                 side = 2.0 if kind in ('end', 'road') else 1.5
                 if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…
@@ -300,13 +303,22 @@ if canal:
         for x in range(2, WID - 2):
             d, sgn = dcell(x, y)
             if d <= OUT and CX0 <= x + 0.5 <= CX1: continue          # the canal corridor stays as it is
-            cc = crosscell(x, d) if (GX0 <= x + 0.5 <= GX1 or True) else None
+            cc = crosscell(x, d, sgn)
             inb = GX0 <= x + 0.5 <= GX1 and d <= DB
             if cc and (inb or any(k != 'lane' and abs(x + 0.5 - cx) <= w / 2 for cx, w, k in cross)):
                 g[y, x] = CODE[cc]; continue
             if inb:
                 bnd = band(d)
                 g[y, x] = CODE['building'] if bnd == 'block' else CODE[bnd] if bnd else g[y, x]
+    # past each end road the map ends: a 3 m pavement, then rows of buildings across the whole view
+    EDGE = 70.0
+    for xs0, xs1, inward in ((GX0 - EDGE, GX0, -1), (GX1, GX1 + EDGE, 1)):
+        for y in range(2, HEI - 2):
+            for x in range(max(2, int(xs0)), min(WID - 2, int(math.ceil(xs1)))):
+                d, _ = dcell(x, y)
+                if d > DB + 60: continue
+                g[y, x] = CODE['walk'] if abs(x + 0.5 - (GX0 if inward < 0 else GX1)) < 3 else CODE['building']
+    buildings[:] = [b for b in buildings if b.get('shrine') or not any((GX0 - EDGE - 1 <= px <= GX0 or GX1 <= px <= GX1 + EDGE + 1) and dcell(px, py)[0] <= DB + 61 for px, py in b['p'])]
     # lots: each block is two rows deep, cut into frontages of 6–13 m; heights in whole floors
     edges = sorted([(cx - w / 2, cx + w / 2) for cx, w, k in cross])
     gaps = [(a[1], b2[0]) for a, b2 in zip(edges, edges[1:]) if b2[0] - a[1] > 3]
@@ -329,6 +341,15 @@ if canal:
                         nb = {'id': nid, 'p': poly, 'h': round(h, 1), 'k': kind}
                         if inside: nb['in'] = inside; nb['n'] = POIS[inside[0]]['t']['name']
                         buildings.append(nb); nid -= 1; made += 1; x = x2
+    for xs0, xs1, inward in ((GX0 - EDGE, GX0 - 3, -1), (GX1 + 3, GX1 + EDGE, 1)):
+        cols = [(xs1 - 14, xs1), (xs1 - 28, xs1 - 14), (xs1 - 42, xs1 - 28)] if inward < 0 else [(xs0, xs0 + 14), (xs0 + 14, xs0 + 28), (xs0 + 28, xs0 + 42)]
+        cols += [(xs0, xs1 - 42)] if inward < 0 else [(xs0 + 42, xs1)]
+        for ca, cb in cols:
+            y = yc((ca + cb) / 2) - DB - 60
+            while y < yc((ca + cb) / 2) + DB + 60:
+                hgt = gr.uniform(8, 14); y2 = y + hgt
+                poly = [[round(ca, 1), round(y, 1)], [round(cb, 1), round(y, 1)], [round(cb, 1), round(y2, 1)], [round(ca, 1), round(y2, 1)]]
+                buildings.append({'id': nid, 'p': poly, 'h': round(3.4 * gr.choice([4, 5, 6, 6, 7]), 1), 'k': gr.choice(KINDS)}); nid -= 1; made += 1; y = y2
     print('grid: made', made, 'lots;', len(cross), 'cross streets (', len(lanes), 'lanes )')
     # stairs at both ends of the canal, up from the river walk to the end roads' pavement
     for bank in (-1, 1):

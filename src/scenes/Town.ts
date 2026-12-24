@@ -561,6 +561,8 @@ export class TownScene extends Phaser.Scene {
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
     if (v === C.stairs) return true;
+    const cn = this.tf.canal, gd = cn?.grid;
+    if (gd && (x < cn!.x0 - gd.ew || x > cn!.x1 + gd.ew)) return false;   // the map ends at the far pavement of the end roads
     if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
     return v === C.promenade;
   }
@@ -736,13 +738,45 @@ export class TownScene extends Phaser.Scene {
         while (x < Math.min(this.W, x0 + CH)) {
           if (this.grid[y * this.W + x] !== C.arcade) { x++; continue; }
           let e = x + 1; while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === C.arcade) e++;
-          this.quad(glass, [[x, y, 7], [e, y, 7], [e, y + 1, 7], [x, y + 1, 7]], 0xd8ecff, 0.06);
-          if (y % 3 === 0) { const a = iso(x, y, 7), b = iso(e, y, 7); glass.lineStyle(1.5, 0xe8e4f0, 0.22).lineBetween(a.x, a.y, b.x, b.y); }
+          if (!this.tf.canal?.grid) { this.quad(glass, [[x, y, 7], [e, y, 7], [e, y + 1, 7], [x, y + 1, 7]], 0xd8ecff, 0.06); if (y % 3 === 0) { const a = iso(x, y, 7), b = iso(e, y, 7); glass.lineStyle(1.5, 0xe8e4f0, 0.22).lineBetween(a.x, a.y, b.x, b.y); } }
           x = e;
         }
       }
       // (hanging decorations and entrance gates are off until they hang from a visible roof frame / span the street)
       void canopy; void hang; void frame;
+    }
+    // the Shinsaibashi-suji arcade on the grid: an arched glass roof on steel ribs between the shopfronts, red lanterns
+    // hanging under it and warm pools of light on the floor, so it reads as indoors-but-outdoors
+    for (const [cx, w, kind] of this.tf.canal?.grid?.cross ?? []) {
+      if (kind !== 'arcade' || cx + w / 2 < x0 || cx - w / 2 > x0 + CH) continue;
+      const xa = cx - w / 2, xb = cx + w / 2, arch = (t: number) => 6.2 + 1.0 * Math.sin(Math.PI * t);   // t across the street 0..1
+      const floor = this.add.graphics().setDepth(base + 3.5).setBlendMode(Phaser.BlendModes.ADD); extra.push(floor);
+      for (let ys = Math.floor(y0 / 3) * 3; ys < y0 + CH; ys += 3) {
+        if (this.cellAt(cx, ys + 1.5) !== C.arcade) continue;
+        const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
+        // glass between this rib and the next
+        for (let k = 0; k < 6; k++) {
+          const t0 = k / 6, t1 = (k + 1) / 6, xA = xa + w * t0, xB = xa + w * t1;
+          this.quad(seg, [[xA, ys, arch(t0)], [xB, ys, arch(t1)], [xB, ys + 3, arch(t1)], [xA, ys + 3, arch(t0)]], 0xcfe0ec, 0.08);
+        }
+        // the rib (a steel arch across the street), the eaves along both shopfronts, and a post every other rib
+        seg.lineStyle(2, 0x2a2430, 0.85).beginPath();
+        for (let k = 0; k <= 12; k++) { const q = iso(xa + w * k / 12, ys, arch(k / 12)); if (k) seg.lineTo(q.x, q.y); else seg.moveTo(q.x, q.y); }
+        seg.strokePath();
+        for (const xe of [xa, xb]) { const a = iso(xe, ys, 6.2), b = iso(xe, ys + 3, 6.2); seg.lineStyle(2.5, 0x2a2430, 0.9).lineBetween(a.x, a.y, b.x, b.y); }
+        const ridge0 = iso(cx, ys, 7.2), ridge1 = iso(cx, ys + 3, 7.2); seg.lineStyle(1.5, 0x3a3440, 0.7).lineBetween(ridge0.x, ridge0.y, ridge1.x, ridge1.y);
+        if (ys % 6 === 0) for (const xe of [xa + 0.3, xb - 0.3]) { const a = iso(xe, ys, 0), b = iso(xe, ys, 6.2); seg.lineStyle(2, 0x2a2430, 0.8).lineBetween(a.x, a.y, b.x, b.y); }
+        // lanterns down the middle and light on the floor
+        if (ys % 6 === 3) {
+          for (const lx of [cx - w * 0.22, cx + w * 0.22]) {
+            const top = iso(lx, ys, arch(0.5 + (lx - cx) / w)), q = iso(lx, ys, 4.6);
+            seg.lineStyle(1, 0x2a2430, 0.8).lineBetween(top.x, top.y, q.x, q.y - 10);
+            seg.fillStyle(0xc8382c, 1).fillEllipse(q.x, q.y, 14, 20); seg.fillStyle(0x2a1a1a, 1).fillRect(q.x - 6, q.y - 11, 12, 3).fillRect(q.x - 6, q.y + 8, 12, 3);
+            seg.fillStyle(0xffd28a, 0.35).fillEllipse(q.x, q.y, 8, 12);
+            const f = iso(lx, ys, 0); floor.fillStyle(0xffb860, 0.10).fillEllipse(f.x, f.y, 150, 75);
+          }
+        }
+      }
     }
     // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
     const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];
@@ -839,7 +873,7 @@ export class TownScene extends Phaser.Scene {
         const lx = cx + (fy > 0 ? 1 : -1) * roadW / 4;   // in the left-hand lane (Japan drives on the left: southbound keeps east)
         for (const [kf, kr, u, v] of [[1, -1, 0, 0], [1, 1, 1, 0], [-1, 1, 1, 1], [-1, -1, 0, 1]]) { const q = iso(lx + rx * W / 2 * kr, py + fy * L / 2 * kf); TVt.push(q.x, q.y, u, v); }
         TIt.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
-        const sl = py + fy * (L / 2 + 0.9); this.quad(paint, [[cx - roadW / 2, sl, 0], [cx + roadW / 2, sl, 0], [cx + roadW / 2, sl + 0.4, 0], [cx - roadW / 2, sl + 0.4, 0]] as any, 0xe8e0d4, 0.85);
+        const sl = py + fy * (L / 2 + 0.8); this.quad(paint, [[cx - roadW / 2, sl, 0], [cx + roadW / 2, sl, 0], [cx + roadW / 2, sl + 0.4, 0], [cx - roadW / 2, sl + 0.4, 0]] as any, 0xe8e0d4, 0.85);
       };
       if (!this.textures.exists('tomare')) {
         const c = document.createElement('canvas'); c.width = 128; c.height = 512; const q = c.getContext('2d')!;
@@ -852,13 +886,17 @@ export class TownScene extends Phaser.Scene {
       for (const sg of [-1, 1]) {
         for (const [cx, w, kind] of gd.cross) {
           if (kind === 'lane') continue;
-          const roadW = kind === 'foot' ? (w < 7 ? 5 : w - 3) : w - 4;
+          if (kind === 'arcade' && sg < 0) { for (const p0 of [gd.p1, gd.p2]) zebraAcrossX(cx - 3, cx + 3, p0 + gd.st / 2, gd.st - 3, sg); continue; }
+          const roadW = kind === 'foot' || kind === 'arcade' ? (w < 7 ? 5 : w - 3) : w - 4;
           for (const p0 of [gd.p1, gd.p2]) {
             // crossings over the side street just outside the junction, and over the parallel street beside it
             zebraAcrossY(cx, roadW, p0 - 3.4, p0 - 0.4, sg); zebraAcrossY(cx, roadW, p0 + gd.st + 0.4, p0 + gd.st + 3.4, sg);
-            zebraAcrossX(cx - w / 2 - 3.4, cx - w / 2 - 0.4, p0 + gd.st / 2, gd.st - 3, sg); zebraAcrossX(cx + w / 2 + 0.4, cx + w / 2 + 3.4, p0 + gd.st / 2, gd.st - 3, sg);
+            const outer = kind === 'end' ? (cx < cn.x0 ? -1 : 1) : 0;   // past an end road there is no street to cross to
+            if (outer !== -1) zebraAcrossX(cx - w / 2 - 3.4, cx - w / 2 - 0.4, p0 + gd.st / 2, gd.st - 3, sg);
+            if (outer !== 1) zebraAcrossX(cx + w / 2 + 0.4, cx + w / 2 + 3.4, p0 + gd.st / 2, gd.st - 3, sg);
             // side streets (the footbridge streets) stop for the parallel streets
-            if (kind === 'foot') { if (p0 !== gd.p1) tomare(cx, p0 - 5.8, sg, 1, roadW); tomare(cx, p0 + gd.st + 5.8, sg, -1, roadW); }
+            // (stop line 1 m before the crossing, 止まれ another metre back: nothing overlaps)
+            if (kind === 'foot' || (kind === 'arcade' && sg > 0)) { if (p0 !== gd.p1) tomare(cx, p0 - 3.4 - 1.0 - 0.4 - 0.8 - 1.7, sg, 1, roadW); tomare(cx, p0 + gd.st + 3.4 + 1.0 + 0.4 + 0.8 + 1.7, sg, -1, roadW); }
           }
           // the end roads: a crossing where the riverside pavement meets them
           if (kind === 'end') zebraAcrossY(cx, w - 4, OUT + 0.4, OUT + gd.rw - 0.4, sg);
