@@ -318,7 +318,8 @@ export class TownScene extends Phaser.Scene {
           const tex = this.textures.get('kit-cars'), key = `${back ? 'carb' : 'car'}-${type}`, r = (back ? bk : fr)[type];
           if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
           const im = this.add.image(0, 0, 'kit-cars', key).setOrigin(0.5, 0.72).setFlipX(ax === 'x').setTint(0xe0d6d4);
-          im.setScale(6.0 * T / 2 / im.width); g = im;
+          // the drawings lean off the 2:1 grid (the back views by ~10°): turn them onto the street
+          im.setScale(6.0 * T / 2 / im.width).setRotation(Phaser.Math.DegToRad((back ? 10 : 1.5) * (ax === 'x' ? -1 : 1))); g = im;
         } else { const gg = this.add.graphics(); this.drawCar(gg, ax, dir, cols[Math.floor(rnd(seed + i) * cols.length)]); g = gg; }
         const v = 6 + rnd(seed + i + 50) * 3;
         this.cars.push({ c: g, ax, t: lo + (hi - lo) * ((i + rnd(seed + i + 99) * 0.5) / n), dir, speed: v, v, lo, hi, at });
@@ -735,6 +736,7 @@ export class TownScene extends Phaser.Scene {
     // lanterns along the river walk
     if (this.textures.exists('lamp-post')) for (let y = y0; y < y0 + CH; y += 3) for (let x = x0; x < x0 + CH; x += 3) {
       if (this.cellAt(x, y) !== C.promenade || (hash(x * 7919 + y) > 0.12)) continue;
+      if ((this.tf.bridges ?? []).some(b => x > b.x0 - 4 && x < b.x1 + 4)) continue;   // nothing under a bridge (it showed through the deck)
       const p = iso(x + 0.5, y + 0.5, PROM_Z);
       const img = this.add.image(p.x, p.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(depthOf(x + 0.5, y + 0.5));
       img.setScale(HERO_PX * 1.9 / img.height);
@@ -814,10 +816,10 @@ export class TownScene extends Phaser.Scene {
         const backs = this.kitList('stalls', 'back'), useBack = face < 0 && backs.length >= 8;
         const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `${useBack ? 'stallb' : 'stall'}-${k}`, r = (useBack ? backs : kitS)[k];
         if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
-        const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd, sy + sw) + 1);
+        const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd / 2, sy + sw / 2));
         img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(true).setTint(0xe8dcd8); extra.push(img);
         const sp = iso(sx + sd / 2, sy + sw / 2, 3.6);
-        extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd, sy + sw) + 2));
+        extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd / 2, sy + sw / 2) + 1));
         continue;
       }
       const g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
@@ -881,7 +883,7 @@ export class TownScene extends Phaser.Scene {
       const cap = iso(lx, ly, 4.85); g.fillStyle(0xfff4e0, 1).fillCircle(cap.x, cap.y, 6); g.lineStyle(1, 0x5a5048, 0.9).strokeCircle(cap.x, cap.y, 6);
     }
     // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
-    const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];
+    const av = this.town === 'dotonbori' && !this.tf.canal?.grid ? this.kitList('avenue', 'prop') : [];   // (Midōsuji is the covered arcade now: stalls, not trees)
     if (av.length >= 10) {
       const mon = new Date().getMonth(), tree = mon === 11 || mon <= 1 ? 2 : mon >= 8 && mon <= 10 ? 0 : 1;   // winter lights / autumn gold / summer green
       const tex = this.textures.get('kit-avenue');

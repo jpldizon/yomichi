@@ -416,7 +416,7 @@ if canal:
                     sx = cx + side * (w / 2 - gr.uniform(4.6, 7.2))
                     yy = yc(sx) + sgn * d
                     if not (4 < yy < HEI - 8): break
-                    if any(band(d + t) == 'road' for t in (-1.5, 0, sw / 2, sw + 1.5)) or gr.random() < 0.12: d += gr.uniform(2, 6); continue
+                    if any(band(d + t) == 'road' for t in (-4, -2, 0, sw / 2, sw + 2, sw + 4)) or gr.random() < 0.12: d += gr.uniform(2, 6); continue
                     x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
                     stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(16), -side])
                     for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
@@ -442,22 +442,27 @@ if canal:
         for side in (-1, 1):
             fx = cx + side * (w / 2 - 0.9)
             for sgn in (-1, 1):
-                d = OUT + RW + gr.uniform(3, 8)
+                d = OUT + RW + 5.0
                 while d < DB + 160:
                     yy = yc(fx) + sgn * d
                     if not (6 < yy < HEI - 6): break
-                    if any(band(d + t) == 'road' for t in (-2, 0, 3)) or gr.random() < 0.35: d += gr.uniform(4, 10); continue
+                    if any(band(d + t) in ('road', 'walk') and band(d + t) != band(OUT + RW + 6) or (P1 - 6 < d + t < P1 + ST + 6) or (P2 - 6 < d + t < P2 + ST + 6) for t in (-3, 0, 3)) or gr.random() < 0.3: d += 8; continue
                     kind = gr.choice([2, 2, 3, 4, 4])
                     furn.append([round(fx, 1), round(yy, 1), kind, side])
                     if kind == 3:
                         for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']
-                    d += gr.uniform(6, 14)
+                    d += 8.0
     canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps, 'furn': furn}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)
     for b in buildings: cv2.fillPoly(bm, [np.round(np.array(b['p'], np.float32)).astype(np.int32)], 1)
     bm = cv2.dilate(bm, np.ones((3, 3), np.uint8))
+    gd_ = canal.get('grid', {}) if canal else {}
+    for sx_, sy_, sd_, sw_, *_ in gd_.get('stalls', []): bm[int(sy_):int(math.ceil(sy_ + sw_)), int(sx_):int(math.ceil(sx_ + sd_))] = 1
+    for lx_, ly_ in gd_.get('lamps', []): bm[int(ly_ - 1):int(ly_ + 1), int(lx_ - 1):int(lx_ + 1)] = 1
+    for fx_, fy_, k_, _s in gd_.get('furn', []):
+        if k_ == 3: bm[int(fy_ - 0.5):int(fy_ + 1), int(fx_)] = 1
     orphan = (g == CODE['building']) & (bm == 0)
     print('orphan building cells ->', int(orphan.sum()))
     g[orphan] = CODE['walk']
