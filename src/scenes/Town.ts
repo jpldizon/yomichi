@@ -23,7 +23,7 @@ interface TownFile {
   spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
-    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][] } };
+    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][] } };
   bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
   stairs?: { x0: number; x1: number; bank: number; top: 'west' | 'east' }[];
 }
@@ -753,11 +753,11 @@ export class TownScene extends Phaser.Scene {
     for (const [cx, w, kind] of this.tf.canal?.grid?.cross ?? []) {
       if (kind !== 'arcade' || cx + w / 2 < x0 || cx - w / 2 > x0 + CH) continue;
       const xa = cx - w / 2, xb = cx + w / 2, arch = (t: number) => 6.2 + 1.0 * Math.sin(Math.PI * t);   // t across the street 0..1
-      const floor = this.add.graphics().setDepth(base + 3.5).setBlendMode(Phaser.BlendModes.ADD); extra.push(floor);
       for (let ys = Math.floor(y0 / 3) * 3; ys < y0 + CH; ys += 3) {
         // the roof starts level with the first shopfronts (not out over the riverside pavement)
         const dR = Math.abs(ys + 1.5 - this.canalY(cx)), gdR = this.tf.canal!.grid!;
-        if (dR < this.tf.canal!.water + this.tf.canal!.walk + gdR.rw) continue;
+        const dNear = Math.min(Math.abs(ys - this.canalY(cx)), Math.abs(ys + 3 - this.canalY(cx)));
+        if (dNear < this.tf.canal!.water + this.tf.canal!.walk + gdR.rw - 0.01 || dR < 0) continue;
         if (![0, -5, 5].some(o => this.cellAt(cx - w / 2 + 1, ys + 1.5 + o) === C.arcade || this.cellAt(cx, ys + 1.5 + o) === C.arcade)) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
         const rec = { g: seg, xa, xb, ys }; this.arcRoof.add(rec); seg.once('destroy', () => this.arcRoof.delete(rec));
@@ -773,23 +773,18 @@ export class TownScene extends Phaser.Scene {
         for (const xe of [xa, xb]) { const a = iso(xe, ys, 6.2), b = iso(xe, ys + 3, 6.2); seg.lineStyle(2.5, 0x2a2430, 0.9).lineBetween(a.x, a.y, b.x, b.y); }
         const ridge0 = iso(cx, ys, 7.2), ridge1 = iso(cx, ys + 3, 7.2); seg.lineStyle(1.5, 0x3a3440, 0.7).lineBetween(ridge0.x, ridge0.y, ridge1.x, ridge1.y);
         if (ys % 6 === 0) for (const xe of [xa + 0.3, xb - 0.3]) { const a = iso(xe, ys, 0), b = iso(xe, ys, 6.2); seg.lineStyle(2, 0x2a2430, 0.8).lineBetween(a.x, a.y, b.x, b.y); }
-        // lanterns down the middle and light on the floor
-        if (ys % 6 === 3) {
-          for (const lx of [cx - w * 0.22, cx + w * 0.22]) {
-            const top = iso(lx, ys, arch(0.5 + (lx - cx) / w)), q = iso(lx, ys, 4.6);
-            seg.lineStyle(1, 0x2a2430, 0.8).lineBetween(top.x, top.y, q.x, q.y - 10);
-            seg.fillStyle(0xc8382c, 1).fillEllipse(q.x, q.y, 14, 20); seg.fillStyle(0x2a1a1a, 1).fillRect(q.x - 6, q.y - 11, 12, 3).fillRect(q.x - 6, q.y + 8, 12, 3);
-            seg.fillStyle(0xffd28a, 0.35).fillEllipse(q.x, q.y, 8, 12);
-            const f = iso(lx, ys, 0); floor.fillStyle(0xffb860, 0.10).fillEllipse(f.x, f.y, 150, 75);
-          }
-        }
       }
     }
     // yatai and stands along the arcade: a counter under a striped or noren awning, a lit sign, things for sale
     const STALL = [
-      { sign: 'たこ焼き', a: 0xc8382c, b: 0xf0e6d6, goods: 0xd89a4a }, { sign: '焼きそば', a: 0x2a4a7a, b: 0xf0e6d6, goods: 0x8a5a2a },
-      { sign: 'クレープ', a: 0xd86a8a, b: 0xf6eee6, goods: 0xf0d8a8 }, { sign: 'お土産', a: 0x3a6a4a, b: 0xe8dcc4, goods: 0xc8a050 },
-      { sign: 'からあげ', a: 0xd8902a, b: 0xf0e6d6, goods: 0xc87a3a }, { sign: 'わたあめ', a: 0x7a5aa8, b: 0xf6eef6, goods: 0xf6c8e0 },
+      { sign: 'たこ焼き', a: 0xc8382c, b: 0xf0e6d6, goods: 0xd89a4a, look: 0 }, { sign: '焼きそば', a: 0x2a4a7a, b: 0xf0e6d6, goods: 0x8a5a2a, look: 1 },
+      { sign: 'クレープ', a: 0xd86a8a, b: 0xf6eee6, goods: 0xf0d8a8, look: 2 }, { sign: 'お土産', a: 0x3a6a4a, b: 0xe8dcc4, goods: 0xc8a050, look: 1 },
+      { sign: 'からあげ', a: 0xd8902a, b: 0xf0e6d6, goods: 0xc87a3a, look: 0 }, { sign: 'わたあめ', a: 0x7a5aa8, b: 0xf6eef6, goods: 0xf6c8e0, look: 2 },
+      { sign: 'かき氷', a: 0x3a7ab8, b: 0xeef4f8, goods: 0xd8ecf8, look: 0 }, { sign: '焼き鳥', a: 0x5a2a22, b: 0xe8d8c0, goods: 0x8a4a2a, look: 1 },
+      { sign: 'ラムネ', a: 0x2a8a8a, b: 0xe8f4f0, goods: 0x8ad8e8, look: 2 }, { sign: '金魚すくい', a: 0xc84a3a, b: 0xf0e8dc, goods: 0x4a8ac8, look: 0 },
+      { sign: 'お面', a: 0x8a6a2a, b: 0xf0e4c8, goods: 0xe8d8c0, look: 1 }, { sign: 'みたらし団子', a: 0x6a4a2a, b: 0xf0e0c4, goods: 0xb87a3a, look: 1 },
+      { sign: 'たい焼き', a: 0x2a5a3a, b: 0xf0e6d6, goods: 0xc8883a, look: 0 }, { sign: 'フルーツ飴', a: 0xd83a5a, b: 0xf8eef0, goods: 0xe84a4a, look: 2 },
+      { sign: '扇子', a: 0x3a3a6a, b: 0xe8e0d0, goods: 0xd8c8a8, look: 1 }, { sign: '豚まん', a: 0xc8a050, b: 0xf6eee0, goods: 0xf0e8d8, look: 0 },
     ];
     for (const [sx, sy, sd, sw, kind, face] of this.tf.canal?.grid?.stalls ?? []) {
       if (sx < x0 || sx >= x0 + CH || sy < y0 || sy >= y0 + CH) continue;
@@ -804,11 +799,16 @@ export class TownScene extends Phaser.Scene {
       const gx = face > 0 ? X1 - 0.5 : X0 + 0.05;
       box(gx, gx + 0.45, Y0 + 0.2, Y1 - 0.2, 1.0, 1.25, st.goods);                    // goods on the counter
       for (const px of [X0 + 0.1, X1 - 0.15]) for (const py of [Y0 + 0.1, Y1 - 0.15]) { const a = iso(px, py, 1.0), b = iso(px, py, 2.4); g.lineStyle(2, 0x2a2026, 1).lineBetween(a.x, a.y, b.x, b.y); }
-      // striped awning, sloping down toward the customers
-      const zHi = 2.6, zLo = 2.2, n = 6;
-      for (let i = 0; i < n; i++) {
-        const ya = Y0 - 0.2 + (sw + 0.4) * i / n, yb = Y0 - 0.2 + (sw + 0.4) * (i + 1) / n, back = face > 0 ? X0 - 0.1 : X1 + 0.1, front = face > 0 ? X1 + 0.5 : X0 - 0.5;
-        this.quad(g, [[back, ya, zHi], [front, ya, zLo], [front, yb, zLo], [back, yb, zHi]], i % 2 ? st.a : st.b);
+      // three looks: a striped awning, a plain awning with a noren curtain hanging from it, or a big parasol over a cart
+      const zHi = 2.6, zLo = 2.2, n = 6, back = face > 0 ? X0 - 0.1 : X1 + 0.1, front = face > 0 ? X1 + 0.5 : X0 - 0.5;
+      if (st.look === 2) {
+        const c = iso((X0 + X1) / 2, (Y0 + Y1) / 2, 2.7), r = Math.max(sw, sd) * 0.75 * T / 2;
+        const pole = iso((X0 + X1) / 2, (Y0 + Y1) / 2, 1.0); g.lineStyle(2, 0x2a2026, 1).lineBetween(pole.x, pole.y, c.x, c.y);
+        for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2; g.fillStyle(i % 2 ? st.a : st.b, 1).fillTriangle(c.x, c.y - 10, c.x + Math.cos(a0) * r, c.y + Math.sin(a0) * r * 0.5, c.x + Math.cos(a1) * r, c.y + Math.sin(a1) * r * 0.5); }
+      } else for (let i = 0; i < n; i++) {
+        const ya = Y0 - 0.2 + (sw + 0.4) * i / n, yb = Y0 - 0.2 + (sw + 0.4) * (i + 1) / n;
+        this.quad(g, [[back, ya, zHi], [front, ya, zLo], [front, yb, zLo], [back, yb, zHi]], st.look === 1 ? (i % 2 ? st.a : ((((st.a >> 16) & 255) * 0.85) << 16) | ((((st.a >> 8) & 255) * 0.85) << 8) | ((st.a & 255) * 0.85)) : i % 2 ? st.a : st.b);
+        if (st.look === 1) this.quad(g, [[front, ya + 0.04, zLo], [front, yb - 0.04, zLo], [front, yb - 0.04, zLo - 0.55], [front, ya + 0.04, zLo - 0.55]], st.b, 0.95);   // noren strips
       }
       const ink = iso(face > 0 ? X1 + 0.5 : X0 - 0.5, Y1 + 0.2, zLo), ink2 = iso(face > 0 ? X1 + 0.5 : X0 - 0.5, Y0 - 0.2, zLo); g.lineStyle(1.5, 0x1e161c, 0.9).lineBetween(ink.x, ink.y, ink2.x, ink2.y);
       // the sign board above, and a paper lantern
@@ -816,6 +816,22 @@ export class TownScene extends Phaser.Scene {
       const t = this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '15px', color: '#fff4dc', backgroundColor: '#' + st.a.toString(16).padStart(6, '0'), padding: { x: 4, y: 2 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd, sy + sw) + 2);
       extra.push(t);
       const lp = iso(fx, Y0 - 0.1, 2.0); g.fillStyle(0xd8402a, 1).fillEllipse(lp.x, lp.y, 10, 14); g.fillStyle(0xffd28a, 0.4).fillEllipse(lp.x, lp.y, 6, 9);
+    }
+    // four-globe street lights down the middle of the pedestrian streets, each with a round stone bench at its foot
+    for (const [lx, ly] of this.tf.canal?.grid?.lamps ?? []) {
+      if (lx < x0 || lx >= x0 + CH || ly < y0 || ly >= y0 + CH) continue;
+      const g = this.add.graphics().setDepth(depthOf(lx + 0.9, ly + 0.9)); extra.push(g);
+      const b0 = iso(lx, ly, 0), b1 = iso(lx, ly, 0.45), R = 0.95 * T / 2;
+      g.fillStyle(0x8a8480, 1).fillEllipse(b0.x, b0.y, R * 2, R); g.fillStyle(0x6a6460, 1).fillRect(b0.x - R, b1.y, R * 2, b0.y - b1.y);
+      g.fillStyle(0xb8b2aa, 1).fillEllipse(b1.x, b1.y, R * 2, R); g.lineStyle(1.2, 0x1e1a1c, 0.8).strokeEllipse(b1.x, b1.y, R * 2, R);
+      g.fillStyle(0x5a5654, 1).fillEllipse(b1.x, b1.y, R * 0.7, R * 0.35);
+      const top = iso(lx, ly, 4.6); g.lineStyle(4, 0x2e2826, 1).lineBetween(b1.x, b1.y, top.x, top.y);
+      for (const [ox, oy] of [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]]) {
+        const arm = iso(lx + ox, ly + oy, 4.15), gl = iso(lx + ox, ly + oy, 4.4);
+        g.lineStyle(2, 0x2e2826, 1).lineBetween(top.x, top.y - 4, arm.x, arm.y);
+        g.fillStyle(0xfff0d0, 0.25).fillCircle(gl.x, gl.y, 13); g.fillStyle(0xfff4e0, 1).fillCircle(gl.x, gl.y, 6.5); g.lineStyle(1, 0x5a5048, 0.9).strokeCircle(gl.x, gl.y, 6.5);
+      }
+      const cap = iso(lx, ly, 4.85); g.fillStyle(0xfff4e0, 1).fillCircle(cap.x, cap.y, 6); g.lineStyle(1, 0x5a5048, 0.9).strokeCircle(cap.x, cap.y, 6);
     }
     // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
     const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];
@@ -926,10 +942,11 @@ export class TownScene extends Phaser.Scene {
         for (const [cx, w, kind] of gd.cross) {
           if (kind === 'lane') continue;
           if (kind === 'arcade') continue;   // indoors: no cars cross the arcade, so no crossings in it
-          const roadW = kind === 'foot' || kind === 'arcade' ? (w < 7 ? 5 : w - 3) : w - 4;
+          const roadW = kind === 'foot' || kind === 'arcade' || kind === 'ped' ? (w < 7 ? 5 : w - 3) : w - 4;
+          const zebraAcrossY0 = zebraAcrossY; const zebraAcrossYk = kind === 'ped' ? (() => {}) as typeof zebraAcrossY : zebraAcrossY0;
           for (const p0 of [gd.p1, gd.p2]) {
             // crossings over the side street just outside the junction, and over the parallel street beside it
-            zebraAcrossY(cx, roadW, p0 - 3.4, p0 - 0.4, sg); zebraAcrossY(cx, roadW, p0 + gd.st + 0.4, p0 + gd.st + 3.4, sg);
+            zebraAcrossYk(cx, roadW, p0 - 3.4, p0 - 0.4, sg); zebraAcrossYk(cx, roadW, p0 + gd.st + 0.4, p0 + gd.st + 3.4, sg);
             const outer = kind === 'end' ? (cx < cn.x0 ? -1 : 1) : 0;   // past an end road there is no street to cross to
             if (outer !== -1) zebraAcrossX(cx - w / 2 - 3.4, cx - w / 2 - 0.4, p0 + gd.st / 2, gd.st - 3, sg);
             if (outer !== 1) zebraAcrossX(cx + w / 2 + 0.4, cx + w / 2 + 3.4, p0 + gd.st / 2, gd.st - 3, sg);

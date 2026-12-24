@@ -252,7 +252,7 @@ if canal:
     EW = 16.0                                   # the end roads (2 m pavement, 12 m road, 2 m pavement)
     GX0, GX1 = CX0 - EW, CX1 + EW
     # streets across the river's line: (centre x, width, kind) — bridge streets, the two end roads, and lanes between
-    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'arcade' if b['n'] == '道頓堀橋' else 'road' if b['style'] == 'road' else 'foot') for b in bridges_out]
+    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'arcade' if b['n'] == '道頓堀橋' else 'road' if b['style'] == 'road' else 'ped' if b['n'] in ('新戎橋', '戎橋') else 'foot') for b in bridges_out]
     cross += [(CX0 - EW / 2, EW, 'end'), (CX1 + EW / 2, EW, 'end')]
     cross.sort()
     lanes = []
@@ -274,6 +274,9 @@ if canal:
         for cx, w, kind in cross:
             if abs(x + 0.5 - cx) <= w / 2:
                 if kind == 'lane': return 'walk' if d <= DB else None
+                if kind == 'ped':
+                    # a pedestrian street of paving all the way out (street lights down the middle); cars only on the side streets
+                    if d > OUT: return 'road' if band(d) == 'road' and GX0 <= x + 0.5 <= GX1 else 'walk'
                 if kind == 'arcade':
                     if d > OUT:
                         # Midōsuji is the covered arcade (both sides, all the way out); cars still cross it on the side streets
@@ -413,13 +416,26 @@ if canal:
                     sx = cx + side * (w / 2 - gr.uniform(4.6, 7.2))
                     yy = yc(sx) + sgn * d
                     if not (4 < yy < HEI - 8): break
-                    if any(band(d + t) == 'road' for t in (-1.5, 0, sw / 2, sw + 1.5)) or gr.random() < 0.3: d += gr.uniform(2, 9); continue
+                    if any(band(d + t) == 'road' for t in (-1.5, 0, sw / 2, sw + 1.5)) or gr.random() < 0.12: d += gr.uniform(2, 6); continue
                     x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
-                    stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(6), -side])
+                    stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(16), -side])
                     for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
                         for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
-                    d += sw + gr.choice([1.2, 2.0, 3.0, 5.0, 8.0])
-    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls}
+                    d += sw + gr.choice([0.8, 1.2, 1.6, 2.4, 3.5, 6.0])
+    lamps = []
+    for cx, w, k in cross:
+        if k != 'ped': continue
+        for sgn in (-1, 1):
+            d = OUT + RW + 7.0
+            while d < DB + 160:
+                yy = yc(cx) + sgn * d
+                if not (6 < yy < HEI - 6): break
+                if any(band(d + t) == 'road' for t in (-3, 0, 3)): d += 4; continue
+                lamps.append([round(cx, 1), round(yy, 1)])
+                for cy_ in range(int(yy - 1), int(yy + 1)):
+                    for cx_ in range(int(cx - 1), int(cx + 1)): g[cy_, cx_] = CODE['building']
+                d += 16.0
+    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)
