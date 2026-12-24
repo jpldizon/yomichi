@@ -102,7 +102,7 @@ export function stopVoice() { try { playing?.stop(); } catch { /* already stoppe
  * Shop door chimes, synthesised (original tunes, not the chains' real jingles): a bell-like tone per note with a
  * soft attack and a long decay. Each konbini brand gets its own short pattern so they sound different.
  */
-export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', volume = 0.176) {
+export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', volume = 0.14) {
   try {
     const c = audioCtx(); if (c.state !== 'running') void c.resume();
     const out = output(c), t0 = c.currentTime + 0.02;

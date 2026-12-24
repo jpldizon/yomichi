@@ -221,7 +221,7 @@ export class TownScene extends Phaser.Scene {
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     // the shrine keeper waits outside the shrine and calls you in to practise
     if (this.tf.shrine && this.textures.exists('keeper-takeda')) {
-      const kx = this.tf.shrine!.door[0] - 1.6, ky = this.tf.shrine!.door[1] + 1.8, q = iso(kx, ky);
+      const kx = this.tf.shrine!.door[0] - 2.4, ky = this.tf.shrine!.door[1] + 0.6, q = iso(kx, ky);   // beside the gate, on the pavement
       const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, next: 0 };
     }
@@ -1513,7 +1513,7 @@ export class TownScene extends Phaser.Scene {
         const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
-        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.8 }).catch(() => undefined);
+        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.64 }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
@@ -1597,7 +1597,7 @@ export class TownScene extends Phaser.Scene {
         se.next = now + 15000;
         const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
-        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.8 }).catch(() => undefined);
+        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.64 }).catch(() => undefined);
       }
     }
 

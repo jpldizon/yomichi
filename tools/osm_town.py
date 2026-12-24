@@ -577,12 +577,15 @@ if shrine_poi:
     best['k'] = 'shrine'; best['shrine'] = True; sh = {'x': shrine_poi['x'], 'y': shrine_poi['y'], 'door': shrine_poi['door'], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': best['id']}
 # small Dōtonbori: the shrine stands in the play area, on the east side of Ebisubashi-suji just south of the river
 if canal:
-    cand = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and abs(b['p'][0][0] - 768) < 0.2 and b['p'][0][1] > yc(768) + OUT], key=lambda b: b['p'][0][1])
+    # the shrine picture faces the camera (south), so it goes on the north bank facing the river walk, just east of
+    # Ebisubashi, on a lot that is not one of the enterable shops
+    used = {id(t[0]) for t in play_shops}
+    cand = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and id(b) not in used and 772 < b['p'][0][0] < 830 and abs(b['p'][0][1] - (yc(b['p'][0][0]) - (OUT + RW))) < 0.3 and b['p'][1][0] - b['p'][0][0] >= 7], key=lambda b: b['p'][0][0])
     if cand:
         for b in buildings: b.pop('shrine', None)
-        b = cand[0]; ym = (b['p'][0][1] + b['p'][3][1]) / 2
+        b = cand[0]; xm = (b['p'][0][0] + b['p'][1][0]) / 2; wall = yc(xm) - (OUT + RW)
         b['k'] = 'shrine'; b['shrine'] = True; b.pop('n', None); b.pop('in', None)
-        sh = {'x': round((b['p'][0][0] + b['p'][1][0]) / 2, 1), 'y': round(ym, 1), 'door': [767.0, round(ym, 1)], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': b['id']}
+        sh = {'x': round(xm, 1), 'y': round(wall - 4, 1), 'door': [round(xm, 1), round(wall + 1.0, 1)], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': b['id']}
         keep_f = []
         for fx_, fy_, k_, sd_ in canal['grid']['furn']:
             if math.hypot(fx_ - sh['door'][0], fy_ - sh['door'][1]) < 9:
