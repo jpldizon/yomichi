@@ -11,14 +11,23 @@ export type UnitId = 'ashigaru' | 'ninja' | 'ronin' | 'yumihei' | 'yoroi' | 'ozu
 
 export interface UnitDef { id: UnitId; ja: string; mark: string; cost: number; hp: number; dmg: number; every: number; range: number; speed: number; buildingsOnly?: boolean; ranged?: boolean; bldgMult?: number; en: string }
 export const UNITS: UnitDef[] = [
-  { id: 'ashigaru', ja: '足軽', mark: '足', cost: 2, hp: 150, dmg: 20, every: 1.0, range: 2.2, speed: 3.2, en: 'Cheap spearman' },
-  { id: 'ninja', ja: '忍者', mark: '忍', cost: 2, hp: 80, dmg: 26, every: 0.7, range: 1.2, speed: 6.0, buildingsOnly: true, en: 'Fast; runs past troops to hit towers' },
-  { id: 'ronin', ja: '浪人', mark: '浪', cost: 3, hp: 230, dmg: 34, every: 1.0, range: 1.3, speed: 3.4, en: 'Solid swordsman' },
-  { id: 'yumihei', ja: '弓兵', mark: '弓', cost: 4, hp: 100, dmg: 26, every: 1.2, range: 9, speed: 3.0, ranged: true, en: 'Archer; shoots from range' },
-  { id: 'yoroi', ja: '鎧武者', mark: '鎧', cost: 6, hp: 700, dmg: 48, every: 1.4, range: 1.5, speed: 2.4, en: 'Armored tank' },
-  { id: 'ozutsu', ja: '大筒', mark: '筒', cost: 8, hp: 300, dmg: 170, every: 3.0, range: 12, speed: 1.6, buildingsOnly: true, ranged: true, en: 'Siege cannon; only hits buildings' },
+  { id: 'ashigaru', ja: '足軽', mark: '足', cost: 2, hp: 150, dmg: 20, every: 1.0, range: 2.2, speed: 3.2, en: 'Cheap spearman. Walks and hits.' },
+  { id: 'ninja', ja: '忍者', mark: '忍', cost: 2, hp: 80, dmg: 26, every: 0.7, range: 1.2, speed: 6.0, en: 'Invisible until it strikes. One huge first hit on an archer, cannon or tower.' },
+  { id: 'ronin', ja: '浪人', mark: '浪', cost: 3, hp: 230, dmg: 34, every: 1.0, range: 1.3, speed: 3.4, en: 'Every third swing sends out a whirlwind that knocks enemies into the air.' },
+  { id: 'yumihei', ja: '弓兵', mark: '弓', cost: 4, hp: 100, dmg: 26, every: 1.2, range: 9, speed: 3.0, ranged: true, en: 'Long range. Fires a volley that hits and slows everyone in front.' },
+  { id: 'yoroi', ja: '鎧武者', mark: '鎧', cost: 6, hp: 700, dmg: 48, every: 1.4, range: 1.5, speed: 2.4, en: 'Rushes to the front of your troops and raises a shield that blocks arrows and tower shots.' },
+  { id: 'ozutsu', ja: '大筒', mark: '筒', cost: 8, hp: 900, dmg: 220, every: 3.2, range: 12, speed: 1.6, buildingsOnly: true, ranged: true, en: 'Very tough siege cannon. Slow, massive shots at buildings, with splash damage.' },
 ];
 export const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u])) as Record<UnitId, UnitDef>;
+
+/** Ability numbers, in one place for balancing. */
+export const AB = {
+  ambush: 140,                                                  // ninja: the hit that breaks stealth
+  windEvery: 3, windDmg: 60, windLen: 10, windSpeed: 14, airborne: 0.9,   // ronin
+  volleyCd: 7, volleyDmg: 26, slow: 0.5, slowFor: 2,            // yumihei
+  chargeSpeed: 9, shieldFor: 5, shieldReach: 8, shieldTakes: 0.25,        // yoroi
+  splash: 2.5, splashMult: 0.4,                                 // ozutsu
+};
 
 export const LANE = 100;
 /** Buildings from each side's castle outward: castle, inner, outer. Stronger toward home. */
@@ -29,7 +38,10 @@ const BLD = [
 ];
 
 export interface Building { side: Side; kind: 'castle' | 'inner' | 'outer'; x: number; hp: number; max: number; dmg: number; every: number; range: number; cd: number; alive: boolean; hitAt: number }
-export interface Unit { uid: number; side: Side; def: UnitDef; x: number; lane: number; hp: number; cd: number; stun: number; hitAt: number; atkAt: number; target?: number }
+export interface Unit { uid: number; side: Side; def: UnitDef; x: number; lane: number; hp: number; cd: number; stun: number; hitAt: number; atkAt: number;
+  stealth: boolean; swings: number; volleyCd: number; slowUntil: number; airUntil: number; charging: boolean; shieldUntil: number }
+export interface Wind { side: Side; x: number; end: number; lane: number; hit: Set<number> }
+export interface Fx { kind: 'ambush' | 'blast' | 'block'; x: number; lane: number; t: number }
 export interface Shot { from: number; to: number; side: Side; kind: 'arrow' | 'ball' | 'tower'; t: number; dur: number; lane: number }
 export interface SimEvent { kind: 'fall' | 'win'; side: Side; bkind?: Building['kind']; x?: number }
 
@@ -38,6 +50,8 @@ export class TowerSim {
   units: Unit[] = [];
   blds: Building[] = [];
   shots: Shot[] = [];
+  winds: Wind[] = [];
+  fx: Fx[] = [];
   events: SimEvent[] = [];
   winner: Side | null = null;
   private nextId = 1;
@@ -55,13 +69,26 @@ export class TowerSim {
   }
   towersLost = (s: Side) => this.blds.filter(b => b.side === s && !b.alive).length;
   spawn(s: Side, id: UnitId) {
-    const d = UNIT[id], c = this.castle(s);
-    this.units.push({ uid: this.nextId++, side: s, def: d, x: c.x + this.dir(s) * 1.5, lane: (this.rand() - 0.5) * 0.8, hp: d.hp, cd: 0.3, stun: 0, hitAt: -9, atkAt: -9 });
+    const d = UNIT[id], c = this.castle(s), x0 = c.x + this.dir(s) * 1.5;
+    // a yoroi-musha with friends ahead of it rushes up to shield them; alone, it just walks
+    const charging = id === 'yoroi' && this.units.some(u => u.side === s && !u.stealth && (u.x - x0) * this.dir(s) > 2);
+    this.units.push({ uid: this.nextId++, side: s, def: d, x: c.x + this.dir(s) * 1.5, lane: (this.rand() - 0.5) * 0.8, hp: d.hp, cd: 0.3, stun: 0, hitAt: -9, atkAt: -9,
+      stealth: id === 'ninja', swings: 0, volleyCd: 0, slowUntil: -9, airUntil: -9, charging, shieldUntil: -9 });
   }
   /** How far side s has pushed: its most advanced unit (0..LANE from its own end). */
   front(s: Side): number {
-    const xs = this.units.filter(u => u.side === s).map(u => (s === 0 ? u.x : LANE - u.x));
+    const xs = this.units.filter(u => u.side === s && !u.stealth).map(u => (s === 0 ? u.x : LANE - u.x));
     return xs.length ? Math.max(...xs) : 0;
+  }
+
+  /** Damage a troop. Arrows, cannonballs and tower shots are caught by a raised shield in front of it. */
+  private hurt(u: Unit, dmg: number, shot: boolean) {
+    if (shot) {
+      const d = this.dir(u.side);
+      const g = this.units.find(k => k.side === u.side && k.hp > 0 && k.shieldUntil > this.t && (k === u || ((k.x - u.x) * d >= -0.5 && (k.x - u.x) * d <= AB.shieldReach)));
+      if (g) { g.hp -= dmg * AB.shieldTakes; this.fx.push({ kind: 'block', x: g.x, lane: g.lane, t: this.t }); return; }
+    }
+    u.hp -= dmg; u.hitAt = this.t;
   }
 
   step(dt: number) {
@@ -69,49 +96,79 @@ export class TowerSim {
     this.t += dt;
     const dist = (a: number, b: number) => Math.abs(a - b);
     // units: everyone picks a target from the same snapshot first, then all act (no first-mover advantage)
-    const plans: { u: Unit; target?: Unit | Building; fb?: Building }[] = [];
+    const plans: { u: Unit; target?: Unit | Building; fb?: Building; foes: Unit[] }[] = [];
     for (const u of this.units) {
       if (u.hp <= 0) continue;
-      u.cd = Math.max(0, u.cd - dt);
+      u.cd = Math.max(0, u.cd - dt); u.volleyCd = Math.max(0, u.volleyCd - dt);
       if (u.stun > 0) { u.stun -= dt; continue; }
-      const fb = this.frontBuilding(u.side);
+      const fb = this.frontBuilding(u.side), d = this.dir(u.side);
       let target: Unit | Building | undefined;
-      if (!u.def.buildingsOnly) {
-        let best = Infinity;
-        for (const e of this.units) {
-          if (e.side === u.side || e.hp <= 0) continue;
-          const ahead = (e.x - u.x) * this.dir(u.side);
-          if (ahead < -0.6) continue;                        // only what is in front (or overlapping)
-          const d = dist(e.x, u.x);
-          if (d <= u.def.range && d < best) { best = d; target = e; }
-        }
-      }
+      // visible enemies in reach and in front (or overlapping), nearest first; a hidden ninja waits for a soft target
+      const foes = u.def.buildingsOnly ? [] : this.units.filter(e => e.side !== u.side && e.hp > 0 && !e.stealth && (!u.stealth || e.def.ranged)
+        && (e.x - u.x) * d >= -0.6 && dist(e.x, u.x) <= u.def.range).sort((p, q) => dist(p.x, u.x) - dist(q.x, u.x));
+      target = foes[0];
       if (!target && fb && dist(fb.x, u.x) <= u.def.range + 1.2) target = fb;
-      plans.push({ u, target, fb });
+      if (u.charging) {
+        const lead = Math.max(...this.units.filter(k => k.side === u.side && k !== u && k.hp > 0 && !k.stealth).map(k => k.x * d), -Infinity);
+        if (lead === -Infinity) u.charging = false;                                   // nobody left to protect
+        else if (target || u.x * d >= lead + 0.8) { u.charging = false; u.shieldUntil = this.t + AB.shieldFor; }
+      }
+      plans.push({ u, target, fb, foes });
     }
-    for (const { u, target, fb } of plans) {
+    const blows: (() => void)[] = [];
+    for (const { u, target, fb, foes } of plans) {
+      const d = this.dir(u.side);
       if (target) {
-        if (u.cd <= 0) {
-          u.cd = u.def.every; u.atkAt = this.t;
-          if (u.def.ranged) this.shots.push({ from: u.x, to: target.x, side: u.side, kind: u.def.id === 'ozutsu' ? 'ball' : 'arrow', t: 0, dur: u.def.id === 'ozutsu' ? 0.6 : 0.35, lane: u.lane });
-          target.hp -= u.def.dmg; target.hitAt = this.t;
+        if (u.cd > 0) continue;
+        u.cd = u.def.every; u.atkAt = this.t; u.swings++;
+        const isUnit = 'uid' in target, shot = !!u.def.ranged;
+        const hit = (e: Unit | Building, dmg: number) => blows.push(() => { if ('uid' in e) this.hurt(e, dmg, shot); else { e.hp -= dmg; e.hitAt = this.t; } });
+        const arrow = (e: { x: number }, lane: number) => this.shots.push({ from: u.x, to: e.x, side: u.side, kind: u.def.id === 'ozutsu' ? 'ball' : 'arrow', t: 0, dur: u.def.id === 'ozutsu' ? 0.6 : 0.35, lane });
+        if (u.stealth) {
+          u.stealth = false; hit(target, AB.ambush); this.fx.push({ kind: 'ambush', x: u.x, lane: u.lane, t: this.t });
+        } else if (u.def.id === 'yumihei' && isUnit && u.volleyCd <= 0) {
+          u.volleyCd = AB.volleyCd;
+          for (const e of foes) { hit(e, AB.volleyDmg); blows.push(() => { e.slowUntil = this.t + AB.slowFor; }); }
+          for (let k = -3; k <= 3; k++) arrow({ x: u.x + d * u.def.range }, k * 0.22);
+        } else {
+          hit(target, u.def.dmg);
+          if (shot) arrow(target, isUnit ? (target as Unit).lane : u.lane);
+          if (u.def.id === 'ozutsu') {
+            const tx = target.x; this.fx.push({ kind: 'blast', x: tx, lane: 0, t: this.t + 0.6 });
+            for (const e of this.units) if (e.side !== u.side && e.hp > 0 && dist(e.x, tx) <= AB.splash) hit(e, u.def.dmg * AB.splashMult);
+          }
+          if (u.def.id === 'ronin' && u.swings % AB.windEvery === 0) this.winds.push({ side: u.side, x: u.x, end: u.x + d * AB.windLen, lane: u.lane, hit: new Set() });
         }
       } else {
         // walk, but troops don't walk through a building that is still standing
-        let nx = u.x + this.dir(u.side) * u.def.speed * dt;
+        const v = (u.charging ? AB.chargeSpeed : u.def.speed) * (u.slowUntil > this.t ? AB.slow : 1);
+        let nx = u.x + d * v * dt;
         if (fb) nx = u.side === 0 ? Math.min(nx, fb.x - 1.2) : Math.max(nx, fb.x + 1.2);
         u.x = nx;
       }
     }
-    // buildings shoot the nearest enemy troop in range
+    // buildings shoot the nearest enemy troop they can see
     for (const b of this.blds) {
       if (!b.alive) continue;
       b.cd = Math.max(0, b.cd - dt);
       if (b.cd > 0) continue;
       let best: Unit | undefined, bd = Infinity;
-      for (const e of this.units) { if (e.side === b.side || e.hp <= 0) continue; const d = dist(e.x, b.x); if (d <= b.range && d < bd) { bd = d; best = e; } }
-      if (best) { b.cd = b.every; best.hp -= b.dmg; best.hitAt = this.t; this.shots.push({ from: b.x, to: best.x, side: b.side, kind: 'tower', t: 0, dur: 0.3, lane: best.lane }); }
+      for (const e of this.units) { if (e.side === b.side || e.hp <= 0 || e.stealth) continue; const d = dist(e.x, b.x); if (d <= b.range && d < bd) { bd = d; best = e; } }
+      if (best) { const e = best; b.cd = b.every; blows.push(() => this.hurt(e, b.dmg, true)); this.shots.push({ from: b.x, to: e.x, side: b.side, kind: 'tower', t: 0, dur: 0.3, lane: e.lane }); }
     }
+    // whirlwinds roll forward and toss each enemy once
+    for (const w of this.winds) {
+      const d = this.dir(w.side), from = w.x; w.x += d * AB.windSpeed * dt;
+      for (const e of this.units) {
+        if (e.side === w.side || e.hp <= 0 || e.stealth || w.hit.has(e.uid)) continue;
+        if ((e.x - from) * d < -1 || (w.x - e.x) * d < 0) continue;
+        w.hit.add(e.uid);
+        blows.push(() => { this.hurt(e, AB.windDmg, false); e.stun = Math.max(e.stun, AB.airborne); e.airUntil = this.t + AB.airborne; e.charging = false; });
+      }
+    }
+    this.winds = this.winds.filter(w => (w.end - w.x) * this.dir(w.side) > 0);
+    blows.forEach(f => f());
+    this.fx = this.fx.filter(f => this.t - f.t < 0.6);
     // falls: a falling tower knocks the attackers back and stuns them (the defender gets a moment to regroup)
     for (const b of this.blds) {
       if (!b.alive || b.hp > 0) continue;
@@ -155,12 +212,12 @@ export function aiRoundScore(p: AiProfile, targets: number, rand: () => number):
 export function aiDecide(sim: TowerSim, p: AiProfile, gold: number, rand: () => number, plan: { next?: UnitId; holdUntil: number }, me: Side = 1): UnitId | null {
   const foe = (1 - me) as Side, d = sim.dir(me);
   const fb = sim.blds.filter(b => b.side === me && b.alive).sort((a, b) => (b.x - a.x) * d)[0];   // my frontmost building
-  const threats = sim.units.filter(u => u.side === foe && fb && (u.x - fb.x) * d < 16);
+  const threats = sim.units.filter(u => u.side === foe && !u.stealth && fb && (u.x - fb.x) * d < 16);
   const threatHp = threats.reduce((s, u) => s + u.hp, 0);
   const defenders = sim.units.filter(u => u.side === me && fb && Math.abs(u.x - fb.x) < 18 && !u.def.buildingsOnly).reduce((s, u) => s + u.hp, 0);
   // defend when the player is pushing and nothing is holding them
   if (threats.length && threatHp > defenders * 0.8 && rand() < p.react) {
-    const counter: UnitId[] = threats.some(u => u.def.id === 'yoroi') ? ['ronin', 'ashigaru', 'yumihei'] : threats.some(u => u.def.ranged) ? ['ronin', 'ashigaru'] : ['yumihei', 'ronin', 'ashigaru'];
+    const counter: UnitId[] = threats.some(u => u.def.id === 'ozutsu') ? ['ronin', 'ninja', 'ashigaru'] : threats.some(u => u.def.id === 'yoroi') ? ['ronin', 'ashigaru', 'yumihei'] : threats.some(u => u.def.ranged) ? ['ronin', 'ashigaru'] : ['yumihei', 'ronin', 'ashigaru'];
     for (const id of counter) if (UNIT[id].cost <= gold) return id;
     return null;
   }

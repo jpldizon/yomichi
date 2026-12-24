@@ -11,7 +11,8 @@
 import { ja } from '../ui/ui';
 import type { GaeshiRow, GaeshiSpirit } from '../learning/generator';
 import type { PartResult } from '../learning/outcome';
-import { TowerSim, UNITS, UNIT, AI, aiDecide, aiRoundScore, roundReward, LANE, CAP, START, PASSIVE_EVERY, MATCH, OVERTIME, ROUND, ROUND_GAP, type Difficulty, type Side, type UnitId } from './towerSim';
+import { clap } from '../audio/voice';
+import { TowerSim, AB, UNITS, UNIT, AI, aiDecide, aiRoundScore, roundReward, LANE, CAP, START, PASSIVE_EVERY, MATCH, OVERTIME, ROUND, ROUND_GAP, type Difficulty, type Side, type UnitId } from './towerSim';
 
 export interface Challenger { name: string; title: string; diff: Difficulty }
 export const CHALLENGERS: Challenger[] = [
@@ -37,6 +38,7 @@ function pickChallenger(root: HTMLElement): Promise<Difficulty | null> {
     el.innerHTML = `<div class="tb-ptitle">Tower battle <small>prototype</small></div>
       <div class="tb-plist">${CHALLENGERS.map(c => `<button class="tb-ch mg-panel" data-d="${c.diff}"><b>${c.name}</b><span>${c.title}</span></button>`).join('')}</div>
       <div class="tb-rules mg-panel">Win word rounds to earn currency (<b>+3</b>, more if you've lost towers; <b>+1</b> every 16 s anyway). Spend it to send troops from your castle. Take the enemy 天守 to win.</div>
+      <div class="tb-guide mg-panel">${UNITS.map(u => `<div><b lang="ja">${u.ja}</b><em>${u.cost}</em><span>${u.en}</span></div>`).join('')}</div>
       <button class="tb-back mg-panel">← Back</button>`;
     root.appendChild(el);
     el.addEventListener('click', e => {
@@ -62,7 +64,7 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
     <div class="tb-field"><canvas></canvas></div>
     <div class="tb-foot"><div class="tb-gold"><div class="tb-pips"></div><span class="tb-gnum"></span></div><div class="tb-cards">${UNITS.map(u =>
       `<button class="tb-card" data-u="${u.id}"><b lang="ja">${u.mark}</b><span lang="ja">${u.ja}</span><em>${u.cost}</em></button>`).join('')}</div></div>
-    <div class="tb-toast"></div>`;
+    <div class="tb-count"><b></b><span></span></div><div class="tb-toast"></div>`;
   const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
   const canvas = $<HTMLCanvasElement>('canvas'), field = $('.tb-field'), g = canvas.getContext('2d')!;
   const tilesEl = $('.tb-tiles'), rq = $('.tb-rq'), rscore = $('.tb-rscore'), rbar = $<HTMLElement>('.tb-rbar i'), clock = $('.tb-clock');
@@ -213,12 +215,17 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
       } });
     }
     for (const u of sim.units) {
+      if (u.stealth && u.side === 1) continue;                       // you can't see their ninja coming either
       const ly = u.lane * 4, b0 = P(u.x, ly);
       if (b0.x < -60 || b0.x > W + 60 || b0.y < -80 || b0.y > H + 80) continue;
       items.push({ d: b0.y, f: () => {
-        const big = u.def.id === 'yoroi' || u.def.id === 'ozutsu', r = (big ? 1.25 : 0.95) * A, b = P(u.x, ly);
+        const big = u.def.id === 'yoroi' || u.def.id === 'ozutsu', r = (big ? 1.25 : 0.95) * A, b = P(u.x, ly), gy = b.y;
         const atk = sim.t - u.atkAt < 0.15, hit = sim.t - u.hitAt < 0.1, fx = sim.dir(u.side), lean = atk ? fx * r * 0.3 : 0;
         g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(b.x, b.y, r, r * 0.5, 0, 0, Math.PI * 2); g.fill();
+        if (u.slowUntil > sim.t) { g.strokeStyle = 'rgba(150,215,255,.9)'; g.lineWidth = 2; g.beginPath(); g.ellipse(b.x, gy, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); g.stroke(); }
+        if (u.airUntil > sim.t) b.y -= Math.sin(Math.PI * (1 - (u.airUntil - sim.t) / AB.airborne)) * r * 2.4;   // tossed by a whirlwind
+        if (u.stealth) g.globalAlpha = 0.35;
+        if (u.charging) for (let k = 1; k <= 3; k++) { const q = P(u.x - fx * k * 0.9, ly); g.fillStyle = `rgba(230,215,190,${0.4 - k * 0.1})`; g.beginPath(); g.arc(q.x, q.y - r * 0.2, r * (0.3 + k * 0.1), 0, Math.PI * 2); g.fill(); }
         if (u.def.id === 'ozutsu') {
           box(u.x, ly, 1.6, 1.2, 0, 0.6, hit ? '#fff' : '#6a5a48', '#4a3e32', '#5a4c3e');
           const m0 = P(u.x, ly, 1.0), m1 = P(u.x + fx * 1.6, ly, 1.3); g.strokeStyle = '#1e1a18'; g.lineWidth = r * 0.55; g.lineCap = 'round'; g.beginPath(); g.moveTo(m0.x, m0.y); g.lineTo(m1.x, m1.y); g.stroke(); g.lineCap = 'butt';
@@ -234,6 +241,12 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
           g.stroke();
           g.fillStyle = '#f2efe6'; g.font = `bold ${Math.round(r * 0.75)}px "Hiragino Mincho ProN", serif`; g.textAlign = 'center'; g.fillText(u.def.mark, b.x + lean, by - r * 0.6);
         }
+        if (u.shieldUntil > sim.t) {                                   // the raised shield, a wall across the lane
+          const sx = u.x + fx * 1.1, a0 = P(sx, ly - 2, 0), a1 = P(sx, ly + 2, 0), h = 3 * A, left = u.shieldUntil - sim.t;
+          g.globalAlpha = left < 1 ? 0.35 + 0.4 * Math.abs(Math.sin(left * 12)) : 0.75;
+          poly([a0, a1, { x: a1.x, y: a1.y - h }, { x: a0.x, y: a0.y - h }], '#9fd0ff'); g.strokeStyle = '#eaf6ff'; g.lineWidth = 2; g.stroke();
+        }
+        g.globalAlpha = 1;
         const f = u.hp / u.def.hp; if (f < 1) { const hy = b.y - r * 3.0; g.fillStyle = '#000a'; g.fillRect(b.x - r, hy, r * 2, 3); g.fillStyle = SIDE_COL[u.side]; g.fillRect(b.x - r, hy, r * 2 * f, 3); }
       } });
     }
@@ -243,6 +256,18 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
       const q = P(x, ly, z0 + (1 - z0) * p + Math.sin(p * Math.PI) * (sh.kind === 'ball' ? 3 : 1));
       g.fillStyle = sh.kind === 'ball' ? '#111' : sh.kind === 'tower' ? '#ffd27a' : '#f4ecd0'; g.beginPath(); g.arc(q.x, q.y, sh.kind === 'ball' ? A * 0.28 : 2.2, 0, Math.PI * 2); g.fill();
     }
+    for (const w of sim.winds) {                                       // the rōnin's whirlwind
+      const b = P(w.x, w.lane * 4), spin = sim.t * 14; g.lineWidth = Math.max(2, A * 0.16);
+      for (let k = 0; k < 6; k++) { const rr = A * (0.35 + k * 0.2); g.strokeStyle = `rgba(225,240,245,${0.9 - k * 0.09})`; g.beginPath(); g.ellipse(b.x + Math.sin(spin + k) * A * 0.15, b.y - k * A * 0.6, rr, rr * 0.45, 0, spin + k, spin + k + 4.6); g.stroke(); }
+    }
+    for (const f of sim.fx) {
+      const p = (sim.t - f.t) / 0.6; if (p < 0 || p > 1) continue;
+      const q = P(f.x, f.lane * 4, f.kind === 'ambush' ? 1.2 : 0.4); g.globalAlpha = 1 - p;
+      if (f.kind === 'ambush') { g.strokeStyle = '#fff'; g.lineWidth = 4 * (1 - p) + 1; const l = A * (1.6 + p * 1.6); g.beginPath(); g.moveTo(q.x - l, q.y + l * 0.6); g.lineTo(q.x + l, q.y - l * 0.6); g.moveTo(q.x - l, q.y - l * 0.6); g.lineTo(q.x + l, q.y + l * 0.6); g.stroke(); }
+      else if (f.kind === 'blast') { g.fillStyle = '#ffb14a'; g.beginPath(); g.ellipse(q.x, q.y, A * (0.8 + p * 2.4), A * (0.4 + p * 1.2), 0, 0, Math.PI * 2); g.fill(); }
+      else { g.strokeStyle = '#eaf6ff'; g.lineWidth = 2; g.beginPath(); g.arc(q.x, q.y - A, A * (0.4 + p * 0.8), 0, Math.PI * 2); g.stroke(); }
+      g.globalAlpha = 1;
+    }
     // minimap (bottom-right corner): the whole lane, both armies, and what you're looking at
     const mw = Math.min(130, W * 0.2), mh = mw * 0.5, mx = W - mw - 10, my = H - mh - 10, M = (x: number) => ({ x: mx + (x / LANE) * mw, y: my + mh - (x / LANE) * mh });
     g.fillStyle = 'rgba(10,8,12,.6)'; g.fillRect(mx - 6, my - 6, mw + 12, mh + 12);
@@ -250,11 +275,12 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
     const vw = viewW(), v0 = M(Math.max(0, cam - vw / 2)), v1 = M(Math.min(LANE, cam + vw / 2));
     g.strokeStyle = 'rgba(242,239,230,.8)'; g.lineWidth = 9; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(v0.x, v0.y); g.lineTo(v1.x, v1.y); g.stroke(); g.globalAlpha = 1;
     for (const b of sim.blds) { const m = M(b.x); g.fillStyle = b.alive ? SIDE_COL[b.side] : '#444'; g.fillRect(m.x - 3, m.y - 3, 6, 6); }
-    for (const u of sim.units) { const m = M(u.x); g.fillStyle = SIDE_COL[u.side]; g.beginPath(); g.arc(m.x, m.y, 2, 0, Math.PI * 2); g.fill(); }
+    for (const u of sim.units) { if (u.stealth && u.side === 1) continue; const m = M(u.x); g.fillStyle = SIDE_COL[u.side]; g.beginPath(); g.arc(m.x, m.y, 2, 0, Math.PI * 2); g.fill(); }
   };
 
   // ---------- loop ----------
-  let last = performance.now(), acc = 0, overtimeShown = false, raf = 0;
+  let last = performance.now(), acc = 0, overtimeShown = false, raf = 0, lastCount = 0;
+  const countEl = $('.tb-count');
   const result = await new Promise<TowerResult>(resolve => {
     const finish = (outcome: TowerResult['outcome']) => {
       cancelAnimationFrame(raf); window.removeEventListener('resize', resize);
@@ -284,7 +310,7 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
         if (sim.winner !== null || sim.t >= MATCH + OVERTIME) break;
       }
       // the camera follows the fighting, Nidhogg-style
-      const has0 = sim.units.some(u => u.side === 0), has1 = sim.units.some(u => u.side === 1), f0 = sim.front(0), f1 = LANE - sim.front(1);
+      const has0 = sim.units.some(u => u.side === 0 && !u.stealth), has1 = sim.units.some(u => u.side === 1 && !u.stealth), f0 = sim.front(0), f1 = LANE - sim.front(1);
       const vw = viewW();
       // the fighting if the armies have met; otherwise your leading troop; otherwise the enemy's leader near your side
       let mid = has0 && has1 && f1 - f0 < vw * 0.75 ? (f0 + f1) / 2 : has0 ? f0 + vw * 0.2 : has1 && f1 < LANE / 2 + 10 ? f1 - vw * 0.2 : 26;
@@ -293,7 +319,16 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
       draw();
       // HUD
       const left = Math.max(0, (sim.t > MATCH ? MATCH + OVERTIME : MATCH) - sim.t);
-      clock.textContent = `${sim.t > MATCH ? 'OT ' : ''}${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+      clock.textContent = `${sim.t > MATCH ? 'OT ' : ''}${Math.floor(Math.ceil(left) / 60)}:${String(Math.ceil(left) % 60).padStart(2, '0')}`;
+      // the last ten seconds, before overtime and again before the end
+      const n = Math.ceil(left);
+      if (left > 0 && n <= 10) {
+        if (n !== lastCount) {
+          lastCount = n; countEl.classList.add('show'); clock.classList.add('hurry');
+          countEl.innerHTML = `<b>${n}</b><span>${sim.t > MATCH ? 'seconds left' : 'until overtime'}</span>`;
+          clap(n === 1);
+        }
+      } else if (lastCount) { lastCount = 0; countEl.classList.remove('show'); clock.classList.remove('hurry'); }
       const per = sim.t > MATCH ? PASSIVE_EVERY / 2 : PASSIVE_EVERY, fill = 1 - (nextPassive - sim.t) / per;
       [...pips.children].forEach((p, i) => { (p as HTMLElement).className = i < gold[0] ? 'on' : i === gold[0] ? 'fill' : ''; if (i === gold[0]) (p as HTMLElement).style.setProperty('--f', String(Math.max(0, Math.min(1, fill)))); });
       gnum.textContent = String(gold[0]);

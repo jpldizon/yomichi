@@ -124,3 +124,13 @@ export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', v
     }
   } catch { /* no audio */ }
 }
+
+/** A short wooden clap (拍子木) for countdowns; the last one is higher and louder. */
+export function clap(last = false, volume = 0.1) {
+  try {
+    const c = audioCtx(); if (c.state !== 'running') void c.resume();
+    const t = c.currentTime + 0.01, g = c.createGain(), v = last ? volume * 1.5 : volume;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + (last ? 0.3 : 0.12)); g.connect(output(c));
+    for (const f of last ? [1500, 2350] : [1050, 1700]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.32); }
+  } catch { /* no audio */ }
+}
