@@ -370,18 +370,40 @@ export class TownScene extends Phaser.Scene {
     const roofs = list('roof'), props = list('rooftop'), out: Phaser.GameObjects.GameObject[] = [];
     const seed = b.i * 131, H = b.h, P = b.p;
     if (roofs.length && P.length >= 3) {
-      const r = roofs[Math.floor(hash(seed + 5) * roofs.length)];
-      // the texture covers a square of S metres (no stretching); bigger roofs show it coarser
-      const S = Math.max(b.maxX - b.minX, b.maxY - b.minY, 1);
-      const flat: number[] = []; P.forEach(([x, y]) => flat.push(x, y));
-      const tri = Phaser.Geom.Polygon.Earcut(flat);
-      if (tri.length) {
-        const V: number[] = [], I: number[] = [];
-        P.forEach(([x, y]) => { const q = iso(x, y, H); V.push(q.x, q.y, r.u0 + (r.u1 - r.u0) * (x - b.minX) / S, r.v0 + (r.v1 - r.v0) * (y - b.minY) / S); });
-        for (let i = 0; i < tri.length; i += 3) I.push(tri[i], tri[i + 1], tri[i + 2], 0);
-        const m = this.add.mesh2d(0, 0, `kit-${name}`, V, I, true);
-        m.setTint(0x8c86a0); out.push(m);   // night light
-      }
+      // mostly plain concrete and tar like real Dōtonbori roofs; green coating, gravel and metal now and then
+      const pick = hash(seed + 5), idx = pick < 0.45 ? 0 : pick < 0.75 ? 3 : pick < 0.85 ? 1 : pick < 0.93 ? 4 : 2;
+      const r = roofs[Math.min(idx, roofs.length - 1)];
+      // tile at real scale: the roof is cut into TILE-metre squares, each mapped onto the texture once,
+      // with a small inset so neighbouring atlas pieces never bleed in
+      const TILE = 5, du = (r.u1 - r.u0), dv = (r.v1 - r.v0), iu = du * 0.01, iv = dv * 0.01;
+      const V: number[] = [], I: number[] = [];
+      const clip = (poly: number[][], k: 0 | 1, lim: number, keepBelow: boolean) => {
+        const out: number[][] = [];
+        for (let i = 0; i < poly.length; i++) {
+          const A = poly[i], B = poly[(i + 1) % poly.length], ina = keepBelow ? A[k] <= lim : A[k] >= lim, inb = keepBelow ? B[k] <= lim : B[k] >= lim;
+          if (ina) out.push(A);
+          if (ina !== inb) { const t = (lim - A[k]) / (B[k] - A[k]); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+        }
+        return out;
+      };
+      for (let gx = Math.floor(b.minX / TILE) * TILE; gx < b.maxX; gx += TILE)
+        for (let gy = Math.floor(b.minY / TILE) * TILE; gy < b.maxY; gy += TILE) {
+          let poly = P.map(p => [p[0], p[1]]);
+          poly = clip(poly, 0, gx, false); if (poly.length < 3) continue;
+          poly = clip(poly, 0, gx + TILE, true); if (poly.length < 3) continue;
+          poly = clip(poly, 1, gy, false); if (poly.length < 3) continue;
+          poly = clip(poly, 1, gy + TILE, true); if (poly.length < 3) continue;
+          const tri = Phaser.Geom.Polygon.Earcut(poly.flat()); if (!tri.length) continue;
+          const n0 = V.length / 4;
+          // flip alternate tiles so the repeat is less obvious
+          const fx = hash(seed + gx * 7 + gy * 13) < 0.5, fy = hash(seed + gx * 11 + gy * 5) < 0.5;
+          for (const [x, y] of poly) {
+            let u = (x - gx) / TILE, v = (y - gy) / TILE; if (fx) u = 1 - u; if (fy) v = 1 - v;
+            const q = iso(x, y, H); V.push(q.x, q.y, r.u0 + iu + (du - 2 * iu) * u, r.v0 + iv + (dv - 2 * iv) * v);
+          }
+          for (let i = 0; i < tri.length; i += 3) I.push(n0 + tri[i], n0 + tri[i + 1], n0 + tri[i + 2], 0);
+        }
+      if (I.length) { const m = this.add.mesh2d(0, 0, `kit-${name}`, V, I, true); m.setTint(0x7a7690); out.push(m); }
     }
     // clutter on buildings of 3+ storeys with room on top
     const w = b.maxX - b.minX, d = b.maxY - b.minY;
@@ -604,15 +626,15 @@ export class TownScene extends Phaser.Scene {
     const name = q.get('mood') ?? MOOD_OF[this.town] ?? 'kansai', m = MOODS[name] ?? MOODS.kansai;
     const cam = this.cameras.main;
     // 1-3. vignette: clear centre, dark corners (a screen-space overlay; camera filters crushed the image)
-    // eerie vignette: four dark gradient strips around the screen (corners get double), on the screen camera
+    // eerie vignette in the corners only: four quarter-circle shadows, the edges between them stay clear
     const vs = Number(q.get('vs') ?? 1);
-    if (!this.textures.exists('edge-dark')) {
-      const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d')!;
-      const gr = x.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, 'rgba(3,2,6,0)'); gr.addColorStop(0.45, 'rgba(3,2,6,0.25)'); gr.addColorStop(0.8, 'rgba(3,2,6,0.7)'); gr.addColorStop(1, 'rgba(3,2,6,0.95)');
-      x.fillStyle = gr; x.fillRect(0, 0, 4, 256); this.textures.addCanvas('edge-dark', c);
+    if (!this.textures.exists('corner-dark')) {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+      const gr = x.createRadialGradient(0, 0, 0, 0, 0, 256);
+      gr.addColorStop(0, 'rgba(3,2,6,0.96)'); gr.addColorStop(0.35, 'rgba(3,2,6,0.75)'); gr.addColorStop(0.7, 'rgba(3,2,6,0.25)'); gr.addColorStop(1, 'rgba(3,2,6,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('corner-dark', c);
     }
-    this.vEdges = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'edge-dark').setOrigin(0, 1).setDepth(1e9 + 1).setAlpha(Math.min(1, vs)));
+    this.vEdges = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'corner-dark').setOrigin(0, 0).setDepth(1e9 + 1).setAlpha(Math.min(1, vs)));
     // 4. abyss glow from the bottom of the screen, on the screen-space camera
     const glowKey = `abyss-${name}`;
     if (!this.textures.exists(glowKey)) {
@@ -668,13 +690,13 @@ export class TownScene extends Phaser.Scene {
     this.driftSmoke(dms / 1000);
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
     if (this.vEdges.length) {
-      const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.42;
-      const [bot, top, left, right] = this.vEdges;
+      const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.62;
+      const [tl, tr, br, bl] = this.vEdges;
       for (const e of this.vEdges) e.cameraFilter = mc;
-      bot.setRotation(0).setPosition(0, H).setDisplaySize(W, d);
-      top.setRotation(Math.PI).setPosition(W, 0).setDisplaySize(W, d);
-      left.setRotation(Math.PI / 2).setPosition(0, 0).setDisplaySize(H, d);
-      right.setRotation(-Math.PI / 2).setPosition(W, H).setDisplaySize(H, d);
+      tl.setRotation(0).setPosition(0, 0).setDisplaySize(d, d);
+      tr.setRotation(Math.PI / 2).setPosition(W, 0).setDisplaySize(d, d);
+      br.setRotation(Math.PI).setPosition(W, H).setDisplaySize(d, d);
+      bl.setRotation(-Math.PI / 2).setPosition(0, H).setDisplaySize(d, d);
     }
     if (this.abyss) this.abyss.cameraFilter = mc;
     if (this.abyss) this.abyss.setPosition(0, this.scale.height).setDisplaySize(this.scale.width, this.scale.height * 0.45);
