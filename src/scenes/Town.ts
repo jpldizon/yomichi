@@ -29,7 +29,11 @@ const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.gre
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'test'];
+const KITS = ['neon', 'trendy', 'test'];
+/** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
+const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
+  dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
+};
 // one signature colour per region (Hades-style spot colour): smoke, rim light, motes, abyss glow
 const MOODS: Record<string, { accent: number }> = {
   hokkaido: { accent: 0x7ad8ff },   // ice blue
@@ -254,7 +258,7 @@ export class TownScene extends Phaser.Scene {
         const v = this.grid[y * this.W + x]; let e = x + 1;
         while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v) e++;
         const z = v === C.water ? -1.2 : v === C.promenade ? -0.9 : 0;
-        this.quad(g, [[x, y, z], [e, y, z], [e, y + 1, z], [x, y + 1, z]], GROUND[v] ?? 0x333333);
+        this.quad(g, [[x - 0.03, y - 0.03, z], [e + 0.03, y - 0.03, z], [e + 0.03, y + 1.03, z], [x - 0.03, y + 1.03, z]], GROUND[v] ?? 0x333333);   // a hair of overlap: no seams
         x = e;
       }
     }
@@ -282,6 +286,19 @@ export class TownScene extends Phaser.Scene {
       img.setScale(HERO_PX * 1.9 / img.height);
       const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
       extra.push(img, glow);
+    }
+    // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
+    for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
+      const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
+      const kit = this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (!props.length || hash(x * 3571 + y * 17) > 0.09) continue;
+      // only against a wall: one of the four neighbours is a building
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.cellAt(x + dx, y + dy) === C.building)) continue;
+      const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
+      if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
+      const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(x + 0.5, y + 0.5));
+      const metres = [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6][k] ?? 1.2;   // footprint width of each prop
+      img.setScale(metres * T / img.width).setTint(0xc8bcd8);
+      extra.push(img);
     }
     // lit doorways of the shops you can enter (noren / glow in the shop's colour)
     for (const dr of this.dChunks.get(key) ?? []) {
@@ -392,6 +409,14 @@ export class TownScene extends Phaser.Scene {
     }
     return g;
   }
+  private kitAt(x: number, y: number) {
+    for (const z of KIT_ZONES[this.town] ?? []) if (Math.hypot(x - z.x, y - z.y) < z.r && (z.maxX === undefined || x < z.maxX) && this.textures.exists(`kit-${z.kit}`)) return z.kit;
+    return KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`)) ?? 'neon';
+  }
+  private kitList(kit: string, kind: string): UV[] {
+    const raw = this.cache.json.get(`kit-${kit}`) as Record<string, UV | UV[]> | undefined; const v = raw?.[kind];
+    return !v ? [] : Array.isArray(v) ? v : [v];
+  }
   /** Rim light: the region's signature colour along roof edges and camera-facing corners, drawn over the art. */
   private rimOf(b: Bld, faces: { a: [number, number]; b: [number, number] }[]) {
     const g = this.add.graphics(), m = this.mood; if (!m) return g;
@@ -477,9 +502,9 @@ export class TownScene extends Phaser.Scene {
    * or blank wall on the ground floor, upper-storey panels above, one row per 3.4 m storey; narrow faces get wall strips.
    */
   private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[], groundShop = true, flOffset = 0) {
-    // the first kit that is loaded (later: chosen per street from the town profile)
-    const name = KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
-    if (!name || !faces.length) return null;
+    // the kit of the zone the building stands in (Amemura → trendy, elsewhere neon)
+    const name = this.kitAt(b.cx, b.cy);
+    if (!this.cache.json.get(`kit-${name}`) || !faces.length) return null;
     const raw = this.cache.json.get(`kit-${name}`) as Record<string, UV | UV[]>;
     const list = (k: string): UV[] => { const v = raw[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
     const shops = list('shop'), uppers = list('upper').length ? list('upper') : shops, walls = list('wall').length ? list('wall') : uppers;
@@ -671,11 +696,11 @@ export class TownScene extends Phaser.Scene {
     return this._mood ?? undefined;
   }
   private applyGrade() {
+    this.smoke = []; this.vEdges = []; this.cornerGlow = [];   // fresh every visit: the old objects were destroyed with the scene
     const q = new URLSearchParams(location.search);
     if (q.get('grade') === '0') return;
     void q;
     const name = q.get('mood') ?? MOOD_OF[this.town] ?? 'kansai', m = MOODS[name] ?? MOODS.kansai;
-    const cam = this.cameras.main;
     // 1-3. vignette: clear centre, dark corners (a screen-space overlay; camera filters crushed the image)
     // eerie vignette in the corners only: four quarter-circle shadows, the edges between them stay clear
     const vs = Number(q.get('vs') ?? 1);
@@ -686,16 +711,16 @@ export class TownScene extends Phaser.Scene {
       x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('corner-dark', c);
     }
     this.vEdges = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'corner-dark').setOrigin(0, 0).setDepth(1e9 + 1).setAlpha(Math.min(1, vs)));
-    // 4. abyss glow from the bottom of the screen, on the screen-space camera
-    const glowKey = `abyss-${name}`;
+    // 4. a faint glow of the region colour rising from the two bottom corners (not a band across the screen)
+    const glowKey = `corner-glow-${name}`;
     if (!this.textures.exists(glowKey)) {
-      const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d')!;
-      const r = (m.accent >> 16) & 255, gg = (m.accent >> 8) & 255, b = m.accent & 255;
-      const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, `rgba(${r},${gg},${b},0)`); gr.addColorStop(0.6, `rgba(${r},${gg},${b},0.18)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0.55)`);
-      x.fillStyle = gr; x.fillRect(0, 0, 4, 256); this.textures.addCanvas(glowKey, c);
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+      const r = (m.accent >> 16) & 255, gg = (m.accent >> 8) & 255, bb = m.accent & 255;
+      const gr = x.createRadialGradient(0, 256, 0, 0, 256, 256);
+      gr.addColorStop(0, `rgba(${r},${gg},${bb},0.35)`); gr.addColorStop(0.5, `rgba(${r},${gg},${bb},0.1)`); gr.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
+      x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas(glowKey, c);
     }
-    this.abyss = this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9 + 2);   // glow rises over the dark edge
-    this.abyss.cameraFilter = cam.id;   // screen-space camera only
+    this.cornerGlow = [0, 1].map(() => this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9 + 2).setAlpha(Number(q.get('glow') ?? 0.6)));
     // 5. smoke in the signature colour, drifting low
     if (!this.textures.exists('smoke-blob')) {
       const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
@@ -716,7 +741,7 @@ export class TownScene extends Phaser.Scene {
       this.smoke.push(im);
     }
   }
-  private abyss?: Phaser.GameObjects.Image; private vEdges: Phaser.GameObjects.Image[] = [];
+  private cornerGlow: Phaser.GameObjects.Image[] = []; private vEdges: Phaser.GameObjects.Image[] = [];
   private driftSmoke(dt: number) {
     // smoke and motes live at fixed world spots: smoke drifts slowly, motes rise and fade where they were born,
     // and anything left far behind is reborn somewhere around the player (never glued to the camera)
@@ -749,8 +774,12 @@ export class TownScene extends Phaser.Scene {
       br.setRotation(Math.PI).setPosition(W, H).setDisplaySize(d, d);
       bl.setRotation(-Math.PI / 2).setPosition(0, H).setDisplaySize(d, d);
     }
-    if (this.abyss) this.abyss.cameraFilter = mc;
-    if (this.abyss) this.abyss.setPosition(0, this.scale.height).setDisplaySize(this.scale.width, this.scale.height * 0.45);
+    if (this.cornerGlow.length) {
+      const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.55, [l, r] = this.cornerGlow;
+      l.cameraFilter = mc; r.cameraFilter = mc;
+      l.setPosition(0, H).setDisplaySize(d, d).setFlipX(false);
+      r.setPosition(W - d, H).setDisplaySize(d, d).setFlipX(true);
+    }
     const dt = Math.min(0.05, dms / 1000);
     const mag = Math.min(1, this.joyVec.length());
     if (mag > 0.12 && !this.starting && !this.inWorkshop) {

@@ -34,7 +34,14 @@ def cut(sheet, expect=None):
     im = cv2.imread(sheet, cv2.IMREAD_COLOR); h, w = im.shape[:2]
     fg = (im.min(axis=2) < 236).astype(np.uint8)
     rows = []
-    for y0, y1 in runs(fg.sum(axis=1) > 3, h * 0.08, h * 0.015):
+    bands = runs(fg.sum(axis=1) > 3, h * 0.08, h * 0.015)
+    if expect and len(bands) < len(expect):   # rows touching (shadows overlap): split at the emptiest lines
+        prof = fg.sum(axis=1).astype(float); a, b = bands[0][0], bands[-1][1]; n = len(expect); cuts = [a]
+        for i in range(1, n):
+            m = a + (b - a) * i // n, ; m = m[0]; lo, hi = m - (b - a) // (3 * n), m + (b - a) // (3 * n)
+            cuts.append(lo + int(np.argmin(prof[lo:hi])))
+        cuts.append(b); bands = [[cuts[i], cuts[i + 1]] for i in range(n)]
+    for y0, y1 in bands:
         pieces = []; rows.append(pieces)
         band = fg[y0:y1]
         cols = runs(band.sum(axis=0) > 2, w * 0.03, w * 0.003)
@@ -67,7 +74,7 @@ for spec in specs:
 items = []
 for kind, ps in groups.items():
     for p in ps:
-        hh = PANEL // 2 if kind in ('roof', 'rooftop') else PANEL
+        hh = PANEL // 2 if kind in ('roof', 'rooftop', 'prop') else PANEL
         s = hh / p.shape[0]
         items.append((kind, cv2.resize(p, (max(1, int(p.shape[1] * s)), hh), interpolation=cv2.INTER_AREA)))
 MAXW = 4096
