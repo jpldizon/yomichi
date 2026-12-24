@@ -4,19 +4,32 @@
 
 const SLIP = 40;                                    // px a finger may drift and still count as a tap
 export function reliableTaps(doc: Document = document) {
-  let down: { id: number; b: HTMLElement; x: number; y: number } | null = null, last = { t: -1e9, x: 0, y: 0 };
+  let down: { id: number; b: HTMLElement; x: number; y: number } | null = null, ready: HTMLElement | null = null, last = { t: -1e9, x: 0, y: 0 };
   const button = (t: EventTarget | null) => { const b = t instanceof Element ? t.closest<HTMLElement>('button, [role="button"]') : null; return b && !(b as HTMLButtonElement).disabled ? b : null; };
-  doc.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const b = button(e.target); down = b ? { id: e.pointerId, b, x: e.clientX, y: e.clientY } : null; }, true);
+  const press = (b: HTMLElement) => { if (b.isConnected && !(b as HTMLButtonElement).disabled) b.click(); };
+  doc.addEventListener('pointerdown', e => { ready = null; if (e.pointerType === 'mouse') return; const b = button(e.target); down = b ? { id: e.pointerId, b, x: e.clientX, y: e.clientY } : null; }, true);
   doc.addEventListener('pointercancel', e => { if (down?.id === e.pointerId) down = null; }, true);      // the page scrolled instead
   doc.addEventListener('pointerup', e => {
     const d = down; if (!d || d.id !== e.pointerId) return; down = null;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLIP || !d.b.isConnected || (d.b as HTMLButtonElement).disabled) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLIP) return;
     const over = doc.elementFromPoint(e.clientX, e.clientY), r = d.b.getBoundingClientRect(), M = 14;
     if (!(over && d.b.contains(over)) && !(e.clientX > r.left - M && e.clientX < r.right + M && e.clientY > r.top - M && e.clientY < r.bottom + M)) return;
     last = { t: performance.now(), x: e.clientX, y: e.clientY };
-    d.b.click();
+    // A press can remove its own button, and a touchend on a removed element never reaches the game, which then thinks the
+    // finger is still down (JP's freeze, 24 Dec). So a touch presses on touchend, while the event is already on its way.
+    if (e.pointerType === 'touch') ready = d.b; else press(d.b);
   }, true);
+  doc.addEventListener('touchend', () => { const b = ready; ready = null; if (b) press(b); }, true);
   doc.addEventListener('click', e => {
     if (e.isTrusted && e.detail > 0 && performance.now() - last.t < 600 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < SLIP + 20) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+}
+
+interface Finger { active: boolean; identifier: number; isDown: boolean; buttons: number; wasTouch: boolean }
+/** Safety net: when a new touch starts, let go of any finger the game still counts but the screen no longer does. */
+export function releaseLostFingers<F extends Finger>(fingers: () => F[], lost: (f: F) => void, win: Window = window) {
+  win.addEventListener('touchstart', e => {
+    const real = new Set(Array.from(e.touches, t => t.identifier));
+    for (const f of fingers()) if (f.active && f.wasTouch && !real.has(f.identifier)) { f.active = false; f.isDown = false; f.buttons = 0; lost(f); }
   }, true);
 }

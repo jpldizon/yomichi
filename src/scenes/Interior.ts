@@ -78,7 +78,7 @@ export class InteriorScene extends Phaser.Scene {
     const npcKey = this.textures.exists(uniform) ? uniform : this.textures.getTextureKeys().find(k => /-se-idle$/.test(k) && !k.startsWith('ow-') && !k.startsWith('keeper'));
     const ch = challengerIn('dotonbori', this.shop), spot = ch ? this.rivalSpot(ch) : null;
     for (const s of R.staff) {
-      if (ch?.owner && s === R.staff[0]) continue;                       // the owner is the one you play
+      if (ch?.owner || s !== R.staff[0]) continue;                       // the owner is the one you play; never the same face twice in a room
       const p = iso(s.x, s.y);
       const img = npcKey ? this.add.image(p.x, p.y, npcKey).setOrigin(0.5, 0.994) : this.add.rectangle(p.x, p.y - HERO_PX / 2, HERO_PX * 0.3, HERO_PX, 0xf0f0f0);
       if (img instanceof Phaser.GameObjects.Image) img.setScale(HERO_PX * 0.96 / (img.height * 0.985));

@@ -5,7 +5,7 @@ import '@fontsource/shippori-mincho/600.css';
 import '@fontsource/shippori-mincho/700.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
-import { reliableTaps } from './ui/tap';
+import { releaseLostFingers, reliableTaps } from './ui/tap';
 import { TownScene } from './scenes/Town';
 import { InteriorScene } from './scenes/Interior';
 import { CombatScene } from './scenes/Combat';
@@ -37,6 +37,8 @@ const game = new Phaser.Game({
   input: { activePointers: 4 },
   scene: [TownScene, CombatScene, InteriorScene],
 });
+
+releaseLostFingers(() => game.input?.pointers ?? [], p => game.scene.getScenes(true).forEach(sc => sc.input.emit('pointerup', p)));   // so a joystick held by it lets go too
 
 let pending = 0;
 const onResize = () => {
