@@ -1113,12 +1113,28 @@ export class TownScene extends Phaser.Scene {
     return this._mood ?? undefined;
   }
   private applyGrade() {
-    this.smoke = []; this.vEdges = []; this.cornerGlow = [];   // fresh every visit: the old objects were destroyed with the scene
+    this.smoke = []; this.vEdges = []; this.cornerGlow = []; this.paper = [];   // fresh every visit: the old objects were destroyed with the scene
     const q = new URLSearchParams(location.search);
     if (q.get('grade') === '0') return;
     void q;
     const name = q.get('mood') ?? MOOD_OF[this.town] ?? 'kansai', m = MOODS[name] ?? MOODS.kansai;
     // 1-3. vignette: clear centre, dark corners (a screen-space overlay; camera filters crushed the image)
+    // the concept board's look: a warm sepia-charcoal grade (pulls the purple and cyan back toward ink and lamplight)
+    // and a fine paper grain over everything, so painted and drawn pieces read as one picture
+    const warm = Number(q.get('warm') ?? 0.42), grainA = Number(q.get('grain') ?? 0.5);
+    if (warm > 0) this.paper.push(this.add.rectangle(0, 0, 10, 10, 0xffcf9e).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setAlpha(warm).setDepth(1e9 - 2));
+    if (grainA > 0) {
+      if (!this.textures.exists('paper-grain')) {
+        const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!, img = x.createImageData(256, 256);
+        let r = 9; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 256 * 256; i++) { const v = rnd(), dark = v < 0.5; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = dark ? 20 : 235; img.data[i * 4 + 3] = Math.abs(v - 0.5) * 2 > 0.82 ? 60 : Math.abs(v - 0.5) * 2 * 26; }
+        x.putImageData(img, 0, 0);
+        // a few paper fibres
+        x.strokeStyle = 'rgba(30,20,16,0.10)'; for (let i = 0; i < 70; i++) { x.beginPath(); const px = rnd() * 256, py = rnd() * 256; x.moveTo(px, py); x.quadraticCurveTo(px + rnd() * 20 - 10, py + rnd() * 20 - 10, px + rnd() * 30 - 15, py + rnd() * 30 - 15); x.stroke(); }
+        this.textures.addCanvas('paper-grain', c);
+      }
+      this.paper.push(this.add.tileSprite(0, 0, 10, 10, 'paper-grain').setOrigin(0).setAlpha(grainA).setDepth(1e9 - 1));
+    }
     // eerie vignette in the corners only: four quarter-circle shadows, the edges between them stay clear
     const vs = Number(q.get('vs') ?? 1);
     if (!this.textures.exists('corner-dark')) {
@@ -1158,7 +1174,7 @@ export class TownScene extends Phaser.Scene {
       this.smoke.push(im);
     }
   }
-  private cornerGlow: Phaser.GameObjects.Image[] = []; private vEdges: Phaser.GameObjects.Image[] = [];
+  private cornerGlow: Phaser.GameObjects.Image[] = []; private paper: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.TileSprite)[] = []; private vEdges: Phaser.GameObjects.Image[] = [];
   private driftSmoke(dt: number) {
     // smoke and motes live at fixed world spots: smoke drifts slowly, motes rise and fade where they were born,
     // and anything left far behind is reborn somewhere around the player (never glued to the camera)
@@ -1192,6 +1208,7 @@ export class TownScene extends Phaser.Scene {
       br.setRotation(Math.PI).setPosition(W, H).setDisplaySize(d, d);
       bl.setRotation(-Math.PI / 2).setPosition(0, H).setDisplaySize(d, d);
     }
+    for (const o of this.paper) { o.cameraFilter = mc; o.setSize(this.scale.width, this.scale.height); if ('setDisplaySize' in o) o.setDisplaySize(this.scale.width, this.scale.height); }
     if (this.cornerGlow.length) {
       const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.55, [l, r] = this.cornerGlow;
       l.cameraFilter = mc; r.cameraFilter = mc;
