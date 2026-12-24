@@ -241,6 +241,128 @@ if canal:
         near = [(x_, y_) for x_, y_ in outside if CX0 - 5 <= x_ <= CX1 + 5 and abs(y_ + 0.5 - yc(x_ + 0.5)) < OUT + 25]
         print('  of which next to the corridor', len(near))
         for x_, y_ in near: g[y_, x_] = CODE['walk']
+# ---- a clean street grid around the canal (JP's plan): streets run straight out from both ends of every bridge to the
+# edge of the map, two streets run parallel to the river on each side, a pavement runs along the top of the river wall,
+# and the blocks in between are filled with lots of buildings. At both ends of the canal a road crosses with cars. ----
+if canal:
+    gr = random.Random(11)
+    RW = 4.0                                    # riverside pavement at street level, along the top of the wall
+    BLK, ST = 26.0, 8.0                         # block depth (two rows of lots back to back), parallel street width
+    P1 = OUT + RW + BLK; P2 = P1 + ST + BLK; DB = P2 + ST + BLK
+    EW = 16.0                                   # the end roads (2 m pavement, 12 m road, 2 m pavement)
+    GX0, GX1 = CX0 - EW, CX1 + EW
+    # streets across the river's line: (centre x, width, kind) — bridge streets, the two end roads, and lanes between
+    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'road' if b['style'] == 'road' else 'foot') for b in bridges_out]
+    cross += [(CX0 - EW / 2, EW, 'end'), (CX1 + EW / 2, EW, 'end')]
+    cross.sort()
+    lanes = []
+    for (a, wa, _), (b2, wb, _) in zip(cross, cross[1:]):
+        xa, xb = a + wa / 2, b2 - wb / 2; L = xb - xa; n = int(round(L / 55.0)) - 1
+        for k in range(max(0, n)): lanes.append((xa + L * (k + 1) / (n + 1), 4.0, 'lane'))
+    cross += lanes; cross.sort()
+    def dcell(x, y):
+        c = yc(x + 0.5); dd = y + 0.5 - c; return abs(dd), (1 if dd >= 0 else -1)
+    # what a cell of a parallel band is: riverside pavement / block / street (pavement-road-pavement)
+    def band(d):
+        if d <= OUT: return None
+        if d <= OUT + RW: return 'walk'
+        for p0 in (P1, P2):
+            if p0 < d <= p0 + ST: return 'walk' if (d - p0 < 1.5 or p0 + ST - d < 1.5) else 'road'
+        if d <= DB: return 'block'
+        return None
+    def crosscell(x, d):
+        for cx, w, kind in cross:
+            if abs(x + 0.5 - cx) <= w / 2:
+                if kind == 'lane': return 'walk' if d <= DB else None
+                edge = w / 2 - abs(x + 0.5 - cx)
+                side = 2.0 if kind in ('end', 'road') else 1.5
+                if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…
+                if kind == 'foot' and w < 7: return 'road' if abs(x + 0.5 - cx) < 2.5 else 'walk'   # a narrow street: just the road and a kerb
+                return 'walk' if edge < side else 'road'              # …asphalt further out
+        return None
+    # drop every mapped building inside the grid band, or standing on a street that runs out to the map edge
+    def on_cross(px, py):
+        d, _ = dcell(px, py)
+        for cx, w, kind in cross:
+            if kind != 'lane' and abs(px - cx) <= w / 2 + 0.5 and (kind == 'end' or d > OUT): return True
+        return False
+    kept = []
+    for b in buildings:
+        if b.get('shrine'): kept.append(b); continue
+        inband = any(GX0 - 1 <= px <= GX1 + 1 and dcell(px, py)[0] <= DB + 1 for px, py in b['p'])
+        bx = [px for px, _ in b['p']]; by = [py for _, py in b['p']]
+        cut = any(on_cross(px, py) for px, py in b['p']) or any(cx - w / 2 < max(bx) and min(bx) < cx + w / 2 and (k == 'end' or dcell((min(bx) + max(bx)) / 2, (min(by) + max(by)) / 2)[0] > OUT) for cx, w, k in cross if k != 'lane')
+        if not inband and not cut: kept.append(b)
+    print('grid: dropped', len(buildings) - len(kept), 'mapped buildings')
+    buildings[:] = kept
+    # paint the grid
+    for y in range(2, HEI - 2):
+        for x in range(2, WID - 2):
+            d, sgn = dcell(x, y)
+            if d <= OUT and CX0 <= x + 0.5 <= CX1: continue          # the canal corridor stays as it is
+            cc = crosscell(x, d) if (GX0 <= x + 0.5 <= GX1 or True) else None
+            inb = GX0 <= x + 0.5 <= GX1 and d <= DB
+            if cc and (inb or any(k != 'lane' and abs(x + 0.5 - cx) <= w / 2 for cx, w, k in cross)):
+                g[y, x] = CODE[cc]; continue
+            if inb:
+                bnd = band(d)
+                g[y, x] = CODE['building'] if bnd == 'block' else CODE[bnd] if bnd else g[y, x]
+    # lots: each block is two rows deep, cut into frontages of 6–13 m; heights in whole floors
+    edges = sorted([(cx - w / 2, cx + w / 2) for cx, w, k in cross])
+    gaps = [(a[1], b2[0]) for a, b2 in zip(edges, edges[1:]) if b2[0] - a[1] > 3]
+    KINDS = ['food'] * 7 + ['shop'] * 5 + ['other'] * 6 + ['hotel', 'house']
+    nid = -1; made = 0
+    for sgn in (-1, 1):
+        for da, db in ((OUT + RW, P1), (P1 + ST, P2), (P2 + ST, DB)):
+            for r0, r1 in ((da, (da + db) / 2), ((da + db) / 2, db)):
+                for xa, xb in gaps:
+                    x = xa
+                    while xb - x > 3.5:
+                        w = gr.uniform(6, 13); x2 = xb if xb - (x + w) < 5 else x + w
+                        poly = [[x, yc(x) + sgn * r0], [x2, yc(x2) + sgn * r0], [x2, yc(x2) + sgn * r1], [x, yc(x) + sgn * r1]]
+                        poly = [[round(px, 1), round(py, 1)] for px, py in poly]
+                        arr = np.array(poly, np.float32).reshape(-1, 1, 2)
+                        inside = [i for i in range(len(POIS)) if cv2.pointPolygonTest(arr, (float(poi_xy[i][0]), float(poi_xy[i][1])), False) >= 0] if len(POIS) else []
+                        kinds = [KIND(POIS[i]['t']) for i in inside]
+                        kind = max(set(kinds), key=kinds.count) if kinds and max(set(kinds), key=kinds.count) != 'other' else gr.choice(KINDS)
+                        h = 3.4 * gr.choice([4, 5, 5, 6, 6, 6, 7, 8, 9])
+                        nb = {'id': nid, 'p': poly, 'h': round(h, 1), 'k': kind}
+                        if inside: nb['in'] = inside; nb['n'] = POIS[inside[0]]['t']['name']
+                        buildings.append(nb); nid -= 1; made += 1; x = x2
+    print('grid: made', made, 'lots;', len(cross), 'cross streets (', len(lanes), 'lanes )')
+    # stairs at both ends of the canal, up from the river walk to the end roads' pavement
+    for bank in (-1, 1):
+        for sx0, sx1, top in ((CX0, CX0 + 7.0, 'west'), (CX1 - 7.0, CX1, 'east')):
+            stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': top})
+            for x in range(int(sx0), int(math.ceil(sx1))):
+                c = yc(x + 0.5)
+                for y in range(int(c + bank * (OUT - 2.5)) if bank > 0 else int(c - OUT), int(c + OUT + 1) if bank > 0 else int(c - OUT + 2.5) + 1):
+                    if 0 <= y < HEI and abs(y + 0.5 - c) > HW: g[y, x] = CODE['stairs']
+    # big empty open areas left in the mapped city (car parks, unmapped lots, holes where buildings were dropped):
+    # fill them with blocks of low buildings and 3 m alleys, leaving every street of normal width alone
+    cs = np.zeros(g.shape, np.uint8)
+    for cx, w, k in cross:
+        if k != 'lane': cs[:, max(0, int(cx - w / 2) - 2):min(WID, int(math.ceil(cx + w / 2)) + 2)] = 1
+    yy_, xx_ = np.mgrid[0:HEI, 0:WID]
+    dband = np.abs(yy_ + 0.5 - (554.0 - (xx_ + 0.5 - 460.0) * 0.0103))
+    inband = (xx_ >= GX0 - 2) & (xx_ <= GX1 + 2) & (dband <= DB + 2)
+    M = np.isin(g, [CODE['road'], CODE['walk'], CODE['ground']]) & (cs == 0) & ~inband
+    Dm = cv2.distanceTransform(M.astype(np.uint8), cv2.DIST_L2, 5)
+    R = cv2.dilate((Dm > 14).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))) & M.astype(np.uint8)
+    nfill = 0
+    for by0 in range(0, HEI - 12, 14):
+        for bx0 in range(0, WID - 12, 14):
+            w_ = gr.choice([10, 11, 11]); h_ = gr.choice([10, 11, 11])
+            if R[by0:by0 + h_, bx0:bx0 + w_].all():
+                poly = [[bx0, by0], [bx0 + w_, by0], [bx0 + w_, by0 + h_], [bx0, by0 + h_]]
+                arr = np.array(poly, np.float32).reshape(-1, 1, 2)
+                inside = [i for i in range(len(POIS)) if cv2.pointPolygonTest(arr, (float(poi_xy[i][0]), float(poi_xy[i][1])), False) >= 0] if len(POIS) else []
+                nb = {'id': nid, 'p': [[float(a), float(b2)] for a, b2 in poly], 'h': round(3.4 * gr.choice([4, 4, 5, 6, 6, 7]), 1), 'k': gr.choice(KINDS)}
+                if inside: nb['in'] = inside; nb['n'] = POIS[inside[0]]['t']['name']
+                buildings.append(nb); nid -= 1; nfill += 1
+                g[by0:by0 + h_, bx0:bx0 + w_] = CODE['building']
+    print('grid: filled', nfill, 'buildings into empty areas')
+    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross]}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)

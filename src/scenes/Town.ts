@@ -22,7 +22,8 @@ interface TownFile {
   labels: { n: string; x: number; y: number }[];
   spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
-  canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number };
+  canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
+    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][] } };
   bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
   stairs?: { x0: number; x1: number; bank: number; top: 'west' | 'east' }[];
 }
@@ -273,8 +274,81 @@ export class TownScene extends Phaser.Scene {
   // ---------- canal set pieces: bridge decks, tourist boats, river-walk furniture ----------
   private bridgeObjs: { b: NonNullable<TownFile['bridges']>[number]; c: Phaser.GameObjects.Container; south: number }[] = [];
   private boats: { c: Phaser.GameObjects.Container; x: number; y: number; dir: number; speed: number; kind: number; painted: boolean }[] = [];
+  /** Traffic on the grid's car roads: each car runs along a lane (an x-road beside the river, or a y-road across it). */
+  private cars: { c: Phaser.GameObjects.Graphics; ax: 'x' | 'y'; t: number; dir: number; speed: number; v: number; lo: number; hi: number; at: (t: number) => [number, number] }[] = [];
+  /** A small painted car (ink outline, flat shaded faces) facing along +x/−x/+y/−y, drawn round its own centre. */
+  private drawCar(g: Phaser.GameObjects.Graphics, ax: 'x' | 'y', dir: number, col: number) {
+    const L = 4.3, W = 1.75, along = (a: number, b: number) => (ax === 'x' ? [a, b] : [b, a]) as [number, number];
+    const shade = (c: number, k: number) => { const r = Math.min(255, ((c >> 16) & 255) * k) | 0, gg = Math.min(255, ((c >> 8) & 255) * k) | 0, b = Math.min(255, (c & 255) * k) | 0; return (r << 16) | (gg << 8) | b; };
+    const box = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, c: number) => {
+      const [x0, y0] = along(a0, b0), [x1, y1] = along(a1, b1), X0 = Math.min(x0, x1), X1 = Math.max(x0, x1), Y0 = Math.min(y0, y1), Y1 = Math.max(y0, y1);
+      this.quad(g, [[X1, Y0, z0], [X1, Y1, z0], [X1, Y1, z1], [X1, Y0, z1]], shade(c, 0.78));   // east face
+      this.quad(g, [[X0, Y1, z0], [X1, Y1, z0], [X1, Y1, z1], [X0, Y1, z1]], shade(c, 0.62));   // south face
+      this.quad(g, [[X0, Y0, z1], [X1, Y0, z1], [X1, Y1, z1], [X0, Y1, z1]], shade(c, 1.08));   // roof
+      const ink = (pts: number[][]) => { g.lineStyle(1.2, 0x16121a, 0.9).beginPath(); pts.forEach(([x, y, z], i) => { const q = iso(x, y, z); if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }); g.strokePath(); };
+      ink([[X0, Y1, z1], [X1, Y1, z1], [X1, Y0, z1], [X0, Y0, z1], [X0, Y1, z1]]); ink([[X0, Y1, z0], [X1, Y1, z0], [X1, Y0, z0]]); ink([[X1, Y1, z0], [X1, Y1, z1]]);
+    };
+    // wheels peeking under the body
+    g.fillStyle(0x141016, 1);
+    for (const a of [-L * 0.32, L * 0.32]) for (const b of [-W / 2, W / 2]) { const [x, y] = along(a, b), q = iso(x, y, 0.28); g.fillEllipse(q.x, q.y, 9, 7); }
+    box(-L / 2, L / 2, -W / 2, W / 2, 0.22, 0.85, col);
+    const cab0 = dir > 0 ? -L * 0.32 : -L * 0.12, cab1 = dir > 0 ? L * 0.12 : L * 0.32;
+    box(cab0, cab1, -W * 0.44, W * 0.44, 0.85, 1.4, shade(col, 0.95));
+    // windows on the cabin's visible sides, lights on the front (warm) or the back (red) where the camera sees them
+    const glass = 0x3a4656;
+    if (ax === 'x') { this.quad(g, [[cab0 + 0.15, W * 0.44, 0.92], [cab1 - 0.15, W * 0.44, 0.92], [cab1 - 0.15, W * 0.44, 1.32], [cab0 + 0.15, W * 0.44, 1.32]], glass, 0.95); }
+    else { this.quad(g, [[W * 0.44, cab0 + 0.15, 0.92], [W * 0.44, cab1 - 0.15, 0.92], [W * 0.44, cab1 - 0.15, 1.32], [W * 0.44, cab0 + 0.15, 1.32]], glass, 0.95); }
+    const endA = L / 2, lights = dir > 0 ? 0xffe6a8 : 0xd23a2a;   // the camera sees the +x / +y end: the front if heading that way
+    for (const b of [-W * 0.32, W * 0.32]) { const [x, y] = along(endA, b), q = iso(x, y, 0.62); g.fillStyle(lights, 1).fillCircle(q.x, q.y, 2.6); }
+  }
+  private buildTraffic() {
+    for (const c of this.cars) c.c.destroy(); this.cars = [];
+    const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return;
+    const OUT = cn.water + cn.walk, GX0 = cn.x0 - gd.ew, GX1 = cn.x1 + gd.ew, reach = gd.db + 60;
+    const cols = [0xd8d2c8, 0xd8d2c8, 0x9c9ca4, 0x2c2a32, 0x2c2a32, 0x8a3a32, 0x3a4a6a, 0xc8a040];
+    const rnd = (k: number) => hash(k * 131 + 7);
+    const lane = (ax: 'x' | 'y', lo: number, hi: number, dir: number, at: (t: number) => [number, number], n: number, seed: number) => {
+      for (let i = 0; i < n; i++) {
+        const g = this.add.graphics(); this.drawCar(g, ax, dir, cols[Math.floor(rnd(seed + i) * cols.length)]);
+        const v = 6 + rnd(seed + i + 50) * 3;
+        this.cars.push({ c: g, ax, t: lo + (hi - lo) * ((i + rnd(seed + i + 99) * 0.5) / n), dir, speed: v, v, lo, hi, at });
+      }
+    };
+    void OUT;
+    // the parallel streets: eastbound keeps to the north side of the road (Japan drives on the left)
+    let seed = 1;
+    for (const sg of [-1, 1]) for (const p0 of [gd.p1, gd.p2]) {
+      const dc = p0 + gd.st / 2;
+      for (const dir of [1, -1]) { const off = dir > 0 ? -1.25 : 1.25; lane('x', GX0, GX1, dir, t => [t, this.canalY(t) + sg * dc + off], 4, seed += 10); }
+    }
+    // the end roads and the two big road bridges' streets run across the river: southbound keeps east
+    for (const [cx, w, kind] of gd.cross) {
+      if (kind !== 'end' && kind !== 'road') continue;
+      const lo = this.canalY(cx) - reach, hi = this.canalY(cx) + reach, off = Math.min(3, (w - 4) / 4);
+      for (const dir of [1, -1]) lane('y', lo, hi, dir, t => [cx + (dir > 0 ? off : -off), t], kind === 'end' ? 3 : 4, seed += 10);
+    }
+  }
+  private moveTraffic(dt: number) {
+    for (const car of this.cars) {
+      const [x, y] = car.at(car.t);
+      // slow for anyone in the lane ahead (you, or the car in front)
+      let block = false;
+      const ahead = (px: number, py: number, room: number) => { const da = (car.ax === 'x' ? px - x : py - y) * car.dir, dl = Math.abs(car.ax === 'x' ? py - y : px - x); return da > 0 && da < room && dl < 1.4; };
+      if (ahead(this.pos.x, this.pos.y, 5) && this.playerZ() > -0.5) block = true;
+      if (!block) for (const o of this.cars) if (o !== car && o.ax === car.ax && o.dir === car.dir) { const [ox, oy] = o.at(o.t); if (ahead(ox, oy, 6.5)) { block = true; break; } }
+      car.speed += ((block ? 0 : car.v) - car.speed) * Math.min(1, dt * (block ? 6 : 1.5));
+      car.t += car.dir * car.speed * dt;
+      if (car.t > car.hi) car.t = car.lo; if (car.t < car.lo) car.t = car.hi;
+      const [nx, ny] = car.at(car.t), br = this.bridgeAt(nx, ny), z = br ? this.deckZ(br, nx, ny) : 0;
+      const q = iso(nx, ny, z);
+      let dep = depthOf(nx, ny);
+      if (br) { const o = this.bridgeObjs.find(o => o.b === br); if (o) dep = Math.max(dep, o.c.depth + 1); }
+      car.c.setPosition(q.x, q.y).setDepth(dep);
+    }
+  }
   private buildCanal() {
     this.bridgeObjs = []; this.boats = [];
+    this.buildTraffic();
     const cn = this.tf.canal; if (!cn) return;
     const OUT = cn.water + cn.walk;
     if (!this.textures.exists('g-stone')) {
@@ -530,7 +604,7 @@ export class TownScene extends Phaser.Scene {
       // one street surface everywhere (roads, pavements, open ground): no patchwork of dirt and paving
       [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.arcade]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.promenade]: { tex: 'p-cobble', tile: 3, tint: 0xd0c4bc }, [C.bridge]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
-      [C.road]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.ground]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
+      [C.road]: { tex: 'p-road', tile: 6, tint: 0xc4b8b4 },   // car streets are asphalt again (the plan's roads) [C.ground]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'p-grass', tile: 5, tint: 0xe0d8d0 },
       // footprint cells that peek out round a building (rounding, pulled-back walls) are pavement too, never a flat grey fill
       [C.building]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [100 + C.promenade]: { tex: 'p-planks', tile: 2.5, tint: 0xd8c8b8 }, [C.out]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
@@ -612,6 +686,15 @@ export class TownScene extends Phaser.Scene {
           rl.lineStyle(2.5, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y);
           rl.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
           if (x % 2 === 0) post(x, ey, z, 1.0);
+        }
+        // the end roads' pavement where the canal stops under it: a railing across the end so nobody falls in
+        for (const dx of [-1, 1]) {
+          const nb = this.cellAt(x + dx, y), ex = dx === 1 ? x + 1 : x;
+          if (RIVER.has(v) || v === C.building || (nb !== C.promenade && nb !== C.water)) continue;
+          const a = iso(ex, y, 1.0), b = iso(ex, y + 1, 1.0);
+          rl.lineStyle(2.5, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y);
+          rl.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
+          if (y % 2 === 0) post(ex, y, 0, 1.0);
         }
       }
     }
@@ -731,37 +814,54 @@ export class TownScene extends Phaser.Scene {
         extra.push(img);
       }
     }
-    // road paint: 止まれ and a stop line where a narrow street meets a wider one (Dōtonbori's lanes have no kerbs, just paint)
-    {
+    // road paint on the grid: zebra crossings at every junction, 止まれ + stop line where a side street meets a bigger one
+    const gd = this.tf.canal?.grid;
+    if (gd) {
+      const cn = this.tf.canal!, OUT = cn.water + cn.walk, paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = [];
+      extra.push(paint);
+      const inChunk = (x: number, y: number) => x >= x0 && x < x0 + CH && y >= y0 && y < y0 + CH;
+      const P = (x: number, d: number, sg: number) => [x, this.canalY(x) + sg * d] as [number, number];
+      const zebraAcrossY = (cx: number, w: number, d0: number, d1: number, sg: number) => {   // stripes across a street that runs along y
+        for (let x = cx - w / 2 + 0.3; x < cx + w / 2 - 0.3; x += 1.0) {
+          const a = P(x, d0, sg), b2 = P(x + 0.5, d0, sg), c = P(x + 0.5, d1, sg), d = P(x, d1, sg);
+          if (inChunk(a[0], a[1])) this.quad(paint, [[...a, 0], [...b2, 0], [...c, 0], [...d, 0]] as any, 0xe8e0d4, 0.85);
+        }
+      };
+      const zebraAcrossX = (x0z: number, x1z: number, dc: number, w: number, sg: number) => {   // stripes across a street that runs along x
+        for (let dd = dc - w / 2 + 0.3; dd < dc + w / 2 - 0.3; dd += 1.0) {
+          const a = P(x0z, dd, sg), b2 = P(x1z, dd, sg), c = P(x1z, dd + 0.5, sg), d = P(x0z, dd + 0.5, sg);
+          if (inChunk(a[0], a[1])) this.quad(paint, [[...a, 0], [...b2, 0], [...c, 0], [...d, 0]] as any, 0xe8e0d4, 0.85);
+        }
+      };
+      const tomare = (cx: number, d: number, sg: number, dir: number, roadW: number) => {   // dir: +1 = travelling away from the river
+        const [px, py] = P(cx, d, sg); if (!inChunk(px, py)) return;
+        const fy = sg * dir, L = 3.4, W = Math.min(2.0, roadW * 0.45), rx = -fy, n0 = TVt.length / 4;
+        const lx = cx + (fy > 0 ? 1 : -1) * roadW / 4;   // in the left-hand lane (Japan drives on the left: southbound keeps east)
+        for (const [kf, kr, u, v] of [[1, -1, 0, 0], [1, 1, 1, 0], [-1, 1, 1, 1], [-1, -1, 0, 1]]) { const q = iso(lx + rx * W / 2 * kr, py + fy * L / 2 * kf); TVt.push(q.x, q.y, u, v); }
+        TIt.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
+        const sl = py + fy * (L / 2 + 0.9); this.quad(paint, [[cx - roadW / 2, sl, 0], [cx + roadW / 2, sl, 0], [cx + roadW / 2, sl + 0.4, 0], [cx - roadW / 2, sl + 0.4, 0]] as any, 0xe8e0d4, 0.85);
+      };
       if (!this.textures.exists('tomare')) {
         const c = document.createElement('canvas'); c.width = 128; c.height = 512; const q = c.getContext('2d')!;
         q.fillStyle = 'rgba(236,228,214,0.92)'; q.font = 'bold 150px "Noto Serif JP", "Hiragino Mincho ProN", serif'; q.textAlign = 'center'; q.textBaseline = 'middle';
         ['止', 'ま', 'れ'].forEach((ch, i) => { q.save(); q.translate(64, 90 + i * 165); q.scale(0.8, 1.15); q.fillText(ch, 0, 0); q.restore(); });
-        // worn paint: knock a few specks out
         q.globalCompositeOperation = 'destination-out'; let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
         for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(0,0,0,${0.3 + rnd() * 0.6})`; q.fillRect(rnd() * 128, rnd() * 512, 2 + rnd() * 5, 1 + rnd() * 3); }
         this.textures.addCanvas('tomare', c);
       }
-      const isRoad = (x: number, y: number) => { const v = this.cellAt(x, y); return v === C.road || v === C.walk || v === C.ground; };   // it is all one paved surface now
-      const run = (x: number, y: number, dx: number, dy: number) => { let a = 0, b = 0; while (a < 24 && isRoad(x - dx * (a + 1), y - dy * (a + 1))) a++; while (b < 24 && isRoad(x + dx * (b + 1), y + dy * (b + 1))) b++; return { a, b, w: a + b + 1 }; };
-      const cnR = this.tf.canal, paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = []; extra.push(paint);
-      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
-        if (!isRoad(x, y)) continue;
-        if (cnR && cnR.x0 - 10 < x && x < cnR.x1 + 10 && Math.abs(y + 0.5 - this.canalY(x + 0.5)) < cnR.water + cnR.walk + 12) continue;   // no road paint on the canal-side walks
-        for (const [fx, fy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
-          const sx = -fy, sy = fx, across = run(x, y, sx, sy);   // across the street
-          if (across.w > 7 || across.w < 2 || across.a !== Math.floor((across.w - 1) / 2)) continue;   // narrow streets, centre cell only
-          if (run(x, y, fx, fy).a < 6) continue;   // there is street behind you
-          const ahead = (k: number) => run(x + fx * k, y + fy * k, sx, sy).w;
-          if (!(ahead(1) <= across.w + 1 && ahead(2) <= across.w + 1 && ahead(3) >= across.w + 6)) continue;   // a junction opens 3 m ahead
-          if (hash(x * 911 + y * 37 + fx * 5 + fy) > 0.7) continue;
-          const cx = x + 0.5 + fx * 0.6, cy = y + 0.5 + fy * 0.6, L = 3.6, W = Math.min(2.1, across.w * 0.5), rx = -fy, ry = fx;
-          const n0 = TVt.length / 4;
-          for (const [kf, kr, u, v] of [[1, -1, 0, 0], [1, 1, 1, 0], [-1, 1, 1, 1], [-1, -1, 0, 1]]) { const q = iso(cx + fx * L / 2 * kf + rx * W / 2 * kr, cy + fy * L / 2 * kf + ry * W / 2 * kr); TVt.push(q.x, q.y, u, v); }
-          TIt.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
-          // the stop line across the whole street, at the mouth of the junction
-          const lx = x + 0.5 + fx * 2.4, ly = y + 0.5 + fy * 2.4, h0 = -across.a - 0.4, h1 = across.b + 0.4;
-          this.quad(paint, [[lx + sx * h0, ly + sy * h0], [lx + sx * h1, ly + sy * h1], [lx + sx * h1 + fx * 0.4, ly + sy * h1 + fy * 0.4], [lx + sx * h0 + fx * 0.4, ly + sy * h0 + fy * 0.4]], 0xece4d6, 0.85);
+      for (const sg of [-1, 1]) {
+        for (const [cx, w, kind] of gd.cross) {
+          if (kind === 'lane') continue;
+          const roadW = kind === 'foot' ? (w < 7 ? 5 : w - 3) : w - 4;
+          for (const p0 of [gd.p1, gd.p2]) {
+            // crossings over the side street just outside the junction, and over the parallel street beside it
+            zebraAcrossY(cx, roadW, p0 - 3.4, p0 - 0.4, sg); zebraAcrossY(cx, roadW, p0 + gd.st + 0.4, p0 + gd.st + 3.4, sg);
+            zebraAcrossX(cx - w / 2 - 3.4, cx - w / 2 - 0.4, p0 + gd.st / 2, gd.st - 3, sg); zebraAcrossX(cx + w / 2 + 0.4, cx + w / 2 + 3.4, p0 + gd.st / 2, gd.st - 3, sg);
+            // side streets (the footbridge streets) stop for the parallel streets
+            if (kind === 'foot') { if (p0 !== gd.p1) tomare(cx, p0 - 5.8, sg, 1, roadW); tomare(cx, p0 + gd.st + 5.8, sg, -1, roadW); }
+          }
+          // the end roads: a crossing where the riverside pavement meets them
+          if (kind === 'end') zebraAcrossY(cx, w - 4, OUT + 0.4, OUT + gd.rw - 0.4, sg);
         }
       }
       if (TIt.length) extra.push(this.add.mesh2d(0, 0, 'tomare', TVt, TIt, true).setDepth(base + 3.4).setTint(0xf0e8dc));
@@ -1353,6 +1453,7 @@ export class TownScene extends Phaser.Scene {
   update(now: number, dms: number) {
     this.driftSmoke(dms / 1000);
     this.placeCanal();
+    this.moveTraffic(Math.min(0.05, dms / 1000));
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
     if (this.vEdges.length) {
       const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.62;
