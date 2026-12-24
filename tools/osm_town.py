@@ -197,7 +197,7 @@ if town == 'dotonbori':
                 if 0 <= y < HEI and g[y, x] not in (CODE['road'], CODE['walk'], CODE['arcade']): g[y, x] = CODE['walk']
         # stairs from the river walk up to the street: on both banks, one flight each side of a footbridge
         # (four in all), one flight beside Midōsuji's road bridge
-        sides = ['east', 'west'] if style != 'road' else (['east'] if name == '道頓堀橋' else [])
+        sides = ['east', 'west']   # every bridge, the big road bridges too, has a flight each way on both banks
         for bank in (-1, 1):
             for side in sides:
                 # the flight starts clear of the deck (which swells to ~1.2x its width at the bank), so its mouth is in the open

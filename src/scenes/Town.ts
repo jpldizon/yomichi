@@ -677,6 +677,7 @@ export class TownScene extends Phaser.Scene {
         const prev = this.cellAt(x - 1, y); if (prev === C.walk) { const pd = Math.abs(x - 1 - (673 - y * 0.02)); if (pd >= 10 && pd <= 15) continue; }   // one per row
         const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, 'kit-avenue', frame(k)).setOrigin(0.5, 0.92).setDepth(depthOf(x + 0.5, y + 0.5));
         img.setScale([3.2, 3.2, 3.2, 2.0, 1.2, 1.8, 3, 3, 2.2, 2.4][k] * T / img.width).setTint(0xc8bcd8);
+        if (k > 2) img.setFlipX(true);   // benches and flower beds lie along the avenue (it runs north–south), not across it
         extra.push(img);
       }
     }
