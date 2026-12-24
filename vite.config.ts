@@ -38,7 +38,9 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./'))));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); return res; })));
+  // versioned files (?v=build) must match exactly, so a new build's art is fetched instead of the old cached copy;
+  // the loose match is only the offline fallback
+  e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); return res; }).catch(() => caches.match(req, { ignoreSearch: true }))));
 });
 `;
       // a syntax error here silently breaks offline play and updates on every phone: refuse to build one
