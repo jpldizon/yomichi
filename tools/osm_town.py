@@ -405,20 +405,20 @@ if canal:
     for cx, w, k in cross:
         if k != 'arcade': continue
         for side in (-1, 1):
-            sx = cx + side * (w / 2 - 5.5)            # 4 m of walkway left in front of the shops
             for sgn in (-1, 1):
-                d = OUT + RW + 3.0
+                d = OUT + RW + gr.uniform(2, 7)
                 while d < DB + 200:
+                    # every stand its own size, set in or out a little, with uneven gaps and the odd empty stretch
+                    sw, sd = gr.choice([2.4, 3.0, 3.0, 3.6, 4.2]), gr.choice([1.8, 2.2, 2.2, 2.6])
+                    sx = cx + side * (w / 2 - gr.uniform(4.6, 7.2))
                     yy = yc(sx) + sgn * d
                     if not (4 < yy < HEI - 8): break
-                    b_ = band(d)
-                    if b_ == 'road' or band(d + 4) == 'road' or band(d - 1.5) == 'road' or gr.random() < 0.2: d += 4; continue
-                    sw, sd = 3.0, 2.2
+                    if any(band(d + t) == 'road' for t in (-1.5, 0, sw / 2, sw + 1.5)) or gr.random() < 0.3: d += gr.uniform(2, 9); continue
                     x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
                     stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(6), -side])
                     for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
                         for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
-                    d += sw + gr.choice([1.5, 2.5, 4.0])
+                    d += sw + gr.choice([1.2, 2.0, 3.0, 5.0, 8.0])
     canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:

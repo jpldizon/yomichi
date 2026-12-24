@@ -755,6 +755,9 @@ export class TownScene extends Phaser.Scene {
       const xa = cx - w / 2, xb = cx + w / 2, arch = (t: number) => 6.2 + 1.0 * Math.sin(Math.PI * t);   // t across the street 0..1
       const floor = this.add.graphics().setDepth(base + 3.5).setBlendMode(Phaser.BlendModes.ADD); extra.push(floor);
       for (let ys = Math.floor(y0 / 3) * 3; ys < y0 + CH; ys += 3) {
+        // the roof starts level with the first shopfronts (not out over the riverside pavement)
+        const dR = Math.abs(ys + 1.5 - this.canalY(cx)), gdR = this.tf.canal!.grid!;
+        if (dR < this.tf.canal!.water + this.tf.canal!.walk + gdR.rw) continue;
         if (![0, -5, 5].some(o => this.cellAt(cx - w / 2 + 1, ys + 1.5 + o) === C.arcade || this.cellAt(cx, ys + 1.5 + o) === C.arcade)) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
         const rec = { g: seg, xa, xb, ys }; this.arcRoof.add(rec); seg.once('destroy', () => this.arcRoof.delete(rec));
@@ -1337,8 +1340,10 @@ export class TownScene extends Phaser.Scene {
     }
     let covered = false;
     for (const r of this.arcRoof) {
-      const inside = this.pos.x > r.xa - 2 && this.pos.x < r.xb + 2, dy = r.ys + 1.5 - this.pos.y;
-      r.g.setAlpha(inside && dy > -14 && dy < 5 ? 0.18 : 1);   // see yourself under the roof; the rest of it stays solid
+      // a roof ~7 m up covers, on screen, the ground ~7 m behind-left of it: so the panels over you are the ones a few
+      // metres south-east of where you stand. Clear those (and a margin) so you are never hidden under it
+      const inside = this.pos.x > r.xa - 10 && this.pos.x < r.xb + 3, dy = r.ys + 1.5 - this.pos.y;
+      r.g.setAlpha(inside && dy > -5 && dy < 16 ? 0.08 : 1);
     }
     // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
     for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
