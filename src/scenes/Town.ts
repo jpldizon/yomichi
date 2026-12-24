@@ -678,13 +678,13 @@ export class TownScene extends Phaser.Scene {
     // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
-      const kit = this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
+      const kit = v === C.arcade && this.cache.json.get('kit-arcade') ? 'arcade' : this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
       // only against a wall: one of the four neighbours is a building
       if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.cellAt(x + dx, y + dy) === C.building)) continue;
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
       if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
       const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(x + 0.5, y + 0.5));
-      const metres = (kit === 'neon' ? [1.4, 1.6, 1.4, 1.0, 2.0] : [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6])[k] ?? 1.2;   // footprint width of each prop
+      const metres = (kit === 'neon' ? [1.4, 1.6, 1.4, 1.0, 2.0] : kit === 'arcade' ? [1.8, 1.2, 1.2, 0.9, 0.8] : [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6])[k] ?? 1.2;   // footprint width of each prop
       img.setScale(metres * T / img.width).setTint(0xc8bcd8);
       extra.push(img);
     }
