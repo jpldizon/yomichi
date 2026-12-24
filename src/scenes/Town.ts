@@ -76,6 +76,9 @@ interface Chunk { key: string; ground: Phaser.GameObjects.Graphics; extra: Phase
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne' }
 
 /** Where the player was, so a return from combat puts them back on the same street. */
+/** Where the spirit is hiding (kept while you're in shops and menus; a new place after each fight). */
+interface Hideout { town: string; x: number; y: number; what: string; low: boolean; lift: number }
+let hideout: Hideout | null = null;
 let lastPos: { town: string; x: number; y: number } | null = null;
 /** Coming back out of a shop: stand on the street at its door. */
 export function setReturnPos(x: number, y: number, town = 'dotonbori') { lastPos = { town, x, y }; }
@@ -97,7 +100,7 @@ export class TownScene extends Phaser.Scene {
   private npcs: Npc[] = [];
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
-  private starting = false; private flameBackAt = 0; private announced = false; private inWorkshop = false;
+  private sense?: HTMLDivElement; private senseBtn?: HTMLButtonElement; private senseGlow?: Phaser.GameObjects.Image; private senseText = ''; private starting = false; private flameBackAt = 0; private announced = false; private inWorkshop = false;
   private walkT = 0; private dir: OwDir = 's';
   private placeLabel?: HTMLDivElement; private lastPlace = '';
 
@@ -196,6 +199,8 @@ export class TownScene extends Phaser.Scene {
     const body = this.textures.exists('abura-idle') ? this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.95).setScale(HERO_PX * 0.9 / 1448) : this.add.circle(0, -10, 8, 0xff7a1a);
     this.flame = this.add.container(0, 0, [glow, body]);
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
+    this.flame.setVisible(false);                                       // unseen until you draw it out of its hiding place
+    this.senseGlow = this.add.image(0, 0, 'soft').setTint(0xff7a2a).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
 
     // passers-by: spawned around the player on walkable ground, replaced as they fall far behind
     const npcDefs = (this.cache.json.get('npcs') ?? {}) as Record<string, { station?: unknown }>;
@@ -251,7 +256,8 @@ export class TownScene extends Phaser.Scene {
     this.placeLabel = document.createElement('div'); this.placeLabel.className = 'place-label'; document.body.appendChild(this.placeLabel);
     this.stream(true);
     this.place();
-    getUI().banner(this.flameBackAt ? 'The street is quiet again.' : 'A strange flame flickers on the river walk by Ebisubashi. Walk down to it.');
+    getUI().banner(this.flameBackAt ? 'The street is quiet again.' : 'A spirit is hiding in something nearby. Follow the compass.');
+    this.makeSense();
     (window as unknown as { yomichi: unknown }).yomichi = { street: this };
   }
 
@@ -1778,10 +1784,7 @@ export class TownScene extends Phaser.Scene {
     this.stream();
 
     const active = now >= this.flameBackAt;
-    this.flame.setVisible(active);
-    this.flamePos.x = this.flameHome.x + Math.sin(now / 1400) * 0.8; this.flamePos.y = this.flameHome.y + Math.cos(now / 1800) * 0.4;
-    if (active && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('The flame is back on the river walk.'); }
-    if (active && !this.starting && Math.hypot(this.pos.x - this.flamePos.x, this.pos.y - this.flamePos.y) < 1.4) this.startEncounter();
+    this.updateSense(now, active);
 
     for (const n of this.npcs) {
       if (Math.hypot(n.x - this.pos.x, n.y - this.pos.y) > 55) { this.respawnNpc(n); continue; }
@@ -1925,6 +1928,90 @@ export class TownScene extends Phaser.Scene {
       if (!r.quit && r.made.length) addOfuda(r.made, this.town, c === 'make');
     }
     this.input.enabled = true; this.inWorkshop = false;
+  }
+
+  // ---------- the spirit compass: he hides in an ordinary object; the needle leads you there and you choose to fight or not ----------
+  /** Objects in the play area he could hide in, each with room to stand beside it. */
+  hideouts(): Hideout[] {
+    const out: Hideout[] = [], cn = this.tf.canal, gd = cn?.grid;
+    const add = (x: number, y: number, what: string, lift: number) => {
+      const zm = this.floorZ(x, y) + lift * 0.5;                        // never behind a building, where you couldn't see him
+      if (this.blds.some(b => { const [f, near] = this.inFront(b, x - y, x + y); return f === 1 && near - (x + y) < 2 * (b.h - zm); })) return;
+      let level: boolean | null = null;                                 // standing room next to it, on the street or down by the water
+      for (let a = 0; a < 8 && level === null; a++) {
+        const sx = x + Math.cos(a * Math.PI / 4) * 1.5, sy = y + Math.sin(a * Math.PI / 4) * 1.5, v = this.cellAt(sx, sy);
+        if (!this.inPlayArea(sx, sy) || v === C.stairs || !(v === C.promenade || (WALKABLE.has(v) && !RIVER.has(v)))) continue;
+        level = v === C.promenade;
+      }
+      if (level !== null) out.push({ town: this.town, x, y, what, low: level, lift });
+    };
+    if (cn && gd) {
+      for (const [x, y] of gd.lamps ?? []) add(x, y, 'street lamp', 4.2);
+      for (const [x, y, k] of gd.furn ?? []) add(x, y, ['street lamp', 'street lamp', 'row of bikes', 'vending machine', 'menu board'][k] ?? 'street lamp', k === 3 ? 1.2 : 0.7);
+      for (const [x, y, d, w] of gd.stalls ?? []) add(x + d / 2, y + w / 2, 'food stall', 1.2);
+      for (let x = Math.ceil(cn.x0 / 6) * 6; x < cn.x1; x += 6) for (const bank of [-1, 1]) {      // the same rule that places the river-walk trees and pots
+        const yy = this.canalY(x + 0.5) + bank * (cn.water + cn.walk - 1.1), kind = Math.floor(hash(x * 17 + bank * 5) * 4);
+        if (this.bridgeAt(x + 0.5, this.canalY(x)) || this.cellAt(x, Math.floor(yy)) !== C.promenade) continue;
+        if (kind === 0) add(x + 0.5, yy, 'tree', 1.8); else if (kind === 2) add(x + 0.5, yy, 'flower planter', 0.5);
+      }
+    }
+    if (!out.length) out.push({ town: this.town, x: this.tf.flame[0], y: this.tf.flame[1], what: 'shadows', low: false, lift: 0.6 });
+    return out;
+  }
+  private hide() {
+    const all = this.hideouts(), far = (h: Hideout) => Math.hypot(h.x - this.pos.x, h.y - this.pos.y), last = hideout;
+    const good = all.filter(h => far(h) > 25 && far(h) < 120 && !(last && last.x === h.x && last.y === h.y));
+    const kinds = [...new Set(good.map(h => h.what))], what = kinds[Math.floor(Math.random() * kinds.length)];      // every kind of object is as likely as another
+    const pool = good.filter(h => h.what === what); hideout = (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))];
+  }
+  private makeSense() {
+    const el = this.sense = document.createElement('div'); el.className = 'sense';
+    el.innerHTML = '<div class="dial"><i class="needle"></i><i class="core"></i></div><span></span>'; document.body.appendChild(el);
+    const b = this.senseBtn = document.createElement('button'); b.className = 'sense-btn mg-panel'; document.body.appendChild(b);
+    b.addEventListener('click', () => void this.inspect());
+    this.events.once('shutdown', () => { el.remove(); b.remove(); this.sense = undefined; this.senseBtn = undefined; });
+    if (hideout && hideout.town !== this.town) hideout = null;
+    if (this.flameBackAt) hideout = null;
+  }
+  private updateSense(now: number, active: boolean) {
+    const el = this.sense, btn = this.senseBtn, gl = this.senseGlow; if (!el || !btn || !gl) return;
+    if (active && !hideout) this.hide();
+    if (active && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('Something is stirring again. Follow the compass.'); }
+    const h = active ? hideout : null, busy = this.starting || this.inWorkshop;
+    el.classList.toggle('quiet', !h); el.style.visibility = this.starting ? 'hidden' : '';
+    if (!h) { btn.classList.remove('show'); gl.setVisible(false); this.senseSay('Quiet'); return; }
+    const z = this.floorZ(h.x, h.y), d = Math.hypot(h.x - this.pos.x, h.y - this.pos.y), sameLevel = Math.abs(z - this.playerZ()) < 0.8, near = Phaser.Math.Clamp(1 - (d - 3) / 70, 0, 1);
+    const q = iso(h.x, h.y, z), ang = Math.atan2(q.y - this.player.y, q.x - this.player.x) * 180 / Math.PI + 90;
+    const here = d < 4 && sameLevel, shake = Math.sin(now / 60) * (4 + near * 5);
+    el.style.setProperty('--a', `${here ? (now * 0.6) % 360 : ang + shake}deg`); el.style.setProperty('--n', near.toFixed(2)); el.style.setProperty('--p', `${(1.7 - near * 1.3).toFixed(1)}s`);
+    this.senseSay(here ? 'It’s right here' : `${d < 14 ? 'Very close' : d < 35 ? 'Close' : d < 70 ? 'Getting warmer' : 'Faint'}${sameLevel ? '' : h.low ? ' · down by the water' : ' · up on the street'}`);
+    // the object itself gives him away once you're close
+    const g0 = iso(h.x, h.y, z + h.lift), show = d < 9;
+    gl.setVisible(show); if (show) gl.setPosition(g0.x, g0.y).setDepth(depthOf(h.x + 1.2, h.y + 1.2)).setScale(HERO_PX / 48 * (1 + 0.2 * Math.sin(now / 90) + 0.14 * Math.sin(now / 37))).setAlpha(0.5 + 0.5 * (1 - d / 9));
+    const can = d < 2.6 && sameLevel && !busy;
+    if (can) btn.textContent = `Look closer at the ${h.what}`;
+    if (can && !btn.classList.contains('show')) getUI().banner(null);
+    btn.classList.toggle('show', can);
+  }
+  /** Test harness: put him somewhere. */
+  __set(h: Hideout) { hideout = h; }
+  private senseSay(t: string) { if (t !== this.senseText) { this.senseText = t; this.sense!.querySelector('span')!.textContent = t; } }
+  /** He's in there. Fight, or leave him be. */
+  private async inspect() {
+    const h = hideout; if (!h || this.starting || this.inWorkshop) return;
+    this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.senseBtn!.classList.remove('show');
+    const el = document.createElement('div'); el.className = 'sense-ask'; el.dataset.menu = '1';
+    el.innerHTML = `<div class="mg-panel"><p>Something is hiding in the ${h.what}. A small flame flickers inside, and it knows you’re there.</p><div><button class="mg-panel go">Draw it out and fight</button><button class="mg-panel">Leave it alone</button></div></div>`;
+    document.body.appendChild(el);
+    const fight = await new Promise<boolean>(r => el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => r(b.classList.contains('go')))));
+    el.remove(); this.inWorkshop = false;
+    if (!fight) return;
+    this.starting = true;
+    const dx = this.pos.x - h.x, dy = this.pos.y - h.y, L = Math.hypot(dx, dy) || 1;                       // he bursts out on your side of the object
+    this.flamePos = { x: h.x + dx / L * 0.7, y: h.y + dy / L * 0.7 }; const q = iso(this.flamePos.x, this.flamePos.y, this.floorZ(h.x, h.y));
+    this.flame.setPosition(q.x, q.y).setVisible(true).setScale(0.05); this.senseGlow!.setVisible(false);
+    this.tweens.add({ targets: this.flame, scale: 1, duration: 420, ease: 'Back.easeOut' });
+    this.time.delayedCall(520, () => { hideout = null; this.startEncounter(); });
   }
 
   private startEncounter() {
