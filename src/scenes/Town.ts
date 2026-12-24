@@ -29,7 +29,7 @@ const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.gre
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'test'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -319,10 +319,29 @@ export class TownScene extends Phaser.Scene {
         }
       }
     }
+    // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
+    const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];
+    if (av.length >= 10) {
+      const mon = new Date().getMonth(), tree = mon === 11 || mon <= 1 ? 2 : mon >= 8 && mon <= 10 ? 0 : 1;   // winter lights / autumn gold / summer green
+      const tex = this.textures.get('kit-avenue');
+      const frame = (k: number) => { const key = `avprop-${k}`, r = av[k]; if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); } return key; };
+      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+        const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground) continue;
+        const d = Math.abs(x - (673 - y * 0.02)); if (d < 10 || d > 15) continue;
+        const slot = y % 8; let k = -1;
+        if (slot === 0 && hash(x + y * 3) < 0.9) k = tree;
+        else if (slot === 4 && hash(x * 5 + y) < 0.35) k = [4, 5, 9, 8, 4][Math.floor(hash(x + y * 11) * 5)];
+        if (k < 0) continue;
+        const prev = this.cellAt(x - 1, y); if (prev === C.walk || prev === C.ground) { const pd = Math.abs(x - 1 - (673 - y * 0.02)); if (pd >= 10 && pd <= 15) continue; }   // one per row
+        const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, 'kit-avenue', frame(k)).setOrigin(0.5, 0.92).setDepth(depthOf(x + 0.5, y + 0.5));
+        img.setScale([3.2, 3.2, 3.2, 2.0, 1.2, 1.8, 3, 3, 2.2, 2.4][k] * T / img.width).setTint(0xc8bcd8);
+        extra.push(img);
+      }
+    }
     // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
-      const kit = this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (!props.length || hash(x * 3571 + y * 17) > 0.09) continue;
+      const kit = this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
       // only against a wall: one of the four neighbours is a building
       if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.cellAt(x + dx, y + dy) === C.building)) continue;
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
@@ -451,6 +470,8 @@ export class TownScene extends Phaser.Scene {
     return this.kitAt(b.cx, b.cy);
   }
   private kitAt(x: number, y: number) {
+    // Midōsuji: the buildings on both sides of the boulevard (its centre line drifts west going south)
+    if (this.town === 'dotonbori' && this.textures.exists('kit-avenue')) { const d = Math.abs(x - (673 - y * 0.02)); if (d > 12 && d < 42) return 'avenue'; }
     for (const z of KIT_ZONES[this.town] ?? []) if (Math.hypot(x - z.x, y - z.y) < z.r && (z.maxX === undefined || x < z.maxX) && this.textures.exists(`kit-${z.kit}`)) return z.kit;
     return KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`)) ?? 'neon';
   }
@@ -566,8 +587,15 @@ export class TownScene extends Phaser.Scene {
     // Japanese mixed-tenant buildings (雑居ビル): every floor is a different tenant with its own panel;
     // apartment blocks (マンション) repeat one panel but break it now and then
     const zakkyo = hash(b.i * 31 + 7) < (b.k === 'shop' || b.k === 'food' ? 0.75 : 0.45);
-    const home = uppers[Math.floor(hash(seed) * uppers.length)];
-    const floorPanel = (fl: number) => zakkyo || hash(seed + fl * 53) < 0.18 ? uppers[Math.floor(hash(seed + 101 + fl * 37) * uppers.length)] : home;
+    // accent panels (a blank billboard, a glowing brand screen) can be one floor, never a whole building
+    const ACCENT: Record<string, number[]> = { avenue: [3, 8], neon: [], trendy: [2], arcade: [] };
+    const acc = ACCENT[name] ?? [], plain = uppers.filter((_, i) => !acc.includes(i)), pool = plain.length ? plain : uppers;
+    const home = pool[Math.floor(hash(seed) * pool.length)];
+    const floorPanel = (fl: number) => {
+      if (!(zakkyo || hash(seed + fl * 53) < 0.18)) return home;
+      const i = Math.floor(hash(seed + 101 + fl * 37) * uppers.length);
+      return acc.includes(i) && hash(seed + fl * 7) < 0.7 ? home : uppers[i];   // accents stay rare
+    };
     const wallP = walls[Math.floor(hash(seed + 3) * walls.length)];
     const sides = list('side'), sideP = sides.length ? sides[Math.floor(hash(seed + 5) * sides.length)] : wallP;
     const shopFor = (i: number) => shops.length ? shops[Math.floor(hash(seed + 11 + i * 3) * shops.length)] : wallP;
