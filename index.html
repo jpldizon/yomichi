@@ -227,9 +227,12 @@
   .wr-ranks { position: absolute; left: 0; top: 2px; border-radius: 8px; padding: 6px 10px; font-size: 14px; min-width: 146px; pointer-events: none; }
   .wr-ranks div { display: flex; align-items: center; gap: 7px; line-height: 1.45; } .wr-ranks i { width: 10px; height: 10px; border-radius: 2px; } .wr-ranks b { margin-left: auto; font-variant-numeric: tabular-nums; } .wr-ranks .out { opacity: .5; }
   .wr-info { position: absolute; right: 0; top: 2px; width: min(27%, 230px); border-radius: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.35; color: #d8ccb6; pointer-events: none; } .wr-info b { color: var(--paper); font-size: 15px; }
-  .wr-hand { position: absolute; left: 0; bottom: 0; max-width: 28%; } .wr-hand small { font-size: 12px; color: #cbbfa8; } .wr-hand > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+  .wr-hand { position: absolute; left: 0; bottom: 0; max-width: 24%; } .wr-hand small { font-size: 12px; color: #cbbfa8; } .wr-hand > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
   #war .wr-chip { position: relative; width: 44px; height: 46px; border: 0; clip-path: none; border-radius: 10px 10px 4px 4px; background: #e9c893; color: #22160c; font-family: var(--jserif); font-size: 23px; font-weight: 700; padding: 0; box-shadow: inset 0 0 0 3px #4b83ee; }
   #war .wr-chip.on { box-shadow: inset 0 0 0 3px #fff, 0 0 12px #fff8; } .wr-chip em { position: absolute; right: -4px; top: -4px; min-width: 18px; border-radius: 9px; background: #e0a83a; font: 700 12px var(--serif); padding: 1px 4px; }
+  .wr-hand.off .wr-chip { filter: grayscale(.8) brightness(.6); } .wr-hand small b { color: #ffd76a; } .wr-chip.no { animation: tbshake .25s; } .wr-chip { touch-action: none; }
+  #war .wr-ghost { position: fixed; z-index: 6; transform: translate(-50%, -110%) scale(1.15); display: grid; place-items: center; pointer-events: none; box-shadow: inset 0 0 0 3px #4b83ee, 0 8px 18px #000a; }
+  .wr-hint { position: absolute; z-index: 2; left: 50%; top: -4px; transform: translateX(-50%); display: none; width: max-content; max-width: 50%; pointer-events: none; font-size: 15px; padding: 7px 16px; border-radius: 8px; background: rgba(10,8,12,.92); border: 1px solid #ffd76a; color: #ffe9b8; } .wr-hint.show { display: block; }
   .wr-end { position: absolute; right: 0; bottom: 0; border-radius: 8px; padding: 11px 20px; } .wr-end:disabled { opacity: .4; } .wr-end.ready { border-color: var(--gold); box-shadow: 0 0 14px rgba(217,178,106,.6); }
   .wr-toast { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 56%; pointer-events: none; text-align: center; font-size: 15px; padding: 7px 14px; background: rgba(10,8,12,.9); border-radius: 8px; opacity: 0; } .wr-toast.show { animation: tbtoast 2.8s forwards; }
   .wr-modal { position: absolute; z-index: 3; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,6,10,.5); } .wr-modal.open { display: flex; }
@@ -247,7 +250,7 @@
     .wr-box.typed { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: center; width: min(760px, 100%); padding: 8px 14px; } .wr-box.typed .wr-head { grid-column: 1 / -1; } .wr-box.typed .flick { max-width: 300px; }
     .wr-box.review { padding-top: 8px; } .wr-box.review .wr-q { padding: 0 0 4px; } .wr-box.review .wr-word { font-size: 30px; } .wr-box.review .wr-en { font-size: 19px; padding: 0; } .wr-box.review .wr-sent { font-size: 19px; line-height: 1.7; } .wr-box.review .wr-play { display: none; } .wr-box.review .wr-ask { display: none; } #war .wr-box.review .wr-opt { min-height: 36px; padding: 3px 8px; } .wr-box.review .wr-card { margin-top: 6px; }
   }
-  @media (orientation: portrait) { .wr-info { width: calc(100% - 156px); } .wr-hand { max-width: 65%; } .wr-toast { bottom: 90px; max-width: 92%; } }
+  @media (orientation: portrait) { .wr-hint { top: 118px; max-width: 92%; } .wr-info { width: calc(100% - 156px); } .wr-hand { max-width: 65%; } .wr-toast { bottom: 90px; max-width: 92%; } }
   /* ---- Tower battle (prototype, placeholder look) ---- */
   #tower { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 4px; background: #0d0a10;
     padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);
