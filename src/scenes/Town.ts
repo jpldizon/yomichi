@@ -393,9 +393,27 @@ export class TownScene extends Phaser.Scene {
       if (this.cellAt(x, y + 1) === C.promenade && z > PROM_Z + 0.05) add(SV, SI, [[x, y + 1, z, x / 3, 0], [x + 1, y + 1, z, (x + 1) / 3, 0], [x + 1, y + 1, PROM_Z, (x + 1) / 3, (z - PROM_Z) / 3], [x, y + 1, PROM_Z, x / 3, (z - PROM_Z) / 3]]);
       void zW;
     }
+    // steel flights like the real ones: grey treads, a ribbed metal side panel, handrails along the open side
     const out: Phaser.GameObjects.GameObject[] = [];
-    if (SI.length) out.push(this.add.mesh2d(0, 0, tex, SV, SI, true).setTint(0x7a6e70));
-    if (TI.length) out.push(this.add.mesh2d(0, 0, tex, TV, TI, true).setTint(0xd8ccc4));
+    // flights beside the wooden bridges are timber (planked treads, heavy wooden handrails), the rest steel
+    const woodAt = (x: number) => { const bs = this.tf.bridges ?? []; if (!bs.length) return false; const b = bs.reduce((p, q) => Math.abs((q.x0 + q.x1) / 2 - x) < Math.abs((p.x0 + p.x1) / 2 - x) ? q : p); return b.style === 'wood'; };
+    const wood = cells.length > 0 && woodAt(cells[0][0]) && this.textures.exists('p-planks');
+    if (SI.length) out.push(this.add.mesh2d(0, 0, wood ? 'p-planks' : tex, SV, SI, true).setTint(wood ? 0x8a6a50 : 0x9a9ca4));
+    if (TI.length) out.push(this.add.mesh2d(0, 0, wood ? 'p-planks' : tex, TV, TI, true).setTint(wood ? 0xe0c08a : 0xb4b4ba));
+    const rg = this.add.graphics(); out.push(rg);
+    const cn = this.tf.canal;
+    for (const [x, y] of cells) {
+      if (woodAt(x) !== wood) continue;
+      const z = this.stairZ(x + 0.5, y + 0.5), inward = cn && y + 0.5 > this.canalY(x + 0.5) ? -1 : 1, ye = inward > 0 ? y + 1 : y;
+      if (this.cellAt(x, y + inward) !== C.promenade) continue;   // only the side open to the river walk
+      // ribs on the side panel the camera sees (north-bank flights)
+      if (!wood && inward > 0 && z > PROM_Z + 0.05) for (let k = 0; k < 4; k++) { const a = iso(x + k * 0.25, ye, z), b = iso(x + k * 0.25, ye, PROM_Z); rg.lineStyle(1, 0x5a5c64, 0.7).lineBetween(a.x, a.y, b.x, b.y); }
+      const zN = this.cellAt(x + 1, y) === C.stairs ? this.stairZ(x + 1.5, y + 0.5) : z;
+      const a = iso(x, ye, z + 0.95), b = iso(x + 1, ye, zN + 0.95), p0 = iso(x, ye, z), p1 = iso(x, ye, z + 0.95);
+      rg.lineStyle(wood ? 3.5 : 2, wood ? 0x5a4030 : 0x3a3c44, 1).lineBetween(p0.x, p0.y, p1.x, p1.y);
+      rg.lineStyle(wood ? 5 : 2.5, wood ? 0x8a6a4c : 0x8a8478, 1).lineBetween(a.x, a.y, b.x, b.y);
+      const m0 = iso(x, ye, z + 0.5), m1 = iso(x + 1, ye, zN + 0.5); rg.lineStyle(1, 0x6a6c74, 0.9).lineBetween(m0.x, m0.y, m1.x, m1.y);
+    }
     return out;
   }
   private placeCanal() {
@@ -415,11 +433,12 @@ export class TownScene extends Phaser.Scene {
       if (bt.painted) {
         const q = iso(bt.x, bt.y + 1.6, WATER_Z);
         let dep = depthOf(bt.x + 6, bt.y + 1.6);
-        for (const o of this.bridgeObjs) { const m = (o.b.x0 + o.b.x1) / 2, hw = (o.b.x1 - o.b.x0) * 0.75; if (Math.abs(bt.x - m) < hw + 9) dep = Math.min(dep, o.c.depth - 1); }
+        for (const o of this.bridgeObjs) { const m = (o.b.x0 + o.b.x1) / 2, hw = (o.b.x1 - o.b.x0) * 0.75; if (Math.abs(bt.x - m) < hw + 9) dep = Math.min(dep, o.c.depth - 300); }
         bt.c.setPosition(q.x, q.y).setDepth(dep);
-        const fr = bt.kind * 2 + (bt.dir > 0 ? 0 : 1);
+        // the white boat's sheet has its two views the other way round (its wheelhouse and headlights are the bow)
+        const fr = bt.kind * 2 + ((bt.dir > 0) !== (bt.kind === 1) ? 0 : 1);
         // the painted hulls lean a little steeper than the 2:1 iso axis (measured: 30.3°, 32.5°, 33.3°, 30.0° vs 26.6°)
-        im.setFrame(`boat-${fr}`).setRotation(Phaser.Math.DegToRad([-3.7, -5.9, -6.7, -3.4][fr]));
+        im.setFrame(`boat-${fr}`).setRotation(Phaser.Math.DegToRad([-3.7, -5.9, -6.7, -8.0][fr]));
       } else {
         const q = iso(bt.x - 6, bt.y - 1.6, WATER_Z);
         bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
@@ -439,15 +458,13 @@ export class TownScene extends Phaser.Scene {
   /** Half the deck width at distance d from the canal's centre line: footbridges swell in the middle (an oval plan). */
   private bridgeHalf(b: { x0: number; x1: number; style: string }, d: number) {
     const c = this.tf.canal!, OUT = c.water + c.walk, hw = (b.x1 - b.x0) / 2;
-    if (b.style === 'road') return hw;
     const t = Phaser.Math.Clamp(d / OUT, 0, 1);
-    return hw * (1 + 0.45 * (1 - t * t));
+    return hw * (1 + (b.style === 'road' ? 0.18 : 0.45) * (1 - t * t));   // road bridges swell less (they are already wide)
   }
   /** Deck height: footbridges rise from each bank to a long flat middle. */
   deckZ(b: { style: string }, x: number, y: number) {
-    if (b.style === 'road') return 0;
     const c = this.tf.canal!, OUT = c.water + c.walk, d = Math.abs(y - this.canalY(x));
-    const H = b.style === 'wood' ? 1.1 : 0.8, rise = OUT * 0.38;
+    const H = b.style === 'wood' ? 1.1 : b.style === 'road' ? 0.5 : 0.8, rise = OUT * 0.38;
     return H * Phaser.Math.Clamp((OUT - d) / rise, 0, 1);
   }
   /** Height of a stair cell: 0 at the top (beside the bridge), river-walk level at the bottom. */
@@ -473,6 +490,7 @@ export class TownScene extends Phaser.Scene {
   private playerBlocked(x: number, y: number, r: number) { return !(this.playerWalkable(x - r, y - r) && this.playerWalkable(x + r, y - r) && this.playerWalkable(x - r, y + r) && this.playerWalkable(x + r, y + r)); }
   private updateLevel() {
     const v = this.cellAt(this.pos.x, this.pos.y);
+    if (this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y)) return;   // on a deck you stay on the deck
     if (v === C.stairs) this.level = this.stairZ(this.pos.x, this.pos.y) > PROM_Z / 2 ? 'street' : 'river';
     else if (v === C.promenade || v === C.water) { if (!(this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y))) this.level = 'river'; }
     else this.level = 'street';
@@ -512,26 +530,29 @@ export class TownScene extends Phaser.Scene {
       [C.road]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.ground]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'p-grass', tile: 5, tint: 0xe0d8d0 },
       // footprint cells that peek out round a building (rounding, pulled-back walls) are pavement too, never a flat grey fill
-      [C.building]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.out]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
+      [C.building]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [100 + C.promenade]: { tex: 'p-planks', tile: 2.5, tint: 0xd8c8b8 }, [C.out]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
     };
     const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
       let x = x0;
       while (x < Math.min(this.W, x0 + CH)) {
         const v = this.grid[y * this.W + x]; let e = x + 1;
-        while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v) e++;
-        const z = v === C.water ? WATER_Z : v === C.promenade ? PROM_Z : 0, L = LOOK[v];
+        const low0 = v === C.promenade && this.promZ(x + 0.5, y + 0.5) < PROM_Z - 0.01;
+        while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v && (v !== C.promenade || (this.promZ(e + 0.5, y + 0.5) < PROM_Z - 0.01) === low0)) e++;
+        // the river walk's lower terrace by the water is a timber boardwalk, planks running with the river
+        const lower = v === C.promenade && this.promZ(x + 0.5, y + 0.5) < PROM_Z - 0.01, mk = lower ? 100 + v : v;
+        const z = v === C.water ? WATER_Z : v === C.promenade ? this.promZ(x + 0.5, y + 0.5) : 0, L = LOOK[mk];
         if (v === C.stairs) { x = e; continue; }
         if (L && this.textures.exists(L.tex)) {
-          const m = meshes[v] ??= { V: [], I: [] }, n = m.V.length / 4, x1 = x - 0.03, x2 = e + 0.03, ya = y - 0.03, yb = y + 1.03;
-          for (const [px, py] of [[x1, ya], [x2, ya], [x2, yb], [x1, yb]]) { const p = iso(px, py, z); m.V.push(p.x, p.y, px / L.tile, py / L.tile); }
+          const m = meshes[mk] ??= { V: [], I: [] }, n = m.V.length / 4, x1 = x - 0.03, x2 = e + 0.03, ya = y - 0.03, yb = y + 1.03;
+          for (const [px, py] of [[x1, ya], [x2, ya], [x2, yb], [x1, yb]]) { const p = iso(px, py, z); if (lower) m.V.push(p.x, p.y, py / L.tile, px / L.tile); else m.V.push(p.x, p.y, px / L.tile, py / L.tile); }   // boardwalk planks run across the walk
           m.I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
         } else this.quad(g, [[x - 0.03, y - 0.03, z], [e + 0.03, y - 0.03, z], [e + 0.03, y + 1.03, z], [x - 0.03, y + 1.03, z]], GROUND[v] ?? 0x333333);
         x = e;
       }
     }
     for (const [k, m] of Object.entries(meshes)) {
-      const L = LOOK[+k], mesh = this.add.mesh2d(0, 0, L.tex, m.V, m.I, true).setDepth(base + (+k === C.water ? 0 : +k === C.promenade ? 1 : 3)).setTint(L.tint);
+      const L = LOOK[+k], mesh = this.add.mesh2d(0, 0, L.tex, m.V, m.I, true).setDepth(base + (+k === C.water ? 0 : +k === C.promenade || +k === 100 + C.promenade ? 1 : 3)).setTint(L.tint);
       extra.push(mesh);
       if (+k === C.water) {
         // flowing water: a second, offset copy of the surface fades in and out, so the ripples seem to move
@@ -581,7 +602,7 @@ export class TownScene extends Phaser.Scene {
         for (const dy of [-1, 1]) {
           const nb = this.cellAt(x, y + dy), ey = dy === 1 ? y + 1 : y;
           let z = NaN;
-          if (v === C.promenade && nb === C.water) z = PROM_Z;
+          if (v === C.promenade && nb === C.water) z = this.promZ(x + 0.5, y + 0.5);
           else if (!RIVER.has(v) && v !== C.building && nb === C.promenade && !this.bridgeAt(x + 0.5, ey)) z = 0;
           if (isNaN(z)) continue;
           const a = iso(x, ey, z + 1.0), b = iso(x + 1, ey, z + 1.0);
@@ -706,15 +727,54 @@ export class TownScene extends Phaser.Scene {
         extra.push(img);
       }
     }
+    // road paint: 止まれ and a stop line where a narrow street meets a wider one (Dōtonbori's lanes have no kerbs, just paint)
+    {
+      if (!this.textures.exists('tomare')) {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 512; const q = c.getContext('2d')!;
+        q.fillStyle = 'rgba(236,228,214,0.92)'; q.font = 'bold 150px "Noto Serif JP", "Hiragino Mincho ProN", serif'; q.textAlign = 'center'; q.textBaseline = 'middle';
+        ['止', 'ま', 'れ'].forEach((ch, i) => { q.save(); q.translate(64, 90 + i * 165); q.scale(0.8, 1.15); q.fillText(ch, 0, 0); q.restore(); });
+        // worn paint: knock a few specks out
+        q.globalCompositeOperation = 'destination-out'; let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(0,0,0,${0.3 + rnd() * 0.6})`; q.fillRect(rnd() * 128, rnd() * 512, 2 + rnd() * 5, 1 + rnd() * 3); }
+        this.textures.addCanvas('tomare', c);
+      }
+      const isRoad = (x: number, y: number) => this.cellAt(x, y) === C.road;
+      const run = (x: number, y: number, dx: number, dy: number) => { let a = 0, b = 0; while (a < 24 && isRoad(x - dx * (a + 1), y - dy * (a + 1))) a++; while (b < 24 && isRoad(x + dx * (b + 1), y + dy * (b + 1))) b++; return { a, b, w: a + b + 1 }; };
+      const paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = []; extra.push(paint);
+      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+        if (!isRoad(x, y)) continue;
+        for (const [fx, fy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const sx = -fy, sy = fx, across = run(x, y, sx, sy);   // across the street
+          if (across.w > 7 || across.w < 2 || across.a !== Math.floor((across.w - 1) / 2)) continue;   // narrow streets, centre cell only
+          if (run(x, y, fx, fy).a < 6) continue;   // there is street behind you
+          const ahead = (k: number) => run(x + fx * k, y + fy * k, sx, sy).w;
+          if (!(ahead(1) <= across.w + 1 && ahead(2) <= across.w + 1 && ahead(3) >= across.w + 6)) continue;   // a junction opens 3 m ahead
+          if (hash(x * 911 + y * 37 + fx * 5 + fy) > 0.7) continue;
+          const cx = x + 0.5 + fx * 0.6, cy = y + 0.5 + fy * 0.6, L = 2.6, W = Math.min(1.6, across.w * 0.45), rx = -fy, ry = fx;
+          const n0 = TVt.length / 4;
+          for (const [kf, kr, u, v] of [[1, -1, 0, 0], [1, 1, 1, 0], [-1, 1, 1, 1], [-1, -1, 0, 1]]) { const q = iso(cx + fx * L / 2 * kf + rx * W / 2 * kr, cy + fy * L / 2 * kf + ry * W / 2 * kr); TVt.push(q.x, q.y, u, v); }
+          TIt.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
+          // the stop line across the whole street, at the mouth of the junction
+          const lx = x + 0.5 + fx * 2.4, ly = y + 0.5 + fy * 2.4, h0 = -across.a - 0.4, h1 = across.b + 0.4;
+          this.quad(paint, [[lx + sx * h0, ly + sy * h0], [lx + sx * h1, ly + sy * h1], [lx + sx * h1 + fx * 0.4, ly + sy * h1 + fy * 0.4], [lx + sx * h0 + fx * 0.4, ly + sy * h0 + fy * 0.4]], 0xece4d6, 0.85);
+        }
+      }
+      if (TIt.length) extra.push(this.add.mesh2d(0, 0, 'tomare', TVt, TIt, true).setDepth(base + 3.4).setTint(0xf0e8dc));
+    }
     // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
       const kit = v === C.arcade && this.cache.json.get('kit-arcade') ? 'arcade' : this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
-      // only against a wall: one of the four neighbours is a building
-      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.cellAt(x + dx, y + dy) === C.building)) continue;
+      // only against a wall the camera can see: the building is north (wall faces +y) or west (wall faces +x) of the cell
+      const wallN = this.cellAt(x, y - 1) === C.building, wallW = this.cellAt(x - 1, y) === C.building;
+      if (!wallN && !wallW) continue;
+      if (this.cellAt(x, y + 1) === C.building || this.cellAt(x + 1, y) === C.building) continue;   // a narrow gap: no room
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
       if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
-      const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(x + 0.5, y + 0.5));
+      // back to the wall: the prop sits half its depth out from the cell edge; the art faces down-left (+y), so a prop
+      // against a west wall (facing +x, down-right) is mirrored
+      const facesY = wallN && (!wallW || hash(x * 7 + y) < 0.5), px = facesY ? x + 0.5 : x + 0.35, py = facesY ? y + 0.35 : y + 0.5;
+      const p = iso(px, py, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(px, py)).setFlipX(!facesY);
       const metres = (kit === 'neon' ? [1.4, 1.6, 1.4, 1.0, 2.0] : kit === 'arcade' ? [1.8, 1.2, 1.2, 0.9, 0.8] : [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6])[k] ?? 1.2;   // footprint width of each prop
       img.setScale(metres * T / img.width).setTint(0xc8bcd8);
       extra.push(img);

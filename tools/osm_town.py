@@ -200,7 +200,9 @@ if town == 'dotonbori':
         sides = ['east', 'west'] if style != 'road' else (['east'] if name == '道頓堀橋' else [])
         for bank in (-1, 1):
             for side in sides:
-                sx0, sx1 = (float(math.floor(x1)), x1 + 7.5) if side == 'east' else (x0 - 7.5, float(math.ceil(x0)))
+                # the flight starts clear of the deck (which swells to ~1.2x its width at the bank), so its mouth is in the open
+                gap = (x1 - x0) / 2 * 0.25 + 2.0
+                sx0, sx1 = (float(math.floor(x1 + gap)), math.floor(x1 + gap) + 7.0) if side == 'east' else (math.ceil(x0 - gap) - 7.0, float(math.ceil(x0 - gap)))
                 stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west' if side == 'east' else 'east'})
                 for x in range(int(sx0), int(math.ceil(sx1))):
                     c = yc(x + 0.5)
@@ -210,6 +212,11 @@ if town == 'dotonbori':
                     yt = int(c + bank * (OUT + 1))
                     for y in range(yt, yt + bank * 3, bank):
                         if 0 <= y < HEI and g[y, x] == CODE['building']: g[y, x] = CODE['walk']
+                # and a strip of pavement along the bank from the top of the flight to the end of the deck
+                for x in (range(int(x1) - 1, int(math.ceil(sx1)) + 1) if side == 'east' else range(int(sx0) - 1, int(math.ceil(x0)) + 1)):
+                    c = yc(x + 0.5); yt = int(c + bank * (OUT + 1))
+                    for y in range(yt, yt + bank * 3, bank):
+                        if 0 <= y < HEI and g[y, x] not in (CODE['road'], CODE['walk'], CODE['arcade'], CODE['stairs'], CODE['promenade'], CODE['water']): g[y, x] = CODE['walk']
 
 if canal:
     # a building standing on a stair flight or the landing at its top is a leftover: drop it (it floated over the stairs)
@@ -220,6 +227,12 @@ if canal:
         if (bm1 & sm).sum() > 2: print('dropping building over stairs at', b['p'][0]); continue
         keep2.append(b)
     buildings[:] = keep2
+    # old river-walk cells outside the straight corridor (from the mapped, bending canal) are street now
+    py_, px_ = np.where(g == CODE['promenade'])
+    nprom = 0
+    for x_, y_ in zip(px_, py_):
+        if not (CX0 <= x_ <= CX1 and abs(y_ + 0.5 - yc(x_ + 0.5)) <= OUT + 0.01): g[y_, x_] = CODE['walk']; nprom += 1
+    print('stray promenade cells ->', nprom)
     wy_, wx_ = np.where(g == CODE['water'])
     outside = [(x_, y_) for x_, y_ in zip(wx_, wy_) if not (CX0 <= x_ <= CX1 and abs(y_ + 0.5 - yc(x_ + 0.5)) <= HW + 0.6)]
     if outside:
