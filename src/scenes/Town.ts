@@ -26,7 +26,7 @@ interface TownFile {
 const C = { out: 0, ground: 1, road: 2, walk: 3, water: 4, promenade: 5, bridge: 6, building: 7, green: 8, arcade: 9 };
 const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.green, C.arcade]);
 // night palette for the placeholder ground
-const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x1a161e, 8: 0x22382a, 9: 0x54463e };
+const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
 const OW_DIRS = ['s', 'se', 'e', 'ne', 'n'] as const;
@@ -61,7 +61,7 @@ export class TownScene extends Phaser.Scene {
   private tf!: TownFile;
   private blds: Bld[] = []; private bChunks = new Map<string, number[]>();
   private chunks = new Map<string, Chunk>();
-  private player!: Phaser.GameObjects.Container; private heroImg?: Phaser.GameObjects.Image;
+  private player!: Phaser.GameObjects.Container; private heroImg?: Phaser.GameObjects.Image; private ghost?: Phaser.GameObjects.Image;
   private pos = { x: 0, y: 0 };
   private flame!: Phaser.GameObjects.Container; private flamePos = { x: 0, y: 0 }; private flameHome = { x: 0, y: 0 };
   private shrineDoor = { x: -999, y: -999 };
@@ -117,6 +117,8 @@ export class TownScene extends Phaser.Scene {
       this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); kids.push(this.heroImg);
     } else kids.push(this.add.rectangle(0, -HERO_PX / 2, HERO_PX * 0.3, HERO_PX, 0xc0392b));
     this.player = this.add.container(0, 0, kids);
+    // a faint silhouette drawn over everything, so the hero shows through any building in front of him
+    if (this.heroImg) this.ghost = this.add.image(0, 0, this.heroImg.texture.key).setOrigin(0.5, 0.994).setScale(this.heroImg.scaleX).setTint(0xbfe0ff).setTintMode(Phaser.TintModes.FILL).setAlpha(0).setDepth(9e8);
 
     // the strange flame (Abura-akago)
     this.flameHome = { x: this.tf.flame[0], y: this.tf.flame[1] }; this.flamePos = { ...this.flameHome };
@@ -423,6 +425,7 @@ export class TownScene extends Phaser.Scene {
     const p = iso(this.pos.x, this.pos.y, this.floorZ(this.pos.x, this.pos.y));
     this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
     const pd = depthOf(this.pos.x, this.pos.y);
+    let covered = false;
     // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
     for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
       const b = this.blds[i]; if (!b.g) continue;
@@ -437,11 +440,19 @@ export class TownScene extends Phaser.Scene {
         const cutNow = front === 1 && near - pv < b.h * 2 + 2;
         b.isCut = cutNow;
         const seen = b.inView !== false;
-        b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
+        b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow);
+        // a building that still covers the player (a cut base right in front, or one too short to cut) is see-through
+        const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5;
+        if (hides) covered = true;
+        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.45 : 1); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
       }
+    }
+    if (this.ghost && this.heroImg) {
+      this.ghost.setPosition(this.player.x, this.player.y + 1).setTexture(this.heroImg.texture.key).setScale(this.heroImg.scaleX).setFlipX(this.heroImg.flipX);
+      this.ghost.setAlpha(covered ? 0.45 : 0);
     }
     const f = iso(this.flamePos.x, this.flamePos.y, this.floorZ(this.flamePos.x, this.flamePos.y));
     this.flame.setPosition(f.x, f.y).setDepth(depthOf(this.flamePos.x, this.flamePos.y));
