@@ -813,11 +813,15 @@ export class TownScene extends Phaser.Scene {
       const kitS = this.kitList('stalls', 'stall');
       if (kitS.length >= 8) {
         // west row faces east (the front drawing, mirrored); east row faces west, away from the camera (the back drawing, mirrored)
-        const backs = this.kitList('stalls', 'back'), useBack = face < 0 && backs.length >= 8;
-        const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `${useBack ? 'stallb' : 'stall'}-${k}`, r = (useBack ? backs : kitS)[k];
+        // drawings made for each facing, so signs always read the right way round: counter facing +x (west row) uses the
+        // 'right' sheet as drawn; facing −x (east row) uses 'left-back' if present, else the back view mirrored
+        const backs = this.kitList('stalls', 'back'), rights = this.kitList('stalls', 'right'), lbacks = this.kitList('stalls', 'leftback');
+        const set = face > 0 ? (rights.length >= 8 ? 'right' : 'stall') : (lbacks.length >= 8 ? 'leftback' : backs.length >= 8 ? 'back' : 'stall');
+        const flip = set === 'stall' || set === 'back';
+        const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `st-${set}-${k}`, r = this.kitList('stalls', set)[k];
         if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
         const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd / 2, sy + sw / 2));
-        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(true).setTint(0xe8dcd8); extra.push(img);
+        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(flip).setTint(0xe8dcd8); extra.push(img);
         const sp = iso(sx + sd / 2, sy + sw / 2, 3.6);
         extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd / 2, sy + sw / 2) + 1));
         continue;
