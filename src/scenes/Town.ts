@@ -42,7 +42,8 @@ export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * T / 2, y: (x
 const depthOf = (x: number, y: number) => (x + y) * 100;
 const hash = (n: number) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
-interface Bld { i: number; p: [number, number][]; h: number; k: string; n?: string; cx: number; cy: number; g?: Phaser.GameObjects.Graphics; cut?: Phaser.GameObjects.Graphics; isCut?: boolean; signs?: Phaser.GameObjects.GameObject[]; minX: number; maxX: number; minY: number; maxY: number; shrine?: boolean; box?: Phaser.Geom.Rectangle; inView?: boolean }
+type Block = Phaser.GameObjects.Graphics | Phaser.GameObjects.Container;
+interface Bld { i: number; p: [number, number][]; h: number; k: string; n?: string; cx: number; cy: number; g?: Block; cut?: Block; isCut?: boolean; signs?: Phaser.GameObjects.GameObject[]; minX: number; maxX: number; minY: number; maxY: number; shrine?: boolean; box?: Phaser.Geom.Rectangle; inView?: boolean }
 interface Chunk { key: string; ground: Phaser.GameObjects.Graphics; extra: Phaser.GameObjects.GameObject[]; box: Phaser.Geom.Rectangle }
 interface Npc { obj: Phaser.GameObjects.Container; x: number; y: number; tx: number; ty: number; speed: number; img?: Phaser.GameObjects.Image; type?: string; walkT: number; dir: 'se' | 'ne' }
 
@@ -90,6 +91,7 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
+    if (!this.textures.exists('facade-test')) { this.load.image('facade-test', `art/facade/kit-test.webp?v=${__BUILD__}`); this.load.json('facade-test', `art/facade/kit-test.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
     this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
@@ -298,11 +300,19 @@ export class TownScene extends Phaser.Scene {
       img.setDepth(depthOf(b.maxX, b.maxY) - 1); b.signs = [img]; b.g = g; return;
     }
     const faces = this.drawBlock(g, b, b.h, true);
-    const cut = this.add.graphics(); this.drawBlock(cut, b, Math.min(b.h, 3.4), false); cut.setVisible(false);
+    const cg = this.add.graphics(); this.drawBlock(cg, b, Math.min(b.h, 3.4), false);
+    // facade panels from the kit, wrapped onto the walls (one textured mesh per building)
+    // panels get the same light as the blocks: walls turned away from the light are darker
+    const shadeOf = (H: number) => { const s = this.add.graphics(); for (const f of faces as { a: [number, number]; b: [number, number]; k: number }[]) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
+    const fullM = this.wallMesh(b, b.h, faces);
+    const full: Block = fullM ? this.add.container(0, 0, [g, fullM, shadeOf(b.h)]) : g;
+    const cutM = this.wallMesh(b, Math.min(b.h, 3.4), faces);
+    const cut: Block = cutM ? this.add.container(0, 0, [cg, cutM, shadeOf(Math.min(b.h, 3.4))]) : cg;
+    cut.setVisible(false);
     b.cut = cut; b.isCut = false;
-    g.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
+    full.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
     { const l = iso(b.minX, b.maxY), r = iso(b.maxX, b.minY), t = iso(b.minX, b.minY, b.h + 6), d = iso(b.maxX, b.maxY); b.box = new Phaser.Geom.Rectangle(l.x - 40, t.y, r.x - l.x + 80, d.y - t.y + 20); b.inView = true; }
-    b.g = g;
+    b.g = full;
     const H = b.h, seed = b.i * 131;
     // vertical shop signs (kanji to read as you walk): the names of the places inside
     const inside = (this.tf.buildings[b.i].in ?? []).map(i => this.tf.pois[i]).filter(Boolean).slice(0, 2);
@@ -319,6 +329,37 @@ export class TownScene extends Phaser.Scene {
       b.signs!.push(txt);
     });
   }
+  /**
+   * The walls as one textured mesh: each visible face is tiled with kit panels, a shopfront (shops and restaurants)
+   * or blank wall on the ground floor, upper-storey panels above, one row per 3.4 m storey; narrow faces get wall strips.
+   */
+  private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[]) {
+    const kit = this.cache.json.get('facade-test') as Record<string, { u0: number; v0: number; u1: number; v1: number }> | undefined;
+    if (!kit || !this.textures.exists('facade-test') || !faces.length) return null;
+    const V: number[] = [], I: number[] = [];
+    const quad = (ax: number, ay: number, bx: number, by: number, z0: number, z1: number, r: { u0: number; v0: number; u1: number; v1: number }, vFrac = 1) => {
+      const n = V.length / 4, v0 = r.v1 - (r.v1 - r.v0) * vFrac;
+      for (const [x, y, z, u, v] of [[ax, ay, z1, r.u0, v0], [bx, by, z1, r.u1, v0], [bx, by, z0, r.u1, r.v1], [ax, ay, z0, r.u0, r.v1]] as const) { const p = iso(x, y, z); V.push(p.x, p.y, u, v); }
+      I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
+    };
+    const STORY = 3.4, shopish = b.k === 'shop' || b.k === 'food';
+    for (const f of faces) {
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.8) continue;
+      const narrow = L < 3.5, pw = narrow ? 2 : 6, n = Math.max(1, Math.round(L / pw));
+      for (let z = 0; z < H - 0.05; z += STORY) {
+        const z1 = Math.min(H, z + STORY), frac = (z1 - z) / STORY;
+        const r = narrow ? kit.wall : z === 0 ? (shopish ? kit.shop : kit.wall) : kit.upper;
+        for (let i = 0; i < n; i++) {
+          const t0 = i / n, t1 = (i + 1) / n;
+          quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, z1, r, frac);
+        }
+      }
+    }
+    if (!V.length) return null;
+    const m = this.add.mesh2d(0, 0, 'facade-test', V, I, true);
+    return m;
+  }
+
   /** Draw a block of height H (windows only on the full version); returns the visible faces. */
   private drawBlock(g: Phaser.GameObjects.Graphics, b: Bld, H: number, windows: boolean) {
     const P = b.p, n = P.length;

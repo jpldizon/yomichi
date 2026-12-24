@@ -106,7 +106,8 @@ for w, hw, wd in roads:
     if 'リバーウォーク' in w['t'].get('name', '') and not w['t'].get('bridge'): line(pts(w), max(wd, 4.5), CODE['promenade'])
 # bridges over the water
 for w, hw, wd in roads:
-    if w['t'].get('bridge'): line(pts(w), max(wd, 4), CODE['bridge'], caps=False)
+    # narrow footbridges are the red-railed kind; wide road bridges keep the road surface
+    if w['t'].get('bridge'): line(pts(w), max(wd, 4), CODE['bridge'] if wd < 12 else CODE['road'], caps=False)
 
 # ---- buildings ----
 POIS = [p for p in d['pois'] if p['t'].get('name')]
