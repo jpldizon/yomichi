@@ -149,7 +149,7 @@ for w in ways:
 
 # ---- Dōtonbori canal: one straight corridor (water down the middle, a river walk 3.5 m below the street on each
 # side), with the real bridges as decks you can cross on top or walk underneath, and stairs down beside them ----
-canal = None; bridges_out = []; stairs_out = []
+canal = None; bridges_out = []; stairs_out = []; arc_pois = []
 if town == 'dotonbori':
     CX0, CX1 = 330.0, 1255.0                     # west (Minatomachi) to east (Nipponbashi)
     yc = lambda x: 554.0 - (x - 460.0) * 0.0103  # centre line: the canal runs very slightly up toward the east
@@ -275,8 +275,7 @@ if canal:
             if abs(x + 0.5 - cx) <= w / 2:
                 if kind == 'lane': return 'walk' if d <= DB else None
                 if kind == 'arcade':
-                    if sgn < 0 and d > OUT: return 'arcade'   # north of Ebisubashi: the covered Shinsaibashi-suji, all the way up
-                    kind = 'foot'
+                    if d > OUT: return 'arcade'   # Ebisubashi: covered Shinsaibashi-suji to the north, Ebisubashi-suji to the south, all the way out
                 edge = w / 2 - abs(x + 0.5 - cx)
                 side = 2.0 if kind in ('end', 'road') else 1.5
                 if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…
@@ -323,6 +322,14 @@ if canal:
     edges = sorted([(cx - w / 2, cx + w / 2) for cx, w, k in cross])
     gaps = [(a[1], b2[0]) for a, b2 in zip(edges, edges[1:]) if b2[0] - a[1] > 3]
     KINDS = ['food'] * 7 + ['shop'] * 5 + ['other'] * 6 + ['hotel', 'house']
+    ARC = [(cx - w / 2, cx + w / 2) for cx, w, k in cross if k == 'arcade']
+    B_ = {'shop': 'clothes'}
+    ARC_SHOPS = [('ブティック 銀糸', B_, 'shop'), ('呉服 紫苑', B_, 'shop'), ('セレクトショップ 灯', B_, 'shop'), ('宝飾 月光', {'shop': 'jewelry'}, 'shop'),
+                 ('鞄 匠屋', {'shop': 'bag'}, 'shop'), ('時計 刻舟', {'shop': 'watches'}, 'shop'), ('ブティック 白鷺', B_, 'shop'), ('帽子 山茶花', {'shop': 'fashion_accessories'}, 'shop'),
+                 ('靴 桜坂', {'shop': 'shoes'}, 'shop'), ('ブティック 夜想', B_, 'shop'),
+                 ('抹茶カフェ 静', {'amenity': 'cafe'}, 'food'), ('和菓子 月見堂', {'shop': 'confectionery'}, 'food'), ('たい焼き 浪花', {'shop': 'confectionery'}, 'food'),
+                 ('パフェ 雪華', {'amenity': 'cafe'}, 'food'), ('甘味処 ふじ', {'amenity': 'cafe'}, 'food'),
+                 ('ラーメン 浪花屋', {'cuisine': 'ramen'}, 'food'), ('うどん 道頓', {'cuisine': 'udon'}, 'food'), ('定食 ひなた', {}, 'food'), ('串カツ 天馬', {}, 'food')]
     nid = -1; made = 0
     for sgn in (-1, 1):
         for da, db in ((OUT + RW, P1), (P1 + ST, P2), (P2 + ST, DB)):
@@ -340,6 +347,13 @@ if canal:
                         h = 3.4 * gr.choice([4, 5, 5, 6, 6, 6, 7, 8, 9])
                         nb = {'id': nid, 'p': poly, 'h': round(h, 1), 'k': kind}
                         if inside: nb['in'] = inside; nb['n'] = POIS[inside[0]]['t']['name']
+                        # shops facing the covered arcade get a name and a door onto it (high-end shops, cafés, food)
+                        for aw, ae in ARC:
+                            face = aw if abs(x2 - aw) < 0.01 else ae if abs(x - ae) < 0.01 else None
+                            if face is None or inside: continue
+                            nm, tags, kk = gr.choice(ARC_SHOPS)
+                            dx_ = face + (0.6 if face == aw else -0.6); dy_ = yc(face) + sgn * (r0 + r1) / 2
+                            nb['n'] = nm; nb['k'] = kk; arc_pois.append((nb, {'n': nm, 'k': kk, 'x': round(dx_ - (0.6 if face == aw else -0.6) * 4, 1), 'y': round(dy_, 1), 'door': [round(dx_, 1), round(dy_, 1)], **tags}))
                         buildings.append(nb); nid -= 1; made += 1; x = x2
     for xs0, xs1, inward in ((GX0 - EDGE, GX0 - 3, -1), (GX1 + 3, GX1 + EDGE, 1)):
         cols = [(xs1 - 14, xs1), (xs1 - 28, xs1 - 14), (xs1 - 42, xs1 - 28)] if inward < 0 else [(xs0, xs0 + 14), (xs0 + 14, xs0 + 28), (xs0 + 28, xs0 + 42)]
@@ -416,6 +430,10 @@ for i, p in enumerate(POIS):
     t = p['t']; dx, dy = near_walk(x, y)
     pois.append({'n': t['name'], **({'en': t['name:en']} if t.get('name:en') else {}), 'k': KIND(t), 'x': round(x, 1), 'y': round(y, 1), 'door': [round(dx, 1), round(dy, 1)],
                  **{k: t[k] for k in ('shop', 'amenity', 'cuisine', 'tourism', 'brand') if t.get(k)}})
+
+# the arcade's shops: their own places, each linked to its building
+for nb, pp in arc_pois:
+    nb['in'] = [len(pois)]; pois.append(pp)
 
 # street-name labels: one per named way, at its middle
 labels = []

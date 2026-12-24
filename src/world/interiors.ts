@@ -3,7 +3,7 @@
 // konbini / ramen shop / teishoku / izakaya must have and where; the seed chooses sizes, layout, colours and menus.
 // Japanese on signs and menus: tools/data/interior_text (checked by the language reviewer).
 
-export type ShopType = 'konbini' | 'noodle' | 'teishoku' | 'izakaya';
+export type ShopType = 'konbini' | 'noodle' | 'teishoku' | 'izakaya' | 'boutique' | 'sweets';
 export interface Piece { kind: string; x: number; y: number; w: number; d: number; h: number; color: number; top?: number; front?: number; label?: string; block?: boolean; lit?: boolean }
 export interface Room {
   type: ShopType; name: string; w: number; d: number; floor: number; floor2: number; wall: number; trim: number;
@@ -16,6 +16,8 @@ export interface ShopPoi { n: string; x: number; y: number; shop?: string; ameni
 export function shopType(p: ShopPoi): ShopType | null {
   const n = p.n;
   if (p.shop === 'convenience') return 'konbini';
+  if (['clothes', 'boutique', 'jewelry', 'bag', 'shoes', 'watches', 'fashion_accessories'].includes(p.shop ?? '')) return 'boutique';
+  if (p.amenity === 'cafe' || ['confectionery', 'pastry', 'tea'].includes(p.shop ?? '') || /カフェ|甘味|和菓子|パフェ|たい焼/.test(n)) return 'sweets';
   if (p.cuisine === 'ramen' || p.cuisine === 'noodle' || p.cuisine === 'udon' || p.cuisine === 'soba' || /ラーメン|らーめん|拉麺|うどん|そば|蕎麦|麺/.test(n)) return 'noodle';
   if (/定食|食堂|やよい軒|大戸屋|松屋|すき家|吉野家|なか卯/.test(n) || p.cuisine === 'beef_bowl') return 'teishoku';
   if (p.amenity === 'pub' || p.cuisine === 'izakaya' || /居酒屋|酒場|串カツ|串かつ|焼鳥|やきとり/.test(n)) return 'izakaya';
@@ -42,6 +44,8 @@ const NOODLE_MENU = {
 };
 const TEISHOKU_MENU = ['唐揚{からあ}げ定食{ていしょく}', '焼{や}き魚{ざかな}定食{ていしょく}', '生姜焼{しょうがや}き定食{ていしょく}', 'とんかつ定食{ていしょく}', 'さば味噌{みそ}定食{ていしょく}', 'チキン南蛮{なんばん}定食{ていしょく}', 'ハンバーグ定食{ていしょく}', '豚汁{とんじる}', 'ご飯{はん}大盛{おおも}り', '冷奴{ひややっこ}'];
 const IZAKAYA_MENU = ['生{なま}ビール', 'ハイボール', 'レモンサワー', '日本酒{にほんしゅ}', '焼{や}き鳥{とり}', '枝豆{えだまめ}', '唐揚{からあ}げ', '刺身{さしみ}盛{も}り合{あ}わせ', 'だし巻{ま}き玉子{たまご}', 'ポテトサラダ', '串{くし}カツ', 'お茶漬{ちゃづ}け'];
+const BOUTIQUE_SIGNS = ['新作{しんさく}', '春{はる}の装{よそお}い', 'お直{なお}し承{うけたまわ}ります', '試着室{しちゃくしつ}', 'レジ', '限定品{げんていひん}'];
+const SWEETS_MENU = ['抹茶{まっちゃ}ラテ', '抹茶{まっちゃ}パフェ', 'わらび餅{もち}', 'どら焼{や}き', 'たい焼{や}き', 'ソフトクリーム', '大福{だいふく}', 'ほうじ茶{ちゃ}', 'みたらし団子{だんご}', 'かき氷{ごおり}'];
 const KONBINI_AISLES = ['おにぎり', 'お弁当{べんとう}', 'パン', 'お菓子{かし}', '飲{の}み物{もの}', 'アイス', '日用品{にちようひん}', '雑誌{ざっし}', 'お酒{さけ}', 'カップ麺{めん}', '冷凍食品{れいとうしょくひん}'];
 
 const shade = (c: number, k: number) => ((Math.min(255, ((c >> 16) & 255) * k) << 16) | (Math.min(255, ((c >> 8) & 255) * k) << 8) | Math.min(255, (c & 255) * k)) >>> 0;
@@ -103,6 +107,43 @@ export function generateRoom(p: ShopPoi, frontage = 10): Room {
     // menu boards on the back wall
     menu.slice(0, 4).forEach((m, i) => signs.push({ text: m, x: 0.8 + i * (w - 1.6) / 4, y: 0.15, z: 2.4, color: '#ffe9b0' }));
     return { type, name: p.n, w, d, floor: R.pick([0x3a2c24, 0x4a3a2e, 0x2e2a28]), floor2: 0x352a22, wall: R.pick([0xe8dcc4, 0xd8c8a8, 0xf0e4cc]), trim: R.pick([0xb83a2a, 0x2a2a2a, 0x8a5a2a]), door: { x: doorX, y: d }, pieces, staff, signs, greeting: 'いらっしゃいませ！', menu };
+  }
+
+  if (type === 'boutique') {
+    // a high-end shop: pale walls, racks along both side walls, display tables down the middle, mannequins in the
+    // window, the till at the back and a fitting room in the corner
+    const w = Math.round(Math.min(14, Math.max(7, frontage * R.range(0.8, 1.0)))), d = R.int(9, 13);
+    const doorX = w / 2 + R.range(-1, 1);
+    const rack = R.pick([0x2a2622, 0x8a7a5a, 0xc8c0b0]), cloth = [0x8a3a3a, 0x2a3a5a, 0xd8d0c0, 0x3a5a4a, 0xc89a5a, 0x1a1a1e];
+    for (const side of [0, 1]) {
+      const x = side ? w - 0.7 : 0.2;
+      add({ kind: 'rack', x, y: 1.6, w: 0.5, d: d - 4.4, h: 1.7, color: rack, front: R.pick(cloth) });
+    }
+    for (let i = 0; i < R.int(1, 3); i++) add({ kind: 'table', x: w / 2 - 0.8, y: 2.4 + i * 2.2, w: 1.6, d: 1.0, h: 0.85, color: R.pick([0xe8e0d4, 0x6a4a34, 0x2a2622]), top: R.pick(cloth) });
+    for (const mx of [1.2, w - 1.8]) add({ kind: 'mannequin', x: mx, y: d - 1.6, w: 0.5, d: 0.4, h: 1.8, color: 0xe8e2d8, front: R.pick(cloth), lit: true });
+    add({ kind: 'counter', x: w / 2 - 1.3, y: 0.3, w: 2.6, d: 0.6, h: 1.0, color: 0xf0ece4, top: 0xc8a878 });
+    staff.push({ x: w / 2, y: 0.2 + 0.1 }); if (R.chance(0.6)) staff.push({ x: R.range(1.5, w - 1.5), y: R.range(3, d - 3) });
+    add({ kind: 'fitting', x: R.chance(0.5) ? 0.2 : w - 1.4, y: 0.2, w: 1.2, d: 1.2, h: 2.2, color: 0xd8d0c4, front: 0x8a3a3a });
+    BOUTIQUE_SIGNS.slice(0, 3).forEach((m, i) => signs.push({ text: m, x: 1 + i * (w - 2) / 3, y: 0.15, z: 2.5, color: '#3a2e26' }));
+    return { type, name: p.n, w, d, floor: R.pick([0xc8b8a0, 0xd8d0c4, 0x8a6a4c]), floor2: 0xc0b098, wall: R.pick([0xf4f0e8, 0xece6dc, 0xf8f4ee]), trim: R.pick([0xc8a050, 0x2a2622, 0x8a6a4c]), door: { x: doorX, y: d }, pieces, staff, signs, greeting: 'いらっしゃいませ。' };
+  }
+
+  if (type === 'sweets') {
+    // a café / sweets shop: a lit glass case of sweets by the door, the counter behind it, small tables to sit at
+    const w = Math.round(Math.min(12, Math.max(6, frontage * R.range(0.7, 0.95)))), d = R.int(8, 12);
+    const caseLeft = R.chance(0.5), doorX = caseLeft ? w - 1.5 : 1.5;
+    const menu = [...SWEETS_MENU].sort(() => R.r() - 0.5).slice(0, R.int(6, 8));
+    add({ kind: 'showcase', x: caseLeft ? 0.4 : w - 3.4, y: d - 3.0, w: 3.0, d: 0.8, h: 1.1, color: shade(wood, 1.1), front: 0xffe0b0, lit: true });
+    add({ kind: 'counter', x: caseLeft ? 0.4 : w - 3.4, y: 0.6, w: 3.0, d: 0.6, h: 1.0, color: wood, top: shade(wood, 1.3) });
+    add({ kind: 'kitchen', x: caseLeft ? 0.2 : w - 3.6, y: 0.1, w: 3.4, d: 0.4, h: 1.6, color: 0xb8bcc2 });
+    staff.push({ x: caseLeft ? 1.9 : w - 1.9, y: 0.3 });
+    const tx0 = caseLeft ? 4.2 : 0.8, tx1 = caseLeft ? w - 0.8 : w - 4.2;
+    for (let y = 1.2; y < d - 2.4; y += 2.0) for (let x = tx0; x < tx1 - 0.8; x += 2.0) {
+      add({ kind: 'table', x, y, w: 0.8, d: 0.8, h: 0.72, color: wood, top: shade(wood, 1.2) });
+      for (const sy of [-0.5, 0.9]) add({ kind: 'chair', x: x + 0.2, y: y + sy, w: 0.4, d: 0.4, h: 0.85, color: shade(wood, 0.8), block: false });
+    }
+    menu.slice(0, 4).forEach((m, i) => signs.push({ text: m, x: 0.8 + i * (w - 1.6) / 4, y: 0.12, z: 2.4, color: '#fff1d6' }));
+    return { type, name: p.n, w, d, floor: R.pick([0x8a6a4c, 0x9a7a58, 0x6a4e38]), floor2: 0x7a5c42, wall: R.pick([0xf2e8d6, 0xe8dcc4, 0xf6eee0]), trim: R.pick([0x3a5a3a, 0x8a3a2a, 0x2a2622]), door: { x: doorX, y: d }, pieces, staff, signs, greeting: 'いらっしゃいませ〜', menu };
   }
 
   if (type === 'teishoku') {

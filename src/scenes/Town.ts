@@ -79,7 +79,7 @@ let lastPos: { town: string; x: number; y: number } | null = null;
 /** Coming back out of a shop: stand on the street at its door. */
 export function setReturnPos(x: number, y: number, town = 'dotonbori') { lastPos = { town, x, y }; }
 interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number }
-const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a };
+const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a, boutique: 0xe8d8b0, sweets: 0x7aa86a };
 
 export class TownScene extends Phaser.Scene {
   private town = 'dotonbori';
@@ -319,7 +319,10 @@ export class TownScene extends Phaser.Scene {
     let seed = 1;
     for (const sg of [-1, 1]) for (const p0 of [gd.p1, gd.p2]) {
       const dc = p0 + gd.st / 2;
-      for (const dir of [1, -1]) { const off = dir > 0 ? -1.25 : 1.25; lane('x', GX0, GX1, dir, t => [t, this.canalY(t) + sg * dc + off], 4, seed += 10); }
+      const cuts = gd.cross.filter(c => c[2] === 'arcade').map(c => [c[0] - c[1] / 2 - 1, c[0] + c[1] / 2 + 1]).sort((a, b) => a[0] - b[0]);
+      const spans: [number, number][] = []; let from = GX0;
+      for (const [a, b] of cuts) { spans.push([from, a]); from = b; } spans.push([from, GX1]);
+      for (const [lo, hi] of spans) for (const dir of [1, -1]) { const off = dir > 0 ? -1.25 : 1.25; lane('x', lo, hi, dir, t => [t, this.canalY(t) + sg * dc + off], Math.max(1, Math.round((hi - lo) / 220)), seed += 10); }
     }
     // the end roads and the two big road bridges' streets run across the river: southbound keeps east
     for (const [cx, w, kind] of gd.cross) {
@@ -343,7 +346,7 @@ export class TownScene extends Phaser.Scene {
       const q = iso(nx, ny, z);
       let dep = depthOf(nx, ny);
       if (br) { const o = this.bridgeObjs.find(o => o.b === br); if (o) dep = Math.max(dep, o.c.depth + 1); }
-      car.c.setPosition(q.x, q.y).setDepth(dep);
+      car.c.setPosition(q.x, q.y).setDepth(dep).setAlpha(Math.min(1, (car.t - car.lo) / 6, (car.hi - car.t) / 6));   // fade at a dead end instead of popping
     }
   }
   private buildCanal() {
@@ -754,10 +757,11 @@ export class TownScene extends Phaser.Scene {
       for (let ys = Math.floor(y0 / 3) * 3; ys < y0 + CH; ys += 3) {
         if (this.cellAt(cx, ys + 1.5) !== C.arcade) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
+        const rec = { g: seg, xa, xb, ys }; this.arcRoof.add(rec); seg.once('destroy', () => this.arcRoof.delete(rec));
         // glass between this rib and the next
         for (let k = 0; k < 6; k++) {
           const t0 = k / 6, t1 = (k + 1) / 6, xA = xa + w * t0, xB = xa + w * t1;
-          this.quad(seg, [[xA, ys, arch(t0)], [xB, ys, arch(t1)], [xB, ys + 3, arch(t1)], [xA, ys + 3, arch(t0)]], 0xcfe0ec, 0.08);
+          this.quad(seg, [[xA, ys, arch(t0)], [xB, ys, arch(t1)], [xB, ys + 3, arch(t1)], [xA, ys + 3, arch(t0)]], k % 2 ? 0xc8c0b4 : 0xbcb4a8, 0.62);   // frosted panels: it reads as indoors
         }
         // the rib (a steel arch across the street), the eaves along both shopfronts, and a post every other rib
         seg.lineStyle(2, 0x2a2430, 0.85).beginPath();
@@ -886,7 +890,7 @@ export class TownScene extends Phaser.Scene {
       for (const sg of [-1, 1]) {
         for (const [cx, w, kind] of gd.cross) {
           if (kind === 'lane') continue;
-          if (kind === 'arcade' && sg < 0) { for (const p0 of [gd.p1, gd.p2]) zebraAcrossX(cx - 3, cx + 3, p0 + gd.st / 2, gd.st - 3, sg); continue; }
+          if (kind === 'arcade') continue;   // indoors: no cars cross the arcade, so no crossings in it
           const roadW = kind === 'foot' || kind === 'arcade' ? (w < 7 ? 5 : w - 3) : w - 4;
           for (const p0 of [gd.p1, gd.p2]) {
             // crossings over the side street just outside the junction, and over the parallel street beside it
@@ -896,7 +900,7 @@ export class TownScene extends Phaser.Scene {
             if (outer !== 1) zebraAcrossX(cx + w / 2 + 0.4, cx + w / 2 + 3.4, p0 + gd.st / 2, gd.st - 3, sg);
             // side streets (the footbridge streets) stop for the parallel streets
             // (stop line 1 m before the crossing, 止まれ another metre back: nothing overlaps)
-            if (kind === 'foot' || (kind === 'arcade' && sg > 0)) { if (p0 !== gd.p1) tomare(cx, p0 - 3.4 - 1.0 - 0.4 - 0.8 - 1.7, sg, 1, roadW); tomare(cx, p0 + gd.st + 3.4 + 1.0 + 0.4 + 0.8 + 1.7, sg, -1, roadW); }
+            if (kind === 'foot') { if (p0 !== gd.p1) tomare(cx, p0 - 3.4 - 1.0 - 0.4 - 0.8 - 1.7, sg, 1, roadW); tomare(cx, p0 + gd.st + 3.4 + 1.0 + 0.4 + 0.8 + 1.7, sg, -1, roadW); }
           }
           // the end roads: a crossing where the riverside pavement meets them
           if (kind === 'end') zebraAcrossY(cx, w - 4, OUT + 0.4, OUT + gd.rw - 0.4, sg);
@@ -1287,6 +1291,7 @@ export class TownScene extends Phaser.Scene {
 
   // ---------- per frame ----------
   private lip?: Phaser.GameObjects.GameObject;
+  private arcRoof = new Set<{ g: Phaser.GameObjects.Graphics; xa: number; xb: number; ys: number }>();
   private place() {
     const p = iso(this.pos.x, this.pos.y, this.playerZ());
     this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
@@ -1299,6 +1304,10 @@ export class TownScene extends Phaser.Scene {
       for (const bt of this.boats) if (Math.abs(bt.x - m) < hw + 9) bt.c.setDepth(Math.min(bt.c.depth, pd - 300));   // and boats under it stay under it
     }
     let covered = false;
+    for (const r of this.arcRoof) {
+      const inside = this.pos.x > r.xa - 2 && this.pos.x < r.xb + 2, dy = r.ys + 1.5 - this.pos.y;
+      r.g.setAlpha(inside && dy > -14 && dy < 5 ? 0.18 : 1);   // see yourself under the roof; the rest of it stays solid
+    }
     // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
     for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
       const b = this.blds[i]; if (!b.g) continue;
