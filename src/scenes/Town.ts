@@ -23,7 +23,7 @@ interface TownFile {
   spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
-    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][] } };
+    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][] } };
   bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
   stairs?: { x0: number; x1: number; bank: number; top: 'west' | 'east' }[];
 }
@@ -319,7 +319,7 @@ export class TownScene extends Phaser.Scene {
     let seed = 1;
     for (const sg of [-1, 1]) for (const p0 of [gd.p1, gd.p2]) {
       const dc = p0 + gd.st / 2;
-      const cuts = gd.cross.filter(c => c[2] === 'arcade').map(c => [c[0] - c[1] / 2 - 1, c[0] + c[1] / 2 + 1]).sort((a, b) => a[0] - b[0]);
+      const cuts = gd.cross.filter(c => c[2] === 'arcade' && false).map(c => [c[0] - c[1] / 2 - 1, c[0] + c[1] / 2 + 1]).sort((a, b) => a[0] - b[0]);
       const spans: [number, number][] = []; let from = GX0;
       for (const [a, b] of cuts) { spans.push([from, a]); from = b; } spans.push([from, GX1]);
       for (const [lo, hi] of spans) for (const dir of [1, -1]) { const off = dir > 0 ? -1.25 : 1.25; lane('x', lo, hi, dir, t => [t, this.canalY(t) + sg * dc + off], Math.max(1, Math.round((hi - lo) / 220)), seed += 10); }
@@ -755,7 +755,7 @@ export class TownScene extends Phaser.Scene {
       const xa = cx - w / 2, xb = cx + w / 2, arch = (t: number) => 6.2 + 1.0 * Math.sin(Math.PI * t);   // t across the street 0..1
       const floor = this.add.graphics().setDepth(base + 3.5).setBlendMode(Phaser.BlendModes.ADD); extra.push(floor);
       for (let ys = Math.floor(y0 / 3) * 3; ys < y0 + CH; ys += 3) {
-        if (this.cellAt(cx, ys + 1.5) !== C.arcade) continue;
+        if (![0, -5, 5].some(o => this.cellAt(cx - w / 2 + 1, ys + 1.5 + o) === C.arcade || this.cellAt(cx, ys + 1.5 + o) === C.arcade)) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
         const rec = { g: seg, xa, xb, ys }; this.arcRoof.add(rec); seg.once('destroy', () => this.arcRoof.delete(rec));
         // glass between this rib and the next
@@ -781,6 +781,38 @@ export class TownScene extends Phaser.Scene {
           }
         }
       }
+    }
+    // yatai and stands along the arcade: a counter under a striped or noren awning, a lit sign, things for sale
+    const STALL = [
+      { sign: 'たこ焼き', a: 0xc8382c, b: 0xf0e6d6, goods: 0xd89a4a }, { sign: '焼きそば', a: 0x2a4a7a, b: 0xf0e6d6, goods: 0x8a5a2a },
+      { sign: 'クレープ', a: 0xd86a8a, b: 0xf6eee6, goods: 0xf0d8a8 }, { sign: 'お土産', a: 0x3a6a4a, b: 0xe8dcc4, goods: 0xc8a050 },
+      { sign: 'からあげ', a: 0xd8902a, b: 0xf0e6d6, goods: 0xc87a3a }, { sign: 'わたあめ', a: 0x7a5aa8, b: 0xf6eef6, goods: 0xf6c8e0 },
+    ];
+    for (const [sx, sy, sd, sw, kind, face] of this.tf.canal?.grid?.stalls ?? []) {
+      if (sx < x0 || sx >= x0 + CH || sy < y0 || sy >= y0 + CH) continue;
+      const st = STALL[kind % STALL.length], g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
+      const X0 = sx, X1 = sx + sd, Y0 = sy, Y1 = sy + sw, fx = face > 0 ? X1 : X0;   // the counter faces the middle of the arcade
+      const box = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, c: number, k = 1) => {
+        this.quad(g, [[a1, b0, z0], [a1, b1, z0], [a1, b1, z1], [a1, b0, z1]], ((((c >> 16) & 255) * 0.8 * k) << 16) | ((((c >> 8) & 255) * 0.8 * k) << 8) | ((c & 255) * 0.8 * k));
+        this.quad(g, [[a0, b1, z0], [a1, b1, z0], [a1, b1, z1], [a0, b1, z1]], ((((c >> 16) & 255) * 0.65 * k) << 16) | ((((c >> 8) & 255) * 0.65 * k) << 8) | ((c & 255) * 0.65 * k));
+        this.quad(g, [[a0, b0, z1], [a1, b0, z1], [a1, b1, z1], [a0, b1, z1]], c);
+      };
+      box(X0, X1, Y0, Y1, 0, 1.0, 0x6a4a34);                                         // the wooden counter body
+      const gx = face > 0 ? X1 - 0.5 : X0 + 0.05;
+      box(gx, gx + 0.45, Y0 + 0.2, Y1 - 0.2, 1.0, 1.25, st.goods);                    // goods on the counter
+      for (const px of [X0 + 0.1, X1 - 0.15]) for (const py of [Y0 + 0.1, Y1 - 0.15]) { const a = iso(px, py, 1.0), b = iso(px, py, 2.4); g.lineStyle(2, 0x2a2026, 1).lineBetween(a.x, a.y, b.x, b.y); }
+      // striped awning, sloping down toward the customers
+      const zHi = 2.6, zLo = 2.2, n = 6;
+      for (let i = 0; i < n; i++) {
+        const ya = Y0 - 0.2 + (sw + 0.4) * i / n, yb = Y0 - 0.2 + (sw + 0.4) * (i + 1) / n, back = face > 0 ? X0 - 0.1 : X1 + 0.1, front = face > 0 ? X1 + 0.5 : X0 - 0.5;
+        this.quad(g, [[back, ya, zHi], [front, ya, zLo], [front, yb, zLo], [back, yb, zHi]], i % 2 ? st.a : st.b);
+      }
+      const ink = iso(face > 0 ? X1 + 0.5 : X0 - 0.5, Y1 + 0.2, zLo), ink2 = iso(face > 0 ? X1 + 0.5 : X0 - 0.5, Y0 - 0.2, zLo); g.lineStyle(1.5, 0x1e161c, 0.9).lineBetween(ink.x, ink.y, ink2.x, ink2.y);
+      // the sign board above, and a paper lantern
+      const sp = iso(fx, (Y0 + Y1) / 2, 3.1);
+      const t = this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '15px', color: '#fff4dc', backgroundColor: '#' + st.a.toString(16).padStart(6, '0'), padding: { x: 4, y: 2 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd, sy + sw) + 2);
+      extra.push(t);
+      const lp = iso(fx, Y0 - 0.1, 2.0); g.fillStyle(0xd8402a, 1).fillEllipse(lp.x, lp.y, 10, 14); g.fillStyle(0xffd28a, 0.4).fillEllipse(lp.x, lp.y, 6, 9);
     }
     // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
     const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];

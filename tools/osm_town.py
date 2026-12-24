@@ -252,7 +252,7 @@ if canal:
     EW = 16.0                                   # the end roads (2 m pavement, 12 m road, 2 m pavement)
     GX0, GX1 = CX0 - EW, CX1 + EW
     # streets across the river's line: (centre x, width, kind) — bridge streets, the two end roads, and lanes between
-    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'road' if b['style'] == 'road' else 'arcade' if b['n'] == '戎橋' else 'foot') for b in bridges_out]
+    cross = [((b['x0'] + b['x1']) / 2, b['x1'] - b['x0'], 'arcade' if b['n'] == '道頓堀橋' else 'road' if b['style'] == 'road' else 'foot') for b in bridges_out]
     cross += [(CX0 - EW / 2, EW, 'end'), (CX1 + EW / 2, EW, 'end')]
     cross.sort()
     lanes = []
@@ -275,7 +275,10 @@ if canal:
             if abs(x + 0.5 - cx) <= w / 2:
                 if kind == 'lane': return 'walk' if d <= DB else None
                 if kind == 'arcade':
-                    if d > OUT: return 'arcade'   # Ebisubashi: covered Shinsaibashi-suji to the north, Ebisubashi-suji to the south, all the way out
+                    if d > OUT:
+                        # Midōsuji is the covered arcade (both sides, all the way out); cars still cross it on the side streets
+                        b_ = band(d)
+                        return 'road' if b_ == 'road' and GX0 <= x + 0.5 <= GX1 else 'arcade'
                 edge = w / 2 - abs(x + 0.5 - cx)
                 side = 2.0 if kind in ('end', 'road') else 1.5
                 if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…
@@ -397,7 +400,26 @@ if canal:
                 buildings.append(nb); nid -= 1; nfill += 1
                 g[by0:by0 + h_, bx0:bx0 + w_] = CODE['building']
     print('grid: filled', nfill, 'buildings into empty areas')
-    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross]}
+    # yatai and stands down both sides of the wide arcade (takoyaki, yakisoba, crêpes, souvenirs…): they narrow it
+    stalls = []
+    for cx, w, k in cross:
+        if k != 'arcade': continue
+        for side in (-1, 1):
+            sx = cx + side * (w / 2 - 5.5)            # 4 m of walkway left in front of the shops
+            for sgn in (-1, 1):
+                d = OUT + RW + 3.0
+                while d < DB + 200:
+                    yy = yc(sx) + sgn * d
+                    if not (4 < yy < HEI - 8): break
+                    b_ = band(d)
+                    if b_ == 'road' or band(d + 4) == 'road' or band(d - 1.5) == 'road' or gr.random() < 0.2: d += 4; continue
+                    sw, sd = 3.0, 2.2
+                    x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
+                    stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(6), -side])
+                    for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
+                        for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
+                    d += sw + gr.choice([1.5, 2.5, 4.0])
+    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)
