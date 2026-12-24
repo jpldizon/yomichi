@@ -35,7 +35,7 @@ const RIVER = new Set([C.promenade, C.stairs, C.water]);
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -268,7 +268,7 @@ export class TownScene extends Phaser.Scene {
   }
   // ---------- canal set pieces: bridge decks, tourist boats, river-walk furniture ----------
   private bridgeObjs: { b: NonNullable<TownFile['bridges']>[number]; c: Phaser.GameObjects.Container; south: number }[] = [];
-  private boats: { c: Phaser.GameObjects.Container; x: number; y: number; dir: number; speed: number }[] = [];
+  private boats: { c: Phaser.GameObjects.Container; x: number; y: number; dir: number; speed: number; kind: number; painted: boolean }[] = [];
   private buildCanal() {
     this.bridgeObjs = []; this.boats = [];
     const cn = this.tf.canal; if (!cn) return;
@@ -348,9 +348,16 @@ export class TownScene extends Phaser.Scene {
       g.generateTexture(key, 900, 420); g.destroy();
     }
     for (let i = 0; i < 2; i++) {
-      const img = this.add.image(0, 0, 'tour-boat').setOrigin(420 / 900, 160 / 420);
+      const painted = this.textures.exists('kit-boats') && this.kitList('boats', 'boat').length >= 4;
+      let img: Phaser.GameObjects.Image;
+      if (painted) {
+        const tex = this.textures.get('kit-boats'), TW = tex.source[0].width, TH = tex.source[0].height;
+        this.kitList('boats', 'boat').forEach((r, k) => { if (!tex.has(`boat-${k}`)) tex.add(`boat-${k}`, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); });
+        img = this.add.image(0, 0, 'kit-boats', `boat-${i * 2}`).setOrigin(0.5, 0.62);
+        img.setScale((12 + 3.5) * T / 2 / img.width);   // a 12 m × 3.5 m boat spans this much of the screen
+      } else img = this.add.image(0, 0, 'tour-boat').setOrigin(420 / 900, 160 / 420);
       const c = this.add.container(0, 0, [img]);
-      this.boats.push({ c, x: cn.x0 + 80 + i * 400, y: 0, dir: i ? -1 : 1, speed: 1.6 + i * 0.3 });
+      this.boats.push({ c, x: cn.x0 + 80 + i * 400, y: 0, dir: i ? -1 : 1, speed: 1.6 + i * 0.3, kind: i, painted });
     }
   }
   private placeCanal() {
@@ -365,9 +372,16 @@ export class TownScene extends Phaser.Scene {
       bt.x += bt.dir * bt.speed * dt;
       if (bt.x > cn.x1 - 30) bt.dir = -1; else if (bt.x < cn.x0 + 30) bt.dir = 1;
       bt.y = this.canalY(bt.x) + (bt.dir > 0 ? 0.8 : -4.0);   // two lanes: room to pass each other
-      const q = iso(bt.x - 6, bt.y - 1.6, WATER_Z);
-      bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
-      (bt.c.list[0] as Phaser.GameObjects.Image).setTexture(bt.dir > 0 ? 'tour-boat' : 'tour-boat-w');
+      const im = bt.c.list[0] as Phaser.GameObjects.Image;
+      if (bt.painted) {
+        const q = iso(bt.x, bt.y + 1.6, WATER_Z);
+        bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
+        im.setFrame(`boat-${bt.kind * 2 + (bt.dir > 0 ? 0 : 1)}`);
+      } else {
+        const q = iso(bt.x - 6, bt.y - 1.6, WATER_Z);
+        bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
+        im.setTexture(bt.dir > 0 ? 'tour-boat' : 'tour-boat-w');
+      }
     }
   }
   // ---------- the canal: two levels (street and river walk), bridges over, stairs between ----------
