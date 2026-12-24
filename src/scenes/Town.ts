@@ -11,7 +11,7 @@ import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
 
 const T = 64;                         // screen px per metre along the diamond's width at zoom 1 (height T/2)
 const HERO_M = 1.75, HERO_PX = HERO_M * T / 2;
-const PLAYER_R = 0.3, SPEED = 4.2;    // metres per second at full tilt (a brisk walk)
+const PLAYER_R = 0.3, SPEED = 7.0;    // metres per second at full tilt (an easy jog: the town is small now)
 const CH = 24;                        // chunk size in metres
 const VIEW_CHUNKS = 3;                // chunks kept around the player in each direction
 
@@ -572,11 +572,21 @@ export class TownScene extends Phaser.Scene {
   private promZ(x: number, y: number) { const c = this.tf.canal; if (!c) return PROM_Z; return Math.abs(y - this.canalY(x)) > c.water + Math.min(3, c.walk * 0.5) ? PROM_Z : PROM_Z - LOWER_STEP; }   // a 3 m boardwalk by the water, the wide upper walk behind it
   private cellZ(v: number, x: number, y: number) { return v === C.water ? WATER_Z : v === C.promenade ? this.promZ(x, y) : v === C.stairs ? this.stairZ(x, y) : 0; }
   /** Where the player may step: on the street you can cross bridges but not drop to the river; on the river walk you stay down there. */
+  /** The playable part of Dōtonbori: the river walk (both levels, both banks) from just west of Ebisubashi to just past
+   *  Tazaemonbashi, the pavement along the top of the river wall, and one side street (Ebisubashi-suji) north to the
+   *  first cross street. Everything else is scenery you can see but not walk into. */
+  static readonly AREA = { x0: 705, x1: 995, side: [752, 768] as [number, number] };
+  private inPlayArea(x: number, y: number) {
+    const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return true;
+    const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
+    if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
+    return x >= A.side[0] && x <= A.side[1] && d < 0 && ad <= gd.p1;
+  }
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
     if (v === C.stairs) return Math.abs(this.stairZ(x, y) - this.playerZ()) < 0.8;
     const cn = this.tf.canal, gd = cn?.grid;
-    if (gd && (x < cn!.x0 - gd.ew || x > cn!.x1 + gd.ew)) return false;   // the map ends at the far pavement of the end roads
+    if (gd && !this.inPlayArea(x, y)) return false;
     if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
     return v === C.promenade;
   }
@@ -713,6 +723,23 @@ export class TownScene extends Phaser.Scene {
           if (y % 2 === 0) post(ex, y, 0, 1.0);
         }
       }
+    }
+    // railings closing off the ends of the play area (river walk and the pavement above it), and the end of the side street
+    if (this.tf.canal?.grid) {
+      const cn = this.tf.canal, gd = cn.grid!, OUT = cn.water + cn.walk, A = TownScene.AREA, rg = this.add.graphics().setDepth(base + 2.5); extra.push(rg);
+      const rail = (ax: number, ay: number, bx: number, by: number, z: number) => {
+        if (Math.max(ax, bx) < x0 - 1 || Math.min(ax, bx) > x0 + CH + 1 || Math.max(ay, by) < y0 - 1 || Math.min(ay, by) > y0 + CH + 1) return;
+        const a = iso(ax, ay, z + 1), b = iso(bx, by, z + 1); rg.lineStyle(3, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y); rg.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
+        const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 1.5));
+        for (let k = 0; k <= n; k++) { const px = ax + (bx - ax) * k / n, py = ay + (by - ay) * k / n, p0 = iso(px, py, z), p1 = iso(px, py, z + 1); rg.lineStyle(2, 0x2a2228, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); }
+      };
+      for (const ex of [A.x0, A.x1]) for (const sg of [-1, 1]) {
+        const c = this.canalY(ex);
+        rail(ex, c + sg * OUT, ex, c + sg * (OUT + gd.rw), 0);                                            // street level
+        rail(ex, c + sg * cn.water, ex, c + sg * (cn.water + 3), PROM_Z - LOWER_STEP);                   // boardwalk
+        rail(ex, c + sg * (cn.water + 3), ex, c + sg * OUT, PROM_Z);                                     // upper river walk
+      }
+      const ye = this.canalY(760) - gd.p1; rail(A.side[0], ye, A.side[1], ye, 0);
     }
     // bridge railings: a stone parapet along every bridge edge that faces the water, with lamp posts now and then
     {
