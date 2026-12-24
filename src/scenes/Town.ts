@@ -302,22 +302,8 @@ export class TownScene extends Phaser.Scene {
           x = e;
         }
       }
-      for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
-        if (this.cellAt(x, y) !== C.arcade) continue;
-        // hanging decorations every few metres
-        if (hang.length && hash(x * 911 + y * 37) < 0.16) {
-          const k = Math.floor(hash(x * 17 + y * 389) * hang.length), p = iso(x + 0.5, y + 0.5, 4.6);
-          const img = this.add.image(p.x, p.y, 'kit-arcade', frame('hang', k, hang[k])).setOrigin(0.5, 0).setDepth(depthOf(x + 0.5, y + 0.5) + 3);
-          img.setScale([0.7, 1.6, 1.4, 2.2, 1.0][k] * T / img.width); extra.push(img);
-        }
-        // a gate where the covered street meets an open one (one per 12 m block)
-        const open = (v: number) => v === C.road || v === C.walk || v === C.ground;
-        if (canopy.length > 2 && hash(Math.floor(x / 12) * 7 + Math.floor(y / 12) * 13) < 0.5 && (x % 12 === 0 || y % 12 === 0)
-            && [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => open(this.cellAt(x + dx, y + dy)))) {
-          const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, 'kit-arcade', frame('canopy', 2, canopy[2])).setOrigin(0.5, 0.95).setDepth(depthOf(x + 0.5, y + 0.5) + 2);
-          img.setScale(6 * T / 2 / img.width * 1.4).setAlpha(0.95); extra.push(img);
-        }
-      }
+      // (hanging decorations and entrance gates are off until they hang from a visible roof frame / span the street)
+      void canopy; void hang; void frame;
     }
     // Midōsuji: a line of ginkgo trees down each pavement (dressed for the real season), lamps, benches and flower beds
     const av = this.town === 'dotonbori' ? this.kitList('avenue', 'prop') : [];
@@ -398,7 +384,7 @@ export class TownScene extends Phaser.Scene {
     const shadeOf = (fs: { a: [number, number]; b: [number, number]; k: number }[], H: number) => { const s = this.add.graphics(); for (const f of fs) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
     const fullM = this.wallMesh(low, H1, faces);
     const parts: Phaser.GameObjects.GameObject[] = [g];
-    if (fullM) parts.push(fullM, shadeOf(faces as any, H1), ...this.roofTop(low), this.tenantSigns(low, faces, H1), this.rimOf(low, faces));
+    if (fullM) parts.push(fullM, shadeOf(faces as any, H1), this.rimOf(low, faces), ...this.roofTop(low), this.tenantSigns(low, faces, H1));
     if (backFloors && fullM) {
       // the upper block: the footprint pulled in toward its centre by ~1.5 m, standing on the lower roof
       const k = Math.max(0.55, 1 - 3 / Math.min(W0, D0));
@@ -407,7 +393,7 @@ export class TownScene extends Phaser.Scene {
       const up: Bld = { ...b, p: P2, h: b.h - H1, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
       const ug = this.add.graphics(), uf = this.drawBlock(ug, up, up.h, true);
       const um = this.wallMesh(up, up.h, uf, false, Math.round(H1 / 3.4));
-      const upper = this.add.container(0, -H1 * T / 2, [ug, ...(um ? [um, shadeOf(uf as any, up.h)] : []), ...this.roofTop(up), this.rimOf(up, uf)]);
+      const upper = this.add.container(0, -H1 * T / 2, [ug, ...(um ? [um, shadeOf(uf as any, up.h)] : []), this.rimOf(up, uf), ...this.roofTop(up)]);
       parts.push(upper);
     }
     const full: Block = fullM ? this.add.container(0, 0, parts) : g;
@@ -483,7 +469,7 @@ export class TownScene extends Phaser.Scene {
   private rimOf(b: Bld, faces: { a: [number, number]; b: [number, number] }[]) {
     // only sprinkles: short dashes on roughly a tenth of the edges, so the colour catches here and there
     const g = this.add.graphics(), m = this.mood; if (!m) return g;
-    const H = b.h, P = b.p, seed = b.i * 977, cover = 0.1;
+    const H = b.h, P = b.p, seed = b.i * 977, cover = 0.01;
     const dashes = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, salt: number) => {
       const L = Math.hypot(bx - ax, by - ay, bz - az); if (L < 0.5) return;
       for (let t = 0, k = 0; t < L; k++) {
