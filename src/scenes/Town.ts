@@ -786,9 +786,16 @@ export class TownScene extends Phaser.Scene {
       { sign: 'たい焼き', a: 0x2a5a3a, b: 0xf0e6d6, goods: 0xc8883a, look: 0 }, { sign: 'フルーツ飴', a: 0xd83a5a, b: 0xf8eef0, goods: 0xe84a4a, look: 2 },
       { sign: '扇子', a: 0x3a3a6a, b: 0xe8e0d0, goods: 0xd8c8a8, look: 1 }, { sign: '豚まん', a: 0xc8a050, b: 0xf6eee0, goods: 0xf0e8d8, look: 0 },
     ];
+    STALL.push(
+      { sign: 'たこ焼き', a: 0xb8302a, b: 0xf0e6d6, goods: 0xc88a3a, look: 1 }, { sign: 'お好み焼き', a: 0x8a3a22, b: 0xf0e2c8, goods: 0x9a6a3a, look: 0 },
+      { sign: '串カツ', a: 0x2a2a3a, b: 0xe8dcc4, goods: 0xc8903a, look: 1 }, { sign: '牛串', a: 0x6a1e1e, b: 0xf0e0c8, goods: 0x8a3a2a, look: 0 },
+      { sign: '海老串', a: 0xd85a2a, b: 0xf6ece0, goods: 0xe8803a, look: 0 }, { sign: 'お好み焼き', a: 0x3a5a3a, b: 0xf0e6d6, goods: 0x9a6a3a, look: 1 },
+      { sign: '串カツ', a: 0x8a2a2a, b: 0xf0e6d6, goods: 0xc8903a, look: 0 }, { sign: 'たこ焼き', a: 0xd8902a, b: 0xf6eee0, goods: 0xc88a3a, look: 0 });
+    // most stands sell Dōtonbori food (takoyaki, okonomiyaki, kushikatsu, skewers); sweets and souvenirs now and then
+    const pickStall = (k: number) => STALL[(hash(k * 7919 + 13) < 0.72 ? 16 + (k % 8) : k % 16)];
     for (const [sx, sy, sd, sw, kind, face] of this.tf.canal?.grid?.stalls ?? []) {
       if (sx < x0 || sx >= x0 + CH || sy < y0 || sy >= y0 + CH) continue;
-      const st = STALL[kind % STALL.length], g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
+      const st = pickStall(Math.round(kind * 131 + sx * 7 + sy * 3)), g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
       const X0 = sx, X1 = sx + sd, Y0 = sy, Y1 = sy + sw, fx = face > 0 ? X1 : X0;   // the counter faces the middle of the arcade
       const box = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, c: number, k = 1) => {
         this.quad(g, [[a1, b0, z0], [a1, b1, z0], [a1, b1, z1], [a1, b0, z1]], ((((c >> 16) & 255) * 0.8 * k) << 16) | ((((c >> 8) & 255) * 0.8 * k) << 8) | ((c & 255) * 0.8 * k));
@@ -965,14 +972,14 @@ export class TownScene extends Phaser.Scene {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
       const kit = v === C.arcade && this.cache.json.get('kit-arcade') ? 'arcade' : this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
       // only against a wall the camera can see: the building is north (wall faces +y) or west (wall faces +x) of the cell
-      const wallN = this.cellAt(x, y - 1) === C.building, wallW = this.cellAt(x - 1, y) === C.building;
-      if (!wallN && !wallW) continue;
+      const wallN = this.cellAt(x, y - 1) === C.building;
+      if (!wallN) continue;   // painted props face down-left: they only sit flat against walls running along x (a side wall would leave them sideways, half in the wall)
       if (this.cellAt(x, y + 1) === C.building || this.cellAt(x + 1, y) === C.building) continue;   // a narrow gap: no room
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
       if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
       // back to the wall: the prop sits half its depth out from the cell edge; the art faces down-left (+y), so a prop
       // against a west wall (facing +x, down-right) is mirrored
-      const facesY = wallN && (!wallW || hash(x * 7 + y) < 0.5), px = facesY ? x + 0.5 : x + 0.35, py = facesY ? y + 0.35 : y + 0.5;
+      const facesY = true, px = x + 0.5, py = y + 0.5;   // half a metre out from the wall
       const p = iso(px, py, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(px, py)).setFlipX(!facesY);
       const metres = (kit === 'neon' ? [1.4, 1.6, 1.4, 1.0, 2.0] : kit === 'arcade' ? [1.8, 1.2, 1.2, 0.9, 0.8] : [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6])[k] ?? 1.2;   // footprint width of each prop
       img.setScale(metres * T / img.width).setTint(0xc8bcd8);
