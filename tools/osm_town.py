@@ -585,7 +585,10 @@ if canal:
         for b in buildings: b.pop('shrine', None)
         b = cand[0]; xm = (b['p'][0][0] + b['p'][1][0]) / 2; wall = yc(xm) - (OUT + RW)
         b['k'] = 'shrine'; b['shrine'] = True; b.pop('n', None); b.pop('in', None)
-        sh = {'x': round(xm, 1), 'y': round(wall - 4, 1), 'door': [round(xm, 1), round(wall + 1.0, 1)], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': b['id']}
+        # a stone path in through the torii: you walk a few metres in before the shrine opens
+        for yy_ in range(int(wall - 4.5), int(math.ceil(wall)) + 1):
+            for xx_ in range(int(xm - 1.5), int(math.ceil(xm + 1.5))): g[yy_, xx_] = CODE['walk']
+        sh = {'x': round(xm, 1), 'y': round(wall - 4, 1), 'door': [round(xm, 1), round(wall - 3.6, 1)], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': b['id'], 'path': [round(xm - 1.5, 1), round(wall - 4.5, 1), round(xm + 1.5, 1), round(wall, 1)]}
         keep_f = []
         for fx_, fy_, k_, sd_ in canal['grid']['furn']:
             if math.hypot(fx_ - sh['door'][0], fy_ - sh['door'][1]) < 9:

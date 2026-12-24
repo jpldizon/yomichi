@@ -30,7 +30,7 @@ export class InteriorScene extends Phaser.Scene {
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
   private drawn: { g: Phaser.GameObjects.Graphics; p: Room['pieces'][number]; base: number }[] = [];
-  private leaving = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
+  private leaving = false; private exitArmed = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
 
   constructor() { super('interior'); }
 
@@ -74,7 +74,7 @@ export class InteriorScene extends Phaser.Scene {
     }
 
     // the hero comes in through the door
-    this.pos = { x: R.door.x, y: R.d - 0.6 };
+    this.pos = { x: R.door.x, y: R.d - 1.8 }; this.exitArmed = false;   // a step inside; the door only works again once you let go or walk in
     const kids: Phaser.GameObjects.GameObject[] = [this.add.ellipse(0, 0, HERO_PX * 0.5, HERO_PX * 0.18, 0x000000, 0.35)];
     this.dir = this.textures.exists('ow-n-idle') ? 'n' : 'ne';
     if (this.textures.exists(`ow-${this.dir}-idle`)) { this.heroImg = this.add.image(0, 1, `ow-${this.dir}-idle`).setOrigin(0.5, 0.994); this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); kids.push(this.heroImg); }
@@ -181,7 +181,8 @@ export class InteriorScene extends Phaser.Scene {
     this.place();
 
     // out through the door
-    if (!this.leaving && this.pos.y > this.room.d - 0.35 && this.moving.y > 0) this.leave();
+    if (mag <= 0.12 || this.pos.y < this.room.d - 2.6) this.exitArmed = true;   // still holding the stick from outside: don't bounce straight back out
+    if (!this.leaving && this.exitArmed && this.pos.y > this.room.d - 0.35 && this.moving.y > 0) this.leave();
     // the ticket machine: walk up to it to read the menu
     const tk = this.room.pieces.find(p => p.kind === 'ticket');
     if (tk) {

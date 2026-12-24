@@ -596,6 +596,7 @@ export class TownScene extends Phaser.Scene {
     const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return true;
     const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
     if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
+    const sp = (this.tf.shrine as { path?: number[] } | null)?.path; if (sp && x >= sp[0] && x <= sp[2] && y >= sp[1] && y <= sp[3] + 0.5) return true;   // the path in through the torii
     return A.sides.some(([a, b]) => x >= a && x <= b && ad <= gd.p1);
   }
   private playerWalkable(x: number, y: number) {
@@ -1513,7 +1514,7 @@ export class TownScene extends Phaser.Scene {
         const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
-        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.64 }).catch(() => undefined);
+        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.55 }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
@@ -1562,7 +1563,9 @@ export class TownScene extends Phaser.Scene {
         // a building that still covers the player (a cut base right in front, or one too short to cut) is see-through
         const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5 + low;
         if (hides) covered = true;
-        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow).setAlpha(b.shrine && hides ? 0.45 : 1));
+        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); const inGate = b.shrine && this.pos.x > b.minX && this.pos.x < b.maxX && this.pos.y > b.minY && this.pos.y < b.maxY + 1.5;
+        b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow).setAlpha(b.shrine && hides && !inGate ? 0.45 : 1));
+        if (inGate) { b.g.setDepth(pd - 5); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(pd - 4)); continue; }
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
@@ -1597,7 +1600,7 @@ export class TownScene extends Phaser.Scene {
         se.next = now + 15000;
         const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
-        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.64 }).catch(() => undefined);
+        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
       }
     }
 
@@ -1861,8 +1864,8 @@ export class TownScene extends Phaser.Scene {
   private shrineArmed = true;
   private updateShrine() {
     const d = Math.hypot(this.pos.x - this.shrineDoor.x, this.pos.y - this.shrineDoor.y);
-    if (d > 3) this.shrineArmed = true;
-    if (d < 1.4 && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
+    if (d > 2.5) this.shrineArmed = true;
+    if (d < 0.9 && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
   }
   private async enterShrine() {
     this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.input.enabled = false;
