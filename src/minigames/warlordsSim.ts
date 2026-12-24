@@ -20,9 +20,10 @@ export const KINDS: Record<Kind, KindDef> = {
 export interface Piece { id: number; side: Seat; k: Kind; x: number; y: number; pro: boolean }
 export interface Town { x: number; y: number; castle: boolean; gift: Kind | null; owner: Seat | null; given: Seat[]; word: string | null; held: number; gap: number; restless: boolean }
 export interface State {
-  v: 1; round: number; cur: Seat; left: number; nextId: number;
+  v: 2; round: number; cur: Seat; left: number; nextId: number;
   land: (Seat | null)[]; rock: boolean[]; towns: Town[]; pieces: Piece[]; hands: Kind[][]; out: boolean[];
   acted: number[]; bonus: number | null; winner: Seat | null; over: boolean; skills: number[]; asked: string[]; missed: string[]; hits: number; tries: number;
+  styles: (StyleId | null)[]; moves: number[]; tough: Kind[];
 }
 export interface Spot { x: number; y: number; take?: Piece }
 export type Act = { t: 'move'; id: number; x: number; y: number } | { t: 'take'; id: number; target: number } | { t: 'claim'; id: number; x: number; y: number } | { t: 'drop'; k: Kind; x: number; y: number };
@@ -39,19 +40,36 @@ type Rand = () => number;
 /** Moving last is an advantage (nobody can answer the final move), so earlier seats get a head start in round one. */
 const firstMoves = (seat: Seat) => [4, 3, 2, 1][seat];
 
-/** Challenger levels: how well each rival knows its words (the challenger sits opposite you), and the challenger's extra
- *  starting reserves and how many times a turn it may attack you. */
-export type Level = 'easy' | 'medium' | 'medhard' | 'hard';
-export const LEVELS: Record<Level, { skills: [number, number, number]; reserve: Kind[]; hits: number }> = {
-  easy: { skills: [0.25, 0.35, 0.25], reserve: [], hits: 1 },
-  medium: { skills: [0.4, 0.55, 0.4], reserve: ['ronin'], hits: 1 },
-  medhard: { skills: [0.5, 0.75, 0.5], reserve: ['yoroi', 'ronin'], hits: 1 },
-  hard: { skills: [0.6, 0.92, 0.6], reserve: ['yoroi', 'zutsu', 'ronin'], hits: 2 },
+/** How a rival likes to play. 1 is ordinary; towns can mix their own people from these. */
+export interface Style { attack: number; towns: number; care: number; hunt: number; drops: number; grudge: 'leader' | 'you' | 'none' }
+export type StyleId = 'reckless' | 'careful' | 'brawler' | 'hunter';
+export const STYLES: Record<StyleId, Style> = {
+  reckless: { attack: 1.2, towns: 0.8, care: 0.15, hunt: 0.3, drops: 1, grudge: 'none' },      // charges in, leaves pieces hanging
+  careful: { attack: 0.6, towns: 1.5, care: 1.7, hunt: 0, drops: 0.8, grudge: 'none' },         // towns first, never risks a piece it needn't
+  brawler: { attack: 1.7, towns: 0.9, care: 0.6, hunt: 0.4, drops: 1.7, grudge: 'leader' },     // picks fights with whoever is ahead, throws captures straight back in
+  hunter: { attack: 1.15, towns: 1.05, care: 1.2, hunt: 1.3, drops: 1.2, grudge: 'you' },       // works its way toward your general
 };
+/** Challenger levels. skill = how well the challenger knows its words and how far it looks ahead; side = the two others
+ *  at the table; moves = its moves a turn; hits = attacks on you a turn; tough = its pieces that take two right answers. */
+export type Level = 'easy' | 'medium' | 'medhard' | 'hard';
+export interface LevelDef { skill: number; side: number; reserve: Kind[]; moves: number; hits: number; tough: Kind[] }
+export const LEVELS: Record<Level, LevelDef> = {
+  easy: { skill: 0.05, side: 0.05, reserve: [], moves: 2, hits: 1, tough: [] },
+  medium: { skill: 0.75, side: 0.45, reserve: ['ronin', 'yoroi'], moves: 2, hits: 1, tough: ['yoroi', 'zutsu'] },
+  medhard: { skill: 0.85, side: 0.6, reserve: ['ronin', 'ronin', 'yoroi', 'zutsu'], moves: 2, hits: 2, tough: ['yoroi', 'zutsu', 'ronin'] },
+  hard: { skill: 0.97, side: 0.7, reserve: ['ronin', 'yoroi', 'zutsu', 'ninja'], moves: 3, hits: 2, tough: ['ashi', 'ninja', 'ronin', 'yumi', 'yoroi', 'zutsu'] },
+};
+/** The seats at a table: the challenger sits opposite you (seat 2). */
+export function newTable(lv: Level, host: StyleId, left: StyleId, right: StyleId, rand: Rand = Math.random): State {
+  const L = LEVELS[lv], s = newMatch([L.side, L.skill, L.side], rand, L.reserve);
+  s.styles = [null, left, host, right]; s.moves = [MOVES, MOVES, L.moves, MOVES]; s.tough = L.tough; return s;
+}
+/** How many right answers in a row it takes to capture this piece. */
+export const answersFor = (s: State, e: Piece) => e.k === 'taisho' ? 3 : e.side === 2 && s.tough.includes(e.k) ? 2 : 1;
 export function newMatch(skills: [number, number, number], rand: Rand = Math.random, reserve: Kind[] = []): State {
   const land: (Seat | null)[] = Array(N * N).fill(null), rock: boolean[] = Array(N * N).fill(false);
-  const s: State = { v: 1, round: 1, cur: 0, left: firstMoves(0), nextId: 1, land, rock, towns: [], pieces: [], hands: [[], [], [...reserve], []], out: [false, false, false, false],
-    acted: [], bonus: null, winner: null, over: false, skills: [1, ...skills], asked: [], missed: [], hits: 0, tries: 0 };
+  const s: State = { v: 2, round: 1, cur: 0, left: firstMoves(0), nextId: 1, land, rock, towns: [], pieces: [], hands: [[], [], [...reserve], []], out: [false, false, false, false],
+    acted: [], bonus: null, winner: null, over: false, skills: [1, ...skills], asked: [], missed: [], hits: 0, tries: 0, styles: [null, null, null, null], moves: [MOVES, MOVES, MOVES, MOVES], tough: [] };
   // mountains: the same in every quarter, so no seat has better ground
   const spots = [[3, 3], [3, 0], [5, 2], [3, 2]].sort(() => rand() - 0.5).slice(0, 2);
   for (const p of spots) { let q = p; for (let i = 0; i < 4; i++) { rock[at(q[0], q[1])] = true; q = turn(q); } }
@@ -156,7 +174,7 @@ export function endTurn(s: State): Town[] {
   const lost: Town[] = [];
   if (s.cur === 0) for (const t of s.towns) if (t.owner === 0 && t.restless) { settle(s, t, false); lost.push(t); }
   do { s.cur = ((s.cur + 1) % 4) as Seat; if (s.cur === 0) s.round++; } while (s.out[s.cur] && s.cur !== 0);
-  s.left = s.round === 1 ? firstMoves(s.cur) : MOVES; s.acted = []; s.bonus = null;
+  s.left = s.round === 1 ? firstMoves(s.cur) : s.moves[s.cur]; s.acted = []; s.bonus = null;
   if (s.round > ROUNDS) { s.round = ROUNDS; finish(s); return lost; }
   // a held town asks for its word again after a while; each right answer doubles the wait
   if (s.cur === 0) for (const t of s.towns) if (t.owner === 0 && t.word && ++t.held >= t.gap) t.restless = true;
@@ -172,41 +190,63 @@ const cheb = (ax: number, ay: number, bx: number, by: number) => Math.max(Math.a
 /** Whether an enemy could capture this piece where it stands. */
 export function threatened(s: State, p: Piece): boolean { return s.pieces.some(e => e.side !== p.side && cheb(e.x, e.y, p.x, p.y) <= (e.k === 'zutsu' ? N : 3) && reach(s, e).spots.some(q => q.take === p)); }
 
-/** One move for the side to play, or null to stop. Looks one move ahead: what it wins, what it leaves hanging. */
-export function chooseAct(s: State, rand: Rand, o: { hitPlayer: boolean; noise?: number } = { hitPlayer: true }): Act | null {
-  const me = s.cur, skill = s.skills[me], noise = o.noise ?? (1 - skill) * 5;
+const PLAIN: Style = { attack: 1, towns: 1, care: 1, hunt: 0, drops: 1, grudge: 'none' };
+type Look = { hitPlayer: boolean; noise?: number };
+/** Every move for the side to play with how good it looks: what it wins, what it leaves hanging, and the side's own taste. */
+function rate(s: State, o: Look): [number, Act][] {
+  const me = s.cur, st = s.styles[me] ? STYLES[s.styles[me]!] : PLAIN;
   const mine = s.pieces.filter(p => canAct(s, p)), acts: [number, Act][] = [];
-  const goals = s.towns.filter(t => t.owner !== me), leader = ([0, 1, 2, 3] as Seat[]).filter(q => q !== me && !s.out[q]).sort((a, b) => landOf(s, b) - landOf(s, a))[0];
+  const goals = s.towns.filter(t => t.owner !== me), foes = ([0, 1, 2, 3] as Seat[]).filter(q => q !== me && !s.out[q]).sort((a, b) => landOf(s, b) - landOf(s, a));
+  const mark = st.grudge === 'you' ? 0 : foes[0], spite = st.grudge === 'none' ? 0.6 : 1.8;
   const boss = s.pieces.find(p => p.side === me && p.k === 'taisho'), alarm = !!boss && threatened(s, boss);
-  const worth = (x: number, y: number) => { const l = s.land[at(x, y)]; return l === me ? 0 : l === null ? 0.7 : 1; };
+  const prey = st.hunt ? s.pieces.find(p => p.k === 'taisho' && p.side === mark) : undefined;
+  const worth = (x: number, y: number) => { const l = s.land[at(x, y)]; return l === me ? 0 : l === null ? 0.7 : l === mark ? 1.3 : 1; };
   const near = (x: number, y: number) => goals.length ? Math.min(...goals.map(t => cheb(x, y, t.x, t.y) + (pieceAt(s, t.x, t.y)?.side === me ? 3 : 0))) : 0;
+  const odds = (e: Piece) => e.side === 0 ? (s.tries - s.hits + 1.5) / (s.tries + 3.5) : rivalOdds(s, me, e.side);      // they notice how well you answer
   for (const p of mine) {
-    const v = KINDS[p.k].value, hanging = threatened(s, p) ? v * 0.35 : 0;
-    if (claimable(s, p)) acts.push([5 + (claimable(s, p)!.gift ? 1 : 0), { t: 'claim', id: p.id, x: p.x, y: p.y }]);
+    const v = KINDS[p.k].value + (p.pro ? 1.5 : 0), hanging = threatened(s, p) ? v * 0.35 * st.care : 0, tn = claimable(s, p);
+    if (tn) acts.push([5 * st.towns + (tn.gift ? 1 : 0) + (tn.owner === mark ? 1 : 0), { t: 'claim', id: p.id, x: p.x, y: p.y }]);
     for (const q of reach(s, p).spots) {
       const ox = p.x, oy = p.y;
       if (q.take) {
         const e = q.take; if (e.side === 0 && !o.hitPlayer) continue;
-        const odds = e.side === 0 ? (s.tries - s.hits + 1.5) / (s.tries + 3.5) :   // they notice how well you answer
-          rivalOdds(s, me, e.side);
-        let sc = (KINDS[e.k].value + (e.pro ? 1 : 0)) * odds * 1.3 + (e.side === leader ? 0.6 : 0) + (cheb(e.x, e.y, boss?.x ?? 99, boss?.y ?? 99) <= 2 ? 1 : 0);
-        if (!isRanged(p.k)) { s.pieces = s.pieces.filter(z => z !== e); p.x = q.x; p.y = q.y; if (threatened(s, p)) sc -= v * 0.35 * odds; p.x = ox; p.y = oy; s.pieces.push(e); }
+        const k = odds(e);
+        let sc = (KINDS[e.k].value + (e.pro ? 1.5 : 0)) * k * 1.3 * st.attack + (e.side === mark ? spite * k : 0) + (cheb(e.x, e.y, boss?.x ?? 99, boss?.y ?? 99) <= 2 ? 1 : 0) + (prey && cheb(e.x, e.y, prey.x, prey.y) === 1 ? st.hunt : 0);
+        if (!isRanged(p.k)) { s.pieces = s.pieces.filter(z => z !== e); p.x = q.x; p.y = q.y; if (threatened(s, p)) sc -= v * 0.35 * k * st.care; p.x = ox; p.y = oy; s.pieces.push(e); }
         acts.push([sc, { t: 'take', id: p.id, target: e.id }]);
       } else {
         const t = townAt(s, q.x, q.y);
-        let sc = worth(q.x, q.y) + (near(ox, oy) - near(q.x, q.y)) * 0.6 + (t && t.owner !== me ? 4.5 + (t.gift ? 1 : 0) : 0) + hanging;
-        p.x = q.x; p.y = q.y; if (threatened(s, p)) sc -= v * (p.k === 'taisho' ? 0.8 : 0.35); p.x = ox; p.y = oy;
+        let sc = worth(q.x, q.y) + (near(ox, oy) - near(q.x, q.y)) * 0.6 * st.towns + (t && t.owner !== me ? (4.5 + (t.gift ? 1 : 0)) * st.towns : 0) + hanging;
+        if (prey && p.k !== 'taisho') sc += (cheb(ox, oy, prey.x, prey.y) - cheb(q.x, q.y, prey.x, prey.y)) * 0.55 * st.hunt;
+        p.x = q.x; p.y = q.y; if (threatened(s, p)) sc -= p.k === 'taisho' ? v * 0.8 : v * 0.35 * st.care; p.x = ox; p.y = oy;
         if (p.k === 'taisho') sc -= alarm ? -3 : 2.5;
-        if (claimable(s, p)) sc -= 5;
+        if (tn) sc -= 5;
         acts.push([sc, { t: 'move', id: p.id, x: q.x, y: q.y }]);
       }
     }
   }
   if (s.left > 0) for (const k of new Set(s.hands[me])) for (const q of dropSpots(s, me)) {
     const guard = boss && cheb(q.x, q.y, boss.x, boss.y) === 1 && k === 'yoroi' ? (alarm ? 6 : 1) : 0;
-    acts.push([1 + KINDS[k].value * 0.4 - near(q.x, q.y) * 0.25 + guard, { t: 'drop', k, x: q.x, y: q.y }]);
+    const front = s.pieces.some(e => e.side !== me && cheb(e.x, e.y, q.x, q.y) <= 2) ? 0.7 : 0;
+    acts.push([(1 + KINDS[k].value * 0.4 + front) * st.drops - near(q.x, q.y) * 0.25 + guard + (prey ? (4 - cheb(q.x, q.y, prey.x, prey.y)) * 0.12 * st.hunt : 0), { t: 'drop', k, x: q.x, y: q.y }]);
   }
+  return acts;
+}
+/** Play an act as if it works, on a copy: used to look one move further ahead. */
+function after(s: State, a: Act): State {
+  const c = JSON.parse(JSON.stringify(s)) as State;
+  if (a.t === 'drop') doDrop(c, a.k, a.x, a.y);
+  else if (a.t === 'take') doTake(c, a.id, a.target, true);
+  else { if (a.t === 'move') doMove(c, a.id, a.x, a.y); if (claimable(c, byId(c, a.id)!)) doClaim(c, a.id, true, a.t === 'move'); }
+  return c;
+}
+/** One move for the side to play, or null to stop. Stronger rivals also plan the move after it. */
+export function chooseAct(s: State, rand: Rand, o: Look = { hitPlayer: true }): Act | null {
+  const skill = s.skills[s.cur], noise = o.noise ?? (1 - skill) * 5; let acts = rate(s, o);
   if (!acts.length) return null;
+  if (skill >= 0.75 && s.cur !== 0 && s.left > 1) {
+    acts = acts.sort((a, b) => b[0] - a[0]).slice(0, 7).map(([v, a]) => { const c = after(s, a); const next = c.over || c.left <= 0 ? 0 : Math.max(0, ...rate(c, { ...o, hitPlayer: o.hitPlayer && a.t !== 'take' }).map(x => x[0])); return [v + next * 0.6, a] as [number, Act]; });
+  }
   let best = acts[0], bs = -Infinity;
   for (const a of acts) { const v = a[0] + rand() * (noise + 0.3); if (v > bs) { bs = v; best = a; } }
   return bs > 0 ? best[1] : null;

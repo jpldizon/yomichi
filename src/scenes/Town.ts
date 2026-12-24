@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
+import { challengerIn, wins } from '../world/challengers';
+import { komaTag } from '../world/komaTag';
 import { getUI } from '../ui/instance';
 import { chime, say, stopVoice, unlockAudio } from '../audio/voice';
 import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
@@ -230,6 +232,8 @@ export class TownScene extends Phaser.Scene {
       const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, next: 0 };
     }
+    // shops where someone plays Warlords have a shogi piece over the door
+    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const q = iso(d.x, d.y, 4.6); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
     this.input.on('pointerdown', () => unlockAudio());
     const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
     this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
@@ -1906,25 +1910,9 @@ export class TownScene extends Phaser.Scene {
     const { ofudaWorkshop } = await import('../learn/workshop');
     const { addOfuda } = await import('../learn/ofuda');
     const { recordWorkshop } = await import('../learning/session');
-    /** The board games cover the whole screen: stop drawing the town behind them, so the phone stays quick. */
-    const alone = async <R>(f: () => Promise<R>): Promise<R> => { this.game.loop.sleep(); try { return await f(); } finally { this.game.loop.wake(); } };
     for (;;) {
       const c = await shrineMenu(this.town);
       if (c === 'leave') break;
-      if (c === 'warlords') {
-        const { warlords } = await import('../minigames/warlords');
-        const { reviewWord, facetRecall, recordOutcome } = await import('../learning/session');
-        await alone(() => warlords({ word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') }));
-        continue;
-      }
-      if (c === 'battle') {
-        const { towerBattle } = await import('../minigames/towerBattle');
-        const { gaeshiRow, recordOutcome } = await import('../learning/session');
-        const kinds = ['meaning', 'reading'] as const;
-        const tb = await alone(() => towerBattle({ row: () => gaeshiRow(kinds[Math.floor(Math.random() * 2)]) }));
-        for (const e of tb.evidence) recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena');
-        continue;
-      }
       const r = await ofudaWorkshop(this.town, c);
       recordWorkshop(r.evidence);
       if (!r.quit && r.made.length) addOfuda(r.made, this.town, c === 'make');

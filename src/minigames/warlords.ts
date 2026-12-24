@@ -9,37 +9,39 @@ import { say, warmReplay } from '../audio/voice';
 import { CURRICULUM, type Vocab } from '../content/curriculum';
 import { hasKanji } from '../language/kana';
 import type { PartResult } from '../learning/outcome';
-import { KINDS, LEVELS, N, ROUNDS, newMatch, reach, dropSpots, canAct, claimable, byId, pieceAt, townAt, landOf, guardOf, doMove, doTake, doClaim, doDrop, settle, endTurn, chooseAct, rivalOdds, claimOdds, type State, type Piece, type Kind, type Seat, type Level, type Town, type Spot } from './warlordsSim';
+import { KINDS, LEVELS, N, ROUNDS, newTable, answersFor, reach, dropSpots, canAct, claimable, byId, pieceAt, townAt, landOf, guardOf, doMove, doTake, doClaim, doDrop, settle, endTurn, chooseAct, rivalOdds, claimOdds, type State, type Piece, type Kind, type Seat, type Level, type Town, type Spot } from './warlordsSim';
+import { addWin, wins, type Challenger } from '../world/challengers';
 import { ladder, choices, typedOk, gloss, keyOf, sentence, TYPED, type Step } from './warlordsWords';
 
 export interface WarEvidence { parts: PartResult[]; mode: 'choice' | 'typed'; ms: number }
-export interface WarInput { word: (not: Set<string>) => Vocab; recall: (key: string) => number | null; record: (e: WarEvidence) => void }
+/** The person you've come to play, and the two others at the table. */
+export interface WarInput { host: Challenger; others: [Challenger, Challenger]; word: (not: Set<string>) => Vocab; recall: (key: string) => number | null; record: (e: WarEvidence) => void }
 export type WarOutcome = 'win' | 'loss' | 'left';
 
 const SAVE = 'yomichi.warlords';
-const HOSTS: { lv: Level; name: string; tag: string }[] = [
-  { lv: 'easy', name: 'Student', tag: 'Easy' }, { lv: 'medium', name: 'Office worker', tag: 'Medium' },
-  { lv: 'medhard', name: 'Regular', tag: 'Medium-hard' }, { lv: 'hard', name: 'Ramen master', tag: 'Hard' },
-];
 const COL = ['#4b83ee', '#d9534a', '#a56be0', '#e0a03a'], DARK = ['#24457f', '#7a2a24', '#553377', '#7d5518'];
 const VOC = new Map(CURRICULUM.vocab.map(v => [v.id, v]));
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-interface Saved { s: State; lv: Level }
-const load = (): Saved | null => { try { const d = JSON.parse(localStorage.getItem(SAVE) ?? 'null') as Saved | null; return d?.s?.v === 1 && !d.s.over ? d : null; } catch { return null; } };
-const store = (d: Saved | null) => { try { if (d) localStorage.setItem(SAVE, JSON.stringify(d)); else localStorage.removeItem(SAVE); } catch { /* private mode */ } };
+interface Saved { s: State }
+const load = (id: string): Saved | null => { try { const d = JSON.parse(localStorage.getItem(`${SAVE}.${id}`) ?? 'null') as Saved | null; return d?.s?.v === 2 && !d.s.over ? d : null; } catch { return null; } };
+const store = (id: string, d: Saved | null) => { try { if (d) localStorage.setItem(`${SAVE}.${id}`, JSON.stringify(d)); else localStorage.removeItem(`${SAVE}.${id}`); } catch { /* private mode */ } };
 
-function pick(root: HTMLElement, saved: Saved | null): Promise<Level | 'resume' | null> {
+/** Meeting a challenger: who they are, how they play, and whether you want a match. */
+function intro(root: HTMLElement, h: Challenger, saved: Saved | null): Promise<'new' | 'resume' | null> {
+  const L = LEVELS[h.level], beaten = wins()[h.id] ?? 0, tough = L.tough.length === 6 ? 'All of their pieces take 2 right answers to capture.' : L.tough.length ? `Their ${L.tough.map(k => `<span lang="ja">${KINDS[k].ja}</span>`).join(' and ')} take 2 right answers to capture.`.replace(' and ', L.tough.length > 2 ? ', ' : ' and ') : '';
+  const extra = [L.reserve.length ? `Starts with ${L.reserve.length} extra pieces.` : '', L.moves > 2 ? `Gets ${L.moves} moves a turn.` : '', tough].filter(Boolean).join(' ');
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'tb-pick';
-    el.innerHTML = `<div class="tb-ptitle">Warlords <small>prototype</small></div>
-      ${saved ? `<button class="tb-ch mg-panel" data-d="resume"><b>Continue your match</b><span>Round ${saved.s.round} of ${ROUNDS} · against the ${HOSTS.find(h => h.lv === saved.lv)!.name}</span></button>` : ''}
-      <div class="tb-plist">${HOSTS.map(h => `<button class="tb-ch mg-panel" data-d="${h.lv}"><b>${h.name}</b><span>${h.tag}</span></button>`).join('')}</div>
-      <div class="tb-rules mg-panel">Hold the most land after ${ROUNDS} rounds, or capture every rival general. You get <b>2 moves a turn</b>. Tap a piece to see where it can go. <b>Answer a word</b> to capture, to defend, and to claim towns. Captured pieces become yours: <b>drag one onto your land</b> to place it. That uses a move.</div>
-      <div class="tb-guide mg-panel">${(Object.keys(KINDS) as Kind[]).filter(k => k !== 'taisho').map(k => `<div><b lang="ja">${KINDS[k].ja}</b><span>${KINDS[k].en}</span></div>`).join('')}</div>
-      <button class="tb-back mg-panel">← Back</button>`;
+    el.innerHTML = `<div class="wr-meet"><img src="art/npc/${h.art}-se-idle.webp" alt=""><div>
+        <div class="wr-who"><b>${h.name}</b> <span lang="ja">${ja(h.ja)}</span> <em class="${h.level}">${h.tag}</em>${beaten ? `<i>Beaten ${beaten === 1 ? 'once' : `${beaten} times`}</i>` : ''}</div>
+        <div class="wr-line mg-panel"><div><span lang="ja">${ja(h.greet.ja)}</span><small>${h.greet.en}</small></div></div>
+        <p>${h.plays}${extra ? ` <span class="gold">${extra}</span>` : ''}</p>
+        <div class="wr-btns">${saved ? `<button class="tb-ch mg-panel go" data-d="resume">Continue (round ${saved.s.round})</button><button class="tb-ch mg-panel" data-d="new">New match</button>` : '<button class="tb-ch mg-panel go" data-d="new">Play</button>'}<button class="tb-ch mg-panel" data-d="how">How to play</button><button class="tb-ch mg-panel" data-d="no">Not now</button></div></div></div>
+      <div class="wr-how"><div class="tb-rules mg-panel">Hold the most land after ${ROUNDS} rounds, or capture every rival general. You get <b>2 moves a turn</b> (4 in the first round). Tap a piece to see where it can go. <b>Answer a word</b> to capture, to defend, and to claim towns. Captured pieces become yours: <b>drag one onto your land</b> to place it. That uses a move.</div>
+      <div class="tb-guide mg-panel">${(Object.keys(KINDS) as Kind[]).filter(k => k !== 'taisho').map(k => `<div><b lang="ja">${KINDS[k].ja}</b><span>${KINDS[k].en}</span></div>`).join('')}</div><button class="tb-ch mg-panel" data-d="how">Back</button></div>`;
     root.appendChild(el);
-    el.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; el.remove(); res(b.classList.contains('tb-back') ? null : b.dataset.d as Level | 'resume'); });
+    el.addEventListener('click', e => { const d = (e.target as HTMLElement).closest<HTMLElement>('button')?.dataset.d; if (!d) return; if (d === 'how') { el.classList.toggle('how'); return; } el.remove(); res(d === 'no' ? null : d as 'new' | 'resume'); });
   });
 }
 
@@ -47,13 +49,12 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   const root = document.createElement('div'); root.id = 'war'; document.body.appendChild(root);
   requestAnimationFrame(() => root.classList.add('open'));
   const close = () => { root.classList.remove('open'); setTimeout(() => root.remove(), 200); };
-  const saved = load(), p0 = await pick(root, saved);
+  const saved = load(c.host.id), p0 = await intro(root, c.host, saved);
   if (!p0) { close(); return 'left'; }
-  const lv: Level = p0 === 'resume' ? saved!.lv : p0;
-  const s: State = p0 === 'resume' ? saved!.s : newMatch(LEVELS[lv].skills, Math.random, LEVELS[lv].reserve);
-  const hi = HOSTS.findIndex(h => h.lv === lv), others = HOSTS.filter((_, i) => i !== hi);
-  const NAME = ['You', others[lv === 'easy' ? 1 : 0].name, HOSTS[hi].name, others[lv === 'easy' ? 0 : 1].name];
-  store({ s, lv });
+  const lv: Level = c.host.level, id = c.host.id;
+  const s: State = p0 === 'resume' ? saved!.s : newTable(lv, c.host.style, c.others[0].style, c.others[1].style);
+  const NAME = ['You', c.others[0].name, c.host.name, c.others[1].name];
+  store(id, { s });
 
   root.innerHTML = `
     <div class="wr-top"><span class="wr-round"></span><span class="wr-turn"></span><button class="tb-quit">Leave</button></div>
@@ -126,21 +127,22 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     return ok;
   };
   /** The player's attack or claim: one right answer wins it; going on risks it for a promotion. A general needs the lot. */
-  const challenge = async (v: Vocab, head: string, p: Piece, general: boolean): Promise<{ ok: boolean; promote: boolean }> => {
-    const L0 = ladder(v, c.recall), L = general && L0.length < 3 ? ladder(v, c.recall, Math.random, 'ear') : L0; let ok = await ask(v, L[0], head, 0, general ? L.length : 1, true);
+  const challenge = async (v: Vocab, head: string, p: Piece, need: number): Promise<{ ok: boolean; promote: boolean }> => {
+    const L0 = ladder(v, c.recall), L = L0.length < need ? ladder(v, c.recall, Math.random, 'ear') : L0, n = Math.min(need, L.length); let ok = true;
+    for (let i = 0; i < n && ok; i++) ok = await ask(v, L[i], head, i, n, need < 3 || i < n - 1);
     if (!ok) { closeModal(); return { ok: false, promote: false }; }
-    const canGo = L.length > 1 && !p.pro && p.k !== 'taisho';
-    if (!general) {
+    const canGo = L.length > n && !p.pro && p.k !== 'taisho';
+    if (need < 3) {
       if (!canGo) { closeModal(); return { ok: true, promote: false }; }
-      const more = L.length - 1;
+      const more = L.length - n;
       const box = openModal(`<div class="wr-head"><span>${head}</span></div><div class="wr-q"><b class="good">Right!</b><div class="wr-ask">Stop here, or keep going with the same word?</div></div>
         <div class="wr-a wr-two"><button class="wr-opt" data-c="stop"><b>Take it</b><small>It’s yours now</small></button><button class="wr-opt go" data-c="go"><b>Go on</b><small>${more} more right promotes your <span lang="ja">${KINDS[p.k].ja}</span>. Miss and you lose this one too.</small></button></div>`);
       if ((await tap(box, '.wr-opt')).dataset.c === 'stop') { closeModal(); return { ok: true, promote: false }; }
     }
-    for (let i = 1; i < L.length && ok; i++) ok = await ask(v, L[i], head, i, L.length, i < L.length - 1);
+    for (let i = n; i < L.length && ok; i++) ok = await ask(v, L[i], head, i, L.length, i < L.length - 1);
     closeModal(); return { ok, promote: ok && canGo };
   };
-  const wordForGeneral = () => { let v = nextWord(); for (let i = 0; i < 6 && !(v.bl && hasKanji(v.w)); i++) v = nextWord(); return v; };
+  const longWord = () => { let v = nextWord(); for (let i = 0; i < 6 && !(v.bl && hasKanji(v.w)); i++) v = nextWord(); return v; };
 
   // ---------- drawing ----------
   let W = 0, H = 0, dpr = 1, A = 30, CX = 0, CY = 0, raf = 0;
@@ -236,7 +238,8 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     hint.innerHTML = dropK ? `Tap a glowing tile to place your ${nm(dropK)}` : ''; hint.classList.toggle('show', !!dropK); if (dropK) toastEl.classList.remove('show');
     endBtn.disabled = busy || s.cur !== 0; endBtn.classList.toggle('ready', !busy && s.cur === 0 && s.left === 0 && s.bonus === null && !s.towns.some(t => t.restless));
     const t = sel && townAt(s, sel.x, sel.y);
-    info.innerHTML = sel ? `<b><span lang="ja">${KINDS[sel.k].ja}</span>${sel.pro ? ' (promoted)' : ''}</b> ${KINDS[sel.k].en}${sel.pro ? ` ${KINDS[sel.k].pro}` : ''}${guarded.length ? ' <span class="blue">Circled pieces are guarded: take the <span lang="ja">鎧武者</span> first.</span>' : ''}${sel.side === 0 && canAct(s, sel) && t && t.owner !== 0 ? ' <span class="gold">Tap the town again to claim it.</span>' : ''}`
+    const tough = sel && sel.side === 2 && s.tough.includes(sel.k);
+    info.innerHTML = sel ? `${tough ? `<span class="red">${NAME[2]}’s ${KINDS[sel.k].ja} takes 2 right answers to capture.</span><br>` : ''}<b><span lang="ja">${KINDS[sel.k].ja}</span>${sel.pro ? ' (promoted)' : ''}</b> ${KINDS[sel.k].en}${sel.pro ? ` ${KINDS[sel.k].pro}` : ''}${guarded.length ? ' <span class="blue">Circled pieces are guarded: take the <span lang="ja">鎧武者</span> first.</span>' : ''}${sel.side === 0 && canAct(s, sel) && t && t.owner !== 0 ? ' <span class="gold">Tap the town again to claim it.</span>' : ''}`
       : dropK ? `<b lang="ja">${KINDS[dropK].ja}</b> ${KINDS[dropK].en} Placing it uses one move.`
       : s.cur === 0 && s.towns.some(x => x.restless) ? '<span class="red">A town is restless.</span> Tap it and answer its word before you end your turn, or you’ll lose it.'
       : '';
@@ -248,16 +251,16 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   const nm = (k: Kind) => `<span lang="ja">${KINDS[k].ja}</span>`;
 
   // ---------- the player's actions ----------
-  const act = async (f: () => Promise<void>) => { if (busy) return; busy = true; clear(); hud(); await f(); busy = false; if (left) return; store({ s, lv }); if (s.over) { finish(); return; } const b = s.bonus !== null ? byId(s, s.bonus) : null; if (b) { select(b); if (!spots.some(q => q.take)) { s.bonus = null; clear(); } } hud(); };
+  const act = async (f: () => Promise<void>) => { if (busy) return; busy = true; clear(); hud(); await f(); busy = false; if (left) return; store(id, { s }); if (s.over) { finish(); return; } const b = s.bonus !== null ? byId(s, s.bonus) : null; if (b) { select(b); if (!spots.some(q => q.take)) { s.bonus = null; clear(); } } hud(); };
   const claim = async (p: Piece, free: boolean) => {
-    const t = claimable(s, p)!, v = nextWord(), r = await challenge(v, t.castle ? 'Claim the castle' : 'Claim the town', p, false), gift = r.ok && t.gift && !t.given.includes(0) ? t.gift : null;
+    const t = claimable(s, p)!, v = nextWord(), r = await challenge(v, t.castle ? 'Claim the castle' : 'Claim the town', p, 1), gift = r.ok && t.gift && !t.given.includes(0) ? t.gift : null;
     doClaim(s, p.id, r.ok, free, v.id); if (r.promote) p.pro = true;
     if (r.ok) { boom(p.x, p.y, COL[0]); toast(`<b class="good">The town is yours</b>${gift ? ` · ${nm(gift)} joins you` : ''}${r.promote ? ` · ${nm(p.k)} promoted!` : ''}`); }
     else toast('<b class="bad">Not yet</b> · tap the town again next turn to retry');
   };
   const goTo = (p: Piece, q: Spot) => act(async () => {
     if (q.take) {
-      const e = q.take, gen = e.k === 'taisho', r = await challenge(gen ? wordForGeneral() : nextWord(), gen ? `Take ${NAME[e.side]}’s general` : `Capture the ${nm(e.k)}`, p, gen);
+      const e = q.take, gen = e.k === 'taisho', need = answersFor(s, e), r = await challenge(need > 1 ? longWord() : nextWord(), gen ? `Take ${NAME[e.side]}’s general: ${need} right in a row` : `Capture the ${nm(e.k)}${need > 1 ? `: ${need} right in a row` : ''}`, p, need);
       if (r.ok) { if (p.k === 'yumi' || p.k === 'zutsu') trails.push({ a: { x: p.x, y: p.y }, b: { x: e.x, y: e.y }, t: performance.now() }); boom(e.x, e.y, '#ffd76a'); }
       doTake(s, p.id, e.id, r.ok); if (r.promote) { p.pro = true; boom(p.x, p.y, '#ff8a70', 250); }
       toast(r.ok ? (gen ? `<b class="good">${NAME[e.side]} is out!</b>` : `<b class="good">Captured</b> · ${nm(e.k)} is yours${s.left > 0 ? ': drag it onto your land' : ' to place next turn'}${r.promote ? ` · ${nm(p.k)} promoted!` : ''}`) : '<b class="bad">The attack failed</b>');
@@ -346,14 +349,14 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   const bye = (o: WarOutcome) => { left = true; cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('pointermove', dragMove); window.removeEventListener('pointerup', dragEnd); window.removeEventListener('pointercancel', dragEnd); close(); done(o); };
   $('.tb-quit').addEventListener('click', () => { if (!s.over) bye('left'); });       // saved at the last completed action
   const finish = () => {
-    store(null); hud(); const won = s.winner === 0, end = document.createElement('div'); end.className = 'tb-end';
+    store(id, null); hud(); const won = s.winner === 0, end = document.createElement('div'); end.className = 'tb-end'; if (won) addWin(id); const say_ = won ? c.host.loses : c.host.wins;
     const why = s.out[0] ? 'Your general was captured.' : won && s.out.slice(1).every(Boolean) ? 'Every rival general has fallen.' : won ? `You hold the most land: ${landOf(s, 0)} tiles.` : landOf(s, s.winner!) === landOf(s, 0) ? `${NAME[s.winner!]} tied you at ${landOf(s, 0)} tiles, and a tie goes to the rival. So close!` : `${NAME[s.winner!]} holds the most land: ${landOf(s, s.winner!)} tiles to your ${landOf(s, 0)}.`;
     const list = s.missed.map(id => VOC.get(id)!).filter(Boolean).slice(0, 12);
-    end.innerHTML = `<div class="tb-etitle ${won ? 'win' : 'loss'}">${won ? 'Victory' : 'Defeat'}</div><div class="tb-estats mg-panel">${why} Answered ${s.hits} of ${s.tries} right.</div>
+    end.innerHTML = `<div class="tb-etitle ${won ? 'win' : 'loss'}">${won ? 'Victory' : 'Defeat'}</div><div class="wr-line"><img src="art/npc/${c.host.art}-se-idle.webp" alt=""><div><span lang="ja">${ja(say_.ja)}</span><small>${say_.en}</small></div></div><div class="tb-estats mg-panel">${why} Answered ${s.hits} of ${s.tries} right.</div>
       ${list.length ? `<div class="tb-emiss mg-panel"><b>Words to look at again</b>${list.map(v => `<div><span lang="ja">${esc(v.w)}</span> ${esc(v.r)} · ${esc(gloss(v))}</div>`).join('')}</div>` : ''}<button class="tb-done mg-panel">Continue</button>`;
     root.appendChild(end); end.querySelector('.tb-done')!.addEventListener('click', () => bye(won ? 'win' : 'loss'));
   };
-  if (location.search.includes('test')) (window as unknown as { __war: unknown }).__war = { s, tile: (x: number, y: number) => { const m = mid(x, y), r = canvas.getBoundingClientRect(); return { x: r.left + m.x, y: r.top + m.y }; }, busy: () => busy, hud, spots: () => spots, guard: (p: Piece) => guardOf(s, p) };
+  if (location.search.includes('test')) (window as unknown as { __war: unknown }).__war = { s, tile: (x: number, y: number) => { const m = mid(x, y), r = canvas.getBoundingClientRect(); return { x: r.left + m.x, y: r.top + m.y }; }, busy: () => busy, hud, end: () => { endTurn(s); finish(); }, spots: () => spots, guard: (p: Piece) => guardOf(s, p) };
   hud(); if (s.cur !== 0) void act(rivals);
   return result;
 }

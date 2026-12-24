@@ -15,13 +15,14 @@ export interface RicochetResult {
   damageScale: number; execution: number;
 }
 
-import { simulate, makeLayout, DT, type Sim } from './ricochetPhysics';
+import { simulate, makeLayout, nextNeed, DT, type Sim } from './ricochetPhysics';
 const MAX_SHOTS = 3;
 const LETTERS = ['A', 'B', 'C'];
 const SKILL_KEY = 'yomichi.ricochetSkill';
 let skill = (() => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.2); } catch { return 0.2; } })();
 const saveSkill = (d: number) => { skill = Math.max(0, Math.min(1, skill + d)); try { localStorage.setItem(SKILL_KEY, String(skill)); } catch { /* */ } };
-const needFor = () => (skill < 0.35 ? 1 : skill < 0.7 ? 2 : 3);
+const needs: number[] = [];                        // skill used to set this, which left good players stuck on 3 forever
+const needFor = () => { const n = nextNeed(needs); needs.push(n); return n; };
 const bumpersFor = () => (skill < 0.5 ? 0 : skill < 0.8 ? 1 : 2);
 
 // the same smoky seal ring as the kana targets, tinted for the canvas

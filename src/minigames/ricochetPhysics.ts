@@ -29,16 +29,12 @@ export function simulate(L: Layout, x: number, y: number, ang: number, maxBounce
       }
     }
     if (b > maxBounces) return { hit: -1, bounces: b, exited: false, path };
-    // seals: harmless until charged; charged orbs are gently pulled in (forgiving aim) and lock on contact
+    // seals: harmless until charged; a charged orb locks on contact and is never pulled toward one (JP, 24 Dec: the pull
+    // could drag a good shot into a wrong answer)
     if (b >= L.need) {
       for (let i = 0; i < L.seals.length; i++) {
         const s = L.seals[i], dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy);
         if (d < s.r + r) { path.push({ x, y, b }); return { hit: i, bounces: b, exited: false, path }; }
-        if (d < s.r * 2.4) {
-          const sp = Math.hypot(vx, vy), k = 0.06;
-          vx = vx * (1 - k) + (dx / d) * sp * k; vy = vy * (1 - k) + (dy / d) * sp * k;
-          const n = Math.hypot(vx, vy); vx = vx / n * sp; vy = vy / n * sp;
-        }
       }
     }
     if (step % 6 === 0) path.push({ x, y, b });
@@ -59,6 +55,12 @@ export function solvable(L: Layout): boolean {
     }
   }
   return false;
+}
+
+/** How many bounces charge the orb: 1 to 3, evenly, never the same number three times running. */
+export function nextNeed(recent: number[], rand: () => number = Math.random): number {
+  const [a, b] = recent.slice(-2), pool = [1, 2, 3].filter(n => !(a === n && b === n));
+  return pool[Math.floor(rand() * pool.length)];
 }
 
 export function makeLayout(W: number, H: number, needWanted: number, bumpers: number): Layout {

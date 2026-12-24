@@ -64,8 +64,7 @@ if (location.search.includes('test')) {
         return kg.kotodamaGaeshi({ rows: () => { const r = ss.gaeshiRow(kinds[i++ % 3]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, hardRow: () => { const r = ss.gaeshiRow('kanji', true); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, color: '#a070e0' }); },
       workshop: (mode: 'make' | 'practice' = 'make') => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori', mode)),
       shrine: () => import('./learn/shrineMenu').then(m => m.shrineMenu('dotonbori')),
-      warlords: () => import('./minigames/warlords').then(m => m.warlords({ word: ss.reviewWord, recall: ss.facetRecall, record: () => undefined })),
-      tower: (diff?: 'easy' | 'medium' | 'medhard' | 'hard') => import('./minigames/towerBattle').then(m => { const kinds = ['meaning', 'reading'] as const; return m.towerBattle({ row: () => { const r = ss.gaeshiRow(kinds[Math.floor(Math.random() * 2)]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, challenger: diff }); }),
+      warlords: (n = 0) => Promise.all([import('./minigames/warlords'), import('./world/challengers')]).then(([m, ch]) => { const C = ch.CHALLENGERS.dotonbori; return m.warlords({ host: C[n], others: C.filter((_, i) => i !== n).slice(0, 2) as [typeof C[0], typeof C[0]], word: ss.reviewWord, recall: ss.facetRecall, record: () => undefined }); }),
       ofuda: (keys: string[]) => import('./learn/ofuda').then(m => m.addOfuda(keys.map(key => ({ key, set: !key.includes('drying') })).map(k => ({ ...k, key: k.key.replace('drying:', '') })), 'dotonbori')),
       echo: () => { const c = ss.challengeFor('listening') as unknown as { question: string; audio: string; options: string[]; answer: number; level: string };
         return er.echoRicochet({ question: c.question, audio: c.audio, options: c.options, answer: c.answer, level: c.level, color: '#40a0e0' }); } };

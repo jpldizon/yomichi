@@ -4,6 +4,8 @@ import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
 import { generateRoom, type Room, type ShopPoi } from '../world/interiors';
 import { setReturnPos } from './Town';
+import { komaTag } from '../world/komaTag';
+import { CHALLENGERS, challengerIn, wins, type Challenger } from '../world/challengers';
 
 // Inside a shop: the room comes from its rulebook and seed (src/world/interiors.ts), drawn as a cutaway (the two
 // back walls stand, the front ones are left open). Walk back out through the door to return to the street.
@@ -30,13 +32,20 @@ export class InteriorScene extends Phaser.Scene {
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
   private drawn: { g: Phaser.GameObjects.Graphics; p: Room['pieces'][number]; base: number }[] = [];
-  private leaving = false; private exitArmed = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
+  private shop = ''; private leaving = false; private exitArmed = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
+
+  private rival: { c: Challenger; x: number; y: number; r: number; tag: Phaser.GameObjects.Container; im?: Phaser.GameObjects.Image; depth: number } | null = null; private rivalBtn?: HTMLButtonElement; private playing = false;
 
   constructor() { super('interior'); }
 
   init(data: { poi: ShopPoi; frontage: number; doorOut: { x: number; y: number } }) {
-    this.doorOut = data.doorOut; this.leaving = false;
+    this.doorOut = data.doorOut; this.leaving = false; this.playing = false; this.rival = null; this.shop = data.poi.n;
     this.room = generateRoom(data.poi, data.frontage);
+  }
+
+  preload() {
+    const ch = challengerIn('dotonbori', this.shop), key = ch && `${ch.art}-se-idle`;
+    if (key && !this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
   }
 
   create() {
@@ -65,14 +74,18 @@ export class InteriorScene extends Phaser.Scene {
         .setOrigin(0.5, 0).setDepth(depthOf(s.x, s.y) + 5);
     }
     // staff behind the counter, facing you
-    const npcKey = this.textures.getTextureKeys().find(k => /-se-idle$/.test(k) && !k.startsWith('ow-') && !k.startsWith('keeper')) ;
+    const uniform = R.type === 'noodle' || R.type === 'izakaya' || R.type === 'teishoku' ? 'staff-chef-idle' : 'staff-clerk-idle';
+    const npcKey = this.textures.exists(uniform) ? uniform : this.textures.getTextureKeys().find(k => /-se-idle$/.test(k) && !k.startsWith('ow-') && !k.startsWith('keeper'));
+    const ch = challengerIn('dotonbori', this.shop), spot = ch ? this.rivalSpot(ch) : null;
     for (const s of R.staff) {
+      if (ch?.owner && s === R.staff[0]) continue;                       // the owner is the one you play
       const p = iso(s.x, s.y);
       const img = npcKey ? this.add.image(p.x, p.y, npcKey).setOrigin(0.5, 0.994) : this.add.rectangle(p.x, p.y - HERO_PX / 2, HERO_PX * 0.3, HERO_PX, 0xf0f0f0);
       if (img instanceof Phaser.GameObjects.Image) img.setScale(HERO_PX * 0.96 / (img.height * 0.985));
-      img.setDepth(depthOf(s.x, s.y));
+      img.setDepth(this.standDepth(s.x, s.y));
     }
 
+    if (ch && spot) this.seatRival(ch, spot);
     // the hero comes in through the door
     this.pos = { x: R.door.x, y: R.d - 1.8 }; this.exitArmed = false;   // a step inside; the door only works again once you let go or walk in
     const kids: Phaser.GameObjects.GameObject[] = [this.add.ellipse(0, 0, HERO_PX * 0.5, HERO_PX * 0.18, 0x000000, 0.35)];
@@ -85,10 +98,10 @@ export class InteriorScene extends Phaser.Scene {
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     cam.ignore(this.joyG); this.uiCam.ignore(this.children.list.filter(o => o !== this.joyG));
     this.layout(); this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.closePanel(); this.nameTag?.remove(); });
+    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.closePanel(); this.nameTag?.remove(); this.rivalBtn?.remove(); this.rivalBtn = undefined; });
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.panel) return;
+      if (this.panel || this.playing) return;
       const inZone = settings.leftHanded ? p.x > this.scale.width * 0.4 : p.x < this.scale.width * 0.6;
       if (this.joyId < 0 && inZone) { this.joyId = p.id; this.joyBase.set(p.x, p.y); this.joyVec.set(0, 0); }
     });
@@ -161,12 +174,13 @@ export class InteriorScene extends Phaser.Scene {
       const front = 2 * yhi + pu > pv;   // the box's nearest point on this column is nearer the camera than the player
       o.g.setDepth(front ? Math.max(o.base, pd + 1) : Math.min(o.base, pd - 1));
     }
+    const rv = this.rival; if (rv?.im) rv.im.setDepth(Math.abs(pu - (rv.x - rv.y)) < 1.4 && pv > rv.x + rv.y ? Math.min(rv.depth, pd - 0.5) : Math.max(rv.depth, Math.abs(pu - (rv.x - rv.y)) < 1.4 ? pd + 0.5 : 0));
   }
 
   update(_now: number, dms: number) {
     const dt = Math.min(0.05, dms / 1000), mag = Math.min(1, this.joyVec.length());
     this.moving = { x: 0, y: 0 };
-    if (mag > 0.12 && !this.leaving && !this.panel) {
+    if (mag > 0.12 && !this.leaving && !this.panel && !this.playing) {
       const v = this.joyVec.clone().normalize().scale(SPEED * T * 0.56 * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35));
       const dx = (v.x / (T / 2) + v.y / (T / 4)) / 2, dy = (v.y / (T / 4) - v.x / (T / 2)) / 2;
       this.moving = { x: dx, y: dy };
@@ -191,6 +205,12 @@ export class InteriorScene extends Phaser.Scene {
       if (d < 0.9 && this.ticketArmed && !this.panel) { this.ticketArmed = false; this.openTicket(); }
     }
 
+    if (this.rival && this.rivalBtn) {
+      const near = Math.hypot(this.pos.x - this.rival.x, this.pos.y - this.rival.y) < this.rival.r && !this.playing && !this.panel && !this.leaving;
+      if (near && !this.rivalBtn.classList.contains('show')) getUI().banner(null);
+      this.rivalBtn.classList.toggle('show', near);
+    }
+
     this.joyG.clear();
     if (this.joyId >= 0) {
       const max = 70 * this.U;
@@ -212,6 +232,43 @@ export class InteriorScene extends Phaser.Scene {
     el.querySelector('.tp-close')!.addEventListener('click', () => this.closePanel());
     document.body.appendChild(el); this.panel = el;
   }
+  /** Where the challenger waits: behind the counter if it's their shop, else by a table or stool you can walk up to. */
+  private rivalSpot(ch: Challenger): { x: number; y: number; r: number } | null {
+    const R = this.room, st = 0.25, seen = new Set<string>(), reach: [number, number][] = [], q: [number, number][] = [[R.door.x, R.d - 1.8]];
+    while (q.length) { const [x, y] = q.pop()!, k = `${Math.round(x / st)},${Math.round(y / st)}`; if (seen.has(k) || y > R.d - 0.4 || this.blocked(x, y)) continue; seen.add(k); reach.push([x, y]); q.push([x + st, y], [x - st, y], [x, y + st], [x, y - st]); }
+    if (ch.owner && R.staff[0]) { const s = R.staff[0], d = Math.min(...reach.map(([x, y]) => Math.hypot(x - s.x, y - s.y))); return { ...s, r: Math.max(1.7, d + 0.6) }; }
+    const seats = R.pieces.filter(p => p.kind === 'stool' || p.kind === 'table'), open = (x: number, y: number) => [[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].filter(([a, b]) => !this.blocked(x + a, y + b)).length;
+    // whether something tall stands between this spot and the camera (same column on screen, just in front)
+    const covered = (x: number, y: number) => R.pieces.some(p => { const u = x - y, lo = Math.max(p.y, p.x - u), hi = Math.min(p.y + p.d, p.x + p.w - u), v = 2 * lo + u - (x + y); return hi >= lo && v > -0.3 && v < p.h * 1.5; });
+    const score = ([x, y]: [number, number]) => Math.min(6, ...seats.map(p => Math.hypot(x - (p.x + p.w / 2), y - (p.y + p.d / 2)))) + Math.abs(x - R.w / 2) * 0.15 + Math.max(0, 3.4 - Math.hypot(x - R.door.x, y - R.d)) * 3 + (open(x, y) < 3 ? 2 : 0) - (x + y) * 0.12 + (covered(x, y) ? 4 : 0) + (R.staff.some(p => Math.hypot(p.x - x, p.y - y) < 1.4) ? 6 : 0);   // in plain view, on the customers' side
+    const best = reach.sort((a, b) => score(a) - score(b))[0]; return best ? { x: best[0], y: best[1], r: 1.7 } : null;
+  }
+  /** Depth for someone standing still: over every piece that is behind them in their screen column. */
+  private standDepth(x: number, y: number) {
+    let d = depthOf(x, y); const u = x - y, v = x + y;
+    for (const o of this.drawn) { const p = o.p, lo = Math.max(p.y, p.x - u), hi = Math.min(p.y + p.d, p.x + p.w - u); if (hi >= lo - 0.3 && 2 * hi + u <= v) d = Math.max(d, o.base + 1); }
+    return d;
+  }
+  private seatRival(ch: Challenger, at: { x: number; y: number; r: number }) {
+    const p = iso(at.x, at.y), key = `${ch.art}-se-idle`;
+    this.add.ellipse(p.x, p.y, HERO_PX * 0.45, HERO_PX * 0.16, 0x000000, 0.35).setDepth(this.standDepth(at.x, at.y) - 0.5);
+    let im: Phaser.GameObjects.Image | undefined; if (this.textures.exists(key)) { im = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.994).setDepth(this.standDepth(at.x, at.y)); im.setScale(HERO_PX / (im.height * 0.985)); if (at.x > this.room.w / 2) im.setFlipX(true); }
+    // a shogi piece over their head: this one plays
+    const tag = komaTag(this, p.x, p.y - HERO_PX * 1.12, HERO_PX * 0.3, !!wins()[ch.id]);
+    this.rival = { c: ch, ...at, tag, im, depth: this.standDepth(at.x, at.y) };
+    const b = this.rivalBtn = document.createElement('button'); b.className = 'sense-btn mg-panel'; b.textContent = `Talk to the ${ch.name.toLowerCase()}`; document.body.appendChild(b);
+    b.addEventListener('click', () => void this.play());
+  }
+  private async play() {
+    const r = this.rival; if (!r || this.playing) return;
+    this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.rivalBtn!.classList.remove('show');
+    const [{ warlords }, { reviewWord, facetRecall, recordOutcome }] = await Promise.all([import('../minigames/warlords'), import('../learning/session')]);
+    const rest = CHALLENGERS.dotonbori.filter(c => c !== r.c), others = [rest[0], rest[1]] as [Challenger, Challenger];
+    this.game.loop.sleep();                                              // the board covers the screen: don't draw the shop behind it
+    try { await warlords({ host: r.c, others, word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') }); }
+    finally { this.game.loop.wake(); this.playing = false; }
+  }
+
   private closePanel() { this.panel?.remove(); this.panel = undefined; }
 
   private leave() {

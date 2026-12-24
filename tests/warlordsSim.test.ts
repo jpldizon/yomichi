@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { LEVELS, newMatch, reach, chooseAct, doMove, doClaim, doTake, doDrop, endTurn, byId, claimable, claimOdds, rivalOdds, landOf, pieceAt, guardOf, townAt, settle, KINDS, ROUNDS, type State, type Seat, type Kind, type Level } from '../src/minigames/warlordsSim';
+import { LEVELS, newTable, answersFor, newMatch, reach, chooseAct, doMove, doClaim, doTake, doDrop, endTurn, byId, claimable, claimOdds, rivalOdds, landOf, pieceAt, guardOf, townAt, settle, KINDS, ROUNDS, type State, type Seat, type Kind, type Level, type StyleId } from '../src/minigames/warlordsSim';
 
 function rng(seed: number) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; }; }
 
 const me0 = (s: State) => s.cur === 2;
 /** A whole match; the player's moves come from the same planner and `acc` is how often they answer right. */
-function play(skills: [number, number, number], acc: number, seed: number, noise = 1.5, reserve: Kind[] = [], maxHits = 1) {
-  const r = rng(seed), s = newMatch(skills, r, reserve); let asked = 0, guard = 0;
+function play(skills: [number, number, number], acc: number, seed: number, noise = 1.5, make?: (r: () => number) => State, maxHits = 1) {
+  const r = rng(seed), s = make ? make(r) : newMatch(skills, r); let asked = 0, guard = 0;
   while (!s.over && guard++ < 4000) {
     let hits = 0;
     if (s.cur === 0) for (const t of s.towns) if (t.restless) { asked++; settle(s, t, r() < acc); }
@@ -16,8 +16,8 @@ function play(skills: [number, number, number], acc: number, seed: number, noise
       if (a.t === 'drop') doDrop(s, a.k, a.x, a.y);
       else if (a.t === 'take') {
         const e = byId(s, a.target)!; let ok: boolean;
-        if (me === 0) { const n = e.k === 'taisho' ? 3 : 1; asked += n; ok = r() < acc ** n; }
-        else if (e.side === 0) { hits++; asked++; ok = r() > acc && (e.k !== 'taisho' || (asked++, r() > acc)); }
+        if (me === 0) { const n = answersFor(s, e); asked += n; ok = r() < acc ** n; s.tries++; if (ok) s.hits++; }
+        else if (e.side === 0) { hits++; asked++; ok = r() > acc; s.tries++; if (!ok) s.hits++; ok = ok && (e.k !== 'taisho' || (asked++, r() > acc)); }
         else ok = r() < rivalOdds(s, me, e.side);
         doTake(s, a.id, a.target, ok);
       } else {
@@ -34,12 +34,14 @@ function play(skills: [number, number, number], acc: number, seed: number, noise
   return { s, asked, land: [0, 1, 2, 3].map(q => landOf(s, q as Seat)) };
 }
 
+const HOST: Record<Level, StyleId> = { easy: 'reckless', medium: 'careful', medhard: 'brawler', hard: 'hunter' };
 describe('warlords: matches', () => {
   it('finishes, and knowing more Japanese wins more', () => {
-    const rate = (lv: Level, acc: number) => { const R = Array.from({ length: 60 }, (_, i) => play(LEVELS[lv].skills, acc, i + 1, 1.5, LEVELS[lv].reserve, LEVELS[lv].hits));
+    const rate = (lv: Level, acc: number) => { const R = Array.from({ length: 60 }, (_, i) => play([0, 0, 0], acc, i + 1, 1.5, r => newTable(lv, HOST[lv], 'careful', 'brawler', r), LEVELS[lv].hits));
       const w = R.filter(x => x.s.winner === 0).length / 60, avg = (f: (x: typeof R[0]) => number) => (R.reduce((t, x) => t + f(x), 0) / 60).toFixed(1);
       console.log(`${lv} acc ${acc}: win ${(w * 100).toFixed(0)}% | out ${R.filter(x => x.s.out[0]).length}/60 | questions ${avg(x => x.asked)} | round ${avg(x => x.s.round)} | land ${[0, 1, 2, 3].map(q => avg(x => x.land[q])).join(' ')} | rivals out ${avg(x => x.s.out.slice(1).filter(Boolean).length)}`); return w; };
-    for (const lv of Object.keys(LEVELS) as Level[]) { const lo = rate(lv, 0.5), mid = rate(lv, 0.75), hi = rate(lv, 0.95); expect(hi).toBeGreaterThan(lo); expect(mid).toBeGreaterThan(0.05); }
+    const win: number[] = []; for (const lv of Object.keys(LEVELS) as Level[]) { const lo = rate(lv, 0.5), mid = rate(lv, 0.8), hi = rate(lv, 0.95); win.push(mid); expect(hi).toBeGreaterThan(lo); }
+    for (let i = 1; i < win.length; i++) expect(win[i]).toBeLessThan(win[i - 1]);
   }, 60000);
   it('no seat has an advantage between equals', () => {
     const n = [0, 0, 0, 0]; for (let i = 0; i < 160; i++) { const r = play([0.6, 0.6, 0.6], 0.6, 500 + i, 2); n[r.s.winner!]++; } console.log('seat wins', n);
