@@ -117,7 +117,7 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
-    for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
+    for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2', 'tex-road', 'tex-slabs', 'tex-arcadefloor', 'tex-earth', 'tex-grass2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
     for (const k of KITS) if (!this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
@@ -134,6 +134,7 @@ export class TownScene extends Phaser.Scene {
     pot('tex-paving', 'g-pave'); pot('tex-water', 'g-water');
     // painted canal textures (concept-board style)
     pot('tex-cobble', 'p-cobble'); pot('tex-granite', 'p-granite'); pot('tex-planks', 'p-planks'); pot('tex-bankwall', 'p-bankwall'); pot('tex-bridgeside', 'p-bridgeside'); pot('tex-water2', 'p-water');
+    pot('tex-road', 'p-road'); pot('tex-slabs', 'p-slabs'); pot('tex-arcadefloor', 'p-arcade'); pot('tex-earth', 'p-earth'); pot('tex-grass2', 'p-grass');
     if (!this.textures.exists('g-grass')) {
       // night grass: dark green with painted blade strokes, seamless
       const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!;
@@ -297,7 +298,7 @@ export class TownScene extends Phaser.Scene {
     for (const b of this.tf.bridges ?? []) {
       const c = this.add.container(0, 0);
       const m = (b.x0 + b.x1) / 2, cy = this.canalY(m);
-      const look = b.style === 'wood' ? { tex: this.textures.exists('p-planks') ? 'p-planks' : 'g-wood', tile: 3, tint: 0xe8d8c8, side: 0x5a3e2c, rail: 0x6b4a32 } : b.style === 'road' ? { tex: 'g-asphalt', tile: 6, tint: 0x9a94a8, side: 0x4a4450, rail: 0x6a6470 } : { tex: this.textures.exists('p-granite') ? 'p-granite' : 'g-stone', tile: 4, tint: 0xe0d8d4, side: 0x6a6068, rail: 0x9a9098 };
+      const look = b.style === 'wood' ? { tex: this.textures.exists('p-planks') ? 'p-planks' : 'g-wood', tile: 3, tint: 0xe8d8c8, side: 0x5a3e2c, rail: 0x6b4a32 } : b.style === 'road' ? { tex: this.textures.exists('p-road') ? 'p-road' : 'g-asphalt', tile: 7, tint: 0xc8bcc4, side: 0x4a4450, rail: 0x6a6470 } : { tex: this.textures.exists('p-granite') ? 'p-granite' : 'g-stone', tile: 4, tint: 0xe0d8d4, side: 0x6a6068, rail: 0x9a9098 };
       // the deck in strips across the canal, following the arch and the oval plan
       const N = 24, ys: number[] = [], V: number[] = [], I: number[] = [];
       for (let i = 0; i <= N; i++) ys.push(cy - OUT - 0.5 + (2 * OUT + 1) * i / N);
@@ -470,10 +471,10 @@ export class TownScene extends Phaser.Scene {
     // ground: runs of equal cells along each row. Paving, asphalt and water are textured meshes that repeat in
     // world metres (so the pattern lines up across chunks); everything else stays a flat fill under the buildings.
     const LOOK: Record<number, { tex: string; tile: number; tint: number }> = {
-      [C.walk]: { tex: 'p-cobble', tile: 3.5, tint: 0xc8bcb8 }, [C.arcade]: { tex: 'p-cobble', tile: 3, tint: 0xe0d0c4 },
+      [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd8ccc4 }, [C.arcade]: { tex: 'p-arcade', tile: 3.5, tint: 0xffffff },
       [C.promenade]: { tex: 'p-cobble', tile: 3, tint: 0xd0c4bc }, [C.bridge]: { tex: 'p-cobble', tile: 3, tint: 0xb8aca8 },
-      [C.road]: { tex: 'g-asphalt', tile: 6, tint: 0x8a7e80 }, [C.ground]: { tex: 'g-asphalt', tile: 6, tint: 0xa09088 },
-      [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'g-grass', tile: 5, tint: 0xffffff },
+      [C.road]: { tex: 'p-road', tile: 7, tint: 0xd0c4c0 }, [C.ground]: { tex: 'p-earth', tile: 6, tint: 0xc8b8b0 },
+      [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'p-grass', tile: 5, tint: 0xe0d8d0 },
     };
     const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
