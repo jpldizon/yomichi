@@ -738,7 +738,7 @@ export class TownScene extends Phaser.Scene {
         for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(0,0,0,${0.3 + rnd() * 0.6})`; q.fillRect(rnd() * 128, rnd() * 512, 2 + rnd() * 5, 1 + rnd() * 3); }
         this.textures.addCanvas('tomare', c);
       }
-      const isRoad = (x: number, y: number) => this.cellAt(x, y) === C.road;
+      const isRoad = (x: number, y: number) => { const v = this.cellAt(x, y); return v === C.road || v === C.walk || v === C.ground; };   // it is all one paved surface now
       const run = (x: number, y: number, dx: number, dy: number) => { let a = 0, b = 0; while (a < 24 && isRoad(x - dx * (a + 1), y - dy * (a + 1))) a++; while (b < 24 && isRoad(x + dx * (b + 1), y + dy * (b + 1))) b++; return { a, b, w: a + b + 1 }; };
       const paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = []; extra.push(paint);
       for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
@@ -750,7 +750,7 @@ export class TownScene extends Phaser.Scene {
           const ahead = (k: number) => run(x + fx * k, y + fy * k, sx, sy).w;
           if (!(ahead(1) <= across.w + 1 && ahead(2) <= across.w + 1 && ahead(3) >= across.w + 6)) continue;   // a junction opens 3 m ahead
           if (hash(x * 911 + y * 37 + fx * 5 + fy) > 0.7) continue;
-          const cx = x + 0.5 + fx * 0.6, cy = y + 0.5 + fy * 0.6, L = 2.6, W = Math.min(1.6, across.w * 0.45), rx = -fy, ry = fx;
+          const cx = x + 0.5 + fx * 0.6, cy = y + 0.5 + fy * 0.6, L = 3.6, W = Math.min(2.1, across.w * 0.5), rx = -fy, ry = fx;
           const n0 = TVt.length / 4;
           for (const [kf, kr, u, v] of [[1, -1, 0, 0], [1, 1, 1, 0], [-1, 1, 1, 1], [-1, -1, 0, 1]]) { const q = iso(cx + fx * L / 2 * kf + rx * W / 2 * kr, cy + fy * L / 2 * kf + ry * W / 2 * kr); TVt.push(q.x, q.y, u, v); }
           TIt.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
