@@ -419,12 +419,24 @@ export class TownScene extends Phaser.Scene {
   }
   /** Rim light: the region's signature colour along roof edges and camera-facing corners, drawn over the art. */
   private rimOf(b: Bld, faces: { a: [number, number]; b: [number, number] }[]) {
+    // only sprinkles: short dashes on roughly a tenth of the edges, so the colour catches here and there
     const g = this.add.graphics(), m = this.mood; if (!m) return g;
-    const H = b.h, P = b.p;
-    g.lineStyle(5, m.accent, 0.18).beginPath(); P.forEach(([x, y], i) => { const p = iso(x, y, H); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath().strokePath();
-    g.lineStyle(1.6, m.accent, 0.8).beginPath(); P.forEach(([x, y], i) => { const p = iso(x, y, H); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath().strokePath();
-    g.lineStyle(1.2, m.accent, 0.35);
-    for (const f of faces) { const a = iso(f.a[0], f.a[1], 0), t = iso(f.a[0], f.a[1], H); g.lineBetween(a.x, a.y, t.x, t.y); }
+    const H = b.h, P = b.p, seed = b.i * 977, cover = 0.1;
+    const dashes = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, salt: number) => {
+      const L = Math.hypot(bx - ax, by - ay, bz - az); if (L < 0.5) return;
+      for (let t = 0, k = 0; t < L; k++) {
+        const len = 0.4 + hash(seed + salt + k * 3) * 1.4;
+        if (hash(seed + salt * 7 + k * 11) < cover * 2.2) {
+          const t1 = Math.min(L, t + len), f0 = t / L, f1 = t1 / L;
+          const p0 = iso(ax + (bx - ax) * f0, ay + (by - ay) * f0, az + (bz - az) * f0), p1 = iso(ax + (bx - ax) * f1, ay + (by - ay) * f1, az + (bz - az) * f1);
+          g.lineStyle(4, m.accent, 0.15).lineBetween(p0.x, p0.y, p1.x, p1.y);
+          g.lineStyle(1.5, m.accent, 0.85).lineBetween(p0.x, p0.y, p1.x, p1.y);
+        }
+        t += len + 0.6 + hash(seed + salt + k * 5) * 3;
+      }
+    };
+    P.forEach(([x, y], i) => { const [x2, y2] = P[(i + 1) % P.length]; dashes(x, y, H, x2, y2, H, i * 101); });
+    faces.forEach((f, i) => { if (hash(seed + i * 41) < 0.35) dashes(f.a[0], f.a[1], 0, f.a[0], f.a[1], H, 5000 + i * 31); });
     return g;
   }
   /**
