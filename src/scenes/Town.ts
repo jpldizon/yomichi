@@ -243,7 +243,7 @@ export class TownScene extends Phaser.Scene {
       const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x * CH >= this.W || y * CH >= this.H) continue;
       want.add(`${x},${y}`);
     }
-    for (const [k, ch] of this.chunks) if (!want.has(k)) { ch.ground.destroy(); ch.extra.forEach(o => o.destroy()); for (const i of this.bChunks.get(k) ?? []) this.dropBuilding(this.blds[i]); this.chunks.delete(k); }
+    for (const [k, ch] of this.chunks) if (!want.has(k)) { ch.ground.destroy(); this.tweens.killTweensOf(ch.extra); ch.extra.forEach(o => o.destroy()); for (const i of this.bChunks.get(k) ?? []) this.dropBuilding(this.blds[i]); this.chunks.delete(k); }
     for (const k of want) if (!this.chunks.has(k)) this.buildChunk(k);
   }
 
@@ -324,6 +324,23 @@ export class TownScene extends Phaser.Scene {
         extra.push(img);
       }
     }
+    // river reflections: neon, windows and lamps on the banks become shimmering vertical streaks on the water
+    {
+      const pal = [0xff4f7a, 0xffd34a, 0x4fd8ff, 0xff8a3a, 0xa07aff, 0xffb347, 0xfff0c8];
+      for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
+        if (this.cellAt(x, y) !== C.water) continue;
+        // something lit nearby: a building or a lamp-lit promenade within a few metres
+        let near = 0;
+        for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) for (let k = 1; k <= 6; k++) { const v = this.cellAt(x + dx * k, y + dy * k); if (v === C.building || v === C.promenade) { near = Math.max(near, 7 - k); break; } if (v !== C.water) break; }
+        if (!near || hash(x * 733 + y * 97) > 0.45) continue;
+        const c = pal[Math.floor(hash(x * 31 + y * 7) * pal.length)], p = iso(x + 0.5, y + 0.5, -1.2);
+        const img = this.add.image(p.x, p.y, 'soft').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(-99980)
+          .setScale(HERO_PX / 260 * (0.6 + hash(x + y) * 0.6), HERO_PX / 45 * (0.7 + hash(x * 3 + y) * 0.8)).setAlpha(0.2 + near * 0.04);
+        // shimmer: the streak breathes and sways a little, each at its own pace
+        this.tweens.add({ targets: img, alpha: { from: img.alpha * 0.45, to: img.alpha }, x: { from: p.x - 2, to: p.x + 2 }, duration: 900 + hash(x * 13 + y) * 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: hash(x + y * 5) * 1000 });
+        extra.push(img);
+      }
+    }
     // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
@@ -362,6 +379,29 @@ export class TownScene extends Phaser.Scene {
     g.closePath().fillPath();
   }
 
+  /** A ground strip along a-b reaching d metres out along (nx, ny), colour fading from alpha a0 at the wall to 0. */
+  private groundStrip(g: Phaser.GameObjects.Graphics, a: [number, number], b: [number, number], nx: number, ny: number, d: number, color: number, a0: number, z = 0) {
+    const p0 = iso(a[0], a[1], z), p1 = iso(b[0], b[1], z), p2 = iso(b[0] + nx * d, b[1] + ny * d, z), p3 = iso(a[0] + nx * d, a[1] + ny * d, z);
+    g.fillGradientStyle(color, color, color, color, a0, a0, 0, 0);
+    g.fillTriangle(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y);
+    g.fillGradientStyle(color, color, color, color, a0, 0, 0, 0);
+    g.fillTriangle(p0.x, p0.y, p2.x, p2.y, p3.x, p3.y);
+  }
+  /**
+   * Ground effects of a building: ambient occlusion (a soft dark band where every wall meets the pavement) and,
+   * for shops and restaurants, warm light spilling out of the shopfront onto the street.
+   */
+  private groundFx(b: Bld, faces: { a: [number, number]; b: [number, number] }[]): Phaser.GameObjects.GameObject[] {
+    const ao = this.add.graphics(), spill = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    const shopish = b.k === 'shop' || b.k === 'food';
+    for (const f of faces) {
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.5) continue;
+      const ex = (f.b[0] - f.a[0]) / L, ey = (f.b[1] - f.a[1]) / L; let nx = ey, ny = -ex; if (nx + ny < 0) { nx = -nx; ny = -ny; }
+      this.groundStrip(ao, f.a, f.b, nx, ny, 1.3, 0x05030a, 0.5);
+      if (shopish && L > 2.5) this.groundStrip(spill, f.a, f.b, nx, ny, 2.6, b.k === 'food' ? 0xff9a40 : 0xffd9a0, 0.22);
+    }
+    return [ao, spill];
+  }
   /** A building block: its real footprint extruded to its height, walls facing the camera, lit windows, shop signs. */
   private makeBuilding(b: Bld) {
     if (b.g) return;
@@ -384,6 +424,7 @@ export class TownScene extends Phaser.Scene {
     const shadeOf = (fs: { a: [number, number]; b: [number, number]; k: number }[], H: number) => { const s = this.add.graphics(); for (const f of fs) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
     const fullM = this.wallMesh(low, H1, faces);
     const parts: Phaser.GameObjects.GameObject[] = [g];
+    if (fullM) parts.unshift(...this.groundFx(b, faces));
     if (fullM) parts.push(fullM, shadeOf(faces as any, H1), this.rimOf(low, faces), ...this.roofTop(low), this.tenantSigns(low, faces, H1));
     if (backFloors && fullM) {
       // the upper block: the footprint pulled in toward its centre by ~1.5 m, standing on the lower roof
@@ -398,7 +439,7 @@ export class TownScene extends Phaser.Scene {
     }
     const full: Block = fullM ? this.add.container(0, 0, parts) : g;
     const cutM = this.wallMesh(b, Math.min(b.h, 3.4), faces);
-    const cut: Block = cutM ? this.add.container(0, 0, [cg, cutM, shadeOf(faces as any, Math.min(b.h, 3.4))]) : cg;
+    const cut: Block = cutM ? this.add.container(0, 0, [...this.groundFx(b, faces), cg, cutM, shadeOf(faces as any, Math.min(b.h, 3.4))]) : cg;
     cut.setVisible(false);
     b.cut = cut; b.isCut = false;
     full.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
