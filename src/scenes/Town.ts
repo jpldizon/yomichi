@@ -28,6 +28,10 @@ const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.gre
 // night palette for the placeholder ground
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
+/** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
+const KITS = ['neon', 'test'];
+type UV = { u0: number; v0: number; u1: number; v1: number };
+
 const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
 const OW_DIRS = ['s', 'se', 'e', 'ne', 'n'] as const;
 type OwDir = typeof OW_DIRS[number];
@@ -91,7 +95,7 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
-    if (!this.textures.exists('facade-test')) { this.load.image('facade-test', `art/facade/kit-test.webp?v=${__BUILD__}`); this.load.json('facade-test', `art/facade/kit-test.json?v=${__BUILD__}`); }
+    for (const k of KITS) if (!this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
     this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
@@ -336,30 +340,39 @@ export class TownScene extends Phaser.Scene {
    * or blank wall on the ground floor, upper-storey panels above, one row per 3.4 m storey; narrow faces get wall strips.
    */
   private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[]) {
-    const kit = this.cache.json.get('facade-test') as Record<string, { u0: number; v0: number; u1: number; v1: number }> | undefined;
-    if (!kit || !this.textures.exists('facade-test') || !faces.length) return null;
+    // the first kit that is loaded (later: chosen per street from the town profile)
+    const name = KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
+    if (!name || !faces.length) return null;
+    const raw = this.cache.json.get(`kit-${name}`) as Record<string, UV | UV[]>;
+    const list = (k: string): UV[] => { const v = raw[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
+    const shops = list('shop'), uppers = list('upper').length ? list('upper') : shops, walls = list('wall').length ? list('wall') : uppers;
+    if (!uppers.length) return null;
+    const seed = b.i * 7919;
+    // one upper panel per building (sometimes two, alternating by floor), a shopfront chosen by what is inside
+    const upA = uppers[Math.floor(hash(seed) * uppers.length)], upB = hash(seed + 1) < 0.3 ? uppers[Math.floor(hash(seed + 2) * uppers.length)] : upA;
+    const wallP = walls[Math.floor(hash(seed + 3) * walls.length)];
+    const shopFor = (i: number) => shops.length ? shops[Math.floor(hash(seed + 11 + i * 3) * shops.length)] : wallP;
     const V: number[] = [], I: number[] = [];
-    const quad = (ax: number, ay: number, bx: number, by: number, z0: number, z1: number, r: { u0: number; v0: number; u1: number; v1: number }, vFrac = 1) => {
+    const quad = (ax: number, ay: number, bx: number, by: number, z0: number, z1: number, r: UV, vFrac = 1) => {
       const n = V.length / 4, v0 = r.v1 - (r.v1 - r.v0) * vFrac;
       for (const [x, y, z, u, v] of [[ax, ay, z1, r.u0, v0], [bx, by, z1, r.u1, v0], [bx, by, z0, r.u1, r.v1], [ax, ay, z0, r.u0, r.v1]] as const) { const p = iso(x, y, z); V.push(p.x, p.y, u, v); }
       I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
     };
     const STORY = 3.4, shopish = b.k === 'shop' || b.k === 'food';
-    for (const f of faces) {
-      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.8) continue;
+    faces.forEach((f, fi) => {
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.8) return;
       const narrow = L < 3.5, pw = narrow ? 2 : 6, n = Math.max(1, Math.round(L / pw));
-      for (let z = 0; z < H - 0.05; z += STORY) {
+      for (let z = 0, fl = 0; z < H - 0.05; z += STORY, fl++) {
         const z1 = Math.min(H, z + STORY), frac = (z1 - z) / STORY;
-        const r = narrow ? kit.wall : z === 0 ? (shopish ? kit.shop : kit.wall) : kit.upper;
         for (let i = 0; i < n; i++) {
+          const r = narrow ? wallP : z === 0 ? (shopish ? shopFor(fi * 5 + i) : wallP) : (fl % 2 ? upB : upA);
           const t0 = i / n, t1 = (i + 1) / n;
           quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, z1, r, frac);
         }
       }
-    }
+    });
     if (!V.length) return null;
-    const m = this.add.mesh2d(0, 0, 'facade-test', V, I, true);
-    return m;
+    return this.add.mesh2d(0, 0, `kit-${name}`, V, I, true);
   }
 
   /** Draw a block of height H (windows only on the full version); returns the visible faces. */
@@ -444,7 +457,7 @@ export class TownScene extends Phaser.Scene {
         // a building that still covers the player (a cut base right in front, or one too short to cut) is see-through
         const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5;
         if (hides) covered = true;
-        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.45 : 1); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
+        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
