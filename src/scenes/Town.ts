@@ -23,7 +23,7 @@ interface TownFile {
   spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
-    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][] } };
+    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][]; furn?: number[][] } };
   bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
   stairs?: { x0: number; x1: number; bank: number; top: 'west' | 'east' }[];
 }
@@ -36,7 +36,7 @@ const RIVER = new Set([C.promenade, C.stairs, C.water]);
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -838,8 +838,23 @@ export class TownScene extends Phaser.Scene {
       const lp = iso(fx, Y0 - 0.1, 2.0); g.fillStyle(0xd8402a, 1).fillEllipse(lp.x, lp.y, 10, 14); g.fillStyle(0xffd28a, 0.4).fillEllipse(lp.x, lp.y, 6, 9);
     }
     // four-globe street lights down the middle of the pedestrian streets, each with a round stone bench at its foot
+    const furnKit = this.kitList('furniture', 'prop'), furnFrame = (k: number) => {
+      const tex = this.textures.get('kit-furniture'), key = `furn-${k}`, r = furnKit[k];
+      if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
+      return key;
+    };
+    // painted bikes, vending machines and menu boards along the pedestrian streets (mirrored on the west side to face the street)
+    if (furnKit.length >= 5) for (const [fx, fy, k, side] of this.tf.canal?.grid?.furn ?? []) {
+      if (fx < x0 || fx >= x0 + CH || fy < y0 || fy >= y0 + CH) continue;
+      const p = iso(fx, fy, 0), img = this.add.image(p.x, p.y, 'kit-furniture', furnFrame(k)).setOrigin(0.5, 0.92).setDepth(depthOf(fx, fy));
+      img.setScale([0, 0, 2.6, 1.2, 1.0][k] * T / img.width).setFlipX(side < 0).setTint(0xe8dcd8); extra.push(img);
+    }
     for (const [lx, ly] of this.tf.canal?.grid?.lamps ?? []) {
       if (lx < x0 || lx >= x0 + CH || ly < y0 || ly >= y0 + CH) continue;
+      if (furnKit.length >= 1) {
+        const p = iso(lx, ly, 0), img = this.add.image(p.x, p.y, 'kit-furniture', furnFrame(0)).setOrigin(0.5, 0.9).setDepth(depthOf(lx + 0.9, ly + 0.9));
+        img.setScale(2.3 * T / img.width).setTint(0xe8dcd8); extra.push(img); continue;
+      }
       const g = this.add.graphics().setDepth(depthOf(lx + 0.9, ly + 0.9)); extra.push(g);
       const b0 = iso(lx, ly, 0), b1 = iso(lx, ly, 0.45), R = 0.95 * T / 2;
       g.fillStyle(0x8a8480, 1).fillEllipse(b0.x, b0.y, R * 2, R); g.fillStyle(0x6a6460, 1).fillRect(b0.x - R, b1.y, R * 2, b0.y - b1.y);

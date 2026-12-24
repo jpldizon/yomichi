@@ -435,7 +435,24 @@ if canal:
                 for cy_ in range(int(yy - 1), int(yy + 1)):
                     for cx_ in range(int(cx - 1), int(cx + 1)): g[cy_, cx_] = CODE['building']
                 d += 16.0
-    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps}
+    # along the pedestrian streets: bikes parked by the shops, vending machines, A-frame menu boards
+    furn = []
+    for cx, w, k in cross:
+        if k != 'ped': continue
+        for side in (-1, 1):
+            fx = cx + side * (w / 2 - 0.9)
+            for sgn in (-1, 1):
+                d = OUT + RW + gr.uniform(3, 8)
+                while d < DB + 160:
+                    yy = yc(fx) + sgn * d
+                    if not (6 < yy < HEI - 6): break
+                    if any(band(d + t) == 'road' for t in (-2, 0, 3)) or gr.random() < 0.35: d += gr.uniform(4, 10); continue
+                    kind = gr.choice([2, 2, 3, 4, 4])
+                    furn.append([round(fx, 1), round(yy, 1), kind, side])
+                    if kind == 3:
+                        for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']
+                    d += gr.uniform(6, 14)
+    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps, 'furn': furn}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)
