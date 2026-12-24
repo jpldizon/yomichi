@@ -22,9 +22,15 @@ interface TownFile {
   labels: { n: string; x: number; y: number }[];
   spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
+  canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number };
+  bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
+  stairs?: { x0: number; x1: number; bank: number; top: 'west' }[];
 }
-const C = { out: 0, ground: 1, road: 2, walk: 3, water: 4, promenade: 5, bridge: 6, building: 7, green: 8, arcade: 9 };
-const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.green, C.arcade]);
+/** River levels: the river walk is 3.5 m below the street, the water a little lower. */
+const PROM_Z = -3.5, WATER_Z = -4.3, DECK_T = 1.2;
+const C = { out: 0, ground: 1, road: 2, walk: 3, water: 4, promenade: 5, bridge: 6, building: 7, green: 8, arcade: 9, stairs: 10 };
+const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.green, C.arcade, C.stairs]);
+const RIVER = new Set([C.promenade, C.stairs, C.water]);
 // night palette for the placeholder ground
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
@@ -158,6 +164,7 @@ export class TownScene extends Phaser.Scene {
     ensureTextures(this);
     this.chunks.clear(); this.npcs = []; this.doorArmed = false;   // step away from a door before it opens again
     this.loadTown();
+    this.buildCanal();
 
     const back = lastPos && lastPos.town === this.town ? lastPos : null;
     this.pos = back ? { x: back.x, y: back.y } : { x: this.tf.spawn[0], y: this.tf.spawn[1] };
@@ -259,6 +266,129 @@ export class TownScene extends Phaser.Scene {
       const k = `${Math.floor(x / CH)},${Math.floor(y / CH)}`; (this.dChunks.get(k) ?? this.dChunks.set(k, []).get(k)!).push(door);
     });
   }
+  // ---------- canal set pieces: bridge decks, tourist boats, river-walk furniture ----------
+  private bridgeObjs: { b: NonNullable<TownFile['bridges']>[number]; c: Phaser.GameObjects.Container; south: number }[] = [];
+  private boats: { c: Phaser.GameObjects.Container; x: number; y: number; dir: number; speed: number }[] = [];
+  private buildCanal() {
+    this.bridgeObjs = []; this.boats = [];
+    const cn = this.tf.canal; if (!cn) return;
+    const OUT = cn.water + cn.walk;
+    if (!this.textures.exists('g-wood')) {
+      // weathered deck planks, seamless
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+      let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 8; i++) { const v = 90 + rnd() * 30 | 0; x.fillStyle = `rgb(${v},${v * 0.72 | 0},${v * 0.52 | 0})`; x.fillRect(0, i * 32, 256, 32); x.fillStyle = 'rgba(20,12,8,0.6)'; x.fillRect(0, i * 32, 256, 2); }
+      for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(40,24,14,${0.15 + rnd() * 0.2})`; x.fillRect(rnd() * 256, rnd() * 256, 10 + rnd() * 40, 1); }
+      this.textures.addCanvas('g-wood', c)?.setWrap(Phaser.Textures.WrapMode.REPEAT);
+    }
+    for (const b of this.tf.bridges ?? []) {
+      const c = this.add.container(0, 0);
+      const yN = (x: number) => this.canalY(x) - OUT - 0.5, yS = (x: number) => this.canalY(x) + OUT + 0.5;
+      const look = b.style === 'wood' ? { tex: 'g-wood', tile: 4, tint: 0xc8a888, side: 0x5a3e2c } : b.style === 'road' ? { tex: 'g-asphalt', tile: 6, tint: 0x9a94a8, side: 0x4a4450 } : { tex: 'g-pave', tile: 2, tint: 0xc8bcb8, side: 0x6a6068 };
+      // the deck: a textured slab at street level
+      const V: number[] = [], I: number[] = [];
+      for (const [px, py] of [[b.x0, yN(b.x0)], [b.x1, yN(b.x1)], [b.x1, yS(b.x1)], [b.x0, yS(b.x0)]]) { const q = iso(px, py, 0); V.push(q.x, q.y, px / look.tile, py / look.tile); }
+      I.push(0, 1, 2, 0, 0, 2, 3, 0);
+      const g = this.add.graphics();
+      // its thickness: the east end and the south edge show (and the soffit you walk under)
+      this.quad(g, [[b.x1, yN(b.x1), 0], [b.x1, yS(b.x1), 0], [b.x1, yS(b.x1), -DECK_T], [b.x1, yN(b.x1), -DECK_T]], look.side);
+      this.quad(g, [[b.x0, yS(b.x0), 0], [b.x1, yS(b.x1), 0], [b.x1, yS(b.x1), -DECK_T], [b.x0, yS(b.x0), -DECK_T]], look.side - 0x101010);
+      const deck = this.add.mesh2d(0, 0, look.tex, V, I, true).setTint(look.tint);
+      // railings on both sides of the deck
+      const r = this.add.graphics();
+      for (const yy of [yN, yS]) {
+        const a = iso(b.x0, yy(b.x0), 0), bb = iso(b.x1, yy(b.x1), 0);
+        if (b.style === 'stone') {
+          // a stone balustrade: a solid lower wall, a coping on top, and lamp posts at the ends
+          this.quad(r, [[b.x0, yy(b.x0), 0], [b.x1, yy(b.x1), 0], [b.x1, yy(b.x1), 1.1], [b.x0, yy(b.x0), 1.1]], 0x8a7e82, 0.95);
+          const t0 = iso(b.x0, yy(b.x0), 1.1), t1 = iso(b.x1, yy(b.x1), 1.1); r.lineStyle(3, 0xb0a4a8, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
+          for (let x = b.x0; x <= b.x1 + 0.01; x += 1.5) { const p0 = iso(x, yy(x), 0.15), p1 = iso(x, yy(x), 0.95); r.lineStyle(1.5, 0x5a5054, 0.8).lineBetween(p0.x, p0.y, p1.x, p1.y); }
+          for (const x of [b.x0, b.x1]) { const p0 = iso(x, yy(x), 1.1), p1 = iso(x, yy(x), 3.2); r.lineStyle(3, 0x2a2228, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); r.fillStyle(0xffd08a, 1).fillCircle(p1.x, p1.y - 4, 5); }
+        } else if (b.style === 'wood') {
+          // timber rails on posts
+          for (let x = b.x0; x <= b.x1 + 0.01; x += 1) { const p0 = iso(x, yy(x), 0), p1 = iso(x, yy(x), 1.1); r.lineStyle(3, 0x4a3020, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); }
+          for (const h of [0.55, 1.1]) { const p0 = iso(b.x0, yy(b.x0), h), p1 = iso(b.x1, yy(b.x1), h); r.lineStyle(h > 1 ? 4 : 2.5, 0x6b4a32, 1).lineBetween(p0.x, p0.y, p1.x, p1.y); }
+        } else {
+          // a road bridge: a low concrete parapet with a metal rail
+          this.quad(r, [[b.x0, yy(b.x0), 0], [b.x1, yy(b.x1), 0], [b.x1, yy(b.x1), 0.8], [b.x0, yy(b.x0), 0.8]], 0x6a6470, 0.95);
+          const t0 = iso(b.x0, yy(b.x0), 1.15), t1 = iso(b.x1, yy(b.x1), 1.15); r.lineStyle(2, 0x9a96a4, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
+        }
+        void a; void bb;
+      }
+      c.add([g, deck, r]);
+      this.bridgeObjs.push({ b, c, south: depthOf((b.x0 + b.x1) / 2, yS((b.x0 + b.x1) / 2)) });
+    }
+    // tourist boats (とんぼりリバークルーズ) going up and down the canal
+    // two versions of the boat, bow east and bow west (a mirrored iso sprite would point the wrong way)
+    for (const [key, west] of [['tour-boat', false], ['tour-boat-w', true]] as const) {
+      if (this.textures.exists(key)) continue;
+      const g = this.make.graphics({ x: 0, y: 0 }, false), L = 12, Wd = 3.2;
+      const P = (x: number, y: number, z: number) => { const q = iso(west ? L - x : x, y, z); return { x: q.x + 420, y: q.y + 160 }; };
+      const poly = (pts: [number, number, number][], col: number, a = 1) => { g.fillStyle(col, a).beginPath(); pts.forEach(([x, y, z], i) => { const q = P(x, y, z); if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }); g.closePath().fillPath(); };
+      poly([[0, Wd, 0], [L, Wd, 0], [L + 1.2, Wd / 2, 0.3], [L, 0, 0], [L, 0, 0.9], [L + 1.2, Wd / 2, 1.1], [L, Wd, 0.9], [0, Wd, 0.9]], 0x2a3a6a);
+      if (west) poly([[0, 0, 0], [0, Wd, 0], [0, Wd, 0.9], [0, 0, 0.9]], 0x22305a);
+      poly([[0, 0, 0.9], [L, 0, 0.9], [L + 1.2, Wd / 2, 1.1], [L, Wd, 0.9], [0, Wd, 0.9]], 0xd8d0c8);
+      for (let i = 0; i < 6; i++) { const x = 1 + i * 1.8; poly([[x, Wd - 0.3, 0.9], [x + 1.2, Wd - 0.3, 0.9], [x + 1.2, Wd - 0.3, 2.1], [x, Wd - 0.3, 2.1]], 0xffd890, 0.85); }
+      poly([[0.4, -0.1, 2.3], [L - 0.4, -0.1, 2.3], [L - 0.4, Wd + 0.1, 2.3], [0.4, Wd + 0.1, 2.3]], 0x1e2a4a);
+      poly([[0.4, Wd + 0.1, 2.3], [L - 0.4, Wd + 0.1, 2.3], [L - 0.4, Wd + 0.1, 2.05], [0.4, Wd + 0.1, 2.05]], 0xc83a3a);
+      g.generateTexture(key, 900, 420); g.destroy();
+    }
+    for (let i = 0; i < 2; i++) {
+      const img = this.add.image(0, 0, 'tour-boat').setOrigin(420 / 900, 160 / 420);
+      const c = this.add.container(0, 0, [img]);
+      this.boats.push({ c, x: cn.x0 + 80 + i * 400, y: 0, dir: i ? -1 : 1, speed: 1.6 + i * 0.3 });
+    }
+  }
+  private placeCanal() {
+    const dt = Math.min(0.05, this.game.loop.delta / 1000), cn = this.tf.canal; if (!cn) return;
+    const pd = depthOf(this.pos.x, this.pos.y);
+    for (const o of this.bridgeObjs) {
+      const onDeck = this.level === 'street' && this.pos.x >= o.b.x0 && this.pos.x <= o.b.x1 && this.bridgeAt(this.pos.x, this.pos.y);
+      const under = this.level === 'river' && this.pos.x >= o.b.x0 - 1.5 && this.pos.x <= o.b.x1 + 1.5;
+      o.c.setDepth(onDeck ? pd - 1 : under ? 9.3e8 : o.south).setAlpha(under ? 0.3 : 1);
+    }
+    for (const bt of this.boats) {
+      bt.x += bt.dir * bt.speed * dt;
+      if (bt.x > cn.x1 - 30) bt.dir = -1; else if (bt.x < cn.x0 + 30) bt.dir = 1;
+      bt.y = this.canalY(bt.x) + (bt.dir > 0 ? 1.6 : -4.6);   // keep to the right of the channel
+      const q = iso(bt.x - 6, bt.y - 1.6, WATER_Z);
+      bt.c.setPosition(q.x, q.y).setDepth(depthOf(bt.x + 6, bt.y + 1.6));
+      (bt.c.list[0] as Phaser.GameObjects.Image).setTexture(bt.dir > 0 ? 'tour-boat' : 'tour-boat-w');
+    }
+  }
+  // ---------- the canal: two levels (street and river walk), bridges over, stairs between ----------
+  private level: 'street' | 'river' = 'street';
+  private canalY(x: number) { const c = this.tf.canal!; return c.y460 + (x - 460) * c.slope; }
+  /** The bridge whose deck covers (x, y), if any. */
+  bridgeAt(x: number, y: number) {
+    const c = this.tf.canal; if (!c || x < c.x0 || x > c.x1) return null;
+    if (Math.abs(y - this.canalY(x)) > c.water + c.walk + 0.6) return null;
+    return (this.tf.bridges ?? []).find(b => x >= b.x0 && x <= b.x1) ?? null;
+  }
+  /** Height of a stair cell: 0 at the top (beside the bridge), river-walk level at the bottom. */
+  private stairZ(x: number, y: number) {
+    const c = this.tf.canal; if (!c) return 0;
+    const bank = y > this.canalY(x) ? 1 : -1;
+    const s = (this.tf.stairs ?? []).find(t => t.bank === bank && x >= t.x0 - 0.5 && x <= t.x1 + 0.5);
+    if (!s) return PROM_Z;
+    return PROM_Z * Phaser.Math.Clamp((x - s.x0) / (s.x1 - s.x0), 0, 1);
+  }
+  /** Ground height of a cell, ignoring bridges. */
+  private cellZ(v: number, x: number, y: number) { return v === C.water ? WATER_Z : v === C.promenade ? PROM_Z : v === C.stairs ? this.stairZ(x, y) : 0; }
+  /** Where the player may step: on the street you can cross bridges but not drop to the river; on the river walk you stay down there. */
+  private playerWalkable(x: number, y: number) {
+    const v = this.cellAt(x, y);
+    if (v === C.stairs) return true;
+    if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
+    return v === C.promenade;
+  }
+  private playerBlocked(x: number, y: number, r: number) { return !(this.playerWalkable(x - r, y - r) && this.playerWalkable(x + r, y - r) && this.playerWalkable(x - r, y + r) && this.playerWalkable(x + r, y + r)); }
+  private updateLevel() {
+    const v = this.cellAt(this.pos.x, this.pos.y);
+    if (v === C.stairs) this.level = this.stairZ(this.pos.x, this.pos.y) > PROM_Z / 2 ? 'street' : 'river';
+    else if (v === C.promenade || v === C.water) { if (!(this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y))) this.level = 'river'; }
+    else this.level = 'street';
+  }
   cellAt(x: number, y: number) { const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= this.W || yi >= this.H ? C.out : this.grid[yi * this.W + xi]; }
   private walkable(x: number, y: number) { return WALKABLE.has(this.cellAt(x, y)); }
   private blocked(x: number, y: number, r: number) { return !(this.walkable(x - r, y - r) && this.walkable(x + r, y - r) && this.walkable(x - r, y + r) && this.walkable(x + r, y + r)); }
@@ -282,7 +412,8 @@ export class TownScene extends Phaser.Scene {
 
   private buildChunk(key: string) {
     const [cx, cy] = key.split(',').map(Number), x0 = cx * CH, y0 = cy * CH;
-    const g = this.add.graphics().setDepth(-100000);
+    const base = -100000 + (cx + cy) * 8;
+    const g = this.add.graphics().setDepth(base + 3);
     const extra: Phaser.GameObjects.GameObject[] = [];
     // ground: runs of equal cells along each row. Paving, asphalt and water are textured meshes that repeat in
     // world metres (so the pattern lines up across chunks); everything else stays a flat fill under the buildings.
@@ -298,7 +429,8 @@ export class TownScene extends Phaser.Scene {
       while (x < Math.min(this.W, x0 + CH)) {
         const v = this.grid[y * this.W + x]; let e = x + 1;
         while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v) e++;
-        const z = v === C.water ? -1.2 : v === C.promenade ? -0.9 : 0, L = LOOK[v];
+        const z = v === C.water ? WATER_Z : v === C.promenade ? PROM_Z : 0, L = LOOK[v];
+        if (v === C.stairs) { x = e; continue; }
         if (L && this.textures.exists(L.tex)) {
           const m = meshes[v] ??= { V: [], I: [] }, n = m.V.length / 4, x1 = x - 0.03, x2 = e + 0.03, ya = y - 0.03, yb = y + 1.03;
           for (const [px, py] of [[x1, ya], [x2, ya], [x2, yb], [x1, yb]]) { const p = iso(px, py, z); m.V.push(p.x, p.y, px / L.tile, py / L.tile); }
@@ -308,12 +440,12 @@ export class TownScene extends Phaser.Scene {
       }
     }
     for (const [k, m] of Object.entries(meshes)) {
-      const L = LOOK[+k], mesh = this.add.mesh2d(0, 0, L.tex, m.V, m.I, true).setDepth(-99999).setTint(L.tint);
+      const L = LOOK[+k], mesh = this.add.mesh2d(0, 0, L.tex, m.V, m.I, true).setDepth(base + (+k === C.water ? 0 : +k === C.promenade ? 1 : 3)).setTint(L.tint);
       extra.push(mesh);
       if (+k === C.water) {
         // flowing water: a second, offset copy of the surface fades in and out, so the ripples seem to move
         const V2 = m.V.slice(); for (let i = 2; i < V2.length; i += 4) { V2[i] += 0.37; V2[i + 1] += 0.21; }
-        const over = this.add.mesh2d(0, 0, L.tex, V2, m.I, true).setDepth(-99998).setTint(0x9ab8e8).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.12);
+        const over = this.add.mesh2d(0, 0, L.tex, V2, m.I, true).setDepth(base + 0.5).setTint(0x9ab8e8).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.12);
         this.tweens.add({ targets: over, alpha: { from: 0.04, to: 0.22 }, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         extra.push(over);
       }
@@ -323,16 +455,50 @@ export class TownScene extends Phaser.Scene {
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y);
       if (false && (v === C.walk || v === C.arcade || v === C.promenade)) {
-        const z = v === C.promenade ? -0.9 : 0, a = iso(x, y, z), b = iso(x + 2, y, z), c = iso(x, y + 2, z);
+        const z = v === C.promenade ? PROM_Z : 0, a = iso(x, y, z), b = iso(x + 2, y, z), c = iso(x, y + 2, z);
         g.lineBetween(a.x, a.y, b.x, b.y); g.lineBetween(a.x, a.y, c.x, c.y);
       }
     }
-    // bank walls where the street drops to the river walk and the water
+    // bank walls where the street drops to the river walk and the water (stone, with a coping line on top)
+    const walls = this.add.graphics().setDepth(base + 2); extra.push(walls);
     for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
       const v = this.cellAt(x, y), n = this.cellAt(x, y - 1), w = this.cellAt(x - 1, y);
-      const lo = (c: number) => c === C.water ? -1.2 : c === C.promenade ? -0.9 : 0;
-      if (lo(v) < lo(n)) this.quad(g, [[x, y, lo(n)], [x + 1, y, lo(n)], [x + 1, y, lo(v)], [x, y, lo(v)]], 0x2a2430);
-      if (lo(v) < lo(w)) this.quad(g, [[x, y, lo(w)], [x, y + 1, lo(w)], [x, y + 1, lo(v)], [x, y, lo(v)]], 0x221e28);
+      const zv = this.cellZ(v, x + 0.5, y + 0.5), zn = this.cellZ(n, x + 0.5, y - 0.5), zw = this.cellZ(w, x - 0.5, y + 0.5);
+      if (zv < zn - 0.05 && n !== C.building) {
+        this.quad(walls, [[x, y, zn], [x + 1, y, zn], [x + 1, y, zv], [x, y, zv]], v === C.stairs || n === C.stairs ? 0x4a4248 : 0x3a3440);
+        const a = iso(x, y, zn), b = iso(x + 1, y, zn); walls.lineStyle(1.5, 0x6a6068, 1).lineBetween(a.x, a.y, b.x, b.y);
+      }
+      if (zv < zw - 0.05 && w !== C.building) this.quad(walls, [[x, y, zw], [x, y + 1, zw], [x, y + 1, zv], [x, y, zv]], 0x2e2934);
+    }
+    // stairs: each metre its own tread at its height, with the riser facing the camera
+    {
+      const st = this.add.graphics().setDepth(base + 2.2); extra.push(st);
+      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+        if (this.cellAt(x, y) !== C.stairs) continue;
+        const z = this.stairZ(x + 0.5, y + 0.5), zE = this.cellAt(x + 1, y) === C.stairs ? this.stairZ(x + 1.5, y + 0.5) : z;
+        this.quad(st, [[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]], 0x8a8088);
+        if (zE < z) this.quad(st, [[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, zE], [x + 1, y, zE]], 0x5a5258);
+        const a = iso(x, y + 1, z), b = iso(x + 1, y + 1, z); st.lineStyle(1, 0x2a2430, 0.6).lineBetween(a.x, a.y, b.x, b.y);
+      }
+    }
+    // railings: along the water's edge on the river walk, and along the top of the bank on the street
+    {
+      const rl = this.add.graphics().setDepth(base + 2.4); extra.push(rl);
+      const post = (x: number, y: number, z: number, h: number) => { const a = iso(x, y, z), b = iso(x, y, z + h); rl.lineStyle(2, 0x2a2228, 1).lineBetween(a.x, a.y, b.x, b.y); };
+      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+        const v = this.cellAt(x, y);
+        for (const dy of [-1, 1]) {
+          const nb = this.cellAt(x, y + dy), ey = dy === 1 ? y + 1 : y;
+          let z = NaN;
+          if (v === C.promenade && nb === C.water) z = PROM_Z;
+          else if (!RIVER.has(v) && v !== C.building && nb === C.promenade && !this.bridgeAt(x + 0.5, ey)) z = 0;
+          if (isNaN(z)) continue;
+          const a = iso(x, ey, z + 1.0), b = iso(x + 1, ey, z + 1.0);
+          rl.lineStyle(2.5, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y);
+          rl.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
+          if (x % 2 === 0) post(x, ey, z, 1.0);
+        }
+      }
     }
     // bridge railings: a stone parapet along every bridge edge that faces the water, with lamp posts now and then
     {
@@ -356,7 +522,7 @@ export class TownScene extends Phaser.Scene {
     // lanterns along the river walk
     if (this.textures.exists('lamp-post')) for (let y = y0; y < y0 + CH; y += 3) for (let x = x0; x < x0 + CH; x += 3) {
       if (this.cellAt(x, y) !== C.promenade || (hash(x * 7919 + y) > 0.12)) continue;
-      const p = iso(x + 0.5, y + 0.5, -0.9);
+      const p = iso(x + 0.5, y + 0.5, PROM_Z);
       const img = this.add.image(p.x, p.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(depthOf(x + 0.5, y + 0.5));
       img.setScale(HERO_PX * 1.9 / img.height);
       const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
@@ -399,6 +565,39 @@ export class TownScene extends Phaser.Scene {
         extra.push(img);
       }
     }
+    // river walk furniture: trees, big wooden sitting steps and flower pots, against the bank wall
+    const cn = this.tf.canal;
+    if (cn) {
+      const OUT = cn.water + cn.walk, av = this.kitList('avenue', 'prop'), tex = this.textures.get('kit-avenue');
+      const fr = (k: number) => { const key = `avprop-${k}`, r = av[k]; if (r && !tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); } return key; };
+      const mon = new Date().getMonth(), tree = mon === 11 || mon <= 1 ? 2 : mon >= 8 && mon <= 10 ? 0 : 1;
+      const wood = this.add.graphics(); extra.push(wood);
+      for (let x = Math.max(x0, Math.ceil(cn.x0)); x < Math.min(x0 + CH, cn.x1); x++) {
+        if (this.bridgeAt(x + 0.5, this.canalY(x)) || x % 6 !== 0) continue;
+        for (const bank of [-1, 1]) {
+          const yy = this.canalY(x + 0.5) + bank * (OUT - 1.1), y = Math.floor(yy);
+          if (y < y0 || y >= y0 + CH || this.cellAt(x, y) !== C.promenade) continue;
+          const kind = Math.floor(hash(x * 17 + bank * 5) * 4);   // tree, steps, pots, nothing
+          if (kind === 0 && av.length >= 3) {
+            const p = iso(x + 0.5, yy, PROM_Z), img = this.add.image(p.x, p.y, 'kit-avenue', fr(tree)).setOrigin(0.5, 0.92).setDepth(depthOf(x + 0.5, yy));
+            img.setScale(2.6 * T / img.width).setTint(0xc8bcd8); extra.push(img);
+          } else if (kind === 1) {
+            // two tiers of thick timber blocks to sit on
+            const box = (bx: number, by: number, w: number, d: number, h: number, z0: number) => {
+              this.quad(wood, [[bx, by + d, z0], [bx + w, by + d, z0], [bx + w, by + d, z0 + h], [bx, by + d, z0 + h]], 0x5a3e2a);
+              this.quad(wood, [[bx + w, by, z0], [bx + w, by + d, z0], [bx + w, by + d, z0 + h], [bx + w, by, z0 + h]], 0x4a3222);
+              this.quad(wood, [[bx, by, z0 + h], [bx + w, by, z0 + h], [bx + w, by + d, z0 + h], [bx, by + d, z0 + h]], 0x8a6448);
+            };
+            const by = bank > 0 ? yy - 0.2 : yy - 0.9;
+            wood.setDepth(depthOf(x + 3, yy + 0.6));
+            box(x, by, 3.2, 1.1, 0.45, PROM_Z); box(x, bank > 0 ? by + 0.55 : by, 3.2, 0.55, 0.45, PROM_Z + 0.45);
+          } else if (kind === 2 && av.length >= 10) {
+            const p = iso(x + 0.5, yy, PROM_Z), img = this.add.image(p.x, p.y, 'kit-avenue', fr(9)).setOrigin(0.5, 0.92).setDepth(depthOf(x + 0.5, yy));
+            img.setScale(2.0 * T / img.width).setTint(0xc8bcd8); extra.push(img);
+          }
+        }
+      }
+    }
     // river reflections: neon, windows and lamps on the banks become shimmering vertical streaks on the water
     {
       const pal = [0xff4f7a, 0xffd34a, 0x4fd8ff, 0xff8a3a, 0xa07aff, 0xffb347, 0xfff0c8];
@@ -408,7 +607,7 @@ export class TownScene extends Phaser.Scene {
         let near = 0;
         for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) for (let k = 1; k <= 6; k++) { const v = this.cellAt(x + dx * k, y + dy * k); if (v === C.building || v === C.promenade) { near = Math.max(near, 7 - k); break; } if (v !== C.water) break; }
         if (!near || hash(x * 733 + y * 97) > 0.45) continue;
-        const c = pal[Math.floor(hash(x * 31 + y * 7) * pal.length)], p = iso(x + 0.5, y + 0.5, -1.2);
+        const c = pal[Math.floor(hash(x * 31 + y * 7) * pal.length)], p = iso(x + 0.5, y + 0.5, WATER_Z);
         const img = this.add.image(p.x, p.y, 'soft').setOrigin(0.5, 0.15).setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(-99980)
           .setScale(HERO_PX / 260 * (0.6 + hash(x + y) * 0.6), HERO_PX / 80 * (0.7 + hash(x * 3 + y) * 0.6)).setAlpha(0.2 + near * 0.04);
         // shimmer: the streak breathes and sways a little, each at its own pace
@@ -788,7 +987,7 @@ export class TownScene extends Phaser.Scene {
 
   // ---------- per frame ----------
   private place() {
-    const p = iso(this.pos.x, this.pos.y, this.floorZ(this.pos.x, this.pos.y));
+    const p = iso(this.pos.x, this.pos.y, this.playerZ());
     this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
     const pd = depthOf(this.pos.x, this.pos.y);
     let covered = false;
@@ -823,6 +1022,7 @@ export class TownScene extends Phaser.Scene {
     const f = iso(this.flamePos.x, this.flamePos.y, this.floorZ(this.flamePos.x, this.flamePos.y));
     this.flame.setPosition(f.x, f.y).setDepth(depthOf(this.flamePos.x, this.flamePos.y));
     for (const n of this.npcs) { const q = iso(n.x, n.y, this.floorZ(n.x, n.y)); n.obj.setPosition(q.x, q.y).setDepth(depthOf(n.x, n.y)); }
+
   }
   /**
    * Whether the footprint covers the player's screen column: [1, nearest depth in front] if part of it is in front
@@ -841,7 +1041,8 @@ export class TownScene extends Phaser.Scene {
     }
     return !any ? [0, 0] : maxV > pv ? [1, nearV] : [-1, 0];
   }
-  private floorZ(x: number, y: number) { const v = this.cellAt(x, y); return v === C.promenade ? -0.9 : 0; }
+  private floorZ(x: number, y: number) { const v = this.cellAt(x, y); return this.cellZ(v, x, y); }
+  private playerZ() { return this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) ? 0 : this.floorZ(this.pos.x, this.pos.y); }
 
   private layout() {
     const W = this.scale.width, H = this.scale.height;
@@ -854,9 +1055,10 @@ export class TownScene extends Phaser.Scene {
     const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
     this.lastMove = { x: dx, y: dy };
     // slide along walls: try both axes, then each alone
-    if (!this.blocked(this.pos.x + dx, this.pos.y + dy, PLAYER_R)) { this.pos.x += dx; this.pos.y += dy; }
-    else if (!this.blocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
-    else if (!this.blocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
+    if (!this.playerBlocked(this.pos.x + dx, this.pos.y + dy, PLAYER_R)) { this.pos.x += dx; this.pos.y += dy; }
+    else if (!this.playerBlocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
+    else if (!this.playerBlocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
+    this.updateLevel();
     if (Math.hypot(sx, sy) > 0.01) {
       const oct = ((Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) % 8) + 8) % 8;
       const o = OCTANTS[oct], d = FALLBACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se';
@@ -947,6 +1149,7 @@ export class TownScene extends Phaser.Scene {
 
   update(now: number, dms: number) {
     this.driftSmoke(dms / 1000);
+    this.placeCanal();
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
     if (this.vEdges.length) {
       const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.62;
@@ -990,7 +1193,7 @@ export class TownScene extends Phaser.Scene {
         continue;
       }
       const step = Math.min(d, n.speed * dt), nx = n.x + (n.tx - n.x) / d * step, ny = n.y + (n.ty - n.y) / d * step;
-      if (!this.blocked(nx, ny, 0.25)) {
+      if (!this.blocked(nx, ny, 0.25) && RIVER.has(this.cellAt(nx, ny)) === RIVER.has(this.cellAt(n.x, n.y))) {
         const sx = (nx - n.x) - (ny - n.y), sy = (nx - n.x) + (ny - n.y);
         n.x = nx; n.y = ny; n.walkT += dt * 6;
         if (n.img && n.type) {

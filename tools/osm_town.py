@@ -24,7 +24,7 @@ def m(lon, lat): return ((lon - W0) * KX, (N0 - lat) * KY)
 WID, HEI = int(math.ceil((E0 - W0) * KX)), int(math.ceil((N0 - S0) * KY))
 
 # cell codes (one character each in the file)
-CELL = {'out': 'A', 'ground': 'B', 'road': 'C', 'walk': 'D', 'water': 'E', 'promenade': 'F', 'bridge': 'G', 'building': 'H', 'green': 'I', 'arcade': 'J'}
+CELL = {'out': 'A', 'ground': 'B', 'road': 'C', 'walk': 'D', 'water': 'E', 'promenade': 'F', 'bridge': 'G', 'building': 'H', 'green': 'I', 'arcade': 'J', 'stairs': 'K'}
 CODE = {k: ord(v) - 65 for k, v in CELL.items()}
 g = np.full((HEI, WID), CODE['ground'], np.uint8)
 
@@ -147,9 +147,71 @@ for w in ways:
     buildings.append({'id': w['id'], 'p': [[round(float(x), 1), round(float(y), 1)] for x, y in simp], 'h': round(h, 1), 'k': kind,
                       **({'n': t['name']} if t.get('name') else {}), **({'in': inside} if inside else {})})
 
+# ---- Dōtonbori canal: one straight corridor (water down the middle, a river walk 3.5 m below the street on each
+# side), with the real bridges as decks you can cross on top or walk underneath, and stairs down beside them ----
+canal = None; bridges_out = []; stairs_out = []
+if town == 'dotonbori':
+    CX0, CX1 = 330.0, 1255.0                     # west (Minatomachi) to east (Nipponbashi)
+    yc = lambda x: 554.0 - (x - 460.0) * 0.0103  # centre line: the canal runs very slightly up toward the east
+    HW, PW = 8.0, 5.5                            # half the water width, river-walk width
+    OUT = HW + PW
+    canal = {'x0': CX0, 'x1': CX1, 'y460': 554.0, 'slope': -0.0103, 'water': HW, 'walk': PW}
+    for x in range(int(CX0), int(CX1) + 1):
+        c = yc(x + 0.5)
+        for y in range(int(c - OUT - 1), int(c + OUT + 2)):
+            if not (0 <= y < HEI): continue
+            d = abs(y + 0.5 - c)
+            if d <= HW: g[y, x] = CODE['water']
+            elif d <= OUT: g[y, x] = CODE['promenade']
+    # the old raster bridges at the corridor edges become plain pavement (the new bridges are decks)
+    for x in range(int(CX0), int(CX1) + 1):
+        c = yc(x + 0.5)
+        for y in range(int(c - OUT - 6), int(c + OUT + 7)):
+            if 0 <= y < HEI and g[y, x] == CODE['bridge']: g[y, x] = CODE['walk']
+    # buildings: anything reaching into the corridor is pulled back to its edge; slivers left over are dropped
+    keep = []
+    for b in buildings:
+        # a building straddling the canal (corners on both banks, or its middle over the water) is a mapping leftover
+        inside = [px for px, py in b['p'] if CX0 <= px <= CX1]
+        sides = {np.sign(py - yc(px)) for px, py in b['p'] if CX0 <= px <= CX1 and abs(py - yc(px)) < OUT + 20}
+        mx = sum(p[0] for p in b['p']) / len(b['p']); my = sum(p[1] for p in b['p']) / len(b['p'])
+        if inside and (len(sides) > 1 or (CX0 <= mx <= CX1 and abs(my - yc(mx)) < OUT)): continue
+        pts2 = []
+        for px, py in b['p']:
+            if CX0 <= px <= CX1:
+                c = yc(px); d = py - c
+                if abs(d) < OUT: py = c + (OUT if d >= 0 else -OUT)
+            pts2.append([round(px, 1), round(py, 1)])
+        a = cv2.contourArea(np.array(pts2, np.float32))
+        if a >= 8: b['p'] = pts2; keep.append(b)
+    buildings[:] = keep
+    # the real bridges (west → east): name, centre x, width along the canal, look
+    for name, bx, bw, style in [('大国橋', 429, 9, 'stone'), ('新戎橋', 583, 8, 'stone'), ('道頓堀橋', 673, 34, 'road'),
+                                ('戎橋', 760, 16, 'stone'), ('太左衛門橋', 940, 6, 'wood'), ('相合橋', 1033, 8, 'wood'), ('日本橋', 1192, 22, 'road')]:
+        x0, x1 = bx - bw / 2, bx + bw / 2
+        bridges_out.append({'n': name, 'x0': x0, 'x1': x1, 'style': style})
+        # the street at both ends of the deck must be walkable
+        for x in range(int(x0), int(math.ceil(x1))):
+            c = yc(x + 0.5)
+            for y in list(range(int(c - OUT - 3), int(c - OUT))) + list(range(int(c + OUT + 1), int(c + OUT + 4))):
+                if 0 <= y < HEI and g[y, x] not in (CODE['road'], CODE['walk'], CODE['arcade']): g[y, x] = CODE['walk']
+        # stairs from the river walk up to the street, beside the bridge's east end, on both banks
+        if style != 'road' or name == '道頓堀橋':
+            for bank in (-1, 1):
+                sx0, sx1 = x1 + 0.5, x1 + 7.5
+                stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west'})
+                for x in range(int(sx0), int(math.ceil(sx1))):
+                    c = yc(x + 0.5)
+                    for y in range(int(c + bank * (OUT - 2.5)) if bank > 0 else int(c - OUT), int(c + OUT + 1) if bank > 0 else int(c - OUT + 2.5) + 1):
+                        if 0 <= y < HEI and abs(y + 0.5 - c) > HW: g[y, x] = CODE['stairs']
+                    # the street at the top of the flight
+                    yt = int(c + bank * (OUT + 1))
+                    for y in range(yt, yt + bank * 3, bank):
+                        if 0 <= y < HEI and g[y, x] == CODE['building']: g[y, x] = CODE['walk']
+
 # outside the extract edge is not walkable; keep a 2 m border
 g[:2, :] = g[-2:, :] = CODE['out']; g[:, :2] = g[:, -2:] = CODE['out']
-walkable = np.isin(g, [CODE[k] for k in ('ground', 'road', 'walk', 'promenade', 'bridge', 'green', 'arcade')])
+walkable = np.isin(g, [CODE[k] for k in ('ground', 'road', 'walk', 'promenade', 'bridge', 'green', 'arcade', 'stairs')])
 
 # nearest walkable cell to a point (for doors and spawn points)
 dist, lab = cv2.distanceTransformWithLabels((~walkable).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
@@ -208,7 +270,8 @@ def rle(row):
 
 out = {'v': 1, 'id': town, 'source': 'Map data © OpenStreetMap contributors (ODbL)', 'origin': [W0, N0], 'w': WID, 'h': HEI, 'cell': CELL,
        'grid': [rle(r) for r in g], 'buildings': buildings, 'pois': pois, 'labels': labels,
-       'spawn': [round(sx, 1), round(sy, 1)], 'shrine': sh, 'flame': [round(float(fx), 1), round(float(fy), 1)]}
+       'spawn': [round(sx, 1), round(sy, 1)], 'shrine': sh, 'flame': [round(float(fx), 1), round(float(fy), 1)],
+       **({'canal': canal, 'bridges': bridges_out, 'stairs': stairs_out} if canal else {})}
 os.makedirs('public/towns', exist_ok=True)
 path = f'public/towns/{town}.json'
 json.dump(out, open(path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
@@ -216,7 +279,7 @@ cnt = {k: int((g == v).sum()) for k, v in CODE.items()}
 print(f'{path}: {WID}x{HEI} m, {len(buildings)} buildings, {len(pois)} places, {len(labels)} street names, {os.path.getsize(path) / 1e6:.2f} MB')
 print('cells', cnt); print('spawn', out['spawn'], 'shrine', sh and sh['door'], 'flame', out['flame'])
 # a top-down preview for checking
-col = {0: (20, 18, 24), 1: (70, 66, 72), 2: (45, 45, 50), 3: (110, 104, 100), 4: (120, 60, 30), 5: (150, 140, 120), 6: (40, 60, 170), 7: (150, 120, 200), 8: (60, 120, 60), 9: (90, 170, 210)}
+col = {10: (0, 200, 255), 0: (20, 18, 24), 1: (70, 66, 72), 2: (45, 45, 50), 3: (110, 104, 100), 4: (120, 60, 30), 5: (150, 140, 120), 6: (40, 60, 170), 7: (150, 120, 200), 8: (60, 120, 60), 9: (90, 170, 210)}
 img = np.zeros((HEI, WID, 3), np.uint8)
 for k, c in col.items(): img[g == k] = c
 for x, y in [out['spawn'], out['flame']] + ([sh['door']] if sh else []): cv2.circle(img, (int(x), int(y)), 6, (0, 0, 255), -1)
