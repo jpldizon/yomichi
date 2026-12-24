@@ -821,7 +821,7 @@ export class TownScene extends Phaser.Scene {
         const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `st-${set}-${k}`, r = this.kitList('stalls', set)[k];
         if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
         const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd / 2, sy + sw / 2));
-        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(flip).setTint(0xe8dcd8); extra.push(img);
+        img.setScale((sd + sw) * 0.85 * T / 2 / 495).setFlipX(flip).setTint(0xe8dcd8); extra.push(img);   // one scale for every sheet (their crops differ in width)
         const sp = iso(sx + sd / 2, sy + sw / 2, 3.6);
         extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd / 2, sy + sw / 2) + 1));
         continue;

@@ -280,8 +280,7 @@ if canal:
                 if kind == 'arcade':
                     if d > OUT:
                         # Midōsuji is the covered arcade (both sides, all the way out); cars still cross it on the side streets
-                        b_ = band(d)
-                        return 'road' if b_ == 'road' and GX0 <= x + 0.5 <= GX1 else 'arcade'
+                        return 'arcade'
                 edge = w / 2 - abs(x + 0.5 - cx)
                 side = 2.0 if kind in ('end', 'road') else 1.5
                 if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…
@@ -370,6 +369,23 @@ if canal:
                 hgt = gr.uniform(8, 14); y2 = y + hgt
                 poly = [[round(ca, 1), round(y, 1)], [round(cb, 1), round(y, 1)], [round(cb, 1), round(y2, 1)], [round(ca, 1), round(y2, 1)]]
                 buildings.append({'id': nid, 'p': poly, 'h': round(3.4 * gr.choice([4, 5, 6, 6, 7]), 1), 'k': gr.choice(KINDS)}); nid -= 1; made += 1; y = y2
+    for cx, w, k in cross:
+        if k != 'arcade': continue
+        for xa_, xb_ in ((cx - w / 2 - 24, cx - w / 2), (cx + w / 2, cx + w / 2 + 24)):
+            for sgn in (-1, 1):
+                d0, d1 = DB, DB + 220
+                strip = [[xa_, yc(xa_) + sgn * d0], [xb_, yc(xb_) + sgn * d0], [xb_, yc(xb_) + sgn * d1], [xa_, yc(xa_) + sgn * d1]]
+                sp = np.array(strip, np.float32).reshape(-1, 1, 2)
+                buildings[:] = [b for b in buildings if b.get('shrine') or not any(cv2.pointPolygonTest(sp, (float(px), float(py)), False) >= 0 for px, py in b['p'])]
+                d = d0
+                while d < d1:
+                    hgt = gr.uniform(6, 13); yA, yB = sorted((sgn * d, sgn * (d + hgt)))
+                    poly = [[round(xa_, 1), round(yc(xa_) + yA, 1)], [round(xb_, 1), round(yc(xb_) + yA, 1)], [round(xb_, 1), round(yc(xb_) + yB, 1)], [round(xa_, 1), round(yc(xa_) + yB, 1)]]
+                    if not (4 < poly[0][1] < HEI - 4 and 4 < poly[2][1] < HEI - 4): break
+                    buildings.append({'id': nid, 'p': poly, 'h': round(3.4 * gr.choice([4, 5, 6, 6, 7]), 1), 'k': gr.choice(KINDS)}); nid -= 1; made += 1
+                    for yy_ in range(int(min(poly[0][1], poly[2][1])), int(max(poly[0][1], poly[2][1])) + 1):
+                        for xx_ in range(int(xa_), int(math.ceil(xb_))): g[yy_, xx_] = CODE['building']
+                    d += hgt
     print('grid: made', made, 'lots;', len(cross), 'cross streets (', len(lanes), 'lanes )')
     # stairs at both ends of the canal, up from the river walk to the end roads' pavement
     for bank in (-1, 1):
@@ -403,25 +419,35 @@ if canal:
                 buildings.append(nb); nid -= 1; nfill += 1
                 g[by0:by0 + h_, bx0:bx0 + w_] = CODE['building']
     print('grid: filled', nfill, 'buildings into empty areas')
-    # yatai and stands down both sides of the wide arcade (takoyaki, yakisoba, crêpes, souvenirs…): they narrow it
-    stalls = []
+    # a few yatai scattered down the west side of the arcade (counters facing into it), never near a crossing;
+    # the east side gets smaller things (bikes, vending machines, menu boards)
+    stalls = []; arc_props = []
+    near_cross = lambda d: any(p0 - 8 < d < p0 + ST + 8 for p0 in (P1, P2)) or d < OUT + RW + 4
     for cx, w, k in cross:
         if k != 'arcade': continue
-        for side in (-1, 1):
-            for sgn in (-1, 1):
-                d = OUT + RW + gr.uniform(2, 7)
-                while d < DB + 200:
-                    # every stand its own size, set in or out a little, with uneven gaps and the odd empty stretch
-                    sw, sd = gr.choice([2.4, 3.0, 3.0, 3.6, 4.2]), gr.choice([1.8, 2.2, 2.2, 2.6])
-                    sx = cx + side * (w / 2 - gr.uniform(4.6, 7.2))
-                    yy = yc(sx) + sgn * d
-                    if not (4 < yy < HEI - 8): break
-                    if any(band(d + t) == 'road' for t in (-4, -2, 0, sw / 2, sw + 2, sw + 4)) or gr.random() < 0.12: d += gr.uniform(2, 6); continue
-                    x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
-                    stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(16), -side])
-                    for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
-                        for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
-                    d += sw + gr.choice([0.8, 1.2, 1.6, 2.4, 3.5, 6.0])
+        for sgn in (-1, 1):
+            d = OUT + RW + gr.uniform(6, 14)
+            while d < DB + 190:
+                sw, sd = gr.choice([2.6, 3.0, 3.4]), 2.2
+                sx = cx - w / 2 + gr.uniform(4.2, 6.0)
+                yy = yc(sx) + sgn * d
+                if not (6 < yy < HEI - 8): break
+                if near_cross(d) or near_cross(d + sw): d += 4; continue
+                x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
+                stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(16), 1])
+                for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
+                    for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
+                d += sw + gr.uniform(16, 32)
+            d = OUT + RW + gr.uniform(10, 20)
+            while d < DB + 190:
+                fx = cx + w / 2 - 1.0; yy = yc(fx) + sgn * d
+                if not (6 < yy < HEI - 8): break
+                if near_cross(d): d += 4; continue
+                kind = gr.choice([2, 2, 3, 4])
+                arc_props.append([round(fx, 1), round(yy, 1), kind, 1])
+                if kind == 3:
+                    for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']
+                d += gr.uniform(12, 24)
     lamps = []
     for cx, w, k in cross:
         if k != 'ped': continue
@@ -452,7 +478,7 @@ if canal:
                     if kind == 3:
                         for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']
                     d += 8.0
-    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps, 'furn': furn}
+    canal['grid'] = {'rw': RW, 'p1': P1, 'p2': P2, 'st': ST, 'db': DB, 'ew': EW, 'cross': [[round(cx, 2), w, k] for cx, w, k in cross], 'stalls': stalls, 'lamps': lamps, 'furn': furn + arc_props}
 # building cells no kept building stands on any more (dropped or pulled back) become pavement, not a flat dark slab
 if canal:
     bm = np.zeros(g.shape, np.uint8)
