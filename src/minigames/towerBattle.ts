@@ -59,14 +59,14 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
   root.innerHTML = `
     <div class="tb-top"><span class="tb-vs">You <i>vs</i> ${esc(ch.name)} · ${ch.title}</span><span class="tb-clock">3:00</span><button class="tb-quit">Leave</button></div>
     <div class="tb-round mg-panel"><div class="tb-rhead"><span class="tb-rq"></span><span class="tb-rscore"></span></div><div class="tb-tiles"></div><div class="tb-rbar"><i></i></div></div>
-    <div class="tb-field"><canvas></canvas><div class="tb-mini"><i class="view"></i></div></div>
+    <div class="tb-field"><canvas></canvas></div>
     <div class="tb-foot"><div class="tb-gold"><div class="tb-pips"></div><span class="tb-gnum"></span></div><div class="tb-cards">${UNITS.map(u =>
       `<button class="tb-card" data-u="${u.id}"><b lang="ja">${u.mark}</b><span lang="ja">${u.ja}</span><em>${u.cost}</em></button>`).join('')}</div></div>
     <div class="tb-toast"></div>`;
   const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
   const canvas = $<HTMLCanvasElement>('canvas'), field = $('.tb-field'), g = canvas.getContext('2d')!;
   const tilesEl = $('.tb-tiles'), rq = $('.tb-rq'), rscore = $('.tb-rscore'), rbar = $<HTMLElement>('.tb-rbar i'), clock = $('.tb-clock');
-  const pips = $('.tb-pips'), gnum = $('.tb-gnum'), toastEl = $('.tb-toast'), mini = $<HTMLElement>('.tb-mini .view');
+  const pips = $('.tb-pips'), gnum = $('.tb-gnum'), toastEl = $('.tb-toast');
   pips.innerHTML = Array.from({ length: CAP }, () => '<i></i>').join('');
 
   const rand = Math.random, sim = new TowerSim(rand);
@@ -137,71 +137,120 @@ export async function towerBattle(c: TowerInput): Promise<TowerResult> {
   });
   $('.tb-quit').addEventListener('click', () => { quit = true; });
 
-  // drag the field to look along the lane; the camera goes back to the fighting a few seconds after you let go
-  let manualCam = 0, manualUntil = 0, dragX: number | null = null;
-  field.addEventListener('pointerdown', e => { dragX = e.clientX; manualCam = cam; });
-  window.addEventListener('pointermove', e => { if (dragX === null) return; manualCam -= (e.clientX - dragX) / (W / viewW()); dragX = e.clientX; manualUntil = performance.now() + 2500; });
-  window.addEventListener('pointerup', () => { dragX = null; });
-  // ---------- drawing (placeholder art) ----------
+  // ---------- drawing: an isometric board, your base bottom-left, theirs top-right (placeholder art) ----------
   let W = 0, H = 0, dpr = 1;
   const resize = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = field.clientWidth; H = field.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; };
   resize(); window.addEventListener('resize', resize);
   const SIDE_COL = ['#3d6fd8', '#d0473c'], SIDE_DARK = ['#1d3570', '#6e1d18'];
-  const viewW = () => Math.max(22, Math.min(LANE, W / 28));           // metres visible
+  const IC = 0.894, IS = 0.447;                                       // 2:1 isometric: the lane runs up and to the right
+  const scale = () => Math.max(10, Math.min(W / (IC * 50), H / (IS * 40)));
+  const viewW = () => { const a = scale(); return Math.max(16, Math.min(W / (IC * a), H / (IS * a)) * 0.9); };   // lane metres in view
+  let A = 1, CX = 0, CY = 0;
+  /** World → screen. x along the lane (0 = your castle), y across it (+ toward the bottom-right), z up. */
+  const P = (x: number, y: number, z = 0) => ({ x: CX + ((x - cam) * IC + y * IC) * A, y: CY + (-(x - cam) * IS + y * IS) * A - z * A });
+  const poly = (pts: { x: number; y: number }[], fill: string) => { g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fill(); };
+  /** An isometric box: footprint w (along) × d (across), height h, top at z0 + h. */
+  const box = (x: number, y: number, w: number, d: number, z0: number, h: number, top: string, left: string, right: string) => {
+    const x0 = x - w / 2, x1 = x + w / 2, y0 = y - d / 2, y1 = y + d / 2, z1 = z0 + h;
+    poly([P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)], left);       // face toward the bottom-left
+    poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], right);      // face toward the bottom-right
+    poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], top);
+  };
+  const roof = (x: number, y: number, w: number, d: number, z: number, h: number, col: string, dark: string) => {
+    const x0 = x - w / 2, x1 = x + w / 2, y0 = y - d / 2, y1 = y + d / 2, ap = P(x, y, z + h);
+    poly([P(x0, y0, z), P(x0, y1, z), ap], dark); poly([P(x0, y1, z), P(x1, y1, z), ap], col);
+  };
+  const hash = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const TREES = Array.from({ length: 110 }, (_, i) => ({ x: hash(i) * (LANE + 20) - 10, y: (hash(i + 99) < 0.5 ? -1 : 1) * (6 + hash(i + 7) * 20), s: 0.8 + hash(i + 3) * 0.7 }));
+
+  // drag the board to look along the lane; the camera returns to the fighting a few seconds after you let go
+  let manualCam = 0, manualUntil = 0, drag: { x: number; y: number } | null = null;
+  field.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; manualCam = cam; });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    manualCam -= ((e.clientX - drag.x) * IC - (e.clientY - drag.y) * IS) / A; drag = { x: e.clientX, y: e.clientY };
+    manualCam = Math.max(0, Math.min(LANE, manualCam)); manualUntil = performance.now() + 2500;
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+
   const draw = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const vw = viewW(), s = W / vw, x0 = cam - vw / 2, ground = H * 0.78;
-    const X = (x: number) => (x - x0) * s;
-    const sky = g.createLinearGradient(0, 0, 0, ground); sky.addColorStop(0, '#1a1622'); sky.addColorStop(1, '#4a3540');
-    g.fillStyle = sky; g.fillRect(0, 0, W, ground);
-    g.fillStyle = 'rgba(255,220,180,.06)';                       // far hills, parallax
-    for (let k = -2; k < 12; k++) { const hx = ((k * 23 - x0 * 0.4) * s) % (W + 400); g.beginPath(); g.ellipse(hx, ground, 160, 70, 0, Math.PI, 0); g.fill(); }
-    g.fillStyle = '#3a3128'; g.fillRect(0, ground, W, H - ground);
-    g.fillStyle = '#5a4c3c'; g.fillRect(0, ground - 3, W, 8);
-    for (let m = Math.floor(x0 / 5) * 5; m < x0 + vw + 5; m += 5) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(X(m), ground + 10, 2, H - ground - 10); }
-    // buildings
+    A = scale(); CX = W * 0.5; CY = H * 0.55;
+    g.fillStyle = '#141018'; g.fillRect(0, 0, W, H);
+    // the board: grass tiles, a dirt lane down the diagonal
+    const T = 3, span = 52;
+    for (let gx = Math.floor((cam - span) / T) * T; gx < cam + span; gx += T) for (let gy = -27; gy < 27; gy += T) {
+      if (gx < -8 || gx > LANE + 8) continue;
+      const onLane = Math.abs(gy + T / 2) < 3.1, k = ((gx / T) + (gy / T)) & 1;
+      poly([P(gx, gy), P(gx + T, gy), P(gx + T, gy + T), P(gx, gy + T)], onLane ? (k ? '#7a6548' : '#735f43') : (k ? '#2f4a2c' : '#2b4429'));
+    }
+    // things on the board, drawn back to front
+    type D = { d: number; f: () => void };
+    const items: D[] = [];
+    for (const t of TREES) {
+      if (Math.abs(t.x - cam) > span) continue;
+      items.push({ d: P(t.x, t.y).y, f: () => {
+        const b = P(t.x, t.y), r = 0.9 * t.s * A;
+        g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(b.x, b.y, r, r * 0.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#3a2a1a'; g.fillRect(b.x - 2, b.y - r * 1.2, 4, r * 1.2);
+        g.fillStyle = '#1f3a22'; g.beginPath(); g.moveTo(b.x - r, b.y - r); g.lineTo(b.x + r, b.y - r); g.lineTo(b.x, b.y - r * 3.2); g.fill();
+        g.fillStyle = '#28492b'; g.beginPath(); g.moveTo(b.x - r * 0.8, b.y - r * 1.8); g.lineTo(b.x + r * 0.8, b.y - r * 1.8); g.lineTo(b.x, b.y - r * 3.8); g.fill();
+      } });
+    }
     for (const b of sim.blds) {
-      const bx = X(b.x), big = b.kind === 'castle', bw = (big ? 4.2 : 2.6) * s, bh = (big ? 7 : 5) * s;
-      if (bx < -bw || bx > W + bw) continue;
-      const hit = sim.t - b.hitAt < 0.12;
-      if (!b.alive) { g.fillStyle = '#2a241e'; g.fillRect(bx - bw / 2, ground - bh * 0.18, bw, bh * 0.18); continue; }
-      g.fillStyle = '#6b6258'; g.fillRect(bx - bw * 0.6, ground - bh * 0.28, bw * 1.2, bh * 0.28);       // stone base
-      g.fillStyle = hit ? '#fff' : '#e8e0d0'; g.fillRect(bx - bw / 2, ground - bh * 0.78, bw, bh * 0.5);  // plaster
-      const tiers = big ? 3 : 2;
-      for (let t = 0; t < tiers; t++) {                                                                  // roofs
-        const y = ground - bh * (0.78 + t * 0.12), w = bw * (1.35 - t * 0.25);
-        g.fillStyle = SIDE_DARK[b.side]; g.beginPath(); g.moveTo(bx - w / 2, y); g.lineTo(bx + w / 2, y); g.lineTo(bx + w * 0.3, y - bh * 0.1); g.lineTo(bx - w * 0.3, y - bh * 0.1); g.fill();
-      }
-      g.fillStyle = SIDE_COL[b.side]; g.fillRect(bx - 2, ground - bh * 1.18, 4, bh * 0.16);              // banner pole
-      g.fillRect(bx, ground - bh * 1.18, bw * 0.3, bh * 0.08);
-      const f = b.hp / b.max; g.fillStyle = '#000a'; g.fillRect(bx - bw / 2, ground - bh * 1.28, bw, 6); g.fillStyle = SIDE_COL[b.side]; g.fillRect(bx - bw / 2, ground - bh * 1.28, bw * f, 6);
-      g.fillStyle = '#2a2026'; g.font = `bold ${Math.round(Math.max(12, s * (big ? 0.9 : 0.8)))}px "Hiragino Mincho ProN", serif`; g.textAlign = 'center';
-      g.fillText(big ? '天守' : '櫓', bx, ground - bh * 0.46);
+      if (Math.abs(b.x - cam) > span + 6) continue;
+      const big = b.kind === 'castle', w = big ? 5 : 3, h = big ? 4.2 : 3.2, hit = sim.t - b.hitAt < 0.12;
+      items.push({ d: P(b.x, w / 2).y, f: () => {
+        if (!b.alive) { box(b.x, 0, w, w, 0, 0.5, '#3a332c', '#2a241e', '#312a23'); return; }
+        box(b.x, 0, w + 1, w + 1, 0, 1, '#8a8278', '#5e574f', '#726a61');                       // stone base
+        box(b.x, 0, w, w, 1, h * 0.55, hit ? '#fff' : '#efe7d8', hit ? '#fff' : '#cfc6b6', hit ? '#fff' : '#e0d8c8');   // plaster
+        roof(b.x, 0, w + 1.2, w + 1.2, 1 + h * 0.55, h * 0.45, SIDE_COL[b.side], SIDE_DARK[b.side]);
+        if (big) { box(b.x, 0, w * 0.55, w * 0.55, 1 + h * 0.75, h * 0.35, '#efe7d8', '#cfc6b6', '#e0d8c8'); roof(b.x, 0, w * 0.8, w * 0.8, 1 + h * 1.1, h * 0.35, SIDE_COL[b.side], SIDE_DARK[b.side]); }
+        const top = P(b.x, 0, (big ? 1 + h * 1.45 : 1 + h) + 1.2), bw = (big ? 4 : 3) * A * 0.8;
+        g.fillStyle = '#000a'; g.fillRect(top.x - bw / 2, top.y, bw, 5); g.fillStyle = SIDE_COL[b.side]; g.fillRect(top.x - bw / 2, top.y, bw * (b.hp / b.max), 5);
+        const lab = P(b.x - w / 2, w * 0.1, 1 + h * 0.28);
+        g.fillStyle = '#2a2026'; g.font = `bold ${Math.round(Math.max(11, A * 0.75))}px "Hiragino Mincho ProN", serif`; g.textAlign = 'center'; g.fillText(big ? '天守' : '櫓', lab.x, lab.y);
+      } });
     }
-    // units
-    for (const u of [...sim.units].sort((a, b) => a.lane - b.lane)) {
-      const ux = X(u.x); if (ux < -40 || ux > W + 40) continue;
-      const big = u.def.id === 'yoroi' || u.def.id === 'ozutsu', r = (big ? 1.0 : 0.75) * s, uy = ground - r * 1.6 + u.lane * s * 0.6;
-      const atk = sim.t - u.atkAt < 0.15, hit = sim.t - u.hitAt < 0.1, lean = atk ? sim.dir(u.side) * r * 0.3 : 0;
-      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(ux, ground + u.lane * s * 0.6 + 2, r, r * 0.3, 0, 0, Math.PI * 2); g.fill();
-      if (u.def.id === 'ozutsu') { g.fillStyle = hit ? '#fff' : '#4a4038'; g.fillRect(ux - r * 1.2, uy, r * 2.4, r * 0.9); g.fillStyle = '#2a2420'; g.fillRect(ux - (u.side ? r * 1.6 : -r * 0.2), uy - r * 0.2, r * 1.4, r * 0.55); }
-      else {
-        g.fillStyle = hit ? '#fff' : SIDE_COL[u.side]; g.beginPath(); g.roundRect(ux - r * 0.6 + lean, uy - r * 0.3, r * 1.2, r * 1.5, r * 0.3); g.fill();
-        g.fillStyle = '#e9c9a6'; g.beginPath(); g.arc(ux + lean, uy - r * 0.6, r * 0.42, 0, Math.PI * 2); g.fill();
-        if (u.def.id === 'yoroi') { g.fillStyle = '#222'; g.fillRect(ux - r * 0.35 + lean, uy - r * 0.7, r * 0.7, r * 0.3); }   // menpō
-        g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath();                                                                   // weapon
-        const wx = ux + lean + sim.dir(u.side) * r * 0.5;
-        if (u.def.id === 'yumihei') { g.arc(wx, uy, r * 0.7, -1.2, 1.2); } else { g.moveTo(wx, uy + r * 0.4); g.lineTo(wx + sim.dir(u.side) * r * (u.def.id === 'ashigaru' ? 1.6 : 0.9), uy - r * 0.8); }
-        g.stroke();
-      }
-      g.fillStyle = '#f2efe6'; g.font = `bold ${Math.round(r * 0.8)}px "Hiragino Mincho ProN", serif`; g.textAlign = 'center'; g.fillText(u.def.mark, ux, uy + r * 0.7);
-      const f = u.hp / u.def.hp; if (f < 1) { g.fillStyle = '#000a'; g.fillRect(ux - r, uy - r * 1.3, r * 2, 3); g.fillStyle = SIDE_COL[u.side]; g.fillRect(ux - r, uy - r * 1.3, r * 2 * f, 3); }
+    for (const u of sim.units) {
+      const ly = u.lane * 4, b0 = P(u.x, ly);
+      if (b0.x < -60 || b0.x > W + 60 || b0.y < -80 || b0.y > H + 80) continue;
+      items.push({ d: b0.y, f: () => {
+        const big = u.def.id === 'yoroi' || u.def.id === 'ozutsu', r = (big ? 1.25 : 0.95) * A, b = P(u.x, ly);
+        const atk = sim.t - u.atkAt < 0.15, hit = sim.t - u.hitAt < 0.1, fx = sim.dir(u.side), lean = atk ? fx * r * 0.3 : 0;
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(b.x, b.y, r, r * 0.5, 0, 0, Math.PI * 2); g.fill();
+        if (u.def.id === 'ozutsu') {
+          box(u.x, ly, 1.6, 1.2, 0, 0.6, hit ? '#fff' : '#6a5a48', '#4a3e32', '#5a4c3e');
+          const m0 = P(u.x, ly, 1.0), m1 = P(u.x + fx * 1.6, ly, 1.3); g.strokeStyle = '#1e1a18'; g.lineWidth = r * 0.55; g.lineCap = 'round'; g.beginPath(); g.moveTo(m0.x, m0.y); g.lineTo(m1.x, m1.y); g.stroke(); g.lineCap = 'butt';
+        } else {
+          const by = b.y - r * 0.2;
+          g.fillStyle = hit ? '#fff' : SIDE_COL[u.side]; g.beginPath(); g.roundRect(b.x - r * 0.55 + lean, by - r * 1.6, r * 1.1, r * 1.5, r * 0.3); g.fill();
+          g.fillStyle = '#e9c9a6'; g.beginPath(); g.arc(b.x + lean, by - r * 1.95, r * 0.42, 0, Math.PI * 2); g.fill();
+          if (u.def.id === 'yoroi') { g.fillStyle = '#222'; g.fillRect(b.x - r * 0.32 + lean, by - r * 2.05, r * 0.64, r * 0.3); }      // menpō
+          if (u.def.id === 'ninja') { g.fillStyle = '#1a1a22'; g.beginPath(); g.arc(b.x + lean, by - r * 2.0, r * 0.44, Math.PI, 0); g.fill(); }
+          g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath();
+          const wx = b.x + lean + fx * r * 0.55, wy = by - r * 1.0;
+          if (u.def.id === 'yumihei') g.arc(wx, wy, r * 0.75, -1.3, 1.3, fx < 0); else { g.moveTo(wx, wy + r * 0.3); g.lineTo(wx + fx * r * (u.def.id === 'ashigaru' ? 1.5 : 0.9), wy - r * (u.def.id === 'ashigaru' ? 1.4 : 0.8)); }
+          g.stroke();
+          g.fillStyle = '#f2efe6'; g.font = `bold ${Math.round(r * 0.75)}px "Hiragino Mincho ProN", serif`; g.textAlign = 'center'; g.fillText(u.def.mark, b.x + lean, by - r * 0.6);
+        }
+        const f = u.hp / u.def.hp; if (f < 1) { const hy = b.y - r * 3.0; g.fillStyle = '#000a'; g.fillRect(b.x - r, hy, r * 2, 3); g.fillStyle = SIDE_COL[u.side]; g.fillRect(b.x - r, hy, r * 2 * f, 3); }
+      } });
     }
+    items.sort((p, q) => p.d - q.d).forEach(it => it.f());
     for (const sh of sim.shots) {
-      const p = sh.t / sh.dur, x = X(sh.from + (sh.to - sh.from) * p), y = ground - s * (sh.kind === 'tower' ? 3.5 : 1.2) * (1 - p) - s * 0.9 - Math.sin(p * Math.PI) * s * (sh.kind === 'ball' ? 2.5 : 0.8) + sh.lane * s * 0.6;
-      g.fillStyle = sh.kind === 'ball' ? '#111' : '#ffe9a8'; g.beginPath(); g.arc(x, y, sh.kind === 'ball' ? s * 0.25 : 2, 0, Math.PI * 2); g.fill();
+      const p = sh.t / sh.dur, ly = sh.lane * 4, z0 = sh.kind === 'tower' ? 5 : 1.3, x = sh.from + (sh.to - sh.from) * p;
+      const q = P(x, ly, z0 + (1 - z0) * p + Math.sin(p * Math.PI) * (sh.kind === 'ball' ? 3 : 1));
+      g.fillStyle = sh.kind === 'ball' ? '#111' : sh.kind === 'tower' ? '#ffd27a' : '#f4ecd0'; g.beginPath(); g.arc(q.x, q.y, sh.kind === 'ball' ? A * 0.28 : 2.2, 0, Math.PI * 2); g.fill();
     }
-    mini.style.left = `${(x0 / LANE) * 100}%`; mini.style.width = `${(vw / LANE) * 100}%`;
+    // minimap (bottom-right corner): the whole lane, both armies, and what you're looking at
+    const mw = Math.min(130, W * 0.2), mh = mw * 0.5, mx = W - mw - 10, my = H - mh - 10, M = (x: number) => ({ x: mx + (x / LANE) * mw, y: my + mh - (x / LANE) * mh });
+    g.fillStyle = 'rgba(10,8,12,.6)'; g.fillRect(mx - 6, my - 6, mw + 12, mh + 12);
+    g.strokeStyle = '#7a6548'; g.lineWidth = 4; g.beginPath(); g.moveTo(M(0).x, M(0).y); g.lineTo(M(LANE).x, M(LANE).y); g.stroke();
+    const vw = viewW(), v0 = M(Math.max(0, cam - vw / 2)), v1 = M(Math.min(LANE, cam + vw / 2));
+    g.strokeStyle = 'rgba(242,239,230,.8)'; g.lineWidth = 9; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(v0.x, v0.y); g.lineTo(v1.x, v1.y); g.stroke(); g.globalAlpha = 1;
+    for (const b of sim.blds) { const m = M(b.x); g.fillStyle = b.alive ? SIDE_COL[b.side] : '#444'; g.fillRect(m.x - 3, m.y - 3, 6, 6); }
+    for (const u of sim.units) { const m = M(u.x); g.fillStyle = SIDE_COL[u.side]; g.beginPath(); g.arc(m.x, m.y, 2, 0, Math.PI * 2); g.fill(); }
   };
 
   // ---------- loop ----------

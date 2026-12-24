@@ -247,7 +247,7 @@
     background: rgba(10,8,12,.8); border-radius: 8px; opacity: 0; } .tb-toast.show { animation: tbtoast 2.4s forwards; }
   @keyframes tbtoast { 0% { opacity: 0; } 8%, 75% { opacity: 1; } 100% { opacity: 0; } }
   #tower .good { color: #8fe09c; } #tower .bad { color: #f08a7a; }
-  .tb-pick, .tb-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; background: rgba(10,8,12,.94); overflow: auto; }
+  .tb-pick, .tb-end { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; background: rgba(10,8,12,.94); overflow: auto; }
   .tb-ptitle, .tb-etitle { font-size: 24px; color: var(--gold); letter-spacing: .04em; } .tb-ptitle small { font-size: 12px; color: #9a8f7c; }
   .tb-etitle.win { color: #8fe09c; } .tb-etitle.loss { color: #f08a7a; }
   .tb-plist { display: grid; grid-template-columns: repeat(4, minmax(110px, 160px)); gap: 8px; }
@@ -256,6 +256,9 @@
   .tb-emiss { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; } .tb-emiss b { grid-column: 1 / -1; color: var(--gold); } .tb-emiss span { font-family: var(--jserif); font-size: 15px; color: var(--paper); }
   .tb-back, .tb-done { border-radius: 6px; padding: 7px 18px; color: var(--paper); font: inherit; }
   @media (orientation: portrait) { .tb-tiles { grid-template-columns: repeat(3, 1fr); } .tb-cards { grid-template-columns: repeat(3, 1fr); } .tb-plist { grid-template-columns: 1fr 1fr; } .tb-emiss { grid-template-columns: 1fr; } }
+  /* landscape: the lane runs bottom-left → top-right, so the word round sits in the empty top-left corner */
+  @media (orientation: landscape) { .tb-round { position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 34px); width: min(42%, 420px); background: rgba(14,10,18,.82); }
+    .tb-round .tb-tiles { grid-template-columns: repeat(3, 1fr); } .tb-rhead { flex-wrap: wrap; font-size: 14px; } .tb-rscore { margin-left: 0; width: 100%; } }
   @media (orientation: landscape) and (max-height: 500px) { .tb-tile { min-height: 38px; font-size: 17px; } .tb-card b { font-size: 17px; } .tb-card span { display: none; } }
   /* ---- Kotodama Gaeshi (placeholder look) ---- */
   #gaeshi { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; gap: 6px;
