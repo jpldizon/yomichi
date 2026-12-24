@@ -431,7 +431,7 @@ export class TownScene extends Phaser.Scene {
     for (const bt of this.boats) {
       bt.x += bt.dir * bt.speed * dt;
       if (bt.x > cn.x1 - 30) bt.dir = -1; else if (bt.x < cn.x0 + 30) bt.dir = 1;
-      bt.y = this.canalY(bt.x) + (bt.dir > 0 ? 0.8 : -4.0);   // two lanes: room to pass each other
+      bt.y = this.canalY(bt.x) + (bt.dir > 0 ? 3.0 : -4.5);   // two lanes: room to pass each other
       const im = bt.c.list[0] as Phaser.GameObjects.Image;
       if (bt.painted) {
         const q = iso(bt.x, bt.y + 1.6, WATER_Z);
@@ -481,7 +481,7 @@ export class TownScene extends Phaser.Scene {
   }
   /** Ground height of a cell, ignoring bridges. */
   /** The river walk has two tiers: the upper walk along the bank wall (where the stairs land) and a lower terrace by the water. */
-  private promZ(x: number, y: number) { const c = this.tf.canal; if (!c) return PROM_Z; return Math.abs(y - this.canalY(x)) > c.water + c.walk * 0.5 ? PROM_Z : PROM_Z - LOWER_STEP; }
+  private promZ(x: number, y: number) { const c = this.tf.canal; if (!c) return PROM_Z; return Math.abs(y - this.canalY(x)) > c.water + Math.min(3, c.walk * 0.5) ? PROM_Z : PROM_Z - LOWER_STEP; }   // a 3 m boardwalk by the water, the wide upper walk behind it
   private cellZ(v: number, x: number, y: number) { return v === C.water ? WATER_Z : v === C.promenade ? this.promZ(x, y) : v === C.stairs ? this.stairZ(x, y) : 0; }
   /** Where the player may step: on the street you can cross bridges but not drop to the river; on the river walk you stay down there. */
   private playerWalkable(x: number, y: number) {
@@ -1148,6 +1148,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   // ---------- per frame ----------
+  private lip?: Phaser.GameObjects.GameObject;
   private place() {
     const p = iso(this.pos.x, this.pos.y, this.playerZ());
     this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
@@ -1172,7 +1173,8 @@ export class TownScene extends Phaser.Scene {
         // cutaway: a building between the player and the camera drops to its ground floor
         // only if its walls are tall enough to reach the player on screen (a metre of depth is half a metre of height)
         const low = -this.playerZ() * 2;   // down on the river walk, buildings must cut from further away
-        const cutNow = front === 1 && near - pv < b.h * 2 + 2 + low;
+        // (down on the river walk nothing is cut: the bank and the buildings over it fade instead, and your silhouette shows)
+        const cutNow = front === 1 && near - pv < b.h * 2 + 2 + low && this.playerZ() > -0.2;
         b.isCut = cutNow;
         const seen = b.inView !== false;
         b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow);
@@ -1184,6 +1186,21 @@ export class TownScene extends Phaser.Scene {
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
       }
+    }
+    // down on the near (south) bank, the street in front of you is between you and the camera: draw its edge over you
+    this.lip?.destroy(); this.lip = undefined;
+    const cnL = this.tf.canal;
+    if (cnL && this.playerZ() < -0.2 && this.pos.y > this.canalY(this.pos.x) && !(this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y))) {
+      const V: number[] = [], I: number[] = [], OUT = cnL.water + cnL.walk;
+      for (let x = Math.floor(this.pos.x) - 5; x <= Math.floor(this.pos.x) + 5; x++) {
+        const ye = Math.floor(this.canalY(x + 0.5) + OUT);
+        for (let y = ye - 1; y < ye + 7; y++) {
+          const v = this.cellAt(x, y); if (RIVER.has(v) || v === C.water || v === C.building || this.bridgeAt(x + 0.5, y + 0.5)) continue;
+          const n0 = V.length / 4; for (const [px, py] of [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]) { const q = iso(px, py, 0); V.push(q.x, q.y, px / 4, py / 4); }
+          I.push(n0, n0 + 1, n0 + 2, 0, n0, n0 + 2, n0 + 3, 0);
+        }
+      }
+      if (I.length && this.textures.exists('p-slabs')) { this.lip = this.add.mesh2d(0, 0, 'p-slabs', V, I, true).setTint(0xd0c4bc).setDepth(pd + 1); covered = true; }
     }
     if (this.ghost && this.heroImg) {
       this.ghost.setPosition(this.player.x, this.player.y + 1).setTexture(this.heroImg.texture.key).setScale(this.heroImg.scaleX).setFlipX(this.heroImg.flipX);

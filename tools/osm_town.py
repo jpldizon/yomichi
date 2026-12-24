@@ -153,7 +153,7 @@ canal = None; bridges_out = []; stairs_out = []
 if town == 'dotonbori':
     CX0, CX1 = 330.0, 1255.0                     # west (Minatomachi) to east (Nipponbashi)
     yc = lambda x: 554.0 - (x - 460.0) * 0.0103  # centre line: the canal runs very slightly up toward the east
-    HW, PW = 9.0, 5.0                            # half the water width (room for two boats abreast), river-walk width
+    HW, PW = 9.0, 9.0                            # half the water width (room for two boats abreast), river-walk width
     OUT = HW + PW
     canal = {'x0': CX0, 'x1': CX1, 'y460': 554.0, 'slope': -0.0103, 'water': HW, 'walk': PW}
     for x in range(int(CX0), int(CX1) + 1):
