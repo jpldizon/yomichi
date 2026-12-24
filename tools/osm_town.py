@@ -279,8 +279,8 @@ if canal:
                     if d > OUT: return 'road' if band(d) == 'road' and GX0 <= x + 0.5 <= GX1 else 'walk'
                 if kind == 'arcade':
                     if d > OUT:
-                        # Midōsuji is the covered arcade (both sides, all the way out); cars still cross it on the side streets
-                        return 'arcade'
+                        # Midōsuji is the covered arcade (both sides, all the way out); the side streets still cross it
+                        return 'road' if band(d) == 'road' and GX0 <= x + 0.5 <= GX1 else 'arcade'
                 edge = w / 2 - abs(x + 0.5 - cx)
                 side = 2.0 if kind in ('end', 'road') else 1.5
                 if kind == 'foot' and d <= P1: return 'walk'          # paving near the bridge…

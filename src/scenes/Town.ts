@@ -574,7 +574,7 @@ export class TownScene extends Phaser.Scene {
   /** Where the player may step: on the street you can cross bridges but not drop to the river; on the river walk you stay down there. */
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
-    if (v === C.stairs) return true;
+    if (v === C.stairs) return Math.abs(this.stairZ(x, y) - this.playerZ()) < 0.8;
     const cn = this.tf.canal, gd = cn?.grid;
     if (gd && (x < cn!.x0 - gd.ew || x > cn!.x1 + gd.ew)) return false;   // the map ends at the far pavement of the end roads
     if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
@@ -770,6 +770,7 @@ export class TownScene extends Phaser.Scene {
         const dR = Math.abs(ys + 1.5 - this.canalY(cx)), gdR = this.tf.canal!.grid!;
         const dNear = Math.min(Math.abs(ys - this.canalY(cx)), Math.abs(ys + 3 - this.canalY(cx)));
         if (dNear < this.tf.canal!.water + this.tf.canal!.walk + gdR.rw - 0.01 || dR < 0) continue;
+        if (this.cellAt(cx, ys) === C.road || this.cellAt(cx, ys + 3) === C.road || this.cellAt(cx, ys + 1.5) === C.road) continue;   // open over a crossing street
         if (![0, -5, 5].some(o => this.cellAt(cx - w / 2 + 1, ys + 1.5 + o) === C.arcade || this.cellAt(cx, ys + 1.5 + o) === C.arcade)) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
         const rec = { g: seg, xa, xb, ys }; this.arcRoof.add(rec); seg.once('destroy', () => this.arcRoof.delete(rec));
