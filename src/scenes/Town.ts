@@ -111,13 +111,34 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
+    for (const t of ['tex-paving', 'tex-water']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp`);
     for (const k of KITS) if (!this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
     this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
   }
 
+  /** Ground textures as power-of-two canvases so they can repeat across the street (paving, water, asphalt). */
+  private groundTextures() {
+    const pot = (src: string, key: string) => {
+      if (this.textures.exists(key) || !this.textures.exists(src)) return;
+      const img = this.textures.get(src).getSourceImage() as HTMLImageElement, c = document.createElement('canvas'); c.width = c.height = 512;
+      c.getContext('2d')!.drawImage(img, 0, 0, 512, 512); this.textures.addCanvas(key, c)?.setWrap(Phaser.Textures.WrapMode.REPEAT);
+    };
+    pot('tex-paving', 'g-pave'); pot('tex-water', 'g-water');
+    if (!this.textures.exists('g-asphalt')) {
+      // asphalt: dark speckled grain with a few hairline cracks, seamless
+      const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!;
+      x.fillStyle = '#5a5662'; x.fillRect(0, 0, 512, 512);
+      let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 9000; i++) { const v = 70 + rnd() * 60 | 0; x.fillStyle = `rgba(${v},${v - 4},${v + 8},${0.25 + rnd() * 0.3})`; const px = rnd() * 512, py = rnd() * 512, sz = 1 + rnd() * 2.5; for (const [ox, oy] of [[0, 0], [512, 0], [0, 512], [-512, 0], [0, -512]]) x.fillRect(px + ox, py + oy, sz, sz); }
+      x.strokeStyle = 'rgba(20,16,26,0.35)'; x.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) { let px = rnd() * 512, py = rnd() * 512; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 8; k++) { px += (rnd() - 0.5) * 40; py += (rnd() - 0.5) * 40; x.lineTo(px, py); } x.stroke(); }
+      this.textures.addCanvas('g-asphalt', c)?.setWrap(Phaser.Textures.WrapMode.REPEAT);
+    }
+  }
   create() {
+    this.groundTextures();
     this.U = Math.min(2, window.devicePixelRatio || 1);
     getUI().mode('street');
     this.input.addPointer(3);
@@ -251,22 +272,45 @@ export class TownScene extends Phaser.Scene {
     const [cx, cy] = key.split(',').map(Number), x0 = cx * CH, y0 = cy * CH;
     const g = this.add.graphics().setDepth(-100000);
     const extra: Phaser.GameObjects.GameObject[] = [];
-    // ground: runs of equal cells along each row, drawn as iso quads
+    // ground: runs of equal cells along each row. Paving, asphalt and water are textured meshes that repeat in
+    // world metres (so the pattern lines up across chunks); everything else stays a flat fill under the buildings.
+    const LOOK: Record<number, { tex: string; tile: number; tint: number }> = {
+      [C.walk]: { tex: 'g-pave', tile: 3, tint: 0xb0a8c0 }, [C.arcade]: { tex: 'g-pave', tile: 3, tint: 0xd8c4b0 },
+      [C.promenade]: { tex: 'g-pave', tile: 2.4, tint: 0xc8b8b0 }, [C.bridge]: { tex: 'g-pave', tile: 2, tint: 0xa89890 },
+      [C.road]: { tex: 'g-asphalt', tile: 6, tint: 0x8a8498 }, [C.ground]: { tex: 'g-asphalt', tile: 6, tint: 0xa8a0b0 },
+      [C.water]: { tex: 'g-water', tile: 8, tint: 0xffffff },
+    };
+    const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
       let x = x0;
       while (x < Math.min(this.W, x0 + CH)) {
         const v = this.grid[y * this.W + x]; let e = x + 1;
         while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === v) e++;
-        const z = v === C.water ? -1.2 : v === C.promenade ? -0.9 : 0;
-        this.quad(g, [[x - 0.03, y - 0.03, z], [e + 0.03, y - 0.03, z], [e + 0.03, y + 1.03, z], [x - 0.03, y + 1.03, z]], GROUND[v] ?? 0x333333);   // a hair of overlap: no seams
+        const z = v === C.water ? -1.2 : v === C.promenade ? -0.9 : 0, L = LOOK[v];
+        if (L && this.textures.exists(L.tex)) {
+          const m = meshes[v] ??= { V: [], I: [] }, n = m.V.length / 4, x1 = x - 0.03, x2 = e + 0.03, ya = y - 0.03, yb = y + 1.03;
+          for (const [px, py] of [[x1, ya], [x2, ya], [x2, yb], [x1, yb]]) { const p = iso(px, py, z); m.V.push(p.x, p.y, px / L.tile, py / L.tile); }
+          m.I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
+        } else this.quad(g, [[x - 0.03, y - 0.03, z], [e + 0.03, y - 0.03, z], [e + 0.03, y + 1.03, z], [x - 0.03, y + 1.03, z]], GROUND[v] ?? 0x333333);
         x = e;
+      }
+    }
+    for (const [k, m] of Object.entries(meshes)) {
+      const L = LOOK[+k], mesh = this.add.mesh2d(0, 0, L.tex, m.V, m.I, true).setDepth(-99999).setTint(L.tint);
+      extra.push(mesh);
+      if (+k === C.water) {
+        // flowing water: a second, offset copy of the surface fades in and out, so the ripples seem to move
+        const V2 = m.V.slice(); for (let i = 2; i < V2.length; i += 4) { V2[i] += 0.37; V2[i + 1] += 0.21; }
+        const over = this.add.mesh2d(0, 0, L.tex, V2, m.I, true).setDepth(-99998).setTint(0x9ab8e8).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.12);
+        this.tweens.add({ targets: over, alpha: { from: 0.04, to: 0.22 }, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        extra.push(over);
       }
     }
     // paving joints on walkways and the arcade (every 2 m), and lane marks on wide roads
     g.lineStyle(1, 0x000000, 0.18);
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y);
-      if (v === C.walk || v === C.arcade || v === C.promenade) {
+      if (false && (v === C.walk || v === C.arcade || v === C.promenade)) {
         const z = v === C.promenade ? -0.9 : 0, a = iso(x, y, z), b = iso(x + 2, y, z), c = iso(x, y + 2, z);
         g.lineBetween(a.x, a.y, b.x, b.y); g.lineBetween(a.x, a.y, c.x, c.y);
       }
@@ -277,6 +321,20 @@ export class TownScene extends Phaser.Scene {
       const lo = (c: number) => c === C.water ? -1.2 : c === C.promenade ? -0.9 : 0;
       if (lo(v) < lo(n) && n !== C.building) this.quad(g, [[x, y, lo(n)], [x + 1, y, lo(n)], [x + 1, y, lo(v)], [x, y, lo(v)]], 0x2a2430);
       if (lo(v) < lo(w) && w !== C.building) this.quad(g, [[x, y, lo(w)], [x, y + 1, lo(w)], [x, y + 1, lo(v)], [x, y, lo(v)]], 0x221e28);
+    }
+    // bridge railings: a stone parapet along every bridge edge that faces the water, with lamp posts now and then
+    {
+      const rail = this.add.graphics().setDepth(-99000); extra.push(rail);
+      for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
+        if (this.cellAt(x, y) !== C.bridge) continue;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nb = this.cellAt(x + dx, y + dy); if (nb !== C.water && nb !== C.promenade) continue;
+          // the edge of this cell that touches the water
+          const ax = dx === 1 ? x + 1 : x, ay = dy === 1 ? y + 1 : y, bx = dy !== 0 ? ax + 1 : ax, by = dx !== 0 ? ay + 1 : ay;
+          this.quad(rail, [[ax, ay, 0], [bx, by, 0], [bx, by, 0.9], [ax, ay, 0.9]], 0x6a5e64, 1);
+          const t0 = iso(ax, ay, 0.9), t1 = iso(bx, by, 0.9); rail.lineStyle(2, 0x9a8c90, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
+        }
+      }
     }
     // lanterns along the river walk
     if (this.textures.exists('lamp-post')) for (let y = y0; y < y0 + CH; y += 3) for (let x = x0; x < x0 + CH; x += 3) {
