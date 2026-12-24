@@ -351,6 +351,7 @@ export class TownScene extends Phaser.Scene {
     // one upper panel per building (sometimes two, alternating by floor), a shopfront chosen by what is inside
     const upA = uppers[Math.floor(hash(seed) * uppers.length)], upB = hash(seed + 1) < 0.3 ? uppers[Math.floor(hash(seed + 2) * uppers.length)] : upA;
     const wallP = walls[Math.floor(hash(seed + 3) * walls.length)];
+    const sides = list('side'), sideP = sides.length ? sides[Math.floor(hash(seed + 5) * sides.length)] : wallP;
     const shopFor = (i: number) => shops.length ? shops[Math.floor(hash(seed + 11 + i * 3) * shops.length)] : wallP;
     const V: number[] = [], I: number[] = [];
     const quad = (ax: number, ay: number, bx: number, by: number, z0: number, z1: number, r: UV, vFrac = 1) => {
@@ -365,7 +366,7 @@ export class TownScene extends Phaser.Scene {
       for (let z = 0, fl = 0; z < H - 0.05; z += STORY, fl++) {
         const z1 = Math.min(H, z + STORY), frac = (z1 - z) / STORY;
         for (let i = 0; i < n; i++) {
-          const r = narrow ? wallP : z === 0 ? (shopish ? shopFor(fi * 5 + i) : wallP) : (fl % 2 ? upB : upA);
+          const r = narrow ? wallP : z === 0 ? (shopish ? shopFor(fi * 5 + i) : sideP) : (fl % 2 ? upB : upA);
           const t0 = i / n, t1 = (i + 1) / n;
           quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, z1, r, frac);
         }

@@ -29,13 +29,19 @@ def runs(mask, min_len, min_gap):
         else: merged.append(r)
     return [r for r in merged if r[1] - r[0] >= min_len]
 
-def cut(sheet):
+def cut(sheet, expect=None):
+    """Pieces of a sheet, as a list per row. expect: pieces per row; a row with fewer gaps is split evenly."""
     im = cv2.imread(sheet, cv2.IMREAD_COLOR); h, w = im.shape[:2]
     fg = (im.min(axis=2) < 236).astype(np.uint8)
-    pieces = []
+    rows = []
     for y0, y1 in runs(fg.sum(axis=1) > 3, h * 0.08, h * 0.015):
+        pieces = []; rows.append(pieces)
         band = fg[y0:y1]
-        for x0, x1 in runs(band.sum(axis=0) > 2, w * 0.03, w * 0.003):
+        cols = runs(band.sum(axis=0) > 2, w * 0.03, w * 0.003)
+        want = expect[len(rows) - 1] if expect and len(rows) - 1 < len(expect) else None
+        if want and len(cols) < want:   # pieces drawn touching: cut the row into equal widths
+            a, b = cols[0][0], cols[-1][1]; cols = [[a + (b - a) * i // want, a + (b - a) * (i + 1) // want] for i in range(want)]
+        for x0, x1 in cols:
             ys = np.where(band[:, x0:x1].sum(axis=1) > 1)[0]
             c = im[y0 + ys[0]: y0 + ys[-1] + 1, x0:x1]
             near = (c.min(axis=2) > 236).astype(np.uint8)
@@ -43,14 +49,19 @@ def cut(sheet):
             border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
             alpha = np.where(np.isin(lab, list(border)), 0, 255).astype(np.uint8)
             pieces.append(np.dstack([c, alpha]))
-    return pieces
+    return rows
 
 groups = {}
 for spec in specs:
     kind, path = spec.split(':', 1)
-    ps = cut(path)
-    print(f'{kind}: {len(ps)} pieces from {os.path.basename(path)}')
-    groups[kind] = ps
+    expect = None
+    if '@' in path: path, e = path.rsplit('@', 1); expect = [int(x) for x in e.split(',')]
+    rows = cut(path, expect)
+    kinds = kind.split('+')   # 'wall+side' = first row wall pieces, second row side pieces
+    for i, ps in enumerate(rows):
+        k = kinds[min(i, len(kinds) - 1)]
+        groups.setdefault(k, []).extend(ps)
+    print(f'{kind}: {sum(len(r) for r in rows)} pieces in {len(rows)} rows from {os.path.basename(path)}')
 
 # pack: every piece scaled to PANEL px tall (roof pieces to PANEL/2), shelf packing into rows of max 4096 px
 items = []
