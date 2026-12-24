@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
-import { chime, say } from '../audio/voice';
+import { chime, say, unlockAudio } from '../audio/voice';
 import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
 
 // A town built from real map data (tools/osm_town.py → public/towns/<id>.json), at true scale: one world unit is
@@ -215,6 +215,9 @@ export class TownScene extends Phaser.Scene {
     this.applyGrade();
     this.joyG = this.add.graphics();
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
+    this.input.on('pointerdown', () => unlockAudio());
+    const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
+    this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
     cam.ignore(this.joyG);
     this.uiCam.ignore(this.children.list.filter(o => o !== this.joyG));
     this.events.on('addedtoscene', (o: Phaser.GameObjects.GameObject) => { if (o !== this.joyG) this.uiCam.ignore(o); });
@@ -1476,8 +1479,9 @@ export class TownScene extends Phaser.Scene {
     for (const r of this.doorArt) {
       const b = r.dr.bi !== undefined ? this.blds[r.dr.bi] : undefined, d = Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y);
       const dd = (b?.g ? (b.isCut ? b.cut!.depth : b.g.depth) : depthOf(r.dr.x, r.dr.y)) + 0.5;
-      r.g.setDepth(dd); (r.m as Phaser.GameObjects.Mesh2D | undefined)?.setDepth(dd).setVisible(!b?.isCut);
-      r.gl?.forEach(o => (o as Phaser.GameObjects.Mesh2D).setDepth(dd + 0.1).setVisible(!b?.isCut));
+      const vis = !b?.g || (b.g.visible && !b.isCut), al = b?.g ? b.g.alpha : 1;
+      r.g.setDepth(dd).setVisible(vis).setAlpha(al); (r.m as Phaser.GameObjects.Mesh2D | undefined)?.setDepth(dd).setVisible(vis).setAlpha(al);
+      r.gl?.forEach(o => (o as Phaser.GameObjects.Mesh2D).setDepth(dd + 0.1).setVisible(vis).setAlpha(al * 0.9));
       if (r.dr.type === 'konbini') {
         const tgt0 = d < 3.2 ? 1 : 0;
         if (tgt0 === 1 && r.open < 0.05 && now > ((r as { chimeAt?: number }).chimeAt ?? 0)) {
@@ -1572,6 +1576,7 @@ export class TownScene extends Phaser.Scene {
     const f = iso(this.flamePos.x, this.flamePos.y, this.floorZ(this.flamePos.x, this.flamePos.y));
     this.flame.setPosition(f.x, f.y).setDepth(depthOf(this.flamePos.x, this.flamePos.y));
     for (const n of this.npcs) { const q = iso(n.x, n.y, this.floorZ(n.x, n.y)); n.obj.setPosition(q.x, q.y).setDepth(depthOf(n.x, n.y)); }
+    this.updateDoorArt(this.time.now);
 
   }
   /**
@@ -1717,7 +1722,6 @@ export class TownScene extends Phaser.Scene {
     this.driftSmoke(dms / 1000);
     this.placeCanal();
     this.moveTraffic(Math.min(0.05, dms / 1000));
-    this.updateDoorArt(now);
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
     if (this.vEdges.length) {
       const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.62;
