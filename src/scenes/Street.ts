@@ -604,7 +604,7 @@ export class StreetScene extends Phaser.Scene {
     for (;;) {
       const c = await shrineMenu(town);
       if (c === 'leave') break;
-      if (c === 'battle') continue;   // old scene (unused): the battle lives in Town
+      if (c === 'battle' || c === 'warlords') continue;   // old scene (unused): the battle lives in Town
       const r = await ofudaWorkshop(town, c);
       recordWorkshop(r.evidence);
       if (!r.quit && r.made.length) addOfuda(r.made, town, c === 'make');

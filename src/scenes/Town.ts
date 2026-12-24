@@ -1906,6 +1906,12 @@ export class TownScene extends Phaser.Scene {
     for (;;) {
       const c = await shrineMenu(this.town);
       if (c === 'leave') break;
+      if (c === 'warlords') {
+        const { warlords } = await import('../minigames/warlords');
+        const { reviewWord, facetRecall, recordOutcome } = await import('../learning/session');
+        await warlords({ word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') });
+        continue;
+      }
       if (c === 'battle') {
         const { towerBattle } = await import('../minigames/towerBattle');
         const { gaeshiRow, recordOutcome } = await import('../learning/session');

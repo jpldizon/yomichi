@@ -1,0 +1,328 @@
+// Warlords (review game, prototype): the board, the questions and the turn flow. Rules live in warlordsSim.ts.
+// You and three rivals take turns on a small iso board. Attacking, defending, claiming a town and keeping it all turn on
+// remembering a word; three right in a row on one word (or as many steps as it has) promotes the piece that did it.
+// The match is saved at every turn, so it can be left and picked up again. Placeholder art: wooden shogi-style pieces.
+
+import { ja } from '../ui/ui';
+import { flickKeyboard } from '../ui/flickKeyboard';
+import { say, warmReplay } from '../audio/voice';
+import { CURRICULUM, type Vocab } from '../content/curriculum';
+import { hasKanji } from '../language/kana';
+import type { PartResult } from '../learning/outcome';
+import { KINDS, LEVELS, N, ROUNDS, newMatch, reach, dropSpots, canAct, claimable, byId, pieceAt, townAt, landOf, guardOf, doMove, doTake, doClaim, doDrop, settle, endTurn, chooseAct, rivalOdds, claimOdds, type State, type Piece, type Kind, type Seat, type Level, type Town, type Spot } from './warlordsSim';
+import { ladder, choices, typedOk, gloss, keyOf, sentence, TYPED, type Step } from './warlordsWords';
+
+export interface WarEvidence { parts: PartResult[]; mode: 'choice' | 'typed'; ms: number }
+export interface WarInput { word: (not: Set<string>) => Vocab; recall: (key: string) => number | null; record: (e: WarEvidence) => void }
+export type WarOutcome = 'win' | 'loss' | 'left';
+
+const SAVE = 'yomichi.warlords';
+const HOSTS: { lv: Level; name: string; tag: string }[] = [
+  { lv: 'easy', name: 'Student', tag: 'Easy' }, { lv: 'medium', name: 'Office worker', tag: 'Medium' },
+  { lv: 'medhard', name: 'Regular', tag: 'Medium-hard' }, { lv: 'hard', name: 'Ramen master', tag: 'Hard' },
+];
+const COL = ['#4b83ee', '#d9534a', '#a56be0', '#e0a03a'], DARK = ['#24457f', '#7a2a24', '#553377', '#7d5518'];
+const VOC = new Map(CURRICULUM.vocab.map(v => [v.id, v]));
+const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+interface Saved { s: State; lv: Level }
+const load = (): Saved | null => { try { const d = JSON.parse(localStorage.getItem(SAVE) ?? 'null') as Saved | null; return d?.s?.v === 1 && !d.s.over ? d : null; } catch { return null; } };
+const store = (d: Saved | null) => { try { if (d) localStorage.setItem(SAVE, JSON.stringify(d)); else localStorage.removeItem(SAVE); } catch { /* private mode */ } };
+
+function pick(root: HTMLElement, saved: Saved | null): Promise<Level | 'resume' | null> {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'tb-pick';
+    el.innerHTML = `<div class="tb-ptitle">Warlords <small>prototype</small></div>
+      ${saved ? `<button class="tb-ch mg-panel" data-d="resume"><b>Continue your match</b><span>Round ${saved.s.round} of ${ROUNDS} · against the ${HOSTS.find(h => h.lv === saved.lv)!.name}</span></button>` : ''}
+      <div class="tb-plist">${HOSTS.map(h => `<button class="tb-ch mg-panel" data-d="${h.lv}"><b>${h.name}</b><span>${h.tag}</span></button>`).join('')}</div>
+      <div class="tb-rules mg-panel">Hold the most land after ${ROUNDS} rounds, or capture every rival general. You get <b>2 moves a turn</b>. Tap a piece to see where it can go. <b>Answer a word</b> to capture, to defend, and to claim towns. Captured pieces become yours to drop back on your land.</div>
+      <div class="tb-guide mg-panel">${(Object.keys(KINDS) as Kind[]).filter(k => k !== 'taisho').map(k => `<div><b lang="ja">${KINDS[k].ja}</b><span>${KINDS[k].en}</span></div>`).join('')}</div>
+      <button class="tb-back mg-panel">← Back</button>`;
+    root.appendChild(el);
+    el.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; el.remove(); res(b.classList.contains('tb-back') ? null : b.dataset.d as Level | 'resume'); });
+  });
+}
+
+export async function warlords(c: WarInput): Promise<WarOutcome> {
+  const root = document.createElement('div'); root.id = 'war'; document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('open'));
+  const close = () => { root.classList.remove('open'); setTimeout(() => root.remove(), 200); };
+  const saved = load(), p0 = await pick(root, saved);
+  if (!p0) { close(); return 'left'; }
+  const lv: Level = p0 === 'resume' ? saved!.lv : p0;
+  const s: State = p0 === 'resume' ? saved!.s : newMatch(LEVELS[lv].skills, Math.random, LEVELS[lv].reserve);
+  const hi = HOSTS.findIndex(h => h.lv === lv), others = HOSTS.filter((_, i) => i !== hi);
+  const NAME = ['You', others[lv === 'easy' ? 1 : 0].name, HOSTS[hi].name, others[lv === 'easy' ? 0 : 1].name];
+  store({ s, lv });
+
+  root.innerHTML = `
+    <div class="wr-top"><span class="wr-round"></span><span class="wr-turn"></span><button class="tb-quit">Leave</button></div>
+    <div class="wr-field"><canvas></canvas>
+      <div class="wr-ranks mg-panel"></div><div class="wr-info mg-panel"></div>
+      <div class="wr-hand"></div><button class="wr-end mg-panel">End turn</button><div class="wr-toast"></div></div>`;
+  const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
+  const field = $('.wr-field'), canvas = $<HTMLCanvasElement>('canvas'), g = canvas.getContext('2d')!;
+  const ranks = $('.wr-ranks'), info = $('.wr-info'), handEl = $('.wr-hand'), endBtn = $<HTMLButtonElement>('.wr-end'), toastEl = $('.wr-toast');
+  let sel: Piece | null = null, dropK: Kind | null = null, spots: Spot[] = [], guarded: Piece[] = [], busy = false, left = false, focus: { x: number; y: number }[] = [];
+  const toast = (h: string) => { toastEl.innerHTML = h; toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show'); };
+
+  // ---------- questions ----------
+  const usedNow = () => new Set(s.asked.slice(-8));
+  /** A missed word comes back after three others; otherwise the review picks. */
+  const nextWord = (): Vocab => {
+    const back = s.missed.find(id => !s.asked.slice(-3).includes(id));
+    const v = back && Math.random() < 0.6 ? VOC.get(back)! : c.word(usedNow());
+    s.asked = [...s.asked, v.id].slice(-40); return v;
+  };
+  const modal = document.createElement('div'); modal.className = 'wr-modal'; field.appendChild(modal);
+  const openModal = (html: string) => { modal.innerHTML = `<div class="wr-box mg-panel">${html}</div>`; modal.classList.add('open'); return modal.querySelector<HTMLElement>('.wr-box')!; };
+  const closeModal = () => { modal.classList.remove('open'); modal.innerHTML = ''; };
+  const tap = (box: HTMLElement, q: string) => new Promise<HTMLElement>(r => { const f = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>(q); if (b) { box.removeEventListener('click', f); r(b); } }; box.addEventListener('click', f); });
+  const ASK: Record<Step, string> = { hear: 'Listen. What does it mean?', write: 'Which one did you hear?', mean: 'What does this mean?', read: 'Type how it’s read.', recall: 'Which word is this?', use: 'Type it the way it fits here.' };
+
+  /** One question. A right answer says nothing more if another step on the same word follows. */
+  const ask = async (v: Vocab, st: Step, head: string, step: number, of: number, quiet: boolean): Promise<boolean> => {
+    const typed = TYPED.includes(st), dots = of > 1 ? `<span class="wr-dots">${Array.from({ length: of }, (_, i) => `<i class="${i < step ? 'on' : i === step ? 'now' : ''}"></i>`).join('')}</span>` : '';
+    const audio = st === 'hear' || st === 'write';
+    const show = audio ? '<button class="wr-play" aria-label="Play again">♪ Play again</button>'
+      : st === 'recall' ? `<div class="wr-en">${esc(gloss(v))}</div>`
+      : st === 'use' ? `<div class="wr-sent" lang="ja">${ja(v.bl!.pre)}<span class="gap">＿＿</span>${ja(v.bl!.post)}</div><div class="wr-tr">${esc(v.bl!.en)}</div><div class="wr-tr">Word: <span lang="ja">${esc(v.w)}</span></div>`
+      : `<div class="wr-word" lang="ja">${esc(v.w)}</div>`;
+    const opts = typed ? [] : choices(v, st), jaOpts = st === 'write' || st === 'recall';
+    const box = openModal(`<div class="wr-head"><span>${head}</span>${dots}</div><div class="wr-q"><div class="wr-ask">${ASK[st]}</div>${show}</div>
+      <div class="wr-a">${typed ? '<div class="wr-type empty" lang="ja">type in kana</div><button class="wr-skip">I don’t know</button>' : `<div class="wr-opts">${opts.map((o, i) => `<button class="wr-opt${jaOpts ? ' ja' : ''}" data-i="${i}" ${jaOpts ? 'lang="ja"' : ''}>${esc(jaOpts ? o.w : gloss(o))}</button>`).join('')}</div>`}</div>`);
+    box.classList.toggle('typed', typed);
+    if (audio) {
+      let voice: string | undefined; const play = () => void say(v.w, { avoid: voice }).then(x => { voice = x; void warmReplay(v.w, x); }).catch(() => undefined);
+      play(); box.querySelector('.wr-play')!.addEventListener('click', play);
+    }
+    if (location.search.includes('test')) (window as unknown as { __warQ: unknown }).__warQ = { st, i: opts.indexOf(v), w: v.w };
+    const t0 = performance.now(); let ok: boolean, theirs = '';
+    if (typed) {
+      const fieldEl = box.querySelector<HTMLElement>('.wr-type')!;
+      const a = await new Promise<string>(r => {
+        const k = flickKeyboard({ onChange: x => { fieldEl.textContent = x || 'type in kana'; fieldEl.classList.toggle('empty', !x); }, onSubmit: x => { if (x.trim()) { k.destroy(); r(x.trim()); } }, maxLength: 14 });
+        box.querySelector('.wr-a')!.insertBefore(k.el, box.querySelector('.wr-skip'));
+        box.querySelector('.wr-skip')!.addEventListener('click', () => { k.destroy(); r(''); });
+      });
+      theirs = a; ok = !!a && typedOk(v, st, a); if (!a) fieldEl.style.display = 'none'; fieldEl.classList.add(ok ? 'right' : 'wrong');
+      box.querySelector('.wr-skip')?.remove();
+    } else {
+      const b = await tap(box, '.wr-opt'), i = Number(b.dataset.i), r = opts.indexOf(v); ok = i === r;
+      box.querySelectorAll<HTMLButtonElement>('.wr-opt').forEach((o, k) => { o.disabled = true; o.classList.add(k === r ? 'right' : k === i ? 'wrong' : 'dim'); });
+      if (!ok) theirs = jaOpts ? `${opts[i].w} is read ${opts[i].r}: ${gloss(opts[i])}` : `${gloss(opts[i])} is ${opts[i].w} (${opts[i].r})`;
+    }
+    const ms = performance.now() - t0;
+    c.record({ parts: [{ key: keyOf(v, st), ok, sig: `warlords-${st}` }], mode: typed ? 'typed' : 'choice', ms });
+    s.tries++; if (ok) { s.hits++; s.missed = s.missed.filter(x => x !== v.id); } else if (!s.missed.includes(v.id)) s.missed.push(v.id);
+    if (ok && quiet) { await wait(550); return true; }
+    const correct = st === 'read' ? v.r : st === 'use' ? v.bl!.ans : '';
+    box.querySelector('.wr-a')!.insertAdjacentHTML('beforeend', `<div class="wr-card"><b class="${ok ? 'good' : 'bad'}">${ok ? 'Right' : correct ? `It’s <span lang="ja">${esc(correct)}</span>` : 'Not quite'}</b>
+      <div><span class="w" lang="ja">${ja(v.fur)}</span> ${esc(gloss(v))}</div>
+      ${!ok && theirs && !typed ? `<small>${esc(theirs)}</small>` : ''}${!ok && v.bl ? `<small><span lang="ja">${esc(sentence(v))}</span><br>${esc(v.bl.en)}</small>` : ''}
+      ${ok ? '' : '<button class="wr-go mg-panel">Continue</button>'}</div>`);
+    box.classList.remove('typed'); if (!ok) box.classList.add('review');
+    if (ok) await wait(900); else { if (!audio) void say(v.w).catch(() => undefined); await tap(box, '.wr-go'); }
+    return ok;
+  };
+  /** The player's attack or claim: one right answer wins it; going on risks it for a promotion. A general needs the lot. */
+  const challenge = async (v: Vocab, head: string, p: Piece, general: boolean): Promise<{ ok: boolean; promote: boolean }> => {
+    const L0 = ladder(v, c.recall), L = general && L0.length < 3 ? ladder(v, c.recall, Math.random, 'ear') : L0; let ok = await ask(v, L[0], head, 0, general ? L.length : 1, true);
+    if (!ok) { closeModal(); return { ok: false, promote: false }; }
+    const canGo = L.length > 1 && !p.pro && p.k !== 'taisho';
+    if (!general) {
+      if (!canGo) { closeModal(); return { ok: true, promote: false }; }
+      const more = L.length - 1;
+      const box = openModal(`<div class="wr-head"><span>${head}</span></div><div class="wr-q"><b class="good">Right!</b><div class="wr-ask">Stop here, or keep going with the same word?</div></div>
+        <div class="wr-a wr-two"><button class="wr-opt" data-c="stop"><b>Take it</b><small>It’s yours now</small></button><button class="wr-opt go" data-c="go"><b>Go on</b><small>${more} more right promotes your <span lang="ja">${KINDS[p.k].ja}</span>. Miss and you lose this one too.</small></button></div>`);
+      if ((await tap(box, '.wr-opt')).dataset.c === 'stop') { closeModal(); return { ok: true, promote: false }; }
+    }
+    for (let i = 1; i < L.length && ok; i++) ok = await ask(v, L[i], head, i, L.length, i < L.length - 1);
+    closeModal(); return { ok, promote: ok && canGo };
+  };
+  const wordForGeneral = () => { let v = nextWord(); for (let i = 0; i < 6 && !(v.bl && hasKanji(v.w)); i++) v = nextWord(); return v; };
+
+  // ---------- drawing ----------
+  let W = 0, H = 0, dpr = 1, A = 30, CX = 0, CY = 0, raf = 0;
+  const pos = new Map<number, { x: number; y: number }>(), bursts: { x: number; y: number; t: number; c: string }[] = [], trails: { a: { x: number; y: number }; b: { x: number; y: number }; t: number }[] = [];
+  const resize = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = field.clientWidth; H = field.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    A = Math.min(W / (N * 2 + 0.6), (H - 34) / (N + 0.6)); CX = W / 2; CY = (W > H ? 30 : H * 0.42 - (N * A) / 2) + A * 0.1;
+  };
+  resize(); window.addEventListener('resize', resize);
+  const P = (x: number, y: number) => ({ x: CX + (x - y) * A, y: CY + (x + y) * A * 0.5 });          // a tile's top corner
+  const mid = (x: number, y: number) => ({ x: CX + (x - y) * A, y: CY + (x + y + 1) * A * 0.5 });
+  const quad = (x: number, y: number, inset = 0) => { const a = P(x, y), i = inset * A; g.beginPath(); g.moveTo(a.x, a.y + i * 0.5); g.lineTo(a.x + A - i, a.y + A * 0.5); g.lineTo(a.x, a.y + A - i * 0.5); g.lineTo(a.x - A + i, a.y + A * 0.5); g.closePath(); };
+  const block = (x: number, y: number, h: number, w: number, top: string, l: string, r: string) => {
+    const m = mid(x, y), hw = A * w, hh = hw * 0.5; const f = (pts: number[][], c0: string) => { g.fillStyle = c0; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+    f([[m.x - hw, m.y], [m.x, m.y + hh], [m.x, m.y + hh - h], [m.x - hw, m.y - h]], l); f([[m.x + hw, m.y], [m.x, m.y + hh], [m.x, m.y + hh - h], [m.x + hw, m.y - h]], r);
+    f([[m.x, m.y - hh - h], [m.x + hw, m.y - h], [m.x, m.y + hh - h], [m.x - hw, m.y - h]], top);
+  };
+  const JF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
+  const koma = (cx: number, cy: number, w: number, k: Kind, side: Seat, pro: boolean, faded: boolean) => {      // a standing shogi piece
+    const h = w * 1.22, b = cy, path = (dx: number, dy: number) => { g.beginPath(); g.moveTo(cx + dx, b - h + dy); g.lineTo(cx + w * 0.38 + dx, b - h * 0.8 + dy); g.lineTo(cx + w * 0.5 + dx, b + dy); g.lineTo(cx - w * 0.5 + dx, b + dy); g.lineTo(cx - w * 0.38 + dx, b - h * 0.8 + dy); g.closePath(); };
+    g.globalAlpha = faded ? 0.62 : 1;
+    path(w * 0.09, -w * 0.05); g.fillStyle = DARK[side]; g.fill();
+    path(0, 0); g.fillStyle = pro ? '#fbe6b4' : '#e9c893'; g.fill(); g.strokeStyle = COL[side]; g.lineWidth = Math.max(2, w * 0.09); g.stroke();
+    g.fillStyle = pro ? '#c02a1e' : '#22160c'; g.font = `bold ${Math.round(w * 0.62)}px ${JF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(KINDS[k].mark, cx, b - h * 0.4); g.textBaseline = 'alphabetic';
+    g.globalAlpha = 1;
+  };
+  const draw = (now: number) => {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    // the table edge of the board
+    const c0 = P(0, N), c1 = P(N, N), c2 = P(N, 0), e = A * 0.35;
+    g.fillStyle = '#4a321d'; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c1.x, c1.y); g.lineTo(c1.x, c1.y + e); g.lineTo(c0.x, c0.y + e); g.fill();
+    g.fillStyle = '#5f4126'; g.beginPath(); g.moveTo(c2.x, c2.y); g.lineTo(c1.x, c1.y); g.lineTo(c1.x, c1.y + e); g.lineTo(c2.x, c2.y + e); g.fill();
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const o = s.land[y * N + x]; quad(x, y); g.fillStyle = (x + y) & 1 ? '#6d8a4e' : '#668349'; g.fill();
+      if (o !== null) { g.globalAlpha = 0.5; g.fillStyle = COL[o]; g.fill(); g.globalAlpha = 1; }
+      g.strokeStyle = 'rgba(20,14,8,.28)'; g.lineWidth = 1; g.stroke();
+    }
+    for (const f of focus) { quad(f.x, f.y, 0.08); g.strokeStyle = '#fff3c8'; g.lineWidth = 2.5; g.stroke(); }
+    const pulse = 0.55 + 0.25 * Math.sin(now / 220);
+    for (const q of spots) {
+      quad(q.x, q.y, 0.12); const t = townAt(s, q.x, q.y), gold = !q.take && t && t.owner !== 0 && !dropK;
+      const hc = q.take ? '#ff5a45' : gold ? '#ffd040' : '#f4fff0'; g.globalAlpha = pulse; g.fillStyle = hc; g.fill(); g.globalAlpha = 1; g.strokeStyle = hc; g.lineWidth = 2.5; g.stroke();
+    }
+    if (sel) { quad(sel.x, sel.y, 0.05); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); }
+    // everything standing on the board, back to front
+    const items: { d: number; f: () => void }[] = [];
+    s.rock.forEach((r, i) => { if (!r) return; const x = i % N, y = Math.floor(i / N); items.push({ d: x + y, f: () => { const m = mid(x, y), h = A * 0.72;
+      g.fillStyle = '#5b5e66'; g.beginPath(); g.moveTo(m.x - A * 0.75, m.y); g.lineTo(m.x, m.y - h); g.lineTo(m.x, m.y + A * 0.38); g.fill(); g.fillStyle = '#7b7f89'; g.beginPath(); g.moveTo(m.x + A * 0.75, m.y); g.lineTo(m.x, m.y - h); g.lineTo(m.x, m.y + A * 0.38); g.fill();
+      g.fillStyle = '#eef2f5'; g.beginPath(); g.moveTo(m.x, m.y - h); g.lineTo(m.x + A * 0.2, m.y - h * 0.68); g.lineTo(m.x, m.y - h * 0.58); g.lineTo(m.x - A * 0.2, m.y - h * 0.68); g.fill(); } }); });
+    for (const t of s.towns) items.push({ d: t.x + t.y - 0.1, f: () => {
+      const m = mid(t.x, t.y), on = pieceAt(s, t.x, t.y), col = t.owner === null ? '#b9b2a4' : COL[t.owner], dk = t.owner === null ? '#77716a' : DARK[t.owner];
+      block(t.x, t.y, A * 0.14, 0.8, '#b8ab94', '#7d7261', '#948874');
+      if (!on) { const top = { x: m.x, y: m.y - A * 0.14 }, w = A * (t.castle ? 0.5 : 0.42), h = A * (t.castle ? 0.42 : 0.3);
+        const wall = (dx: number, c2_: string) => { g.fillStyle = c2_; g.beginPath(); g.moveTo(top.x + dx * w, top.y); g.lineTo(top.x, top.y + w * 0.5); g.lineTo(top.x, top.y + w * 0.5 - h); g.lineTo(top.x + dx * w, top.y - h); g.fill(); }; wall(-1, '#d8cfbd'); wall(1, '#f1eadb');
+        const roof = (z: number, rw: number, rh: number) => { g.fillStyle = dk; g.beginPath(); g.moveTo(top.x - rw, top.y - z); g.lineTo(top.x, top.y + rw * 0.5 - z); g.lineTo(top.x, top.y - z - rh); g.fill(); g.fillStyle = col; g.beginPath(); g.moveTo(top.x + rw, top.y - z); g.lineTo(top.x, top.y + rw * 0.5 - z); g.lineTo(top.x, top.y - z - rh); g.fill(); };
+        roof(h, w * 1.3, A * 0.42); if (t.castle) roof(h + A * 0.32, w * 0.85, A * 0.4); }
+      const tag = (txt: string, bg: string, fg: string) => { g.font = `bold ${Math.round(Math.max(10, A * 0.36))}px ${JF}`; g.textAlign = 'center'; const w = g.measureText(txt).width + 8, hh = Math.max(13, A * 0.46), y = m.y + A * 0.24; g.fillStyle = bg; g.beginPath(); g.roundRect(m.x - w / 2, y, w, hh, 3); g.fill(); g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(txt, m.x, y + hh / 2 + 0.5); g.textBaseline = 'alphabetic'; };
+      if (t.owner === 0 && t.word) { if (!t.restless) tag(VOC.get(t.word)?.w ?? '', 'rgba(16,12,20,.82)', '#f2e9d6'); }
+      else if (t.gift && !t.given.includes(0)) tag('+' + KINDS[t.gift].mark, '#f0c860', '#1a1208');
+      if (t.restless) { const r = A * 0.34, y = m.y - A * (on ? 1.2 : 1.0) - Math.abs(Math.sin(now / 200)) * 4; g.fillStyle = '#ff5a45'; g.beginPath(); g.arc(m.x + (on ? A * 0.62 : 0), y, r, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = `bold ${Math.round(r * 1.5)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', m.x + (on ? A * 0.62 : 0), y + 1); g.textBaseline = 'alphabetic'; }
+    } });
+    for (const p of s.pieces) {
+      const v = pos.get(p.id) ?? { x: p.x, y: p.y }; v.x += (p.x - v.x) * 0.22; v.y += (p.y - v.y) * 0.22; if (Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < 0.01) { v.x = p.x; v.y = p.y; } pos.set(p.id, v);
+      items.push({ d: v.x + v.y, f: () => {
+        const m = mid(v.x, v.y), hop = Math.hypot(p.x - v.x, p.y - v.y) > 0.02 ? A * 0.25 : 0, lift = townAt(s, p.x, p.y) ? A * 0.14 : 0;
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(m.x, m.y + A * 0.12 - lift, A * 0.5, A * 0.22, 0, 0, Math.PI * 2); g.fill();
+        if (spots.some(q => q.take === p)) { g.strokeStyle = '#ff5a45'; g.lineWidth = 3.5; g.beginPath(); g.arc(m.x, m.y - A * 0.35, A * (0.78 + 0.06 * Math.sin(now / 180)), 0, Math.PI * 2); g.stroke(); }
+        if (guarded.includes(p)) { g.strokeStyle = '#9fd0ff'; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y - A * 0.4, A * 0.75, 0, Math.PI * 2); g.stroke(); }
+        koma(m.x, m.y + A * 0.2 - hop - lift, A * (p.k === 'taisho' ? 1.02 : 0.9), p.k, p.side, p.pro, p.side === 0 && s.cur === 0 && !busy && !canAct(s, p));
+      } });
+    }
+    items.sort((a, b) => a.d - b.d).forEach(i => i.f());
+    for (const tr of [...trails]) { const k = (now - tr.t) / 450; if (k > 1) { trails.splice(trails.indexOf(tr), 1); continue; } const a = mid(tr.a.x, tr.a.y), b = mid(tr.b.x, tr.b.y), x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k - A * 0.5 - Math.sin(k * Math.PI) * A; g.fillStyle = '#fff1c0'; g.beginPath(); g.arc(x, y, A * 0.14, 0, Math.PI * 2); g.fill(); }
+    for (const b of [...bursts]) { const k = (now - b.t) / 500; if (k > 1) { bursts.splice(bursts.indexOf(b), 1); continue; } if (k < 0) continue; const m = mid(b.x, b.y); g.globalAlpha = 1 - k; g.strokeStyle = b.c; g.lineWidth = 4; g.beginPath(); g.ellipse(m.x, m.y - A * 0.3, A * (0.4 + k * 1.1), A * (0.3 + k * 0.8), 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+    raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+
+  // ---------- panels ----------
+  const hud = () => {
+    $('.wr-round').textContent = `Round ${s.round} of ${ROUNDS}`;
+    $('.wr-turn').innerHTML = s.cur === 0 ? (s.bonus !== null ? '<b>Strike again for free</b>' : `<b>Your turn</b> · ${s.left} move${s.left === 1 ? '' : 's'} left`) : `<span style="color:${COL[s.cur]}">${NAME[s.cur]}’s turn</span>`;
+    ranks.innerHTML = ([0, 1, 2, 3] as Seat[]).map(q => ({ q, n: landOf(s, q) })).sort((a, b) => Number(s.out[a.q]) - Number(s.out[b.q]) || b.n - a.n).map(r => `<div class="${s.out[r.q] ? 'out' : ''}"><i style="background:${COL[r.q]}"></i><span>${NAME[r.q]}</span><b>${s.out[r.q] ? 'out' : r.n}</b></div>`).join('');
+    const count = new Map<Kind, number>(); s.hands[0].forEach(k => count.set(k, (count.get(k) ?? 0) + 1));
+    handEl.innerHTML = count.size ? `<small>Tap to drop on your land</small><div>${[...count].map(([k, n]) => `<button class="wr-chip${dropK === k ? ' on' : ''}" data-k="${k}" lang="ja">${KINDS[k].mark}${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('')}</div>` : '';
+    endBtn.disabled = busy || s.cur !== 0; endBtn.classList.toggle('ready', !busy && s.cur === 0 && s.left === 0 && s.bonus === null && !s.towns.some(t => t.restless));
+    const t = sel && townAt(s, sel.x, sel.y);
+    info.innerHTML = sel ? `<b><span lang="ja">${KINDS[sel.k].ja}</span>${sel.pro ? ' (promoted)' : ''}</b> ${KINDS[sel.k].en}${sel.pro ? ` ${KINDS[sel.k].pro}` : ''}${guarded.length ? ' <span class="blue">Circled pieces are guarded: take the <span lang="ja">鎧武者</span> first.</span>' : ''}${sel.side === 0 && canAct(s, sel) && t && t.owner !== 0 ? ' <span class="gold">Tap the town again to claim it.</span>' : ''}`
+      : dropK ? `<b lang="ja">${KINDS[dropK].ja}</b> ${KINDS[dropK].en} Pick one of your tiles.`
+      : s.cur === 0 && s.towns.some(x => x.restless) ? '<span class="red">A town is restless.</span> Tap it and answer its word before you end your turn, or you’ll lose it.'
+      : '';
+    info.style.display = info.innerHTML ? '' : 'none';
+  };
+  const clear = () => { sel = null; dropK = null; spots = []; guarded = []; };
+  const select = (p: Piece) => { clear(); sel = p; if (p.side !== 0 || canAct(s, p)) { const r = reach(s, p); spots = r.spots; guarded = p.side === 0 ? r.guarded : []; } hud(); };
+  const boom = (x: number, y: number, col = '#fff', delay = 0) => bursts.push({ x, y, t: performance.now() + delay, c: col });
+  const nm = (k: Kind) => `<span lang="ja">${KINDS[k].ja}</span>`;
+
+  // ---------- the player's actions ----------
+  const act = async (f: () => Promise<void>) => { if (busy) return; busy = true; clear(); hud(); await f(); busy = false; if (left) return; store({ s, lv }); if (s.over) { finish(); return; } const b = s.bonus !== null ? byId(s, s.bonus) : null; if (b) { select(b); if (!spots.some(q => q.take)) { s.bonus = null; clear(); } } hud(); };
+  const claim = async (p: Piece, free: boolean) => {
+    const t = claimable(s, p)!, v = nextWord(), r = await challenge(v, t.castle ? 'Claim the castle' : 'Claim the town', p, false), gift = r.ok && t.gift && !t.given.includes(0) ? t.gift : null;
+    doClaim(s, p.id, r.ok, free, v.id); if (r.promote) p.pro = true;
+    if (r.ok) { boom(p.x, p.y, COL[0]); toast(`<b class="good">The town is yours</b>${gift ? ` · ${nm(gift)} joins you` : ''}${r.promote ? ` · ${nm(p.k)} promoted!` : ''}`); }
+    else toast('<b class="bad">Not yet</b> · tap the town again next turn to retry');
+  };
+  const goTo = (p: Piece, q: Spot) => act(async () => {
+    if (q.take) {
+      const e = q.take, gen = e.k === 'taisho', r = await challenge(gen ? wordForGeneral() : nextWord(), gen ? `Take ${NAME[e.side]}’s general` : `Capture the ${nm(e.k)}`, p, gen);
+      if (r.ok) { if (p.k === 'yumi' || p.k === 'zutsu') trails.push({ a: { x: p.x, y: p.y }, b: { x: e.x, y: e.y }, t: performance.now() }); boom(e.x, e.y, '#ffd76a'); }
+      doTake(s, p.id, e.id, r.ok); if (r.promote) { p.pro = true; boom(p.x, p.y, '#ff8a70', 250); }
+      toast(r.ok ? (gen ? `<b class="good">${NAME[e.side]} is out!</b>` : `<b class="good">Captured</b> · ${nm(e.k)} is yours to drop${r.promote ? ` · ${nm(p.k)} promoted!` : ''}`) : '<b class="bad">The attack failed</b>');
+      await wait(350);
+    } else { doMove(s, p.id, q.x, q.y); await wait(320); }
+    if (!s.over && byId(s, p.id) && claimable(s, p)) await claim(p, true);
+  });
+  const calm = (t: Town) => act(async () => {
+    const v = VOC.get(t.word!) ?? nextWord(), L = ladder(v, c.recall), st = L[Math.floor(Math.random() * L.length)], ok = await ask(v, st === 'write' ? 'hear' : st, 'Calm the restless town', 0, 1, false); closeModal();
+    s.asked = [...s.asked, v.id].slice(-40); settle(s, t, ok); toast(ok ? '<b class="good">The town settles</b> · it’ll stay calm for longer now' : '<b class="bad">The town breaks away</b>');
+  });
+  canvas.addEventListener('pointerdown', ev => {
+    if (busy || s.cur !== 0 || s.over) return;
+    const r = canvas.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    const u = (mx - CX) / A, w = (my - CY) / (A * 0.5), tx = Math.floor((u + w) / 2), ty = Math.floor((w - u) / 2);
+    // pieces stand taller than their tile: a tap on one counts as its tile, unless the tile under the finger is a choice
+    const body = [...s.pieces].sort((a, b) => b.x + b.y - a.x - a.y).find(p => { const m = mid(p.x, p.y); return Math.abs(mx - m.x) < A * 0.5 && my < m.y + A * 0.3 && my > m.y - A * 0.95; });
+    const hitSpot = (x: number, y: number) => spots.find(q => q.x === x && q.y === y);
+    const spot = (body && hitSpot(body.x, body.y)) || hitSpot(tx, ty);
+    if (dropK && spot) { const k = dropK; void act(async () => { doDrop(s, k, spot.x, spot.y); boom(spot.x, spot.y, COL[0]); await wait(200); }); return; }
+    if (sel && sel.side === 0 && spot && canAct(s, sel)) { void goTo(sel, spot); return; }
+    const p = body ?? pieceAt(s, tx, ty), t = townAt(s, p?.x ?? tx, p?.y ?? ty);
+    if (t?.restless) { void calm(t); return; }
+    if (p && sel === p && p.side === 0 && canAct(s, p) && claimable(s, p)) { void act(() => claim(p, false)); return; }
+    if (p && sel !== p) select(p); else { clear(); hud(); }
+  });
+  handEl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.wr-chip'); if (!b || busy || s.cur !== 0) return; const k = b.dataset.k as Kind; if (dropK === k) clear(); else { clear(); if (s.left > 0) { dropK = k; spots = dropSpots(s, 0); } else toast('No moves left this turn'); } hud(); });
+  endBtn.addEventListener('click', () => { if (!busy && s.cur === 0) void act(async () => { const lost = endTurn(s); if (lost.length) { toast('<b class="bad">A restless town broke away</b>'); await wait(900); } await rivals(); }); });
+
+  // ---------- rivals ----------
+  const defend = async (p: Piece, e: Piece): Promise<boolean> => {       // the player answers: true = the piece holds
+    const hard = s.skills[p.side], gen = e.k === 'taisho', head = `${NAME[p.side]}’s ${nm(p.k)} attacks your ${nm(e.k)}!`;
+    const once = async (h: string) => { const v = nextWord(), L = ladder(v, c.recall); const st = hard > 0.7 && L[1] === 'read' ? 'read' : L[0]; const ok = await ask(v, st, h, 0, 1, false); closeModal(); return ok; };
+    return await once(head) || (gen && await once('Your general is cornered. Last chance!'));
+  };
+  const rivals = async () => {
+    while (s.cur !== 0 && !s.over && !left) {
+      hud(); let hits = 0; const max = s.cur === 2 ? LEVELS[lv].hits : 1;
+      for (let i = 0; i < 8 && !s.over && !left; i++) {
+        const me = s.cur, a = chooseAct(s, Math.random, { hitPlayer: hits < max }); if (!a) break;
+        if (a.t === 'drop') { doDrop(s, a.k, a.x, a.y); focus = [{ x: a.x, y: a.y }]; boom(a.x, a.y, COL[me]); }
+        else {
+          const p = byId(s, a.id)!, from = { x: p.x, y: p.y };
+          if (a.t === 'take') {
+            const e = byId(s, a.target)!, to = { x: e.x, y: e.y }; focus = [from, to]; await wait(420); let ok: boolean;
+            if (e.side === 0) { hits++; ok = !(await defend(p, e)); if (left) return; toast(ok ? `<b class="bad">${NAME[me]} took your ${nm(e.k)}</b>` : `<b class="good">Your ${nm(e.k)} holds!</b>`); } else ok = Math.random() < rivalOdds(s, me, e.side);
+            if (ok || p.k === 'yumi' || p.k === 'zutsu') if (p.k === 'yumi' || p.k === 'zutsu') trails.push({ a: from, b: to, t: performance.now() });
+            boom(to.x, to.y, ok ? '#ff5a45' : '#9fd0ff', p.k === 'yumi' || p.k === 'zutsu' ? 400 : 0);
+            const wasGen = e.k === 'taisho'; doTake(s, p.id, e.id, ok); if (ok && wasGen && e.side !== 0) toast(`<b>${NAME[me]} knocked out ${NAME[e.side]}!</b>`);
+          } else {
+            if (a.t === 'move') { doMove(s, a.id, a.x, a.y); focus = [from, { x: a.x, y: a.y }]; }
+            if (claimable(s, p)) { const ok = Math.random() < claimOdds(s, me); await wait(260); const mine = townAt(s, p.x, p.y)!.owner === 0; doClaim(s, p.id, ok, a.t === 'move'); if (ok) { boom(p.x, p.y, COL[me]); if (mine) toast(`<b class="bad">${NAME[me]} took one of your towns</b>`); } }
+          }
+        }
+        hud(); await wait(620);
+      }
+      focus = []; if (!s.over) endTurn(s);
+    }
+    if (!s.over && s.towns.some(t => t.restless)) toast('<b class="bad">A town is restless</b> · tap it to answer');
+  };
+
+  let done!: (o: WarOutcome) => void; const result = new Promise<WarOutcome>(r => { done = r; });
+  const bye = (o: WarOutcome) => { left = true; cancelAnimationFrame(raf); window.removeEventListener('resize', resize); close(); done(o); };
+  $('.tb-quit').addEventListener('click', () => { if (!s.over) bye('left'); });       // saved at the last completed action
+  const finish = () => {
+    store(null); hud(); const won = s.winner === 0, end = document.createElement('div'); end.className = 'tb-end';
+    const why = s.out[0] ? 'Your general was captured.' : won && s.out.slice(1).every(Boolean) ? 'Every rival general has fallen.' : won ? `You hold the most land: ${landOf(s, 0)} tiles.` : landOf(s, s.winner!) === landOf(s, 0) ? `${NAME[s.winner!]} tied you at ${landOf(s, 0)} tiles, and a tie goes to the rival. So close!` : `${NAME[s.winner!]} holds the most land: ${landOf(s, s.winner!)} tiles to your ${landOf(s, 0)}.`;
+    const list = s.missed.map(id => VOC.get(id)!).filter(Boolean).slice(0, 12);
+    end.innerHTML = `<div class="tb-etitle ${won ? 'win' : 'loss'}">${won ? 'Victory' : 'Defeat'}</div><div class="tb-estats mg-panel">${why} Answered ${s.hits} of ${s.tries} right.</div>
+      ${list.length ? `<div class="tb-emiss mg-panel"><b>Words to look at again</b>${list.map(v => `<div><span lang="ja">${esc(v.w)}</span> ${esc(v.r)} · ${esc(gloss(v))}</div>`).join('')}</div>` : ''}<button class="tb-done mg-panel">Continue</button>`;
+    root.appendChild(end); end.querySelector('.tb-done')!.addEventListener('click', () => bye(won ? 'win' : 'loss'));
+  };
+  if (location.search.includes('test')) (window as unknown as { __war: unknown }).__war = { s, tile: (x: number, y: number) => { const m = mid(x, y), r = canvas.getBoundingClientRect(); return { x: r.left + m.x, y: r.top + m.y }; }, busy: () => busy, hud, spots: () => spots, guard: (p: Piece) => guardOf(s, p) };
+  hud(); if (s.cur !== 0) void act(rivals);
+  return result;
+}

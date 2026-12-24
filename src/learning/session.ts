@@ -45,6 +45,9 @@ export async function resetLearning() { const e = generator.eligibleWords; learn
 export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
 export const gaeshiRow = (kind: GaeshiRow['kind'], hard = false): GaeshiRow => generator.forGaeshi(kind, hard);
+export const reviewWord = (not?: Set<string>) => generator.reviewWord(not);
+/** How well one side of a word (its meaning, or `|listen`, `|kana`, `|use`…) is remembered; null if never asked. */
+export const facetRecall = (key: string): number | null => learner.seen(key) ? learner.recall(key) : null;
 export const forgeFor = (): ForgeChallenge => generator.forForge();
 export const defenseFor = (nDecoys: number): DefenseChallenge => generator.forDefense(nDecoys);
 

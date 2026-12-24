@@ -122,6 +122,16 @@ export class Generator {
     }
   }
 
+  /** One review word (learned words, weakest first), avoiding the given ids. */
+  reviewWord(not: Set<string> = new Set()): Vocab {
+    let v: Vocab | undefined;
+    for (let i = 0; i < 40; i++) {
+      const c = byId.get(this.chooseKey('vocab').split('|')[1]) as Vocab | undefined;
+      if (c && 'w' in c && c.m) { v = c; if (!not.has(c.id)) break; }
+    }
+    v ??= VOCAB[0]; this.last = [...this.last, `vocab|${v.id}`].slice(-12);
+    return v;
+  }
   /** Choose the item to ask next in a domain. */
   private chooseKey(d: Domain): string {
     const prefix = `${d}|`;
