@@ -11,7 +11,9 @@ const shops = [
 describe('shop interiors', () => {
   it('pick the right rulebook', () => {
     expect(shops.map(shopType)).toEqual(['konbini', 'noodle', 'teishoku', 'izakaya']);
-    expect(shopType({ n: '洋服の店', x: 0, y: 0, shop: 'clothes' })).toBeNull();
+    expect(shopType({ n: '洋服の店', x: 0, y: 0, shop: 'clothes' })).toBe('boutique');
+    expect(shopType({ n: '抹茶カフェ 静', x: 0, y: 0, amenity: 'cafe' })).toBe('sweets');
+    expect(shopType({ n: '本屋', x: 0, y: 0, shop: 'books' })).toBeNull();
   });
   it('the same shop always makes the same room; another shop makes a different one', () => {
     for (const s of shops) expect(JSON.stringify(generateRoom(s, 10))).toBe(JSON.stringify(generateRoom(s, 10)));
