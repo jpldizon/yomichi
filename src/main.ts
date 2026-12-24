@@ -5,6 +5,7 @@ import '@fontsource/shippori-mincho/600.css';
 import '@fontsource/shippori-mincho/700.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
+import { reliableTaps } from './ui/tap';
 import { TownScene } from './scenes/Town';
 import { InteriorScene } from './scenes/Interior';
 import { CombatScene } from './scenes/Combat';
@@ -73,8 +74,9 @@ if (location.search.includes('test')) {
 window.addEventListener('resize', onResize);
 window.visualViewport?.addEventListener('resize', onResize);
 
+reliableTaps();
 // keep iOS from scrolling, zooming or showing callouts during play
-document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card, .wr-box, .tb-pick, .tb-end')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 // offline play: the service worker precaches the whole game (production builds only)

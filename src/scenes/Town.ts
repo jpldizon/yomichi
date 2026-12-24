@@ -1906,20 +1906,22 @@ export class TownScene extends Phaser.Scene {
     const { ofudaWorkshop } = await import('../learn/workshop');
     const { addOfuda } = await import('../learn/ofuda');
     const { recordWorkshop } = await import('../learning/session');
+    /** The board games cover the whole screen: stop drawing the town behind them, so the phone stays quick. */
+    const alone = async <R>(f: () => Promise<R>): Promise<R> => { this.game.loop.sleep(); try { return await f(); } finally { this.game.loop.wake(); } };
     for (;;) {
       const c = await shrineMenu(this.town);
       if (c === 'leave') break;
       if (c === 'warlords') {
         const { warlords } = await import('../minigames/warlords');
         const { reviewWord, facetRecall, recordOutcome } = await import('../learning/session');
-        await warlords({ word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') });
+        await alone(() => warlords({ word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') }));
         continue;
       }
       if (c === 'battle') {
         const { towerBattle } = await import('../minigames/towerBattle');
         const { gaeshiRow, recordOutcome } = await import('../learning/session');
         const kinds = ['meaning', 'reading'] as const;
-        const tb = await towerBattle({ row: () => gaeshiRow(kinds[Math.floor(Math.random() * 2)]) });
+        const tb = await alone(() => towerBattle({ row: () => gaeshiRow(kinds[Math.floor(Math.random() * 2)]) }));
         for (const e of tb.evidence) recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena');
         continue;
       }
