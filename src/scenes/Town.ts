@@ -37,7 +37,7 @@ const RIVER = new Set([C.promenade, C.stairs, C.water]);
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances', 'konbini'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -1050,7 +1050,7 @@ export class TownScene extends Phaser.Scene {
     for (const dr of this.dChunks.get(key) ?? []) {
       const g = this.add.graphics(); extra.push(g);
       const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, nextGreet: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
-      this.doorArt.add(rec); g.once('destroy', () => { this.doorArt.delete(rec); rec.staff?.destroy(); rec.bubble?.destroy(); });
+      this.doorArt.add(rec); g.once('destroy', () => { this.doorArt.delete(rec); rec.staff?.destroy(); rec.bubble?.destroy(); (rec as { gl?: Phaser.GameObjects.GameObject[] }).gl?.forEach(o => o.destroy()); });
       const ents = this.kitList('entrances', 'door');
       if (dr.type !== 'konbini' && ents.length >= 6) {
         // the painted entrance, laid into the plane of the wall (2.1 m wide, 2.55 m tall)
@@ -1059,6 +1059,14 @@ export class TownScene extends Phaser.Scene {
         for (const [t, z, u, v] of [[-W, 0, r.u0, r.v1], [W, 0, r.u1, r.v1], [W, Hh, r.u1, r.v0], [-W, Hh, r.u0, r.v0]]) { const q = iso(wx + ax * t, wy + ay * t, z); V.push(q.x, q.y, u, v); }
         const m = this.add.mesh2d(0, 0, 'kit-entrances', V, [0, 1, 2, 0, 0, 2, 3, 0], true).setTint(0xe8dcd8);
         extra.push(m); (rec as { m?: Phaser.GameObjects.GameObject }).m = m;
+      } else if (dr.type === 'konbini' && this.kitList('konbini', 'frame').length >= 3 && this.kitList('konbini', 'glass').length >= 1) {
+        // painted konbini front (lit shop, coloured band, windows) 3.4 m wide, with painted glass panels sliding in the doorway
+        const n = dr.poi.n + (dr.poi.brand ?? ''), k = /セブン|7-ELEVEN/i.test(n) ? 0 : /ローソン|LAWSON/i.test(n) ? 1 : 2, r = this.kitList('konbini', 'frame')[k];
+        const wx = dr.x + dr.dx * 1.0, wy = dr.y + dr.dy * 1.0, ax = -dr.dy, ay = dr.dx, W = 1.7, Hh = 3.58, V: number[] = [];
+        for (const [t, z, u, v] of [[-W, 0, r.u0, r.v1], [W, 0, r.u1, r.v1], [W, Hh, r.u1, r.v0], [-W, Hh, r.u0, r.v0]]) { const q = iso(wx + ax * t, wy + ay * t, z - 0.02 * 0); V.push(q.x, q.y, u, v); }
+        const m = this.add.mesh2d(0, 0, 'kit-konbini', V, [0, 1, 2, 0, 0, 2, 3, 0], true).setTint(0xe8dcd8);
+        extra.push(m); (rec as { m?: Phaser.GameObjects.GameObject }).m = m;
+        this.drawKonbiniGlass(rec);
       } else this.drawDoor(rec);
       const chef = dr.type === 'noodle' || dr.type === 'teishoku' || dr.type === 'izakaya', idle = chef ? 'staff-chef-idle' : 'staff-clerk-idle';
       if (this.textures.exists(idle)) {
@@ -1422,7 +1430,7 @@ export class TownScene extends Phaser.Scene {
     n.x = n.tx = p[0]; n.y = n.ty = p[1];
   }
 
-  private doorArt = new Set<{ dr: Door; g: Phaser.GameObjects.Graphics; m?: Phaser.GameObjects.GameObject; open: number; staff?: Phaser.GameObjects.Image; sx: number; sy: number; step: number; until: number; nextGreet: number; bubble?: Phaser.GameObjects.Text }>();
+  private doorArt = new Set<{ dr: Door; g: Phaser.GameObjects.Graphics; m?: Phaser.GameObjects.GameObject; gl?: Phaser.GameObjects.GameObject[]; open: number; staff?: Phaser.GameObjects.Image; sx: number; sy: number; step: number; until: number; nextGreet: number; bubble?: Phaser.GameObjects.Text }>();
   /** One shop doorway, in the plane of its wall (the wall is where the door point steps back 0.6 m into the shop). */
   private drawDoor(r: { dr: Door; g: Phaser.GameObjects.Graphics; open: number }) {
     const { dr, g } = r, wx = dr.x + dr.dx * 1.0, wy = dr.y + dr.dy * 1.0, ax = -dr.dy, ay = dr.dx, W = 0.85;
@@ -1449,12 +1457,27 @@ export class TownScene extends Phaser.Scene {
       const rod0 = iso(...P(-W - 0.1, 2.22)), rod1 = iso(...P(W + 0.1, 2.22)); g.lineStyle(2, 0x3a2a20, 1).lineBetween(rod0.x, rod0.y, rod1.x, rod1.y);
     }
   }
+  /** The two painted glass panels of a konbini doorway, slid apart by `open` (0 shut … 1 open). */
+  private drawKonbiniGlass(r: { dr: Door; open: number; gl?: Phaser.GameObjects.GameObject[]; m?: Phaser.GameObjects.GameObject }) {
+    r.gl?.forEach(o => o.destroy()); r.gl = [];
+    const g0 = this.kitList('konbini', 'glass')[0]; if (!g0) return;
+    const dr = r.dr, wx = dr.x + dr.dx * 1.0, wy = dr.y + dr.dy * 1.0, ax = -dr.dy, ay = dr.dx, D = 0.68, Hh = 2.18, o = r.open * D * 0.95;
+    for (const side of [-1, 1]) {
+      const a0 = side < 0 ? -D - o : o, a1 = side < 0 ? -o : D + o, c0 = Math.max(-D, a0), c1 = Math.min(D, a1);
+      if (c1 - c0 < 0.03) continue;
+      const fu = (t: number) => g0.u0 + (g0.u1 - g0.u0) * (t - a0) / (a1 - a0), V: number[] = [];
+      for (const [t, z, v] of [[c0, 0, g0.v1], [c1, 0, g0.v1], [c1, Hh, g0.v0], [c0, Hh, g0.v0]]) { const q = iso(wx + ax * t, wy + ay * t, z); V.push(q.x, q.y, fu(t), v); }
+      const msh = this.add.mesh2d(0, 0, 'kit-konbini', V, [0, 1, 2, 0, 0, 2, 3, 0], true).setTint(0xe8dcd8).setAlpha(0.9);
+      msh.setDepth(((r.m as Phaser.GameObjects.Mesh2D | undefined)?.depth ?? 0) + 0.1); r.gl.push(msh);
+    }
+  }
   /** Doors follow their building's depth; konbini doors slide open as you come near; staff greet you when you walk up. */
   private updateDoorArt(now: number) {
     for (const r of this.doorArt) {
       const b = r.dr.bi !== undefined ? this.blds[r.dr.bi] : undefined, d = Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y);
       const dd = (b?.g ? (b.isCut ? b.cut!.depth : b.g.depth) : depthOf(r.dr.x, r.dr.y)) + 0.5;
       r.g.setDepth(dd); (r.m as Phaser.GameObjects.Mesh2D | undefined)?.setDepth(dd).setVisible(!b?.isCut);
+      r.gl?.forEach(o => (o as Phaser.GameObjects.Mesh2D).setDepth(dd + 0.1).setVisible(!b?.isCut));
       if (r.dr.type === 'konbini') {
         const tgt0 = d < 3.2 ? 1 : 0;
         if (tgt0 === 1 && r.open < 0.05 && now > ((r as { chimeAt?: number }).chimeAt ?? 0)) {
@@ -1463,7 +1486,7 @@ export class TownScene extends Phaser.Scene {
           (r as { chimeAt?: number }).chimeAt = now + 6000;
         }
       }
-      if (r.dr.type === 'konbini') { const tgt = d < 3.2 ? 1 : 0, o = Phaser.Math.Linear(r.open, tgt, 0.15); if (Math.abs(o - r.open) > 0.002) { r.open = o; this.drawDoor(r); } }
+      if (r.dr.type === 'konbini') { const tgt = d < 3.2 ? 1 : 0, o = Phaser.Math.Linear(r.open, tgt, 0.15); if (Math.abs(o - r.open) > 0.002) { r.open = o; if (r.m) this.drawKonbiniGlass(r); else this.drawDoor(r); } }
       if (!r.staff) continue;
       const chef = r.staff.texture.key.startsWith('staff-chef'), greet = chef ? ['staff-chef-greet', 'staff-chef-welcome'] : ['staff-clerk-bow', 'staff-clerk-invite'];
       const near = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy) < 3.5;
