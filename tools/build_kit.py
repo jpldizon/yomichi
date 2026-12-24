@@ -74,7 +74,7 @@ for spec in specs:
 items = []
 for kind, ps in groups.items():
     for p in ps:
-        hh = PANEL // 2 if kind in ('roof', 'rooftop', 'prop') else PANEL
+        hh = PANEL // 2 if kind in ('roof', 'rooftop', 'prop', 'canopy', 'hang') else PANEL
         s = hh / p.shape[0]
         items.append((kind, cv2.resize(p, (max(1, int(p.shape[1] * s)), hh), interpolation=cv2.INTER_AREA)))
 MAXW = 4096

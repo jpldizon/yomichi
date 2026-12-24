@@ -29,7 +29,7 @@ const WALKABLE = new Set([C.ground, C.road, C.walk, C.promenade, C.bridge, C.gre
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'test'];
+const KITS = ['neon', 'trendy', 'arcade', 'test'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -287,6 +287,38 @@ export class TownScene extends Phaser.Scene {
       const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
       extra.push(img, glow);
     }
+    // covered shopping streets: a faint glass roof with steel ribs overhead, lanterns and banners hanging, gates at the ends
+    if (this.cache.json.get('kit-arcade')) {
+      const glass = this.add.graphics().setDepth(9.2e8); extra.push(glass);
+      const canopy = this.kitList('arcade', 'canopy'), hang = this.kitList('arcade', 'hang'), tex = this.textures.get('kit-arcade');
+      const frame = (kind: string, k: number, r: UV) => { const key = `${kind}-${k}`; if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); } return key; };
+      for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
+        let x = x0;
+        while (x < Math.min(this.W, x0 + CH)) {
+          if (this.grid[y * this.W + x] !== C.arcade) { x++; continue; }
+          let e = x + 1; while (e < Math.min(this.W, x0 + CH) && this.grid[y * this.W + e] === C.arcade) e++;
+          this.quad(glass, [[x, y, 7], [e, y, 7], [e, y + 1, 7], [x, y + 1, 7]], 0xd8ecff, 0.06);
+          if (y % 3 === 0) { const a = iso(x, y, 7), b = iso(e, y, 7); glass.lineStyle(1.5, 0xe8e4f0, 0.22).lineBetween(a.x, a.y, b.x, b.y); }
+          x = e;
+        }
+      }
+      for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
+        if (this.cellAt(x, y) !== C.arcade) continue;
+        // hanging decorations every few metres
+        if (hang.length && hash(x * 911 + y * 37) < 0.16) {
+          const k = Math.floor(hash(x * 17 + y * 389) * hang.length), p = iso(x + 0.5, y + 0.5, 4.6);
+          const img = this.add.image(p.x, p.y, 'kit-arcade', frame('hang', k, hang[k])).setOrigin(0.5, 0).setDepth(depthOf(x + 0.5, y + 0.5) + 3);
+          img.setScale([0.7, 1.6, 1.4, 2.2, 1.0][k] * T / img.width); extra.push(img);
+        }
+        // a gate where the covered street meets an open one (one per 12 m block)
+        const open = (v: number) => v === C.road || v === C.walk || v === C.ground;
+        if (canopy.length > 2 && hash(Math.floor(x / 12) * 7 + Math.floor(y / 12) * 13) < 0.5 && (x % 12 === 0 || y % 12 === 0)
+            && [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => open(this.cellAt(x + dx, y + dy)))) {
+          const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, 'kit-arcade', frame('canopy', 2, canopy[2])).setOrigin(0.5, 0.95).setDepth(depthOf(x + 0.5, y + 0.5) + 2);
+          img.setScale(6 * T / 2 / img.width * 1.4).setAlpha(0.95); extra.push(img);
+        }
+      }
+    }
     // street props of the zone's kit (bikes, gacha machines, vending machines, racks…) on pavements beside buildings
     for (let y = y0; y < y0 + CH; y += 2) for (let x = x0; x < x0 + CH; x += 2) {
       const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground && v !== C.arcade) continue;
@@ -409,6 +441,15 @@ export class TownScene extends Phaser.Scene {
     }
     return g;
   }
+  /** A building's kit: one that fronts a covered shopping street (arcade cells beside it) uses the arcade kit. */
+  private kitForBld(b: Bld) {
+    if (this.textures.exists('kit-arcade') && this.cache.json.get('kit-arcade')) {
+      let n = 0;
+      for (const [x, y] of b.p) for (const [dx, dy] of [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) if (this.cellAt(x + dx, y + dy) === C.arcade) n++;
+      if (n >= 2) return 'arcade';
+    }
+    return this.kitAt(b.cx, b.cy);
+  }
   private kitAt(x: number, y: number) {
     for (const z of KIT_ZONES[this.town] ?? []) if (Math.hypot(x - z.x, y - z.y) < z.r && (z.maxX === undefined || x < z.maxX) && this.textures.exists(`kit-${z.kit}`)) return z.kit;
     return KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`)) ?? 'neon';
@@ -515,7 +556,7 @@ export class TownScene extends Phaser.Scene {
    */
   private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[], groundShop = true, flOffset = 0) {
     // the kit of the zone the building stands in (Amemura → trendy, elsewhere neon)
-    const name = this.kitAt(b.cx, b.cy);
+    const name = this.kitForBld(b);
     if (!this.cache.json.get(`kit-${name}`) || !faces.length) return null;
     const raw = this.cache.json.get(`kit-${name}`) as Record<string, UV | UV[]>;
     const list = (k: string): UV[] => { const v = raw[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
