@@ -103,8 +103,11 @@ export class TownScene extends Phaser.Scene {
 
   constructor() { super('street'); }
 
-  init(data: { returning?: boolean; won?: boolean }) {
+  private fromShopUntil = 0;
+  private sensei?: { im: Phaser.GameObjects.Image; x: number; y: number; next: number };
+  init(data: { returning?: boolean; won?: boolean; fromShop?: boolean }) {
     this.starting = false; this.announced = false;
+    this.fromShopUntil = data.fromShop ? -1 : 0;   // set to a time once the scene clock runs
     this.flameBackAt = data.returning ? this.time.now + 15000 : 0;
   }
 
@@ -119,6 +122,7 @@ export class TownScene extends Phaser.Scene {
     });
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
+    if (!this.textures.exists('keeper-takeda')) this.load.image('keeper-takeda', 'art/npc/keeper-takeda.webp');
     for (const k of ['staff-chef-idle', 'staff-chef-greet', 'staff-chef-welcome', 'staff-clerk-idle', 'staff-clerk-bow', 'staff-clerk-invite']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
     for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2', 'tex-road', 'tex-slabs', 'tex-arcadefloor', 'tex-earth', 'tex-grass2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
     for (const k of KITS) if (!this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
@@ -215,6 +219,12 @@ export class TownScene extends Phaser.Scene {
     this.applyGrade();
     this.joyG = this.add.graphics();
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
+    // the shrine keeper waits outside the shrine and calls you in to practise
+    if (this.tf.shrine && this.textures.exists('keeper-takeda')) {
+      const kx = this.tf.shrine!.door[0] - 1.6, ky = this.tf.shrine!.door[1] + 1.8, q = iso(kx, ky);
+      const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
+      im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, next: 0 };
+    }
     this.input.on('pointerdown', () => unlockAudio());
     const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
     this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
@@ -1125,9 +1135,10 @@ export class TownScene extends Phaser.Scene {
     const g = this.add.graphics();
     if (b.shrine && this.textures.exists('shrine-workshop')) {
       // the shared shrine art stands on this footprint (same in every town)
-      const f = iso(b.maxX, b.maxY), img = this.add.image(f.x, f.y, 'shrine-workshop').setOrigin(0.82, 0.98);
-      img.setScale((iso(b.maxX, b.minY).x - iso(b.minX, b.maxY).x) / img.width * 1.15);
-      img.setDepth(depthOf(b.maxX, b.maxY) - 1); b.signs = [img]; b.g = g; return;
+      const f = iso(b.maxX, b.maxY), img = this.add.image(f.x, f.y, 'shrine-workshop').setOrigin(this.tf.canal?.grid ? (b.maxX - b.minX) / (b.maxX - b.minX + b.maxY - b.minY) : 0.82, 0.98);   // its front corner over the footprint's front corner, so it stays on its lot
+      img.setScale((iso(b.maxX, b.minY).x - iso(b.minX, b.maxY).x) / img.width * (this.tf.canal?.grid ? 0.95 : 1.15));
+      // sort by its back corner, so people on the street in front of it are drawn over it
+      img.setDepth(this.tf.canal?.grid ? depthOf(b.minX, b.minY) : depthOf(b.maxX, b.maxY) - 1); b.signs = [img]; b.g = g; return;
     }
     // setback (セットバック): tall buildings often step their top floors back from the street
     const W0 = b.maxX - b.minX, D0 = b.maxY - b.minY;
@@ -1494,12 +1505,15 @@ export class TownScene extends Phaser.Scene {
       if (!r.staff) continue;
       const chef = r.staff.texture.key.startsWith('staff-chef'), greet = chef ? ['staff-chef-greet', 'staff-chef-welcome'] : ['staff-clerk-bow', 'staff-clerk-invite'];
       const near = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy) < 3.5;
+      if (this.fromShopUntil === -1) this.fromShopUntil = now + 5000;
+      const leaving = now < this.fromShopUntil && Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y) < 3;
       if (near && now > r.nextGreet && r.step < 0) {
         r.step = 0; r.until = now + 1100; r.nextGreet = now + 12000;
         const q = iso(r.sx, r.sy, 2.3);
-        r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
+        const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
+        r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
-        void say(r.dr.type === 'izakaya' ? 'いらっしゃいませー' : 'いらっしゃいませ', { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi' }).catch(() => undefined);
+        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.8 }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
@@ -1541,14 +1555,14 @@ export class TownScene extends Phaser.Scene {
         // only if its walls are tall enough to reach the player on screen (a metre of depth is half a metre of height)
         const low = -this.playerZ() * 2;   // down on the river walk, buildings must cut from further away
         // (down on the river walk nothing is cut: the bank and the buildings over it fade instead, and your silhouette shows)
-        const cutNow = front === 1 && near - pv < b.h * 2 + 2 + low && this.playerZ() > -0.2;
+        const cutNow = !b.shrine && front === 1 && near - pv < b.h * 2 + 2 + low && this.playerZ() > -0.2;   // the shrine is a picture: it fades, never cuts
         b.isCut = cutNow;
         const seen = b.inView !== false;
         b.g.setVisible(seen && !cutNow); b.cut?.setVisible(seen && cutNow);
         // a building that still covers the player (a cut base right in front, or one too short to cut) is see-through
         const hides = front === 1 && near - pv < (cutNow ? 3.4 : b.h) * 2 + 1.5 + low;
         if (hides) covered = true;
-        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow));
+        b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow).setAlpha(b.shrine && hides ? 0.45 : 1));
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
@@ -1577,6 +1591,15 @@ export class TownScene extends Phaser.Scene {
     this.flame.setPosition(f.x, f.y).setDepth(depthOf(this.flamePos.x, this.flamePos.y));
     for (const n of this.npcs) { const q = iso(n.x, n.y, this.floorZ(n.x, n.y)); n.obj.setPosition(q.x, q.y).setDepth(depthOf(n.x, n.y)); }
     this.updateDoorArt(this.time.now);
+    if (this.sensei) {
+      const se = this.sensei, now = this.time.now;
+      if (Math.hypot(this.pos.x - se.x, this.pos.y - se.y) < 4 && now > se.next) {
+        se.next = now + 15000;
+        const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
+        this.time.delayedCall(2400, () => t.destroy());
+        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.8 }).catch(() => undefined);
+      }
+    }
 
   }
   /**

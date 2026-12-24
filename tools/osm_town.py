@@ -575,6 +575,23 @@ sh = None
 if shrine_poi:
     best = min(buildings, key=lambda b: min(math.hypot(px - shrine_poi['x'], py - shrine_poi['y']) for px, py in b['p']))
     best['k'] = 'shrine'; best['shrine'] = True; sh = {'x': shrine_poi['x'], 'y': shrine_poi['y'], 'door': shrine_poi['door'], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': best['id']}
+# small Dōtonbori: the shrine stands in the play area, on the east side of Ebisubashi-suji just south of the river
+if canal:
+    cand = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and abs(b['p'][0][0] - 768) < 0.2 and b['p'][0][1] > yc(768) + OUT], key=lambda b: b['p'][0][1])
+    if cand:
+        for b in buildings: b.pop('shrine', None)
+        b = cand[0]; ym = (b['p'][0][1] + b['p'][3][1]) / 2
+        b['k'] = 'shrine'; b['shrine'] = True; b.pop('n', None); b.pop('in', None)
+        sh = {'x': round((b['p'][0][0] + b['p'][1][0]) / 2, 1), 'y': round(ym, 1), 'door': [767.0, round(ym, 1)], 'name': '御津八幡宮', 'en': 'Mitsu Hachiman-gū', 'building': b['id']}
+        keep_f = []
+        for fx_, fy_, k_, sd_ in canal['grid']['furn']:
+            if math.hypot(fx_ - sh['door'][0], fy_ - sh['door'][1]) < 9:
+                if k_ == 3:
+                    for cy_ in range(int(fy_ - 0.5), int(fy_ + 1)): g[cy_, int(fx_)] = CODE['walk']
+                continue
+            keep_f.append([fx_, fy_, k_, sd_])
+        canal['grid']['furn'] = keep_f
+        print('shrine at', sh['door'])
 # encounter: on the river walk east of Ebisubashi
 prom = np.argwhere(g == CODE['promenade'])
 fx, fy = (sx + 40, sy + 8)

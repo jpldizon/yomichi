@@ -217,6 +217,6 @@ export class InteriorScene extends Phaser.Scene {
     this.leaving = true; getUI().banner(null);
     setReturnPos(this.doorOut.x, this.doorOut.y);
     this.cameras.main.fadeOut(180, 0, 0, 0);
-    this.time.delayedCall(200, () => this.scene.start('street', {}));
+    this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true }));
   }
 }

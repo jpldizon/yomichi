@@ -60,7 +60,7 @@ function buffer(file: string): Promise<AudioBuffer> {
   return b;
 }
 
-export interface SayOptions { speaker?: string; rate?: number; avoid?: string }
+export interface SayOptions { speaker?: string; rate?: number; avoid?: string; volume?: number }
 /**
  * Speak a line. With clips: the requested speaker, else a random one (not `avoid`, so a replay can be a
  * different voice when wanted). Resolves with the speaker used, or 'phone' for the fallback voice.
@@ -77,7 +77,7 @@ export async function say(text: string, o: SayOptions = {}): Promise<string> {
     if (c.state !== 'running') await c.resume();
     stopVoice();
     const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate ?? 1;
-    const gain = c.createGain(); gain.gain.value = Math.pow(10, (manifest.speakers[id]?.gainDb ?? 0) / 20);
+    const gain = c.createGain(); gain.gain.value = Math.pow(10, (manifest.speakers[id]?.gainDb ?? 0) / 20) * (o.volume ?? 1);
     src.connect(gain).connect(output(c)); src.start(); playing = src;
     src.onended = () => { if (playing === src) playing = null; };
     return id;
@@ -102,7 +102,7 @@ export function stopVoice() { try { playing?.stop(); } catch { /* already stoppe
  * Shop door chimes, synthesised (original tunes, not the chains' real jingles): a bell-like tone per note with a
  * soft attack and a long decay. Each konbini brand gets its own short pattern so they sound different.
  */
-export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', volume = 0.22) {
+export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', volume = 0.176) {
   try {
     const c = audioCtx(); if (c.state !== 'running') void c.resume();
     const out = output(c), t0 = c.currentTime + 0.02;
