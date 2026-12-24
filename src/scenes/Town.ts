@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
-import { chime, say, unlockAudio } from '../audio/voice';
+import { chime, say, stopVoice, unlockAudio } from '../audio/voice';
 import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
 
 // A town built from real map data (tools/osm_town.py → public/towns/<id>.json), at true scale: one world unit is
@@ -1496,7 +1496,7 @@ export class TownScene extends Phaser.Scene {
       r.gl?.forEach(o => (o as Phaser.GameObjects.Mesh2D).setDepth(dd + 0.1).setVisible(vis).setAlpha(al * 0.9));
       if (r.dr.type === 'konbini') {
         const tgt0 = d < 3.2 ? 1 : 0;
-        if (tgt0 === 1 && r.open < 0.05 && now > ((r as { chimeAt?: number }).chimeAt ?? 0)) {
+        if (tgt0 === 1 && r.open < 0.05 && now > ((r as { chimeAt?: number }).chimeAt ?? 0) && !this.menuOpen(now)) {
           const n = r.dr.poi.n + (r.dr.poi.brand ?? '');
           chime(/セブン|7-ELEVEN/i.test(n) ? 'seven' : /ローソン|LAWSON/i.test(n) ? 'lawson' : /ファミリーマート|FamilyMart/i.test(n) ? 'family' : 'other');
           (r as { chimeAt?: number }).chimeAt = now + 6000;
@@ -1508,7 +1508,7 @@ export class TownScene extends Phaser.Scene {
       const near = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy) < 3.5;
       if (this.fromShopUntil === -1) this.fromShopUntil = now + 5000;
       const leaving = now < this.fromShopUntil && Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y) < 3;
-      if (near && now > r.nextGreet && r.step < 0) {
+      if (near && now > r.nextGreet && r.step < 0 && !this.menuOpen(now)) {
         r.step = 0; r.until = now + 1100; r.nextGreet = now + 12000;
         const q = iso(r.sx, r.sy, 2.3);
         const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
@@ -1596,7 +1596,7 @@ export class TownScene extends Phaser.Scene {
     this.updateDoorArt(this.time.now);
     if (this.sensei) {
       const se = this.sensei, now = this.time.now;
-      if (Math.hypot(this.pos.x - se.x, this.pos.y - se.y) < 4 && now > se.next) {
+      if (Math.hypot(this.pos.x - se.x, this.pos.y - se.y) < 4 && now > se.next && !this.menuOpen(now)) {
         se.next = now + 15000;
         const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
@@ -1858,6 +1858,29 @@ export class TownScene extends Phaser.Scene {
     this.cameras.main.fadeOut(180, 0, 0, 0);
     const out = { x: near.x - near.dx * 1.2, y: near.y - near.dy * 1.2 };
     this.time.delayedCall(200, () => this.scene.start('interior', { poi: near!.poi, frontage: near!.frontage, doorOut: this.walkable(out.x, out.y) ? out : { x: near!.x, y: near!.y } }));
+  }
+
+  // ---------- menus: the street goes quiet behind any of them ----------
+  private menuCheckAt = 0; private menuWas = false;
+  /** True while a menu, minigame, dialogue or other full-screen overlay is up (any present or future one). */
+  private menuOpen(now: number): boolean {
+    if (this.inWorkshop || this.starting || !this.input.enabled || !this.scene.isActive()) return this.quietNow(true);
+    if (now < this.menuCheckAt) return this.menuWas;
+    this.menuCheckAt = now + 250;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let open = !!document.querySelector('[data-menu]');
+    if (!open) for (const el of Array.from(document.body.children) as HTMLElement[]) {
+      if (el.tagName === 'CANVAS' || el.tagName === 'SCRIPT' || el.id === 'game' || el.querySelector(':scope > canvas')) continue;   // the game itself
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+      const r = el.getBoundingClientRect(); if (r.width * r.height > vw * vh * 0.5) { open = true; break; }
+    }
+    return this.quietNow(open);
+  }
+  private quietNow(open: boolean): boolean {
+    if (open && !this.menuWas) stopVoice();   // cut off a greeting already under way
+    if (!open && this.menuWas && this.sensei) this.sensei.next = this.time.now + 15000;   // no repeat the moment you come back out
+    this.menuWas = open; return open;
   }
 
   // ---------- the shrine ----------
