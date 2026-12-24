@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
+import { chime, say } from '../audio/voice';
 import { shopType, type ShopType, type ShopPoi } from '../world/interiors';
 
 // A town built from real map data (tools/osm_town.py → public/towns/<id>.json), at true scale: one world unit is
@@ -1454,6 +1455,14 @@ export class TownScene extends Phaser.Scene {
       const b = r.dr.bi !== undefined ? this.blds[r.dr.bi] : undefined, d = Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y);
       const dd = (b?.g ? (b.isCut ? b.cut!.depth : b.g.depth) : depthOf(r.dr.x, r.dr.y)) + 0.5;
       r.g.setDepth(dd); (r.m as Phaser.GameObjects.Mesh2D | undefined)?.setDepth(dd).setVisible(!b?.isCut);
+      if (r.dr.type === 'konbini') {
+        const tgt0 = d < 3.2 ? 1 : 0;
+        if (tgt0 === 1 && r.open < 0.05 && now > ((r as { chimeAt?: number }).chimeAt ?? 0)) {
+          const n = r.dr.poi.n + (r.dr.poi.brand ?? '');
+          chime(/セブン|7-ELEVEN/i.test(n) ? 'seven' : /ローソン|LAWSON/i.test(n) ? 'lawson' : /ファミリーマート|FamilyMart/i.test(n) ? 'family' : 'other');
+          (r as { chimeAt?: number }).chimeAt = now + 6000;
+        }
+      }
       if (r.dr.type === 'konbini') { const tgt = d < 3.2 ? 1 : 0, o = Phaser.Math.Linear(r.open, tgt, 0.15); if (Math.abs(o - r.open) > 0.002) { r.open = o; this.drawDoor(r); } }
       if (!r.staff) continue;
       const chef = r.staff.texture.key.startsWith('staff-chef'), greet = chef ? ['staff-chef-greet', 'staff-chef-welcome'] : ['staff-clerk-bow', 'staff-clerk-invite'];
@@ -1463,6 +1472,7 @@ export class TownScene extends Phaser.Scene {
         const q = iso(r.sx, r.sy, 2.3);
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
+        void say(r.dr.type === 'izakaya' ? 'いらっしゃいませー' : 'いらっしゃいませ', { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi' }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';

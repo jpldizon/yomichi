@@ -97,3 +97,30 @@ export async function warmReplay(text: string, avoid?: string): Promise<string |
   return id;
 }
 export function stopVoice() { try { playing?.stop(); } catch { /* already stopped */ } playing = null; }
+
+/**
+ * Shop door chimes, synthesised (original tunes, not the chains' real jingles): a bell-like tone per note with a
+ * soft attack and a long decay. Each konbini brand gets its own short pattern so they sound different.
+ */
+export function chime(kind: 'seven' | 'lawson' | 'family' | 'other' = 'other', volume = 0.22) {
+  try {
+    const c = audioCtx(); if (c.state !== 'running') void c.resume();
+    const out = output(c), t0 = c.currentTime + 0.02;
+    const N = (n: string) => { const m = /([A-G])(#?)(\d)/.exec(n)!; const k = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1] as 'A'] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12; return 440 * 2 ** (k / 12); };
+    const tunes: Record<string, [string, number][]> = {
+      seven: [['E5', 0], ['C5', 0.42]],                                   // a plain two-tone ding-dong
+      lawson: [['G5', 0], ['E5', 0.22], ['C5', 0.44]],                    // three falling bells
+      family: [['C5', 0], ['E5', 0.18], ['G5', 0.36], ['C6', 0.54], ['G5', 0.9]],   // a bright rising arpeggio
+      other: [['A5', 0], ['F5', 0.35]],
+    };
+    for (const [note, at] of tunes[kind]) {
+      const f = N(note), t = t0 + at, g = c.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volume, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.6);
+      g.connect(out);
+      for (const [mul, amp] of [[1, 1], [2.76, 0.28], [5.4, 0.08]]) {   // a struck-bar timbre: fundamental plus inharmonic partials
+        const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * mul; og.gain.value = amp;
+        o.connect(og).connect(g); o.start(t); o.stop(t + 1.7);
+      }
+    }
+  } catch { /* no audio */ }
+}
