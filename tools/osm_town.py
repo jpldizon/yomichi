@@ -438,6 +438,19 @@ if canal:
                 for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
                     for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
                 d += sw + gr.uniform(16, 32)
+            # east side: a few stalls too, turned to face down the street toward you (counter readable, sign the right way round)
+            d = OUT + RW + gr.uniform(14, 26)
+            while d < DB + 190:
+                sw, sd = 2.2, gr.choice([2.6, 3.0, 3.4])
+                sx = cx + w / 2 - gr.uniform(4.2, 6.0)
+                yy = yc(sx) + sgn * d
+                if not (6 < yy < HEI - 8): break
+                if near_cross(d) or near_cross(d + sw): d += 4; continue
+                x0s, y0s = sx - sd / 2, min(yy, yy + sgn * sw)
+                stalls.append([round(x0s, 1), round(y0s, 1), sd, sw, gr.randrange(16), -1])
+                for cy_ in range(int(y0s), int(math.ceil(y0s + sw))):
+                    for cx_ in range(int(x0s), int(math.ceil(x0s + sd))): g[cy_, cx_] = CODE['building']
+                d += sw + gr.uniform(18, 34)
             d = OUT + RW + gr.uniform(10, 20)
             while d < DB + 190:
                 fx = cx + w / 2 - 1.0; yy = yc(fx) + sgn * d

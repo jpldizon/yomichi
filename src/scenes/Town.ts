@@ -816,8 +816,8 @@ export class TownScene extends Phaser.Scene {
         // drawings made for each facing, so signs always read the right way round: counter facing +x (west row) uses the
         // 'right' sheet as drawn; facing −x (east row) uses 'left-back' if present, else the back view mirrored
         const backs = this.kitList('stalls', 'back'), rights = this.kitList('stalls', 'right'), lbacks = this.kitList('stalls', 'leftback');
-        const set = face > 0 ? (rights.length >= 8 ? 'right' : 'stall') : (lbacks.length >= 8 ? 'leftback' : backs.length >= 8 ? 'back' : 'stall');
-        const flip = set === 'stall' || set === 'back';
+        const set = face > 0 ? (rights.length >= 8 ? 'right' : 'stall') : 'stall';   // east side: the front drawing as painted, facing down the street toward you
+        const flip = face > 0 && set === 'stall'; void backs; void lbacks;
         const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `st-${set}-${k}`, r = this.kitList('stalls', set)[k];
         if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
         const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd / 2, sy + sw / 2));
