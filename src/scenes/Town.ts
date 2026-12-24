@@ -221,7 +221,7 @@ export class TownScene extends Phaser.Scene {
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     // the shrine keeper waits outside the shrine and calls you in to practise
     if (this.tf.shrine && this.textures.exists('keeper-takeda')) {
-      const kx = this.tf.shrine!.door[0] - 2.4, ky = this.tf.shrine!.door[1] + 0.6, q = iso(kx, ky);   // beside the gate, on the pavement
+      const sp0 = (this.tf.shrine as { path?: number[] }).path, kx = sp0 ? sp0[0] - 1.0 : this.tf.shrine!.door[0] - 2.4, ky = sp0 ? sp0[3] + 1.0 : this.tf.shrine!.door[1] + 0.6, q = iso(kx, ky);   // beside the gate, on the pavement
       const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, next: 0 };
     }
@@ -1565,7 +1565,7 @@ export class TownScene extends Phaser.Scene {
         if (hides) covered = true;
         b.cut?.setAlpha(cutNow && near - pv < 8 ? 0.4 : 0.8); b.g.setAlpha(!cutNow && hides ? 0.5 : 1); const inGate = b.shrine && this.pos.x > b.minX && this.pos.x < b.maxX && this.pos.y > b.minY && this.pos.y < b.maxY + 1.5;
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setVisible(seen && !cutNow).setAlpha(b.shrine && hides && !inGate ? 0.45 : 1));
-        if (inGate) { b.g.setDepth(pd - 5); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(pd - 4)); continue; }
+        if (inGate) { const gd_ = Math.min(pd - 5, this.sensei ? this.sensei.im.depth - 3 : Infinity); b.g.setDepth(gd_); b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(gd_ + 1)); continue; }   // under the player and under the sensei who stands in front of it
         b.g.setDepth(d); b.cut?.setDepth(d);
         b.signs?.forEach(s => (s as Phaser.GameObjects.Text).setDepth(d + 1));
 
@@ -1863,9 +1863,16 @@ export class TownScene extends Phaser.Scene {
   // ---------- the shrine ----------
   private shrineArmed = true;
   private updateShrine() {
-    const d = Math.hypot(this.pos.x - this.shrineDoor.x, this.pos.y - this.shrineDoor.y);
-    if (d > 2.5) this.shrineArmed = true;
-    if (d < 0.9 && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
+    const sp = (this.tf.shrine as { path?: number[] } | null)?.path;
+    let inside: boolean, away: boolean;
+    if (sp) {   // anywhere across the gate path, a couple of steps in past the torii
+      const onPath = this.pos.x >= sp[0] - 0.2 && this.pos.x <= sp[2] + 0.2;
+      inside = onPath && this.pos.y < sp[3] - 1.4; away = !onPath || this.pos.y > sp[3] - 0.3;
+    } else {
+      const d = Math.hypot(this.pos.x - this.shrineDoor.x, this.pos.y - this.shrineDoor.y); inside = d < 0.9; away = d > 2.5;
+    }
+    if (away) this.shrineArmed = true;
+    if (inside && this.shrineArmed && !this.starting && !this.inWorkshop) { this.shrineArmed = false; void this.enterShrine(); }
   }
   private async enterShrine() {
     this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.input.enabled = false;
