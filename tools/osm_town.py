@@ -153,7 +153,7 @@ canal = None; bridges_out = []; stairs_out = []
 if town == 'dotonbori':
     CX0, CX1 = 330.0, 1255.0                     # west (Minatomachi) to east (Nipponbashi)
     yc = lambda x: 554.0 - (x - 460.0) * 0.0103  # centre line: the canal runs very slightly up toward the east
-    HW, PW = 8.0, 5.5                            # half the water width, river-walk width
+    HW, PW = 9.0, 5.0                            # half the water width (room for two boats abreast), river-walk width
     OUT = HW + PW
     canal = {'x0': CX0, 'x1': CX1, 'y460': 554.0, 'slope': -0.0103, 'water': HW, 'walk': PW}
     for x in range(int(CX0), int(CX1) + 1):
@@ -195,11 +195,13 @@ if town == 'dotonbori':
             c = yc(x + 0.5)
             for y in list(range(int(c - OUT - 3), int(c - OUT))) + list(range(int(c + OUT + 1), int(c + OUT + 4))):
                 if 0 <= y < HEI and g[y, x] not in (CODE['road'], CODE['walk'], CODE['arcade']): g[y, x] = CODE['walk']
-        # stairs from the river walk up to the street, beside the bridge's east end, on both banks
-        if style != 'road' or name == '道頓堀橋':
-            for bank in (-1, 1):
-                sx0, sx1 = x1 + 0.5, x1 + 7.5
-                stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west'})
+        # stairs from the river walk up to the street: on both banks, one flight each side of a footbridge
+        # (four in all), one flight beside Midōsuji's road bridge
+        sides = ['east', 'west'] if style != 'road' else (['east'] if name == '道頓堀橋' else [])
+        for bank in (-1, 1):
+            for side in sides:
+                sx0, sx1 = (x1 + 0.5, x1 + 7.5) if side == 'east' else (x0 - 7.5, x0 - 0.5)
+                stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west' if side == 'east' else 'east'})
                 for x in range(int(sx0), int(math.ceil(sx1))):
                     c = yc(x + 0.5)
                     for y in range(int(c + bank * (OUT - 2.5)) if bank > 0 else int(c - OUT), int(c + OUT + 1) if bank > 0 else int(c - OUT + 2.5) + 1):
