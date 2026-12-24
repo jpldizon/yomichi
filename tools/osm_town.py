@@ -371,8 +371,8 @@ if canal:
     for b in picks:
         xm = (b['p'][0][0] + b['p'][1][0]) / 2; wall = yc(xm) - (OUT + RW)
         play_shops.append((b, xm, wall - 3.0, xm, wall + 1.0))
-    for sx0 in (752, 937):   # Ebisubashi, Tazaemonbashi: the lot whose east face is the street's west edge, nearest the river
-        side = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and abs(b['p'][1][0] - sx0) < 0.2 and b['p'][0][1] < yc(sx0) - OUT], key=lambda b: -b['p'][0][1])
+    for sx0, sg_ in ((752, -1), (752, 1)):   # Ebisubashi-suji north and south: the lot on the street's west edge nearest the river
+        side = sorted([b for b in buildings if b['id'] < 0 and len(b['p']) == 4 and abs(b['p'][1][0] - sx0) < 0.2 and (b['p'][0][1] - yc(sx0)) * sg_ > OUT], key=lambda b: abs(b['p'][0][1] - yc(sx0)))
         if side:
             b = side[0]; ym = (b['p'][1][1] + b['p'][2][1]) / 2
             play_shops.append((b, sx0 - 3.0, ym, sx0 + 1.0, ym))

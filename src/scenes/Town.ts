@@ -577,12 +577,12 @@ export class TownScene extends Phaser.Scene {
   /** The playable part of Dōtonbori: the river walk (both levels, both banks) from just west of Ebisubashi to just past
    *  Tazaemonbashi, the pavement along the top of the river wall, and one side street (Ebisubashi-suji) north to the
    *  first cross street. Everything else is scenery you can see but not walk into. */
-  static readonly AREA = { x0: 705, x1: 995, sides: [[752, 768], [937, 943]] as [number, number][] };
+  static readonly AREA = { x0: 705, x1: 995, sides: [[752, 768]] as [number, number][] };   // Ebisubashi-suji, north and south
   private inPlayArea(x: number, y: number) {
     const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return true;
     const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
     if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
-    return A.sides.some(([a, b]) => x >= a && x <= b && d < 0 && ad <= gd.p1);
+    return A.sides.some(([a, b]) => x >= a && x <= b && ad <= gd.p1);
   }
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
