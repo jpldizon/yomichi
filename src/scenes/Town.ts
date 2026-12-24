@@ -1909,8 +1909,8 @@ export class TownScene extends Phaser.Scene {
       if (c === 'battle') {
         const { towerBattle } = await import('../minigames/towerBattle');
         const { gaeshiRow, recordOutcome } = await import('../learning/session');
-        const kinds = ['meaning', 'reading', 'kanji'] as const;
-        const tb = await towerBattle({ row: () => gaeshiRow(kinds[Math.floor(Math.random() * 3)]) });
+        const kinds = ['meaning', 'reading'] as const;
+        const tb = await towerBattle({ row: () => gaeshiRow(kinds[Math.floor(Math.random() * 2)]) });
         for (const e of tb.evidence) recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena');
         continue;
       }
