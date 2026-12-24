@@ -72,6 +72,7 @@ for spec in specs:
     kinds = kind.split('+')   # 'wall+side' = first row wall pieces, second row side pieces
     for i, ps in enumerate(rows):
         k = kinds[min(i, len(kinds) - 1)]
+        if k == '_': continue   # '_' skips that row
         groups.setdefault(k, []).extend(ps)
     print(f'{kind}: {sum(len(r) for r in rows)} pieces in {len(rows)} rows from {os.path.basename(path)}')
 
@@ -79,6 +80,8 @@ for spec in specs:
 items = []
 for kind, ps in groups.items():
     for p in ps:
+        if kind == 'roof':   # roof textures: drop the painted border so the tiles meet without frames
+            m = int(min(p.shape[:2]) * 0.08); p = p[m:-m, m:-m]
         hh = PANEL // 2 if kind in ('roof', 'rooftop', 'prop', 'canopy', 'hang') else PANEL
         s = hh / p.shape[0]
         items.append((kind, cv2.resize(p, (max(1, int(p.shape[1] * s)), hh), interpolation=cv2.INTER_AREA)))

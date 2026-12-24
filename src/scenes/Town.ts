@@ -684,7 +684,7 @@ export class TownScene extends Phaser.Scene {
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
       if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
       const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, 0.9).setDepth(depthOf(x + 0.5, y + 0.5));
-      const metres = [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6][k] ?? 1.2;   // footprint width of each prop
+      const metres = (kit === 'neon' ? [1.4, 1.6, 1.4, 1.0, 2.0] : [2.0, 1.4, 1.1, 1.1, 1.0, 1.5, 1.2, 1.7, 0.9, 1.6])[k] ?? 1.2;   // footprint width of each prop
       img.setScale(metres * T / img.width).setTint(0xc8bcd8);
       extra.push(img);
     }
@@ -926,7 +926,7 @@ export class TownScene extends Phaser.Scene {
         if (!ok) continue;
         const q = iso(x, y, H), img = this.add.image(q.x, q.y, `kit-${name}`, key).setOrigin(0.5, 0.92);
         const metres = [3.2, 3.0, 5.5, 3.2, 3.0][k] ?? 3;   // tank, AC units, billboard, stair hut, railing corner
-        img.setScale(metres * T / 2 / img.width * 1.0).setTint(0xb0a8c8);
+        img.setScale(metres * T / 2 / img.width * 1.0).setTint(0xc8a890);
         out.push(img);
       }
     }
