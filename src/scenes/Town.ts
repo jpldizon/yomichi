@@ -604,13 +604,15 @@ export class TownScene extends Phaser.Scene {
     const name = q.get('mood') ?? MOOD_OF[this.town] ?? 'kansai', m = MOODS[name] ?? MOODS.kansai;
     const cam = this.cameras.main;
     // 1-3. vignette: clear centre, dark corners (a screen-space overlay; camera filters crushed the image)
-    if (!this.textures.exists('vignette')) {
-      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
-      const gr = x.createRadialGradient(128, 128, 60, 128, 128, 182); gr.addColorStop(0, 'rgba(5,3,10,0)'); gr.addColorStop(0.55, 'rgba(5,3,10,0.35)'); gr.addColorStop(1, 'rgba(5,3,10,0.92)');
-      x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('vignette', c);
+    // eerie vignette: four dark gradient strips around the screen (corners get double), on the screen camera
+    const vs = Number(q.get('vs') ?? 1);
+    if (!this.textures.exists('edge-dark')) {
+      const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d')!;
+      const gr = x.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, 'rgba(3,2,6,0)'); gr.addColorStop(0.45, 'rgba(3,2,6,0.25)'); gr.addColorStop(0.8, 'rgba(3,2,6,0.7)'); gr.addColorStop(1, 'rgba(3,2,6,0.95)');
+      x.fillStyle = gr; x.fillRect(0, 0, 4, 256); this.textures.addCanvas('edge-dark', c);
     }
-    this.vignette = this.add.image(0, 0, 'vignette').setOrigin(0).setDepth(1e9 + 1);
-    this.vignette.cameraFilter = cam.id;
+    this.vEdges = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'edge-dark').setOrigin(0, 1).setDepth(1e9 + 1).setAlpha(Math.min(1, vs)));
     // 4. abyss glow from the bottom of the screen, on the screen-space camera
     const glowKey = `abyss-${name}`;
     if (!this.textures.exists(glowKey)) {
@@ -619,7 +621,7 @@ export class TownScene extends Phaser.Scene {
       const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, `rgba(${r},${gg},${b},0)`); gr.addColorStop(0.6, `rgba(${r},${gg},${b},0.18)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0.55)`);
       x.fillStyle = gr; x.fillRect(0, 0, 4, 256); this.textures.addCanvas(glowKey, c);
     }
-    this.abyss = this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9);
+    this.abyss = this.add.image(0, 0, glowKey).setOrigin(0, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(1e9 + 2);   // glow rises over the dark edge
     this.abyss.cameraFilter = cam.id;   // screen-space camera only
     // 5. smoke in the signature colour, drifting low
     if (!this.textures.exists('smoke-blob')) {
@@ -631,30 +633,49 @@ export class TownScene extends Phaser.Scene {
     for (let i = 0; i < Math.round(10 * puffs); i++) {
       const im = this.add.image(0, 0, 'smoke-blob').setTint(m.accent).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.5e8)
         .setAlpha(0.12 + Math.random() * 0.12).setScale((5 + Math.random() * 7) * T / 256, (2 + Math.random() * 3) * T / 256);
-      im.setData('v', { ox: (Math.random() * 2 - 1) * 26, oy: (Math.random() * 2 - 1) * 26, sx: (Math.random() * 2 - 1) * 0.5, sy: (Math.random() * 2 - 1) * 0.25, z: 0.3 + Math.random() * 1.2 });
+      im.setData('v', { sx: (Math.random() * 2 - 1) * 0.35, sy: (Math.random() * 2 - 1) * 0.2, z: 0.3 + Math.random() * 1.2 });
       this.smoke.push(im);
     }
     // 6. motes: tiny sparks rising in the signature colour
     for (let i = 0; i < 40; i++) {
       const im = this.add.image(0, 0, 'smoke-blob').setTint(m.accent).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.6e8).setScale(0.1 + Math.random() * 0.12).setAlpha(0.5 + Math.random() * 0.5);
-      im.setData('v', { ox: (Math.random() * 2 - 1) * 20, oy: (Math.random() * 2 - 1) * 20, sx: (Math.random() * 2 - 1) * 0.15, sy: (Math.random() * 2 - 1) * 0.15, z: Math.random() * 12, rise: 0.4 + Math.random() * 0.8 });
+      im.setData('v', { sx: (Math.random() * 2 - 1) * 0.12, sy: (Math.random() * 2 - 1) * 0.12, z: Math.random() * 3, rise: 0.35 + Math.random() * 0.5, span: 5 + Math.random() * 5, peak: im.alpha, life: Math.random() });
       this.smoke.push(im);
     }
   }
-  private abyss?: Phaser.GameObjects.Image; private vignette?: Phaser.GameObjects.Image;
+  private abyss?: Phaser.GameObjects.Image; private vEdges: Phaser.GameObjects.Image[] = [];
   private driftSmoke(dt: number) {
+    // smoke and motes live at fixed world spots: smoke drifts slowly, motes rise and fade where they were born,
+    // and anything left far behind is reborn somewhere around the player (never glued to the camera)
+    const px = this.pos.x, py = this.pos.y;
+    const reborn = (v: { wx: number; wy: number }, r: number) => { const a = Math.random() * Math.PI * 2, d = 4 + Math.random() * r; v.wx = px + Math.cos(a) * d; v.wy = py + Math.sin(a) * d; };
     for (const im of this.smoke) {
-      const v = im.getData('v'); v.ox += v.sx * dt; v.oy += v.sy * dt;
-      if (Math.abs(v.ox) > 32) v.ox = -Math.sign(v.ox) * 32; if (Math.abs(v.oy) > 32) v.oy = -Math.sign(v.oy) * 32;
-      if (v.rise) { v.z += v.rise * dt; if (v.z > 14) v.z = 0; }
-      const p = iso(this.pos.x + v.ox, this.pos.y + v.oy, v.z ?? 1); im.setPosition(p.x, p.y);
+      const v = im.getData('v');
+      if (v.wx === undefined) reborn(v, v.rise ? 18 : 26);
+      v.wx += v.sx * dt; v.wy += v.sy * dt;
+      if (v.rise) {
+        v.z += v.rise * dt; v.life = (v.life ?? Math.random()) + dt / v.span;
+        const t = v.life % 1; im.setAlpha(v.peak * Math.sin(Math.PI * t));
+        if (v.life >= 1) { v.life = 0; v.z = Math.random() * 1.5; reborn(v, 18); }
+      }
+      if (Math.hypot(v.wx - px, v.wy - py) > 32) reborn(v, v.rise ? 18 : 26);
+      const p = iso(v.wx, v.wy, v.z ?? 1); im.setPosition(p.x, p.y);
     }
   }
+
 
   update(now: number, dms: number) {
     this.driftSmoke(dms / 1000);
     const mc = this.cameras.main.id;   // overlays live on the screen-space camera only
-    if (this.vignette) { this.vignette.cameraFilter = mc; this.vignette.setDisplaySize(this.scale.width, this.scale.height); }
+    if (this.vEdges.length) {
+      const W = this.scale.width, H = this.scale.height, d = Math.min(W, H) * 0.42;
+      const [bot, top, left, right] = this.vEdges;
+      for (const e of this.vEdges) e.cameraFilter = mc;
+      bot.setRotation(0).setPosition(0, H).setDisplaySize(W, d);
+      top.setRotation(Math.PI).setPosition(W, 0).setDisplaySize(W, d);
+      left.setRotation(Math.PI / 2).setPosition(0, 0).setDisplaySize(H, d);
+      right.setRotation(-Math.PI / 2).setPosition(W, H).setDisplaySize(H, d);
+    }
     if (this.abyss) this.abyss.cameraFilter = mc;
     if (this.abyss) this.abyss.setPosition(0, this.scale.height).setDisplaySize(this.scale.width, this.scale.height * 0.45);
     const dt = Math.min(0.05, dms / 1000);
