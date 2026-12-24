@@ -319,8 +319,8 @@ export class TownScene extends Phaser.Scene {
     for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
       const v = this.cellAt(x, y), n = this.cellAt(x, y - 1), w = this.cellAt(x - 1, y);
       const lo = (c: number) => c === C.water ? -1.2 : c === C.promenade ? -0.9 : 0;
-      if (lo(v) < lo(n) && n !== C.building) this.quad(g, [[x, y, lo(n)], [x + 1, y, lo(n)], [x + 1, y, lo(v)], [x, y, lo(v)]], 0x2a2430);
-      if (lo(v) < lo(w) && w !== C.building) this.quad(g, [[x, y, lo(w)], [x, y + 1, lo(w)], [x, y + 1, lo(v)], [x, y, lo(v)]], 0x221e28);
+      if (lo(v) < lo(n)) this.quad(g, [[x, y, lo(n)], [x + 1, y, lo(n)], [x + 1, y, lo(v)], [x, y, lo(v)]], 0x2a2430);
+      if (lo(v) < lo(w)) this.quad(g, [[x, y, lo(w)], [x, y + 1, lo(w)], [x, y + 1, lo(v)], [x, y, lo(v)]], 0x221e28);
     }
     // bridge railings: a stone parapet along every bridge edge that faces the water, with lamp posts now and then
     {
@@ -370,13 +370,13 @@ export class TownScene extends Phaser.Scene {
       const tex = this.textures.get('kit-avenue');
       const frame = (k: number) => { const key = `avprop-${k}`, r = av[k]; if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); } return key; };
       for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
-        const v = this.cellAt(x, y); if (v !== C.walk && v !== C.ground) continue;
+        const v = this.cellAt(x, y); if (v !== C.walk) continue;
         const d = Math.abs(x - (673 - y * 0.02)); if (d < 10 || d > 15) continue;
         const slot = y % 8; let k = -1;
         if (slot === 0 && hash(x + y * 3) < 0.9) k = tree;
         else if (slot === 4 && hash(x * 5 + y) < 0.35) k = [4, 5, 9, 8, 4][Math.floor(hash(x + y * 11) * 5)];
         if (k < 0) continue;
-        const prev = this.cellAt(x - 1, y); if (prev === C.walk || prev === C.ground) { const pd = Math.abs(x - 1 - (673 - y * 0.02)); if (pd >= 10 && pd <= 15) continue; }   // one per row
+        const prev = this.cellAt(x - 1, y); if (prev === C.walk) { const pd = Math.abs(x - 1 - (673 - y * 0.02)); if (pd >= 10 && pd <= 15) continue; }   // one per row
         const p = iso(x + 0.5, y + 0.5, 0), img = this.add.image(p.x, p.y, 'kit-avenue', frame(k)).setOrigin(0.5, 0.92).setDepth(depthOf(x + 0.5, y + 0.5));
         img.setScale([3.2, 3.2, 3.2, 2.0, 1.2, 1.8, 3, 3, 2.2, 2.4][k] * T / img.width).setTint(0xc8bcd8);
         extra.push(img);
@@ -392,8 +392,8 @@ export class TownScene extends Phaser.Scene {
         for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) for (let k = 1; k <= 6; k++) { const v = this.cellAt(x + dx * k, y + dy * k); if (v === C.building || v === C.promenade) { near = Math.max(near, 7 - k); break; } if (v !== C.water) break; }
         if (!near || hash(x * 733 + y * 97) > 0.45) continue;
         const c = pal[Math.floor(hash(x * 31 + y * 7) * pal.length)], p = iso(x + 0.5, y + 0.5, -1.2);
-        const img = this.add.image(p.x, p.y, 'soft').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(-99980)
-          .setScale(HERO_PX / 260 * (0.6 + hash(x + y) * 0.6), HERO_PX / 45 * (0.7 + hash(x * 3 + y) * 0.8)).setAlpha(0.2 + near * 0.04);
+        const img = this.add.image(p.x, p.y, 'soft').setOrigin(0.5, 0.15).setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(-99980)
+          .setScale(HERO_PX / 260 * (0.6 + hash(x + y) * 0.6), HERO_PX / 80 * (0.7 + hash(x * 3 + y) * 0.6)).setAlpha(0.2 + near * 0.04);
         // shimmer: the streak breathes and sways a little, each at its own pace
         this.tweens.add({ targets: img, alpha: { from: img.alpha * 0.45, to: img.alpha }, x: { from: p.x - 2, to: p.x + 2 }, duration: 900 + hash(x * 13 + y) * 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: hash(x + y * 5) * 1000 });
         extra.push(img);

@@ -54,7 +54,12 @@ def cut(sheet, expect=None):
             near = (c.min(axis=2) > 236).astype(np.uint8)
             _, lab = cv2.connectedComponents(near, connectivity=4)
             border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-            alpha = np.where(np.isin(lab, list(border)), 0, 255).astype(np.uint8)
+            # white touching the edge is background; so are enclosed pure-white pockets (sky between branches,
+            # gaps inside railings) once they are big enough not to be a highlight
+            ids, counts = np.unique(lab, return_counts=True)
+            pure = (c.min(axis=2) > 238)
+            holes = {int(i) for i, n in zip(ids, counts) if i and n > 20 and pure[lab == i].mean() > 0.6}
+            alpha = np.where(np.isin(lab, list(border | holes)), 0, 255).astype(np.uint8)
             pieces.append(np.dstack([c, alpha]))
     return rows
 
