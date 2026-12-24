@@ -311,7 +311,7 @@ export class TownScene extends Phaser.Scene {
     // panels get the same light as the blocks: walls turned away from the light are darker
     const shadeOf = (H: number) => { const s = this.add.graphics(); for (const f of faces as { a: [number, number]; b: [number, number]; k: number }[]) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
     const fullM = this.wallMesh(b, b.h, faces);
-    const full: Block = fullM ? this.add.container(0, 0, [g, fullM, shadeOf(b.h)]) : g;
+    const full: Block = fullM ? this.add.container(0, 0, [g, fullM, shadeOf(b.h), ...this.roofTop(b)]) : g;
     const cutM = this.wallMesh(b, Math.min(b.h, 3.4), faces);
     const cut: Block = cutM ? this.add.container(0, 0, [cg, cutM, shadeOf(Math.min(b.h, 3.4))]) : cg;
     cut.setVisible(false);
@@ -334,6 +334,54 @@ export class TownScene extends Phaser.Scene {
       txt.setDepth(depthOf(b.cx, b.cy) + 1);
       b.signs!.push(txt);
     });
+  }
+  /**
+   * The roof: a kit roof texture laid over the footprint (one per building, by hash), plus rooftop clutter
+   * (water tanks, AC units, billboards, stair huts, warning-light railings) on taller buildings. Full version only.
+   */
+  private roofTop(b: Bld): Phaser.GameObjects.GameObject[] {
+    const name = KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
+    if (!name) return [];
+    const raw = this.cache.json.get(`kit-${name}`) as Record<string, UV | UV[]>;
+    const list = (k: string): UV[] => { const v = raw[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
+    const roofs = list('roof'), props = list('rooftop'), out: Phaser.GameObjects.GameObject[] = [];
+    const seed = b.i * 131, H = b.h, P = b.p;
+    if (roofs.length && P.length >= 3) {
+      const r = roofs[Math.floor(hash(seed + 5) * roofs.length)];
+      // the texture covers a square of S metres (no stretching); bigger roofs show it coarser
+      const S = Math.max(b.maxX - b.minX, b.maxY - b.minY, 1);
+      const flat: number[] = []; P.forEach(([x, y]) => flat.push(x, y));
+      const tri = Phaser.Geom.Polygon.Earcut(flat);
+      if (tri.length) {
+        const V: number[] = [], I: number[] = [];
+        P.forEach(([x, y]) => { const q = iso(x, y, H); V.push(q.x, q.y, r.u0 + (r.u1 - r.u0) * (x - b.minX) / S, r.v0 + (r.v1 - r.v0) * (y - b.minY) / S); });
+        for (let i = 0; i < tri.length; i += 3) I.push(tri[i], tri[i + 1], tri[i + 2], 0);
+        const m = this.add.mesh2d(0, 0, `kit-${name}`, V, I, true);
+        m.setTint(0x8c86a0); out.push(m);   // night light
+      }
+    }
+    // clutter on buildings of 3+ storeys with room on top
+    const w = b.maxX - b.minX, d = b.maxY - b.minY;
+    if (props.length && H >= 10 && w >= 5 && d >= 5) {
+      const tex = this.textures.get(`kit-${name}`), [TW, TH] = [tex.source[0].width, tex.source[0].height];
+      const count = w * d > 300 ? 2 : 1;
+      for (let j = 0; j < count; j++) {
+        const k = Math.floor(hash(seed + 17 + j * 7) * props.length), r = props[k], key = `rooftop-${k}`;
+        if (!tex.has(key)) tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH);
+        // a spot inside the footprint, away from the edges
+        let x = 0, y = 0, ok = false;
+        for (let t = 0; t < 12 && !ok; t++) {
+          x = b.minX + w * (0.25 + 0.5 * hash(seed + 31 + j * 11 + t)); y = b.minY + d * (0.25 + 0.5 * hash(seed + 47 + j * 13 + t));
+          ok = Phaser.Geom.Polygon.Contains(new Phaser.Geom.Polygon(P.flat()), x, y);
+        }
+        if (!ok) continue;
+        const q = iso(x, y, H), img = this.add.image(q.x, q.y, `kit-${name}`, key).setOrigin(0.5, 0.92);
+        const metres = [3.2, 3.0, 5.5, 3.2, 3.0][k] ?? 3;   // tank, AC units, billboard, stair hut, railing corner
+        img.setScale(metres * T / 2 / img.width * 1.0).setTint(0xb0a8c8);
+        out.push(img);
+      }
+    }
+    return out;
   }
   /**
    * The walls as one textured mesh: each visible face is tiled with kit panels, a shopfront (shops and restaurants)
