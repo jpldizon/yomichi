@@ -126,6 +126,18 @@ export class TownScene extends Phaser.Scene {
       c.getContext('2d')!.drawImage(img, 0, 0, 512, 512); this.textures.addCanvas(key, c)?.setWrap(Phaser.Textures.WrapMode.REPEAT);
     };
     pot('tex-paving', 'g-pave'); pot('tex-water', 'g-water');
+    if (!this.textures.exists('g-grass')) {
+      // night grass: dark green with painted blade strokes, seamless
+      const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!;
+      x.fillStyle = '#24402f'; x.fillRect(0, 0, 512, 512);
+      let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 2600; i++) {
+        const px = rnd() * 512, py = rnd() * 512, l = 5 + rnd() * 9, g = 90 + rnd() * 80 | 0;
+        x.strokeStyle = `rgba(${g * 0.45 | 0},${g},${g * 0.6 | 0},${0.35 + rnd() * 0.4})`; x.lineWidth = 1 + rnd();
+        for (const [ox, oy] of [[0, 0], [512, 0], [0, 512], [-512, 0], [0, -512]]) { x.beginPath(); x.moveTo(px + ox, py + oy); x.lineTo(px + ox + (rnd() - 0.5) * 3, py + oy - l); x.stroke(); }
+      }
+      this.textures.addCanvas('g-grass', c)?.setWrap(Phaser.Textures.WrapMode.REPEAT);
+    }
     if (!this.textures.exists('g-asphalt')) {
       // asphalt: dark speckled grain with a few hairline cracks, seamless
       const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!;
@@ -278,7 +290,7 @@ export class TownScene extends Phaser.Scene {
       [C.walk]: { tex: 'g-pave', tile: 3, tint: 0xb0a8c0 }, [C.arcade]: { tex: 'g-pave', tile: 3, tint: 0xd8c4b0 },
       [C.promenade]: { tex: 'g-pave', tile: 2.4, tint: 0xc8b8b0 }, [C.bridge]: { tex: 'g-pave', tile: 2, tint: 0xa89890 },
       [C.road]: { tex: 'g-asphalt', tile: 6, tint: 0x8a8498 }, [C.ground]: { tex: 'g-asphalt', tile: 6, tint: 0xa8a0b0 },
-      [C.water]: { tex: 'g-water', tile: 8, tint: 0xffffff },
+      [C.water]: { tex: 'g-water', tile: 8, tint: 0xffffff }, [C.green]: { tex: 'g-grass', tile: 5, tint: 0xffffff },
     };
     const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
@@ -328,8 +340,13 @@ export class TownScene extends Phaser.Scene {
       for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
         if (this.cellAt(x, y) !== C.bridge) continue;
         for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-          const nb = this.cellAt(x + dx, y + dy); if (nb !== C.water && nb !== C.promenade) continue;
-          // the edge of this cell that touches the water
+          const edge = (cx: number, cy: number) => this.cellAt(cx, cy) === C.bridge && [C.water, C.promenade].includes(this.cellAt(cx + dx, cy + dy));
+          if (!edge(x, y)) continue;
+          // how long is the straight run of this edge? (along x for north/south edges, along y for east/west)
+          const sx = dy !== 0 ? 1 : 0, sy = dx !== 0 ? 1 : 0; let run = 1;
+          for (let k = 1; k < 4 && edge(x + sx * k, y + sy * k); k++) run++;
+          for (let k = 1; k < 4 && edge(x - sx * k, y - sy * k); k++) run++;
+          if (run < 4) continue;
           const ax = dx === 1 ? x + 1 : x, ay = dy === 1 ? y + 1 : y, bx = dy !== 0 ? ax + 1 : ax, by = dx !== 0 ? ay + 1 : ay;
           this.quad(rail, [[ax, ay, 0], [bx, by, 0], [bx, by, 0.9], [ax, ay, 0.9]], 0x6a5e64, 1);
           const t0 = iso(ax, ay, 0.9), t1 = iso(bx, by, 0.9); rail.lineStyle(2, 0x9a8c90, 1).lineBetween(t0.x, t0.y, t1.x, t1.y);
@@ -535,13 +552,13 @@ export class TownScene extends Phaser.Scene {
     for (let z = 3.4; z + 2.6 <= H; z += 3.4) {
       if (hash(seed + z * 7) < 0.2) continue;   // an empty floor (空室)
       const c = pal[Math.floor(hash(seed + z * 13) * pal.length)], z0 = z + 0.35, z1 = z + 3.05;
-      const o0 = 0.15, o1 = 0.95;
+      const o0 = 0.02, o1 = 0.55;
       const A: [number, number, number][] = [[bx + nx * o0, by + ny * o0, z0], [bx + nx * o1, by + ny * o1, z0], [bx + nx * o1, by + ny * o1, z1], [bx + nx * o0, by + ny * o0, z1]];
       this.quad(g, A, 0x15101c, 1);                                   // the box
       const B: [number, number, number][] = [[bx + nx * (o0 + 0.08), by + ny * (o0 + 0.08), z0 + 0.12], [bx + nx * (o1 - 0.08), by + ny * (o1 - 0.08), z0 + 0.12], [bx + nx * (o1 - 0.08), by + ny * (o1 - 0.08), z1 - 0.12], [bx + nx * (o0 + 0.08), by + ny * (o0 + 0.08), z1 - 0.12]];
       this.quad(g, B, c, 0.85);                                       // the lit face
       // a soft glow on the wall behind it
-      const p = iso(bx + nx * 0.5, by + ny * 0.5, (z0 + z1) / 2); g.fillStyle(c, 0.12).fillCircle(p.x, p.y, T * 0.9);
+      const p = iso(bx + nx * 0.2, by + ny * 0.2, (z0 + z1) / 2); g.fillStyle(c, 0.08).fillCircle(p.x, p.y, T * 0.5);
     }
     return g;
   }
@@ -673,7 +690,7 @@ export class TownScene extends Phaser.Scene {
     // apartment blocks (マンション) repeat one panel but break it now and then
     const zakkyo = hash(b.i * 31 + 7) < (b.k === 'shop' || b.k === 'food' ? 0.75 : 0.45);
     // accent panels (a blank billboard, a glowing brand screen) can be one floor, never a whole building
-    const ACCENT: Record<string, number[]> = { avenue: [3, 8], neon: [], trendy: [2], arcade: [] };
+    const ACCENT: Record<string, number[]> = { avenue: [3, 8], neon: [6], trendy: [2, 6, 9], arcade: [1, 9] };
     const acc = ACCENT[name] ?? [], plain = uppers.filter((_, i) => !acc.includes(i)), pool = plain.length ? plain : uppers;
     const home = pool[Math.floor(hash(seed) * pool.length)];
     const floorPanel = (fl: number) => {
@@ -896,7 +913,7 @@ export class TownScene extends Phaser.Scene {
     const puffs = Number(q.get('smoke') ?? 1);
     for (let i = 0; i < Math.round(10 * puffs); i++) {
       const im = this.add.image(0, 0, 'smoke-blob').setTint(m.accent).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.5e8)
-        .setAlpha(0.12 + Math.random() * 0.12).setScale((5 + Math.random() * 7) * T / 256, (2 + Math.random() * 3) * T / 256);
+        .setAlpha(0.06 + Math.random() * 0.07).setScale((5 + Math.random() * 7) * T / 256, (2 + Math.random() * 3) * T / 256);
       im.setData('v', { sx: (Math.random() * 2 - 1) * 0.35, sy: (Math.random() * 2 - 1) * 0.2, z: 0.3 + Math.random() * 1.2 });
       this.smoke.push(im);
     }
