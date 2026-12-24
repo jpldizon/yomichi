@@ -36,7 +36,7 @@ const RIVER = new Set([C.promenade, C.stairs, C.water]);
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -275,7 +275,7 @@ export class TownScene extends Phaser.Scene {
   private bridgeObjs: { b: NonNullable<TownFile['bridges']>[number]; c: Phaser.GameObjects.Container; south: number }[] = [];
   private boats: { c: Phaser.GameObjects.Container; x: number; y: number; dir: number; speed: number; kind: number; painted: boolean }[] = [];
   /** Traffic on the grid's car roads: each car runs along a lane (an x-road beside the river, or a y-road across it). */
-  private cars: { c: Phaser.GameObjects.Graphics; ax: 'x' | 'y'; t: number; dir: number; speed: number; v: number; lo: number; hi: number; at: (t: number) => [number, number] }[] = [];
+  private cars: { c: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image; ax: 'x' | 'y'; t: number; dir: number; speed: number; v: number; lo: number; hi: number; at: (t: number) => [number, number] }[] = [];
   /** A small painted car (ink outline, flat shaded faces) facing along +x/−x/+y/−y, drawn round its own centre. */
   private drawCar(g: Phaser.GameObjects.Graphics, ax: 'x' | 'y', dir: number, col: number) {
     const L = 4.3, W = 1.75, along = (a: number, b: number) => (ax === 'x' ? [a, b] : [b, a]) as [number, number];
@@ -309,7 +309,17 @@ export class TownScene extends Phaser.Scene {
     const rnd = (k: number) => hash(k * 131 + 7);
     const lane = (ax: 'x' | 'y', lo: number, hi: number, dir: number, at: (t: number) => [number, number], n: number, seed: number) => {
       for (let i = 0; i < n; i++) {
-        const g = this.add.graphics(); this.drawCar(g, ax, dir, cols[Math.floor(rnd(seed + i) * cols.length)]);
+        // painted cars when the kit is there: mostly taxis (navy JPN-style, black 個人), then kei cars and vans.
+        // The drawings head down-left (front) or up-right (back); mirroring gives the other two directions
+        const fr = this.kitList('cars', 'car'), bk = this.kitList('cars', 'back');
+        let g: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
+        if (fr.length >= 4 && bk.length >= 4) {
+          const type = [0, 0, 0, 1, 1, 2, 3][Math.floor(rnd(seed + i) * 7)], back = (ax === 'y' && dir < 0) || (ax === 'x' && dir < 0);
+          const tex = this.textures.get('kit-cars'), key = `${back ? 'carb' : 'car'}-${type}`, r = (back ? bk : fr)[type];
+          if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
+          const im = this.add.image(0, 0, 'kit-cars', key).setOrigin(0.5, 0.72).setFlipX(ax === 'x').setTint(0xe0d6d4);
+          im.setScale(6.0 * T / 2 / im.width); g = im;
+        } else { const gg = this.add.graphics(); this.drawCar(gg, ax, dir, cols[Math.floor(rnd(seed + i) * cols.length)]); g = gg; }
         const v = 6 + rnd(seed + i + 50) * 3;
         this.cars.push({ c: g, ax, t: lo + (hi - lo) * ((i + rnd(seed + i + 99) * 0.5) / n), dir, speed: v, v, lo, hi, at });
       }
@@ -800,10 +810,12 @@ export class TownScene extends Phaser.Scene {
       const SPR: Record<string, number> = { 'たこ焼き': 0, 'お好み焼き': 1, '串カツ': 2, '牛串': 3, '海老串': 4, '焼き鳥': 5, 'からあげ': 4, '豚まん': 1, 'たい焼き': 6, 'クレープ': 6, 'わたあめ': 6, 'かき氷': 6, 'フルーツ飴': 6, 'ラムネ': 6, 'みたらし団子': 5, 'お土産': 7, 'お面': 7, '扇子': 7, '金魚すくい': 7 };
       const kitS = this.kitList('stalls', 'stall');
       if (kitS.length >= 8) {
-        const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `stall-${k}`, r = kitS[k];
+        // west row faces east (the front drawing, mirrored); east row faces west, away from the camera (the back drawing, mirrored)
+        const backs = this.kitList('stalls', 'back'), useBack = face < 0 && backs.length >= 8;
+        const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `${useBack ? 'stallb' : 'stall'}-${k}`, r = (useBack ? backs : kitS)[k];
         if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
         const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd, sy + sw) + 1);
-        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(face > 0).setTint(0xe8dcd8); extra.push(img);
+        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(true).setTint(0xe8dcd8); extra.push(img);
         const sp = iso(sx + sd / 2, sy + sw / 2, 3.6);
         extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd, sy + sw) + 2));
         continue;
