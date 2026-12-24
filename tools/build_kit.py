@@ -60,6 +60,15 @@ def cut(sheet, expect=None):
             pure = (c.min(axis=2) > 238)
             holes = {int(i) for i, n in zip(ids, counts) if i and n > 20 and pure[lab == i].mean() > 0.6}
             alpha = np.where(np.isin(lab, list(border | holes)), 0, 255).astype(np.uint8)
+            # defringe: pixels near the cut edge were painted against white paper; un-mix the white
+            # ("colour to alpha") so thin twigs and railings don't carry a pale halo on the dark street
+            edge = cv2.dilate((alpha == 0).astype(np.uint8), np.ones((5, 5), np.uint8)) & (alpha > 0)
+            cf = c.astype(np.float32)
+            a = np.clip((255.0 - cf.min(axis=2)) / 255.0 * 1.6, 0, 1)           # how far from white
+            a = np.where(edge > 0, a, 1.0)
+            unmixed = np.clip((cf - 255.0 * (1 - a[..., None])) / np.maximum(a[..., None], 1e-3), 0, 255)
+            c = np.where(edge[..., None] > 0, unmixed, cf).astype(np.uint8)
+            alpha = np.where(edge > 0, (a * 255).astype(np.uint8), alpha)
             pieces.append(np.dstack([c, alpha]))
     return rows
 
