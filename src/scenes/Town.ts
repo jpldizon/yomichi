@@ -345,8 +345,7 @@ export class TownScene extends Phaser.Scene {
       const fascia = FV.length ? [this.add.mesh2d(0, 0, 'p-bridgeside', FV, FI, true).setTint(0xd8ccc8)] : [];
       const rails = RV.length ? [this.add.mesh2d(0, 0, 'p-bridgeside', RV, RI, true).setTint(0xc8bcb8)] : [];
       // the flights behind the deck (north bank) show through it faintly, so you can always see where the stairs are
-      const ghost = this.stairMesh((this.tf.stairs ?? []).filter(t => t.bank < 0 && t.x1 > b.x0 - 9 && t.x0 < b.x1 + 9)).map(o => (o as Phaser.GameObjects.Mesh2D).setAlpha(0.6));
-      c.add([g, ...fascia, deck, ...rails, r, ...ghost]);
+      c.add([g, ...fascia, deck, ...rails, r]);
       const yS = (_x: number) => cy + OUT + 0.5;
       this.bridgeObjs.push({ b, c, south: depthOf((b.x0 + b.x1) / 2, yS((b.x0 + b.x1) / 2)) });
     }
@@ -405,7 +404,7 @@ export class TownScene extends Phaser.Scene {
     for (const o of this.bridgeObjs) {
       const onDeck = this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b;
       const under = this.level === 'river' && this.pos.x >= o.b.x0 - 1.5 && this.pos.x <= o.b.x1 + 1.5;
-      const behind = !onDeck && this.cellAt(this.pos.x, this.pos.y) === C.stairs && this.pos.y < this.canalY(this.pos.x) && this.pos.x > o.b.x0 - 10 && this.pos.x < o.b.x1 + 10;
+      const behind = !onDeck && this.pos.y < this.canalY(this.pos.x) && this.pos.x > o.b.x0 - 10 && this.pos.x < o.b.x1 + 10 && [0, 1.5, -1.5].some(e => this.cellAt(this.pos.x + e, this.pos.y) === C.stairs || this.cellAt(this.pos.x, this.pos.y + e) === C.stairs);
       o.c.setDepth(onDeck ? pd - 1 : under ? 9.3e8 : o.south).setAlpha(under ? 0.3 : behind ? 0.45 : 1);
     }
     for (const bt of this.boats) {
@@ -508,8 +507,8 @@ export class TownScene extends Phaser.Scene {
     // world metres (so the pattern lines up across chunks); everything else stays a flat fill under the buildings.
     const LOOK: Record<number, { tex: string; tile: number; tint: number }> = {
       // one street surface everywhere (roads, pavements, open ground): no patchwork of dirt and paving
-      [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.arcade]: { tex: 'p-arcade', tile: 3.5, tint: 0xffffff },
-      [C.promenade]: { tex: 'p-cobble', tile: 3, tint: 0xd0c4bc }, [C.bridge]: { tex: 'p-cobble', tile: 3, tint: 0xb8aca8 },
+      [C.walk]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.arcade]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
+      [C.promenade]: { tex: 'p-cobble', tile: 3, tint: 0xd0c4bc }, [C.bridge]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.road]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [C.ground]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
       [C.water]: { tex: 'p-water', tile: 15, tint: 0xffffff }, [C.green]: { tex: 'p-grass', tile: 5, tint: 0xe0d8d0 },
       // footprint cells that peek out round a building (rounding, pulled-back walls) are pavement too, never a flat grey fill
@@ -1088,6 +1087,9 @@ export class TownScene extends Phaser.Scene {
     const p = iso(this.pos.x, this.pos.y, this.playerZ());
     this.player.setPosition(p.x, p.y).setDepth(depthOf(this.pos.x, this.pos.y));
     const pd = depthOf(this.pos.x, this.pos.y);
+    // a bridge you stand on sorts just under you, from where you are now (not where you were at the start of the frame,
+    // which hid you in the deck whenever you walked north)
+    for (const o of this.bridgeObjs) if (this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b) o.c.setDepth(pd - 1);
     let covered = false;
     // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
     for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
