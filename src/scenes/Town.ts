@@ -30,6 +30,30 @@ const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
 const KITS = ['neon', 'test'];
+// one colour mood per region: shadows → mids → highlights (the gradient map), and the smoke/vignette colour
+const GRADES: Record<string, { ramp: Phaser.Types.Display.ColorBandConfig[]; smoke: number }> = {
+  // Kansai / Dōtonbori: crimson-magenta neon haze over indigo shadows, gold highlights
+  kansai: { smoke: 0xff3d6e, ramp: [
+    { start: 0, end: 0.25, colorStart: 0x2a1640, colorEnd: 0x6a2c78 },
+    { start: 0.25, end: 0.55, colorStart: 0x6a2c78, colorEnd: 0xe25a86 },
+    { start: 0.55, end: 0.8, colorStart: 0xe25a86, colorEnd: 0xffb070 },
+    { start: 0.8, end: 1, colorStart: 0xffb070, colorEnd: 0xfff4d8 } ] },
+  // Kanto / Tokyo: electric teal and cyan
+  kanto: { smoke: 0x2ee6d6, ramp: [
+    { start: 0, end: 0.35, colorStart: 0x06121e, colorEnd: 0x123c52 },
+    { start: 0.35, end: 0.7, colorStart: 0x123c52, colorEnd: 0x34b8b0 },
+    { start: 0.7, end: 1, colorStart: 0x34b8b0, colorEnd: 0xeafff0 } ] },
+  // Kyushu: ember orange and volcanic smoke
+  kyushu: { smoke: 0xff8a2a, ramp: [
+    { start: 0, end: 0.35, colorStart: 0x1a0c08, colorEnd: 0x542014 },
+    { start: 0.35, end: 0.7, colorStart: 0x542014, colorEnd: 0xe0702a },
+    { start: 0.7, end: 1, colorStart: 0xe0702a, colorEnd: 0xfff0c0 } ] },
+  // Tohoku: Hades-Tartarus green, misty and cold
+  tohoku: { smoke: 0x6aff9a, ramp: [
+    { start: 0, end: 0.25, colorStart: 0x0e2a22, colorEnd: 0x1e5a44 },
+    { start: 0.25, end: 0.55, colorStart: 0x1e5a44, colorEnd: 0x5cc48a },
+    { start: 0.55, end: 1, colorStart: 0x5cc48a, colorEnd: 0xf0ffe4 } ] },
+};
 type UV = { u0: number; v0: number; u1: number; v1: number };
 
 const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
@@ -150,6 +174,7 @@ export class TownScene extends Phaser.Scene {
     const a = iso(0, this.H), b = iso(this.W, 0), c = iso(this.W, this.H);
     cam.setBounds(a.x, iso(0, 0).y - 2000, b.x - a.x, c.y + 2200);
     cam.startFollow(this.player, true, 0.12, 0.12, 0, HERO_PX * 0.4);
+    this.applyGrade();
     this.joyG = this.add.graphics();
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     cam.ignore(this.joyG);
@@ -564,7 +589,39 @@ export class TownScene extends Phaser.Scene {
     if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) { this.heroImg.setTexture(key); this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); }
   }
 
+  // ---------- regional grade (Hades-style: one colour mood per region, smoke, tinted light) ----------
+  private smoke: Phaser.GameObjects.Image[] = [];
+  private applyGrade() {
+    const q = new URLSearchParams(location.search), arg = q.get('grade');
+    const strength = arg === null ? 0 : Number(arg);   // off by default until a look is chosen
+    if (!(strength > 0)) return;
+    const g = GRADES[q.get('mood') ?? 'kansai'] ?? GRADES.kansai;
+    const cam = this.cameras.main as Phaser.Cameras.Scene2D.Camera & { filters: { external: Phaser.GameObjects.Components.FilterList } };
+    cam.filters.external.addGradientMap({ ramp: g.ramp, alpha: strength });
+    cam.filters.external.addVignette(0.5, 0.5, 0.95, 0.25, 0x000000);
+    // drifting smoke: big soft blobs in the region colour, additive, around the player
+    if (!this.textures.exists('smoke-blob')) {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+      const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('smoke-blob', c);
+    }
+    const puffs = Number(q.get('smoke') ?? 1); for (let i = 0; i < Math.round(8 * puffs); i++) {
+      const im = this.add.image(0, 0, 'smoke-blob').setTint(g.smoke).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.5e8)
+        .setAlpha(0.025 + Math.random() * 0.035).setScale((6 + Math.random() * 8) * T / 256, (3 + Math.random() * 4) * T / 256);
+      im.setData('v', { ox: (Math.random() * 2 - 1) * 30, oy: (Math.random() * 2 - 1) * 30, sx: (Math.random() * 2 - 1) * 0.4, sy: (Math.random() * 2 - 1) * 0.2 });
+      this.smoke.push(im);
+    }
+  }
+  private driftSmoke(dt: number) {
+    for (const im of this.smoke) {
+      const v = im.getData('v'); v.ox += v.sx * dt; v.oy += v.sy * dt;
+      if (Math.abs(v.ox) > 32) v.ox = -Math.sign(v.ox) * 32; if (Math.abs(v.oy) > 32) v.oy = -Math.sign(v.oy) * 32;
+      const p = iso(this.pos.x + v.ox, this.pos.y + v.oy, 1.5); im.setPosition(p.x, p.y);
+    }
+  }
+
   update(now: number, dms: number) {
+    this.driftSmoke(dms / 1000);
     const dt = Math.min(0.05, dms / 1000);
     const mag = Math.min(1, this.joyVec.length());
     if (mag > 0.12 && !this.starting && !this.inWorkshop) {
