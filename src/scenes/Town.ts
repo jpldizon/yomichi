@@ -357,7 +357,7 @@ export class TownScene extends Phaser.Scene {
     const dt = Math.min(0.05, this.game.loop.delta / 1000), cn = this.tf.canal; if (!cn) return;
     const pd = depthOf(this.pos.x, this.pos.y);
     for (const o of this.bridgeObjs) {
-      const onDeck = this.level === 'street' && this.pos.x >= o.b.x0 && this.pos.x <= o.b.x1 && this.bridgeAt(this.pos.x, this.pos.y);
+      const onDeck = this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b;
       const under = this.level === 'river' && this.pos.x >= o.b.x0 - 1.5 && this.pos.x <= o.b.x1 + 1.5;
       o.c.setDepth(onDeck ? pd - 1 : under ? 9.3e8 : o.south).setAlpha(under ? 0.3 : 1);
     }
@@ -556,7 +556,7 @@ export class TownScene extends Phaser.Scene {
       const p = iso(x + 0.5, y + 0.5, PROM_Z);
       const img = this.add.image(p.x, p.y, 'lamp-post').setOrigin(0.5, 0.985).setDepth(depthOf(x + 0.5, y + 0.5));
       img.setScale(HERO_PX * 1.9 / img.height);
-      const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(500000);
+      const glow = this.add.image(p.x, p.y - HERO_PX * 1.6, 'soft').setTint(0xffb347).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 60).setAlpha(0.5).setDepth(depthOf(x + 0.5, y + 0.5) + 1);   // its own depth: a bridge in front hides it
       extra.push(img, glow);
     }
     // covered shopping streets: a faint glass roof with steel ribs overhead, lanterns and banners hanging, gates at the ends
