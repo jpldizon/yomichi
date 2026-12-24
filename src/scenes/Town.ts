@@ -318,15 +318,33 @@ export class TownScene extends Phaser.Scene {
       img.setScale((iso(b.maxX, b.minY).x - iso(b.minX, b.maxY).x) / img.width * 1.15);
       img.setDepth(depthOf(b.maxX, b.maxY) - 1); b.signs = [img]; b.g = g; return;
     }
-    const faces = this.drawBlock(g, b, b.h, true);
+    // setback (セットバック): tall buildings often step their top floors back from the street
+    const W0 = b.maxX - b.minX, D0 = b.maxY - b.minY;
+    const backFloors = b.h >= 14 && W0 >= 8 && D0 >= 8 && hash(b.i * 17 + 3) < 0.45 ? 1 + Math.floor(hash(b.i * 19 + 5) * 2.5) : 0;
+    const H1 = backFloors ? Math.max(3.4, b.h - backFloors * 3.4) : b.h;
+    const low: Bld = backFloors ? { ...b, h: H1 } : b;
+    const faces = this.drawBlock(g, low, H1, true);
     const cg = this.add.graphics(); this.drawBlock(cg, b, Math.min(b.h, 3.4), false);
     // facade panels from the kit, wrapped onto the walls (one textured mesh per building)
     // panels get the same light as the blocks: walls turned away from the light are darker
-    const shadeOf = (H: number) => { const s = this.add.graphics(); for (const f of faces as { a: [number, number]; b: [number, number]; k: number }[]) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
-    const fullM = this.wallMesh(b, b.h, faces);
-    const full: Block = fullM ? this.add.container(0, 0, [g, fullM, shadeOf(b.h), ...this.roofTop(b), this.rimOf(b, faces)]) : g;
+    const shadeOf = (fs: { a: [number, number]; b: [number, number]; k: number }[], H: number) => { const s = this.add.graphics(); for (const f of fs) if (f.k < 0.86) this.quad(s, [[f.a[0], f.a[1], 0], [f.b[0], f.b[1], 0], [f.b[0], f.b[1], H], [f.a[0], f.a[1], H]], 0x0a0814, Math.min(0.5, (0.86 - f.k) * 1.4)); return s; };
+    const fullM = this.wallMesh(low, H1, faces);
+    const parts: Phaser.GameObjects.GameObject[] = [g];
+    if (fullM) parts.push(fullM, shadeOf(faces as any, H1), ...this.roofTop(low), this.tenantSigns(low, faces, H1), this.rimOf(low, faces));
+    if (backFloors && fullM) {
+      // the upper block: the footprint pulled in toward its centre by ~1.5 m, standing on the lower roof
+      const k = Math.max(0.55, 1 - 3 / Math.min(W0, D0));
+      const P2 = b.p.map(([x, y]) => [b.cx + (x - b.cx) * k, b.cy + (y - b.cy) * k] as [number, number]);
+      const xs = P2.map(p => p[0]), ys = P2.map(p => p[1]);
+      const up: Bld = { ...b, p: P2, h: b.h - H1, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+      const ug = this.add.graphics(), uf = this.drawBlock(ug, up, up.h, true);
+      const um = this.wallMesh(up, up.h, uf, false, Math.round(H1 / 3.4));
+      const upper = this.add.container(0, -H1 * T / 2, [ug, ...(um ? [um, shadeOf(uf as any, up.h)] : []), ...this.roofTop(up), this.rimOf(up, uf)]);
+      parts.push(upper);
+    }
+    const full: Block = fullM ? this.add.container(0, 0, parts) : g;
     const cutM = this.wallMesh(b, Math.min(b.h, 3.4), faces);
-    const cut: Block = cutM ? this.add.container(0, 0, [cg, cutM, shadeOf(Math.min(b.h, 3.4))]) : cg;
+    const cut: Block = cutM ? this.add.container(0, 0, [cg, cutM, shadeOf(faces as any, Math.min(b.h, 3.4))]) : cg;
     cut.setVisible(false);
     b.cut = cut; b.isCut = false;
     full.setDepth(depthOf(b.cx, b.cy)); cut.setDepth(depthOf(b.cx, b.cy));
@@ -347,6 +365,32 @@ export class TownScene extends Phaser.Scene {
       txt.setDepth(depthOf(b.cx, b.cy) + 1);
       b.signs!.push(txt);
     });
+  }
+  /**
+   * Tenant signs (袖看板): on mixed-tenant buildings, a stack of lit sign boxes sticks out from one end of the street
+   * front, one box per floor, each tenant its own colour (blank faces: the readable signs are the shop-name ones).
+   */
+  private tenantSigns(b: Bld, faces: { a: [number, number]; b: [number, number] }[], H: number) {
+    const g = this.add.graphics(), seed = b.i * 389;
+    if (!faces.length || H < 7 || hash(seed) > 0.55) return g;
+    let f = faces[0]; for (const q of faces) if (Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) > Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1])) f = q;
+    const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 4) return g;
+    const ex = (f.b[0] - f.a[0]) / L, ey = (f.b[1] - f.a[1]) / L;
+    let nx = ey, ny = -ex; if (nx + ny < 0) { nx = -nx; ny = -ny; }
+    const t = hash(seed + 1) < 0.5 ? 0.6 : L - 0.6, bx = f.a[0] + ex * t, by = f.a[1] + ey * t;
+    const pal = [0xff4f7a, 0xffd34a, 0x4fd8ff, 0xff8a3a, 0xa07aff, 0x7aff9a, 0xffffff, 0xff5ad0];
+    for (let z = 3.4; z + 2.6 <= H; z += 3.4) {
+      if (hash(seed + z * 7) < 0.2) continue;   // an empty floor (空室)
+      const c = pal[Math.floor(hash(seed + z * 13) * pal.length)], z0 = z + 0.35, z1 = z + 3.05;
+      const o0 = 0.15, o1 = 0.95;
+      const A: [number, number, number][] = [[bx + nx * o0, by + ny * o0, z0], [bx + nx * o1, by + ny * o1, z0], [bx + nx * o1, by + ny * o1, z1], [bx + nx * o0, by + ny * o0, z1]];
+      this.quad(g, A, 0x15101c, 1);                                   // the box
+      const B: [number, number, number][] = [[bx + nx * (o0 + 0.08), by + ny * (o0 + 0.08), z0 + 0.12], [bx + nx * (o1 - 0.08), by + ny * (o1 - 0.08), z0 + 0.12], [bx + nx * (o1 - 0.08), by + ny * (o1 - 0.08), z1 - 0.12], [bx + nx * (o0 + 0.08), by + ny * (o0 + 0.08), z1 - 0.12]];
+      this.quad(g, B, c, 0.85);                                       // the lit face
+      // a soft glow on the wall behind it
+      const p = iso(bx + nx * 0.5, by + ny * 0.5, (z0 + z1) / 2); g.fillStyle(c, 0.12).fillCircle(p.x, p.y, T * 0.9);
+    }
+    return g;
   }
   /** Rim light: the region's signature colour along roof edges and camera-facing corners, drawn over the art. */
   private rimOf(b: Bld, faces: { a: [number, number]; b: [number, number] }[]) {
@@ -432,7 +476,7 @@ export class TownScene extends Phaser.Scene {
    * The walls as one textured mesh: each visible face is tiled with kit panels, a shopfront (shops and restaurants)
    * or blank wall on the ground floor, upper-storey panels above, one row per 3.4 m storey; narrow faces get wall strips.
    */
-  private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[]) {
+  private wallMesh(b: Bld, H: number, faces: { a: [number, number]; b: [number, number] }[], groundShop = true, flOffset = 0) {
     // the first kit that is loaded (later: chosen per street from the town profile)
     const name = KITS.find(k => this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
     if (!name || !faces.length) return null;
@@ -441,8 +485,11 @@ export class TownScene extends Phaser.Scene {
     const shops = list('shop'), uppers = list('upper').length ? list('upper') : shops, walls = list('wall').length ? list('wall') : uppers;
     if (!uppers.length) return null;
     const seed = b.i * 7919;
-    // one upper panel per building (sometimes two, alternating by floor), a shopfront chosen by what is inside
-    const upA = uppers[Math.floor(hash(seed) * uppers.length)], upB = hash(seed + 1) < 0.3 ? uppers[Math.floor(hash(seed + 2) * uppers.length)] : upA;
+    // Japanese mixed-tenant buildings (雑居ビル): every floor is a different tenant with its own panel;
+    // apartment blocks (マンション) repeat one panel but break it now and then
+    const zakkyo = hash(b.i * 31 + 7) < (b.k === 'shop' || b.k === 'food' ? 0.75 : 0.45);
+    const home = uppers[Math.floor(hash(seed) * uppers.length)];
+    const floorPanel = (fl: number) => zakkyo || hash(seed + fl * 53) < 0.18 ? uppers[Math.floor(hash(seed + 101 + fl * 37) * uppers.length)] : home;
     const wallP = walls[Math.floor(hash(seed + 3) * walls.length)];
     const sides = list('side'), sideP = sides.length ? sides[Math.floor(hash(seed + 5) * sides.length)] : wallP;
     const shopFor = (i: number) => shops.length ? shops[Math.floor(hash(seed + 11 + i * 3) * shops.length)] : wallP;
@@ -453,13 +500,17 @@ export class TownScene extends Phaser.Scene {
       I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
     };
     const STORY = 3.4, shopish = b.k === 'shop' || b.k === 'food';
+    // the longest visible face is the street front; the others are side walls, often blank in Japan
+    let front = 0; faces.forEach((f, i) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L > Math.hypot(faces[front].b[0] - faces[front].a[0], faces[front].b[1] - faces[front].a[1])) front = i; });
+    const blankSides = hash(seed + 77) < 0.6;
     faces.forEach((f, fi) => {
       const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.8) return;
-      const narrow = L < 3.5, pw = narrow ? 2 : 6, n = Math.max(1, Math.round(L / pw));
+      const side = fi !== front && blankSides;
+      const narrow = L < 3.5 || side, pw = narrow ? 2 : 6, n = Math.max(1, Math.round(L / pw));
       for (let z = 0, fl = 0; z < H - 0.05; z += STORY, fl++) {
         const z1 = Math.min(H, z + STORY), frac = (z1 - z) / STORY;
         for (let i = 0; i < n; i++) {
-          const r = narrow ? wallP : z === 0 ? (shopish ? shopFor(fi * 5 + i) : sideP) : (fl % 2 ? upB : upA);
+          const r = narrow ? (side && hash(seed + fl * 13 + i) < 0.15 ? floorPanel(fl + flOffset) : side ? walls[Math.floor(hash(seed + fi * 3 + i * 7) * walls.length)] : wallP) : z === 0 && groundShop ? (shopish ? shopFor(fi * 5 + i) : sideP) : floorPanel(fl + flOffset);
           const t0 = i / n, t1 = (i + 1) / n;
           quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, z1, r, frac);
         }

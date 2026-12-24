@@ -138,7 +138,8 @@ for w in ways:
     except ValueError: lv = 0
     try: h = float(str(t.get('height', '0')).replace('m', '').strip())
     except ValueError: h = 0
-    if not h: h = lv * 3.4 if lv else (rng.uniform(7, 12) if area < 50 else rng.uniform(10, 22) if area < 300 else rng.uniform(18, 34))
+    # untagged buildings: whole floors at Japanese scale (most of Minami is 3-6 storeys; only big lots go higher)
+    if not h: h = lv * 3.4 if lv else 3.4 * (rng.choice([2, 2, 3, 3, 4]) if area < 50 else rng.choice([3, 3, 4, 4, 5, 6]) if area < 150 else rng.choice([4, 5, 5, 6, 7]) if area < 400 else rng.choice([5, 6, 7, 8, 9]))
     # what is inside: named places within the footprint
     inside = [i for i in range(len(POIS)) if cv2.pointPolygonTest(simp.reshape(-1, 1, 2), (float(poi_xy[i][0]), float(poi_xy[i][1])), False) >= 0] if len(POIS) else []
     kinds = [KIND(POIS[i]['t']) for i in inside]
