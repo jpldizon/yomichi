@@ -201,7 +201,7 @@ if town == 'dotonbori':
         for bank in (-1, 1):
             for side in sides:
                 # the flight starts clear of the deck (which swells to ~1.2x its width at the bank), so its mouth is in the open
-                gap = (x1 - x0) / 2 * 0.25 + 2.0
+                gap = 0.0   # the flight meets the deck edge (the deck only swells out over the water, not over the stairs)
                 sx0, sx1 = (float(math.floor(x1 + gap)), math.floor(x1 + gap) + 7.0) if side == 'east' else (math.ceil(x0 - gap) - 7.0, float(math.ceil(x0 - gap)))
                 stairs_out.append({'x0': sx0, 'x1': sx1, 'bank': bank, 'top': 'west' if side == 'east' else 'east'})
                 for x in range(int(sx0), int(math.ceil(sx1))):

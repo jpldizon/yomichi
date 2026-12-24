@@ -323,6 +323,9 @@ export class TownScene extends Phaser.Scene {
         // railings on both edges, following the arch
         for (const side of [-1, 1]) {
           const pa = edge(ya, side), pb = edge(yb, side);
+          const dm = Math.abs((ya + yb) / 2 - cy), bank = (ya + yb) / 2 > cy ? 1 : -1;
+          const joins = (this.tf.stairs ?? []).some(t => t.bank === bank && (side > 0 ? Math.abs(t.x0 - b.x1) < 1.6 : Math.abs(t.x1 - b.x0) < 1.6));
+          if (joins && dm > OUT - 3.8 && dm < OUT + 0.6) continue;   // an opening in the parapet onto the stairs
           if (b.style !== 'wood') {
             const hh = b.style === 'road' ? 0.8 : 1.0;
             if (this.textures.exists('p-bridgeside')) {
@@ -457,8 +460,8 @@ export class TownScene extends Phaser.Scene {
   }
   /** Half the deck width at distance d from the canal's centre line: footbridges swell in the middle (an oval plan). */
   private bridgeHalf(b: { x0: number; x1: number; style: string }, d: number) {
-    const c = this.tf.canal!, OUT = c.water + c.walk, hw = (b.x1 - b.x0) / 2;
-    const t = Phaser.Math.Clamp(d / OUT, 0, 1);
+    const c = this.tf.canal!, hw = (b.x1 - b.x0) / 2;
+    const t = Phaser.Math.Clamp(d / (c.water + c.walk * 0.4), 0, 1);   // the oval swell is over the water only: at the banks the deck is its true width, so the stairs meet it
     return hw * (1 + (b.style === 'road' ? 0.18 : 0.45) * (1 - t * t));   // road bridges swell less (they are already wide)
   }
   /** Deck height: footbridges rise from each bank to a long flat middle. */
@@ -740,9 +743,10 @@ export class TownScene extends Phaser.Scene {
       }
       const isRoad = (x: number, y: number) => { const v = this.cellAt(x, y); return v === C.road || v === C.walk || v === C.ground; };   // it is all one paved surface now
       const run = (x: number, y: number, dx: number, dy: number) => { let a = 0, b = 0; while (a < 24 && isRoad(x - dx * (a + 1), y - dy * (a + 1))) a++; while (b < 24 && isRoad(x + dx * (b + 1), y + dy * (b + 1))) b++; return { a, b, w: a + b + 1 }; };
-      const paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = []; extra.push(paint);
+      const cnR = this.tf.canal, paint = this.add.graphics().setDepth(base + 3.4), TVt: number[] = [], TIt: number[] = []; extra.push(paint);
       for (let y = y0; y < y0 + CH; y++) for (let x = x0; x < x0 + CH; x++) {
         if (!isRoad(x, y)) continue;
+        if (cnR && cnR.x0 - 10 < x && x < cnR.x1 + 10 && Math.abs(y + 0.5 - this.canalY(x + 0.5)) < cnR.water + cnR.walk + 12) continue;   // no road paint on the canal-side walks
         for (const [fx, fy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
           const sx = -fy, sy = fx, across = run(x, y, sx, sy);   // across the street
           if (across.w > 7 || across.w < 2 || across.a !== Math.floor((across.w - 1) / 2)) continue;   // narrow streets, centre cell only
@@ -1149,7 +1153,11 @@ export class TownScene extends Phaser.Scene {
     const pd = depthOf(this.pos.x, this.pos.y);
     // a bridge you stand on sorts just under you, from where you are now (not where you were at the start of the frame,
     // which hid you in the deck whenever you walked north)
-    for (const o of this.bridgeObjs) if (this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b) o.c.setDepth(pd - 1);
+    for (const o of this.bridgeObjs) if (this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y) === o.b) {
+      o.c.setDepth(pd - 1);
+      const m = (o.b.x0 + o.b.x1) / 2, hw = (o.b.x1 - o.b.x0) * 0.75;
+      for (const bt of this.boats) if (Math.abs(bt.x - m) < hw + 9) bt.c.setDepth(Math.min(bt.c.depth, pd - 300));   // and boats under it stay under it
+    }
     let covered = false;
     // buildings near the player sort against the footprint point nearest them, and fade when they hide the player
     for (const k of this.chunks.keys()) for (const i of this.bChunks.get(k) ?? []) {
