@@ -36,7 +36,7 @@ const RIVER = new Set([C.promenade, C.stairs, C.water]);
 const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 3: 0x46404c, 4: 0x13203a, 5: 0x4a4250, 6: 0x6a3a34, 7: 0x3a3540, 8: 0x22382a, 9: 0x54463e };
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
-const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats'];
+const KITS = ['neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -795,7 +795,20 @@ export class TownScene extends Phaser.Scene {
     const pickStall = (k: number) => STALL[(hash(k * 7919 + 13) < 0.72 ? 16 + (k % 8) : k % 16)];
     for (const [sx, sy, sd, sw, kind, face] of this.tf.canal?.grid?.stalls ?? []) {
       if (sx < x0 || sx >= x0 + CH || sy < y0 || sy >= y0 + CH) continue;
-      const st = pickStall(Math.round(kind * 131 + sx * 7 + sy * 3)), g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
+      const st = pickStall(Math.round(kind * 131 + sx * 7 + sy * 3));
+      // painted stalls (concept-board style) when the kit is loaded: which drawing goes with which food
+      const SPR: Record<string, number> = { 'たこ焼き': 0, 'お好み焼き': 1, '串カツ': 2, '牛串': 3, '海老串': 4, '焼き鳥': 5, 'からあげ': 4, '豚まん': 1, 'たい焼き': 6, 'クレープ': 6, 'わたあめ': 6, 'かき氷': 6, 'フルーツ飴': 6, 'ラムネ': 6, 'みたらし団子': 5, 'お土産': 7, 'お面': 7, '扇子': 7, '金魚すくい': 7 };
+      const kitS = this.kitList('stalls', 'stall');
+      if (kitS.length >= 8) {
+        const k = SPR[st.sign] ?? 0, tex = this.textures.get('kit-stalls'), key = `stall-${k}`, r = kitS[k];
+        if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
+        const c = iso(sx + sd / 2, sy + sw / 2, 0), img = this.add.image(c.x, c.y, 'kit-stalls', key).setOrigin(0.5, 0.86).setDepth(depthOf(sx + sd, sy + sw) + 1);
+        img.setScale((sd + sw) * 1.05 * T / 2 / img.width).setFlipX(face > 0).setTint(0xe8dcd8); extra.push(img);
+        const sp = iso(sx + sd / 2, sy + sw / 2, 3.6);
+        extra.push(this.add.text(sp.x, sp.y, st.sign, { fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif', fontSize: '13px', color: '#fff4dc', backgroundColor: '#2a2026cc', padding: { x: 3, y: 1 } }).setOrigin(0.5, 1).setDepth(depthOf(sx + sd, sy + sw) + 2));
+        continue;
+      }
+      const g = this.add.graphics().setDepth(depthOf(sx + sd, sy + sw) + 1); extra.push(g);
       const X0 = sx, X1 = sx + sd, Y0 = sy, Y1 = sy + sw, fx = face > 0 ? X1 : X0;   // the counter faces the middle of the arcade
       const box = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, c: number, k = 1) => {
         this.quad(g, [[a1, b0, z0], [a1, b1, z0], [a1, b1, z1], [a1, b0, z1]], ((((c >> 16) & 255) * 0.8 * k) << 16) | ((((c >> 8) & 255) * 0.8 * k) << 8) | ((c & 255) * 0.8 * k));
