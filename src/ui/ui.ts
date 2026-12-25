@@ -321,7 +321,7 @@ export class UI {
     const speed = reps.filter(r => r.fluencyMs).map(r => `${r.label} ${(r.fluencyMs! / 1000).toFixed(1)} s`).join(' · ') || 'no answers yet';
     $('#prof').innerHTML = `
       <p class="note">JLPT N2 readiness: what you've learned at each level (learned = remembered for at least a day). The JLPT doesn't test speaking, so speaking is below with communication.</p>
-      <table class="ptab"><tr><th></th><th>N5</th><th>N4</th><th>N3</th><th>N2</th><th>N2 ready</th></tr>${rows}</table>
+      <table class="ptab"><tr><th></th><th>N5</th><th>N4</th><th>N3</th><th>N2</th><th>N1</th><th>N2 ready</th></tr>${rows}</table>
       <p class="note" style="margin-top:12px"><b>CEFR B1 communication</b> (measured separately): ${b1.measured ? `${pct(b1.success)} success over ${b1.tasks} practical tasks` : `not measured yet. It comes from practical situations and conversations (${b1.tasks} so far; 20 needed)`}.
         <br>Speaking: ${b1.spokenMastered} of ${b1.speakingItems} phrases mastered by voice (tiles and typing never count).</p>
       <p class="note">Answer speed, not part of proficiency: ${speed}.</p>`;

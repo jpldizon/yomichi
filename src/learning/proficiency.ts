@@ -16,16 +16,16 @@ const DOMAINS: [Domain, string][] = [
 
 export function domainReports(L: Learner): DomainReport[] {
   return DOMAINS.map(([d, label]) => {
-    const levels: LevelCell[] = [5, 4, 3, 2].map(lv => {
+    const levels: LevelCell[] = [5, 4, 3, 2, 1].map(lv => {
       if (d === 'conj') return conjForms(L, lv);
       const keys = pool(d, lv).map(id => `${d}|${id}`);
       return { lv, total: keys.length, seen: keys.filter(k => L.seen(k)).length, learned: keys.filter(k => L.isLearned(k)).length, known: keys.filter(k => L.isKnown(k)).length };
     });
-    const total = levels.reduce((a, c) => a + c.total, 0), learned = levels.reduce((a, c) => a + c.learned, 0);
+    const n2 = levels.filter(c => c.lv > 1), total = n2.reduce((a, c) => a + c.total, 0), learned = n2.reduce((a, c) => a + c.learned, 0);   // N2 readiness leaves N1 out
     // estimated level: the hardest level such that it and every easier level are at least 60% learned
     let estimate = 'Starting N5';
     for (const c of levels) { if (c.total && c.learned / c.total >= 0.6) estimate = `N${c.lv}`; else break; }
-    const missing = levels.filter(c => !c.total).map(c => `N${c.lv}`);
+    const missing = n2.filter(c => !c.total).map(c => `N${c.lv}`);
     return { domain: d, label, levels, readiness: total ? learned / total : 0, estimate, fluencyMs: L.fluencyMs(d), note: missing.length ? `content for ${missing.join(', ')} still to be written` : undefined };
   });
 }
@@ -42,7 +42,7 @@ function conjForms(L: Learner, lv: number): LevelCell {
 /** B1 practical communication: success on practical tasks (conversations, arena situations). */
 export function b1Report(L: Learner): B1Report {
   const ev = L.state.evidence.filter(e => (e.ctx === 'conversation' || e.ctx === 'arena') && e.note !== 'timeout');
-  const speakingKeys = [5, 4, 3, 2].flatMap(lv => pool('speaking', lv).map(id => `speaking|${id}`));
+  const speakingKeys = [5, 4, 3, 2, 1].flatMap(lv => pool('speaking', lv).map(id => `speaking|${id}`));
   return { tasks: ev.length, success: ev.length ? ev.filter(e => e.ok).length / ev.length : 0, measured: ev.length >= 20,
     spokenMastered: speakingKeys.filter(k => L.isSpokenMastered(k)).length, speakingItems: speakingKeys.length };
 }

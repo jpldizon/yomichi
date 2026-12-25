@@ -78,7 +78,7 @@ const hasKanji = (s: string) => /[\u3400-\u9fff]/.test(s);
 export type LearnItem = { kind: 'word'; v: Vocab; key: string } | { kind: 'scroll'; g: GrammarPoint; key: string };
 const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` });
 // grammar in level order (N5 first), then curriculum order within a level
-const GRAMMAR_ORDER = [5, 4, 3, 2].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
+const GRAMMAR_ORDER = [5, 4, 3, 2, 1].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
 
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
 const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {

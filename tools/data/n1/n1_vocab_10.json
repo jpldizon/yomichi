@@ -1,0 +1,1754 @@
+[
+ {
+  "id": "v:あたかも",
+  "w": "あたかも",
+  "r": "あたかも",
+  "m": "as if, just like",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "あたかも",
+  "bl": {
+   "pre": "彼{かれ}は",
+   "post": "自分{じぶん}が見{み}てきたかのように話{はな}す。",
+   "ans": "あたかも",
+   "surf": "あたかも",
+   "en": "He talks just as if he had seen it himself.",
+   "sid": "bl:あたかも",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:あながち",
+  "w": "あながち",
+  "r": "あながち",
+  "m": "(not) necessarily",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "あながち",
+  "bl": {
+   "pre": "彼{かれ}の言{い}うことも、",
+   "post": "間違{まちが}いではない。",
+   "ans": "あながち",
+   "surf": "あながち",
+   "en": "What he says is not necessarily wrong.",
+   "sid": "bl:あながち",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ありのまま",
+  "w": "ありのまま",
+  "r": "ありのまま",
+  "m": "as it is, the plain truth",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "ありのまま",
+  "bl": {
+   "pre": "飾{かざ}らずに、",
+   "post": "の自分{じぶん}を見{み}せたい。",
+   "ans": "ありのまま",
+   "surf": "ありのまま",
+   "en": "I want to show my true self, just as I am.",
+   "sid": "bl:ありのまま",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:いかに",
+  "w": "いかに",
+  "r": "いかに",
+  "m": "how, how much",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "いかに",
+  "bl": {
+   "pre": "けがをして、健康{けんこう}が",
+   "post": "大切{たいせつ}かが分{わ}かった。",
+   "ans": "いかに",
+   "surf": "いかに",
+   "en": "Getting injured taught me how important health is.",
+   "sid": "bl:いかに",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:いかにも",
+  "w": "いかにも",
+  "r": "いかにも",
+  "m": "really, just like; typically",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "いかにも",
+  "bl": {
+   "pre": "「絶対{ぜったい}負{ま}けない」とは、",
+   "post": "彼{かれ}らしい言葉{ことば}だ。",
+   "ans": "いかにも",
+   "surf": "いかにも",
+   "en": "\"I will never lose\" is so typical of him.",
+   "sid": "bl:いかにも",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:いざ",
+  "w": "いざ",
+  "r": "いざ",
+  "m": "now (that the time has come)",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "いざ",
+  "bl": {
+   "pre": "簡単{かんたん}だと思{おも}っていたが、",
+   "post": "やってみると難{むずか}しかった。",
+   "ans": "いざ",
+   "surf": "いざ",
+   "en": "I thought it was easy, but when it came to actually doing it, it was hard.",
+   "sid": "bl:いざ"
+  }
+ },
+ {
+  "id": "v:今更",
+  "w": "今更",
+  "r": "いまさら",
+  "m": "at this late stage, now",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "今更{いまさら}",
+  "bl": {
+   "pre": "もう決{き}まったのに、",
+   "post": "変{か}えたいと言{い}われても困{こま}る。",
+   "ans": "いまさら",
+   "surf": "今更",
+   "en": "It's already settled, so it's a problem if you say you want to change it at this late stage.",
+   "sid": "bl:今更",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:いたって",
+  "w": "いたって",
+  "r": "いたって",
+  "m": "very, extremely",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "いたって",
+  "bl": {
+   "pre": "祖父{そふ}は九十歳{きゅうじゅっさい}だが、",
+   "post": "元気{げんき}だ。",
+   "ans": "いたって",
+   "surf": "いたって",
+   "en": "My grandfather is ninety, but he's in excellent health.",
+   "sid": "bl:いたって",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:うかつ",
+  "w": "うかつ",
+  "r": "うかつ",
+  "m": "careless, thoughtless",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "うかつ",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "秘密{ひみつ}の話{はなし}だから、",
+   "post": "なことは言{い}えない。",
+   "ans": "うかつ",
+   "surf": "うかつ",
+   "en": "It's a secret, so I can't say anything careless.",
+   "sid": "bl:うかつ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:うずうず",
+  "w": "うずうず",
+  "r": "うずうず",
+  "m": "itching to do",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "うずうず",
+  "bl": {
+   "pre": "早{はや}く遊{あそ}びに行{い}きたくて、子{こ}どもたちは",
+   "post": "している。",
+   "ans": "うずうず",
+   "surf": "うずうず",
+   "en": "The children are itching to go out and play.",
+   "sid": "bl:うずうず",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:うっとうしい",
+  "w": "うっとうしい",
+  "r": "うっとうしい",
+  "m": "gloomy; annoying",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "うっとうしい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "前髪{まえがみ}が目{め}にかかって",
+   "post": "ので、切{き}った。",
+   "ans": "うっとうしい",
+   "surf": "うっとうしい",
+   "en": "My bangs were in my eyes and annoying, so I cut them.",
+   "sid": "bl:うっとうしい",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:うぬぼれる",
+  "w": "うぬぼれる",
+  "r": "うぬぼれる",
+  "m": "to be conceited",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "うぬぼれる",
+  "cls": "ichidan",
+  "bl": {
+   "pre": "一度{いちど}勝{か}ったくらいで",
+   "post": "はいけない。",
+   "ans": "うぬぼれて",
+   "surf": "うぬぼれて",
+   "en": "You mustn't get conceited over a single win.",
+   "sid": "bl:うぬぼれる",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:うんざり",
+  "w": "うんざり",
+  "r": "うんざり",
+  "m": "fed up, sick of",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "うんざり",
+  "bl": {
+   "pre": "毎日{まいにち}同{おな}じ小言{こごと}を聞{き}かされて、もう",
+   "post": "だ。",
+   "ans": "うんざり",
+   "surf": "うんざり",
+   "en": "I have to hear the same nagging every day, and I'm fed up.",
+   "sid": "bl:うんざり"
+  }
+ },
+ {
+  "id": "v:おおむね",
+  "w": "おおむね",
+  "r": "おおむね",
+  "m": "mostly, on the whole",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "おおむね",
+  "bl": {
+   "pre": "工事{こうじ}は",
+   "post": "予定{よてい}どおりに進{すす}んでいます。",
+   "ans": "おおむね",
+   "surf": "おおむね",
+   "en": "The construction is mostly going as planned.",
+   "sid": "bl:おおむね",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:おどおど",
+  "w": "おどおど",
+  "r": "おどおど",
+  "m": "timidly, nervously",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "おどおど",
+  "bl": {
+   "pre": "初{はじ}めての発表{はっぴょう}で、彼{かれ}は",
+   "post": "していた。",
+   "ans": "おどおど",
+   "surf": "おどおど",
+   "en": "It was his first presentation, and he was timid and nervous.",
+   "sid": "bl:おどおど",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:おびただしい",
+  "w": "おびただしい",
+  "r": "おびただしい",
+  "m": "a huge number of",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "おびただしい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "広場{ひろば}には",
+   "post": "数{かず}の人{ひと}が集{あつ}まった。",
+   "ans": "おびただしい",
+   "surf": "おびただしい",
+   "en": "A huge number of people gathered in the square.",
+   "sid": "bl:おびただしい",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:おろそか",
+  "w": "おろそか",
+  "r": "おろそか",
+  "m": "neglectful",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "おろそか",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "ゲームに夢中{むちゅう}で、勉強{べんきょう}が",
+   "post": "になっている。",
+   "ans": "おろそか",
+   "surf": "おろそか",
+   "en": "He's so into games that he's neglecting his studies.",
+   "sid": "bl:おろそか"
+  }
+ },
+ {
+  "id": "v:がっしり",
+  "w": "がっしり",
+  "r": "がっしり",
+  "m": "sturdy, solidly built",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "がっしり",
+  "bl": {
+   "pre": "兄{あに}は肩幅{かたはば}が広{ひろ}く、",
+   "post": "した体{からだ}つきだ。",
+   "ans": "がっしり",
+   "surf": "がっしり",
+   "en": "My brother has broad shoulders and a solid build.",
+   "sid": "bl:がっしり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:がっちり",
+  "w": "がっちり",
+  "r": "がっちり",
+  "m": "firmly, tightly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "がっちり",
+  "bl": {
+   "pre": "二人{ふたり}は笑顔{えがお}で",
+   "post": "と握手{あくしゅ}をした。",
+   "ans": "がっちり",
+   "surf": "がっちり",
+   "en": "The two smiled and shook hands firmly.",
+   "sid": "bl:がっちり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:かねて",
+  "w": "かねて",
+  "r": "かねて",
+  "m": "for some time, previously",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "かねて",
+  "bl": {
+   "pre": "",
+   "post": "から行{い}きたかった屋久島{やくしま}に、やっと行{い}けた。",
+   "ans": "かねて",
+   "surf": "かねて",
+   "en": "I finally got to go to Yakushima, where I'd long wanted to go.",
+   "sid": "bl:かねて",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:きっかり",
+  "w": "きっかり",
+  "r": "きっかり",
+  "m": "exactly, precisely (time)",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "きっかり",
+  "bl": {
+   "pre": "彼女{かのじょ}は約束{やくそく}の三時{さんじ}",
+   "post": "に現{あらわ}れた。",
+   "ans": "きっかり",
+   "surf": "きっかり",
+   "en": "She showed up at exactly three, as promised.",
+   "sid": "bl:きっかり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:きっぱり",
+  "w": "きっぱり",
+  "r": "きっぱり",
+  "m": "flatly, definitely",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "きっぱり",
+  "bl": {
+   "pre": "怪{あや}しい誘{さそ}いは、",
+   "post": "断{ことわ}りましょう。",
+   "ans": "きっぱり",
+   "surf": "きっぱり",
+   "en": "Turn down suspicious offers flatly.",
+   "sid": "bl:きっぱり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ぎこちない",
+  "w": "ぎこちない",
+  "r": "ぎこちない",
+  "m": "awkward, stiff",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "ぎこちない",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "初対面{しょたいめん}の二人{ふたり}の会話{かいわ}は、まだ",
+   "post": "。",
+   "ans": "ぎこちない",
+   "surf": "ぎこちない",
+   "en": "It's the first time they've met, and their conversation is still awkward.",
+   "sid": "bl:ぎこちない"
+  }
+ },
+ {
+  "id": "v:くっきり",
+  "w": "くっきり",
+  "r": "くっきり",
+  "m": "clearly, distinctly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "くっきり",
+  "bl": {
+   "pre": "今日{きょう}は空気{くうき}が澄{す}んで、富士山{ふじさん}が",
+   "post": "見{み}える。",
+   "ans": "くっきり",
+   "surf": "くっきり",
+   "en": "The air is clear today, and you can see Mt. Fuji distinctly.",
+   "sid": "bl:くっきり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:くじける",
+  "w": "くじける",
+  "r": "くじける",
+  "m": "to be discouraged, to lose heart",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "くじける",
+  "cls": "ichidan",
+  "bl": {
+   "pre": "失敗{しっぱい}しても",
+   "post": "、また挑戦{ちょうせん}しよう。",
+   "ans": "くじけないで",
+   "surf": "くじけないで",
+   "en": "Even if you fail, don't lose heart; try again.",
+   "sid": "bl:くじける",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:けじめ",
+  "w": "けじめ",
+  "r": "けじめ",
+  "m": "clear line, distinction",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "けじめ",
+  "bl": {
+   "pre": "遊{あそ}びと勉強{べんきょう}の",
+   "post": "をつけなさい。",
+   "ans": "けじめ",
+   "surf": "けじめ",
+   "en": "Draw a clear line between play and study.",
+   "sid": "bl:けじめ"
+  }
+ },
+ {
+  "id": "v:けなす",
+  "w": "けなす",
+  "r": "けなす",
+  "m": "to speak ill of, to run down",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "けなす",
+  "cls": "godan",
+  "bl": {
+   "pre": "彼{かれ}は人{ひと}の作品{さくひん}を",
+   "post": "ばかりで、決{けっ}して褒{ほ}めない。",
+   "ans": "けなして",
+   "surf": "けなして",
+   "en": "He does nothing but run down other people's work and never praises it.",
+   "sid": "bl:けなす"
+  }
+ },
+ {
+  "id": "v:こじれる",
+  "w": "こじれる",
+  "r": "こじれる",
+  "m": "to get complicated, to turn sour",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "こじれる",
+  "cls": "ichidan",
+  "bl": {
+   "pre": "小{ちい}さな誤解{ごかい}から、二人{ふたり}の関係{かんけい}が",
+   "post": "しまった。",
+   "ans": "こじれて",
+   "surf": "こじれて",
+   "en": "A small misunderstanding soured the relationship between the two.",
+   "sid": "bl:こじれる"
+  }
+ },
+ {
+  "id": "v:こつこつ",
+  "w": "こつこつ",
+  "r": "こつこつ",
+  "m": "steadily, bit by bit",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "こつこつ",
+  "bl": {
+   "pre": "彼女{かのじょ}は毎日{まいにち}",
+   "post": "勉強{べんきょう}して、試験{しけん}に合格{ごうかく}した。",
+   "ans": "こつこつ",
+   "surf": "こつこつ",
+   "en": "She studied steadily every day and passed the exam.",
+   "sid": "bl:こつこつ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ことごとく",
+  "w": "ことごとく",
+  "r": "ことごとく",
+  "m": "every single one, entirely",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ことごとく",
+  "bl": {
+   "pre": "出{だ}した案{あん}は",
+   "post": "反対{はんたい}された。",
+   "ans": "ことごとく",
+   "surf": "ことごとく",
+   "en": "Every single idea I put forward was opposed.",
+   "sid": "bl:ことごとく",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:さぞ",
+  "w": "さぞ",
+  "r": "さぞ",
+  "m": "surely, no doubt",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "さぞ",
+  "bl": {
+   "pre": "長旅{ながたび}で、",
+   "post": "お疲{つか}れでしょう。",
+   "ans": "さぞ",
+   "surf": "さぞ",
+   "en": "You must surely be tired after your long journey.",
+   "sid": "bl:さぞ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:さほど",
+  "w": "さほど",
+  "r": "さほど",
+  "m": "(not) so much, (not) particularly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "さほど",
+  "bl": {
+   "pre": "駅{えき}まで",
+   "post": "遠{とお}くないので、歩{ある}いて行{い}こう。",
+   "ans": "さほど",
+   "surf": "さほど",
+   "en": "It isn't so far to the station, so let's walk.",
+   "sid": "bl:さほど",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:しくじる",
+  "w": "しくじる",
+  "r": "しくじる",
+  "m": "to mess up, to blunder",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "しくじる",
+  "cls": "godan",
+  "bl": {
+   "pre": "大事{だいじ}な面接{めんせつ}で、緊張{きんちょう}して",
+   "post": "しまった。",
+   "ans": "しくじって",
+   "surf": "しくじって",
+   "en": "I got nervous and messed up at an important interview.",
+   "sid": "bl:しくじる",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:じっくり",
+  "w": "じっくり",
+  "r": "じっくり",
+  "m": "carefully, without rushing",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "じっくり",
+  "bl": {
+   "pre": "時間{じかん}はあるので、",
+   "post": "考{かんが}えてください。",
+   "ans": "じっくり",
+   "surf": "じっくり",
+   "en": "There's plenty of time, so please think it over carefully.",
+   "sid": "bl:じっくり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:しなやか",
+  "w": "しなやか",
+  "r": "しなやか",
+  "m": "supple, flexible",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "しなやか",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "体操{たいそう}選手{せんしゅ}の体{からだ}は、",
+   "post": "によく曲{ま}がる。",
+   "ans": "しなやか",
+   "surf": "しなやか",
+   "en": "A gymnast's body is supple and bends well.",
+   "sid": "bl:しなやか",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:じめじめ",
+  "w": "じめじめ",
+  "r": "じめじめ",
+  "m": "damp, humid",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "じめじめ",
+  "bl": {
+   "pre": "梅雨{つゆ}の時期{じき}は、部屋{へや}が",
+   "post": "する。",
+   "ans": "じめじめ",
+   "surf": "じめじめ",
+   "en": "In the rainy season my room gets damp.",
+   "sid": "bl:じめじめ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ずばり",
+  "w": "ずばり",
+  "r": "ずばり",
+  "m": "to the point, exactly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ずばり",
+  "bl": {
+   "pre": "占{うらな}い師{し}は私{わたし}の悩{なや}みを",
+   "post": "言{い}い当{あ}てた。",
+   "ans": "ずばり",
+   "surf": "ずばり",
+   "en": "The fortune-teller guessed my worry exactly.",
+   "sid": "bl:ずばり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:すんなり",
+  "w": "すんなり",
+  "r": "すんなり",
+  "m": "smoothly, without trouble",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "すんなり",
+  "bl": {
+   "pre": "反対{はんたい}もなく、私{わたし}の案{あん}は",
+   "post": "通{とお}った。",
+   "ans": "すんなり",
+   "surf": "すんなり",
+   "en": "There was no opposition, and my proposal went through smoothly.",
+   "sid": "bl:すんなり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ずらっと",
+  "w": "ずらっと",
+  "r": "ずらっと",
+  "m": "in a long row",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ずらっと",
+  "bl": {
+   "pre": "人気{にんき}の店{みせ}の前{まえ}に、客{きゃく}が",
+   "post": "並{なら}んでいる。",
+   "ans": "ずらっと",
+   "surf": "ずらっと",
+   "en": "Customers are standing in a long line in front of the popular shop.",
+   "sid": "bl:ずらっと",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:そっけない",
+  "w": "そっけない",
+  "r": "そっけない",
+  "m": "curt, cold",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "そっけない",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "話{はな}しかけても、彼{かれ}は「別{べつ}に」と",
+   "post": "返事{へんじ}をした。",
+   "ans": "そっけない",
+   "surf": "そっけない",
+   "en": "I tried to talk to him, but he just gave a curt \"Not really.\"",
+   "sid": "bl:そっけない",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:そわそわ",
+  "w": "そわそわ",
+  "r": "そわそわ",
+  "m": "restlessly, fidgety",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "そわそわ",
+  "bl": {
+   "pre": "初{はじ}めてのデートの前{まえ}で、弟{おとうと}は",
+   "post": "している。",
+   "ans": "そわそわ",
+   "surf": "そわそわ",
+   "en": "My little brother is fidgety before his first date.",
+   "sid": "bl:そわそわ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:だぶだぶ",
+  "w": "だぶだぶ",
+  "r": "だぶだぶ",
+  "m": "too big, baggy",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "だぶだぶ",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "父{ちち}の服{ふく}を着{き}てみたら、大{おお}きくて",
+   "post": "だった。",
+   "ans": "だぶだぶ",
+   "surf": "だぶだぶ",
+   "en": "I tried on my father's clothes, and they were big and baggy.",
+   "sid": "bl:だぶだぶ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ちやほや",
+  "w": "ちやほや",
+  "r": "ちやほや",
+  "m": "pampering, making a fuss of",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ちやほや",
+  "bl": {
+   "pre": "彼{かれ}は子{こ}どものころ、周{まわ}りから",
+   "post": "されて育{そだ}った。",
+   "ans": "ちやほや",
+   "surf": "ちやほや",
+   "en": "As a child, he grew up being made a fuss of by everyone around him.",
+   "sid": "bl:ちやほや"
+  }
+ },
+ {
+  "id": "v:つくづく",
+  "w": "つくづく",
+  "r": "つくづく",
+  "m": "deeply, keenly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "つくづく",
+  "bl": {
+   "pre": "入院{にゅういん}して、家族{かぞく}のありがたさを",
+   "post": "感{かん}じた。",
+   "ans": "つくづく",
+   "surf": "つくづく",
+   "en": "Being in the hospital made me deeply appreciate my family.",
+   "sid": "bl:つくづく",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:てきぱき",
+  "w": "てきぱき",
+  "r": "てきぱき",
+  "m": "briskly, efficiently",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "てきぱき",
+  "bl": {
+   "pre": "彼女{かのじょ}は",
+   "post": "と仕事{しごと}を片付{かたづ}ける。",
+   "ans": "てきぱき",
+   "surf": "てきぱき",
+   "en": "She gets through her work briskly.",
+   "sid": "bl:てきぱき",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:とかく",
+  "w": "とかく",
+  "r": "とかく",
+  "m": "tending to, apt to",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "とかく",
+  "bl": {
+   "pre": "新人{しんじん}は",
+   "post": "失敗{しっぱい}を恐{おそ}れがちだ。",
+   "ans": "とかく",
+   "surf": "とかく",
+   "en": "New employees tend to be afraid of making mistakes.",
+   "sid": "bl:とかく",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:とっさに",
+  "w": "とっさに",
+  "r": "とっさに",
+  "m": "in an instant, on reflex",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "とっさに",
+  "bl": {
+   "pre": "ボールが飛{と}んできて、",
+   "post": "頭{あたま}を下{さ}げた。",
+   "ans": "とっさに",
+   "surf": "とっさに",
+   "en": "A ball came flying at me, and I ducked on reflex.",
+   "sid": "bl:とっさに",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:とことん",
+  "w": "とことん",
+  "r": "とことん",
+  "m": "thoroughly, to the very end",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "とことん",
+  "bl": {
+   "pre": "今夜{こんや}は納得{なっとく}できるまで、",
+   "post": "話{はな}し合{あ}おう。",
+   "ans": "とことん",
+   "surf": "とことん",
+   "en": "Tonight, let's talk it out thoroughly until we're satisfied.",
+   "sid": "bl:とことん",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:なおさら",
+  "w": "なおさら",
+  "r": "なおさら",
+  "m": "all the more, still more",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "なおさら",
+  "bl": {
+   "pre": "禁止{きんし}されると、",
+   "post": "やりたくなる。",
+   "ans": "なおさら",
+   "surf": "なおさら",
+   "en": "When something is forbidden, you want to do it all the more.",
+   "sid": "bl:なおさら",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:根こそぎ",
+  "w": "根こそぎ",
+  "r": "ねこそぎ",
+  "m": "completely, root and all",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "根{ね}こそぎ",
+  "bl": {
+   "pre": "庭{にわ}の雑草{ざっそう}を",
+   "post": "抜{ぬ}いた。",
+   "ans": "ねこそぎ",
+   "surf": "根こそぎ",
+   "en": "I pulled up the weeds in the garden, roots and all.",
+   "sid": "bl:根こそぎ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:はかない",
+  "w": "はかない",
+  "r": "はかない",
+  "m": "fleeting, short-lived",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "はかない",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "桜{さくら}の花{はな}の命{いのち}は短{みじか}く、",
+   "post": "。",
+   "ans": "はかない",
+   "surf": "はかない",
+   "en": "The life of a cherry blossom is short and fleeting.",
+   "sid": "bl:はかない",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ひいては",
+  "w": "ひいては",
+  "r": "ひいては",
+  "m": "and by extension",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ひいては",
+  "bl": {
+   "pre": "健康{けんこう}な食事{しょくじ}は自分{じぶん}のため、",
+   "post": "家族{かぞく}のためになる。",
+   "ans": "ひいては",
+   "surf": "ひいては",
+   "en": "Eating healthily is good for you, and by extension for your family.",
+   "sid": "bl:ひいては"
+  }
+ },
+ {
+  "id": "v:ひそか",
+  "w": "ひそか",
+  "r": "ひそか",
+  "m": "secret, private",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "ひそか",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "彼{かれ}は彼女{かのじょ}に",
+   "post": "な思{おも}いを寄{よ}せている。",
+   "ans": "ひそか",
+   "surf": "ひそか",
+   "en": "He has secret feelings for her.",
+   "sid": "bl:ひそか",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ふんだん",
+  "w": "ふんだん",
+  "r": "ふんだん",
+  "m": "plentiful, lavish",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "ふんだん",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "この料理{りょうり}には、旬{しゅん}の野菜{やさい}が",
+   "post": "に使{つか}われている。",
+   "ans": "ふんだん",
+   "surf": "ふんだん",
+   "en": "Seasonal vegetables are used generously in this dish.",
+   "sid": "bl:ふんだん"
+  }
+ },
+ {
+  "id": "v:ほどほど",
+  "w": "ほどほど",
+  "r": "ほどほど",
+  "m": "moderate, in moderation",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ほどほど",
+  "bl": {
+   "pre": "体{からだ}に悪{わる}いから、お酒{さけ}は",
+   "post": "にしてください。",
+   "ans": "ほどほど",
+   "surf": "ほどほど",
+   "en": "It's bad for you, so please drink in moderation.",
+   "sid": "bl:ほどほど",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:まちまち",
+  "w": "まちまち",
+  "r": "まちまち",
+  "m": "various, differing",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "まちまち",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "集合{しゅうごう}時間{じかん}は同{おな}じだが、帰{かえ}る時間{じかん}は",
+   "post": "だ。",
+   "ans": "まちまち",
+   "surf": "まちまち",
+   "en": "We all meet at the same time, but we go home at various times.",
+   "sid": "bl:まちまち",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:まばら",
+  "w": "まばら",
+  "r": "まばら",
+  "m": "sparse, scattered",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "まばら",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "平日{へいじつ}の昼間{ひるま}なので、映画館{えいがかん}の客{きゃく}は",
+   "post": "だった。",
+   "ans": "まばら",
+   "surf": "まばら",
+   "en": "It was a weekday afternoon, so the cinema audience was sparse.",
+   "sid": "bl:まばら"
+  }
+ },
+ {
+  "id": "v:みすぼらしい",
+  "w": "みすぼらしい",
+  "r": "みすぼらしい",
+  "m": "shabby",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "みすぼらしい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "古{ふる}くて",
+   "post": "店{みせ}だが、味{あじ}は最高{さいこう}だ。",
+   "ans": "みすぼらしい",
+   "surf": "みすぼらしい",
+   "en": "It's an old, shabby place, but the food is superb.",
+   "sid": "bl:みすぼらしい"
+  }
+ },
+ {
+  "id": "v:むやみに",
+  "w": "むやみに",
+  "r": "むやみに",
+  "m": "recklessly, without good reason",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "むやみに",
+  "bl": {
+   "pre": "知{し}らない人{ひと}に、",
+   "post": "住所{じゅうしょ}を教{おし}えてはいけない。",
+   "ans": "むやみに",
+   "surf": "むやみに",
+   "en": "You mustn't give out your address to strangers without good reason.",
+   "sid": "bl:むやみに",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:めきめき",
+  "w": "めきめき",
+  "r": "めきめき",
+  "m": "rapidly, noticeably",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "めきめき",
+  "bl": {
+   "pre": "毎日{まいにち}練習{れんしゅう}して、ピアノが",
+   "post": "上達{じょうたつ}した。",
+   "ans": "めきめき",
+   "surf": "めきめき",
+   "en": "I practiced every day, and my piano playing improved rapidly.",
+   "sid": "bl:めきめき",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:めど",
+  "w": "めど",
+  "r": "めど",
+  "m": "prospect, idea of when",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "めど",
+  "bl": {
+   "pre": "来週{らいしゅう}には、仕事{しごと}が終{お}わる",
+   "post": "がつきそうだ。",
+   "ans": "めど",
+   "surf": "めど",
+   "en": "By next week we should have an idea of when the work will be finished.",
+   "sid": "bl:めど",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:もしくは",
+  "w": "もしくは",
+  "r": "もしくは",
+  "m": "or (formal)",
+  "lv": 1,
+  "pos": "conj",
+  "fur": "もしくは",
+  "bl": {
+   "pre": "お電話{でんわ}",
+   "post": "メールでご連絡{れんらく}ください。",
+   "ans": "もしくは",
+   "surf": "もしくは",
+   "en": "Please contact us by phone or email.",
+   "sid": "bl:もしくは",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ややこしい",
+  "w": "ややこしい",
+  "r": "ややこしい",
+  "m": "complicated, confusing",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "ややこしい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "同{おな}じ名前{なまえ}の人{ひと}が三人{さんにん}もいて、",
+   "post": "。",
+   "ans": "ややこしい",
+   "surf": "ややこしい",
+   "en": "There are three people with the same name, and it's confusing.",
+   "sid": "bl:ややこしい",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:やけに",
+  "w": "やけに",
+  "r": "やけに",
+  "m": "awfully, unusually",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "やけに",
+  "bl": {
+   "pre": "いつもうるさい弟{おとうと}が、今日{きょう}は",
+   "post": "静{しず}かだ。",
+   "ans": "やけに",
+   "surf": "やけに",
+   "en": "My little brother is always noisy, but today he's awfully quiet.",
+   "sid": "bl:やけに",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:やんわり",
+  "w": "やんわり",
+  "r": "やんわり",
+  "m": "gently, softly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "やんわり",
+  "bl": {
+   "pre": "相手{あいて}を傷{きず}つけないように、",
+   "post": "と断{ことわ}った。",
+   "ans": "やんわり",
+   "surf": "やんわり",
+   "en": "I declined gently so as not to hurt their feelings.",
+   "sid": "bl:やんわり",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:ろくに",
+  "w": "ろくに",
+  "r": "ろくに",
+  "m": "(not) properly, hardly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "ろくに",
+  "bl": {
+   "pre": "忙{いそが}しくて、昼{ひる}ご飯{はん}も",
+   "post": "食{た}べられなかった。",
+   "ans": "ろくに",
+   "surf": "ろくに",
+   "en": "I was so busy I could hardly even eat lunch.",
+   "sid": "bl:ろくに"
+  }
+ },
+ {
+  "id": "v:もどかしい",
+  "w": "もどかしい",
+  "r": "もどかしい",
+  "m": "frustrating, impatient",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "もどかしい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "言{い}いたいことが英語{えいご}で言{い}えなくて、",
+   "post": "。",
+   "ans": "もどかしい",
+   "surf": "もどかしい",
+   "en": "It's frustrating not being able to say what I want in English.",
+   "sid": "bl:もどかしい",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:あっけない",
+  "w": "あっけない",
+  "r": "あっけない",
+  "m": "disappointingly quick, too easy",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "あっけない",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "決勝{けっしょう}は五分{ごふん}で終{お}わり、",
+   "post": "幕切{まくぎ}れだった。",
+   "ans": "あっけない",
+   "surf": "あっけない",
+   "en": "The final was over in five minutes, a disappointingly quick finish.",
+   "sid": "bl:あっけない"
+  }
+ },
+ {
+  "id": "v:あやふや",
+  "w": "あやふや",
+  "r": "あやふや",
+  "m": "vague, uncertain",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "あやふや",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "昔{むかし}のことなので、記憶{きおく}が",
+   "post": "だ。",
+   "ans": "あやふや",
+   "surf": "あやふや",
+   "en": "It was a long time ago, so my memory is hazy.",
+   "sid": "bl:あやふや",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:気まぐれ",
+  "w": "気まぐれ",
+  "r": "きまぐれ",
+  "m": "whim; fickle",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "気{き}まぐれ",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "うちの猫{ねこ}は",
+   "post": "で、呼{よ}んでも来{こ}ない日{ひ}がある。",
+   "ans": "きまぐれ",
+   "surf": "気まぐれ",
+   "en": "Our cat is fickle, and some days won't come when called.",
+   "sid": "bl:気まぐれ",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:気まずい",
+  "w": "気まずい",
+  "r": "きまずい",
+  "m": "awkward, uncomfortable",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "気{き}まずい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "けんかした後{あと}なので、顔{かお}を合{あ}わせるのが",
+   "post": "。",
+   "ans": "きまずい",
+   "surf": "気まずい",
+   "en": "We've just had a fight, so it's awkward to see each other.",
+   "sid": "bl:気まずい"
+  }
+ },
+ {
+  "id": "v:気難しい",
+  "w": "気難しい",
+  "r": "きむずかしい",
+  "m": "hard to please",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "気難{きむずか}しい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "隣{となり}のおじいさんは",
+   "post": "、めったに笑{わら}わない。",
+   "ans": "きむずかしくて",
+   "surf": "気難しくて",
+   "en": "The old man next door is hard to please and seldom smiles.",
+   "sid": "bl:気難しい",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:気さく",
+  "w": "気さく",
+  "r": "きさく",
+  "m": "friendly, approachable",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "気{き}さく",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "店長{てんちょう}は",
+   "post": "な人{ひと}で、誰{だれ}にでも話{はな}しかける。",
+   "ans": "きさく",
+   "surf": "気さく",
+   "en": "The manager is a friendly person who talks to everyone.",
+   "sid": "bl:気さく",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:根強い",
+  "w": "根強い",
+  "r": "ねづよい",
+  "m": "deep-rooted, firmly established",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "根強{ねづよ}い",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "この古{ふる}いゲームには、今{いま}も",
+   "post": "人気{にんき}がある。",
+   "ans": "ねづよい",
+   "surf": "根強い",
+   "en": "This old game is still enduringly popular.",
+   "sid": "bl:根強い",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:心強い",
+  "w": "心強い",
+  "r": "こころづよい",
+  "m": "reassuring",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "心強{こころづよ}い",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "あなたが一緒{いっしょ}にいてくれると、とても",
+   "post": "。",
+   "ans": "こころづよい",
+   "surf": "心強い",
+   "en": "It's very reassuring to have you with me.",
+   "sid": "bl:心強い"
+  }
+ },
+ {
+  "id": "v:心残り",
+  "w": "心残り",
+  "r": "こころのこり",
+  "m": "regret, something left undone",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "心残{こころのこ}り",
+  "bl": {
+   "pre": "京都{きょうと}で金閣寺{きんかくじ}を見{み}られなかったのが",
+   "post": "だ。",
+   "ans": "こころのこり",
+   "surf": "心残り",
+   "en": "My one regret is that I couldn't see Kinkaku-ji in Kyoto.",
+   "sid": "bl:心残り",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:後ろめたい",
+  "w": "後ろめたい",
+  "r": "うしろめたい",
+  "m": "feeling guilty",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "後{うし}ろめたい",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "うそをついてしまい、少{すこ}し",
+   "post": "。",
+   "ans": "うしろめたい",
+   "surf": "後ろめたい",
+   "en": "I told a lie, and I feel a little guilty.",
+   "sid": "bl:後ろめたい"
+  }
+ },
+ {
+  "id": "v:潔い",
+  "w": "潔い",
+  "r": "いさぎよい",
+  "m": "gracious, clean (in defeat)",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "潔{いさぎよ}い",
+  "cls": "i-adj",
+  "bl": {
+   "pre": "彼{かれ}は言{い}い訳{わけ}をせず、",
+   "post": "負{ま}けを認{みと}めた。",
+   "ans": "いさぎよく",
+   "surf": "潔く",
+   "en": "He made no excuses and graciously admitted defeat.",
+   "sid": "bl:潔い",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:愛想",
+  "w": "愛想",
+  "r": "あいそ",
+  "m": "friendliness, amiability",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "愛想{あいそ}",
+  "bl": {
+   "pre": "あの店員{てんいん}は",
+   "post": "がよく、いつも笑顔{えがお}だ。",
+   "ans": "あいそ",
+   "surf": "愛想",
+   "en": "That clerk is friendly and always smiling.",
+   "sid": "bl:愛想",
+   "alts": [
+    "あいそう"
+   ],
+   "hint": 1
+  },
+  "alt": [
+   "あいそう"
+  ]
+ },
+ {
+  "id": "v:相性",
+  "w": "相性",
+  "r": "あいしょう",
+  "m": "compatibility",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "相性{あいしょう}",
+  "bl": {
+   "pre": "このワインは魚{さかな}料理{りょうり}との",
+   "post": "がいい。",
+   "ans": "あいしょう",
+   "surf": "相性",
+   "en": "This wine goes well with fish.",
+   "sid": "bl:相性"
+  }
+ },
+ {
+  "id": "v:間柄",
+  "w": "間柄",
+  "r": "あいだがら",
+  "m": "relationship (between people)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "間柄{あいだがら}",
+  "bl": {
+   "pre": "彼{かれ}とは、何{なん}でも話{はな}せる",
+   "post": "だ。",
+   "ans": "あいだがら",
+   "surf": "間柄",
+   "en": "He and I have the kind of relationship where we can talk about anything.",
+   "sid": "bl:間柄",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:値する",
+  "w": "値する",
+  "r": "あたいする",
+  "m": "to deserve, to be worth",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "値{あたい}する",
+  "cls": "suru",
+  "bl": {
+   "pre": "彼女{かのじょ}の努力{どりょく}は称賛{しょうさん}に",
+   "post": "。",
+   "ans": "あたいする",
+   "surf": "値する",
+   "en": "Her efforts deserve praise.",
+   "sid": "bl:値する"
+  }
+ },
+ {
+  "id": "v:鮮やか",
+  "w": "鮮やか",
+  "r": "あざやか",
+  "m": "vivid, brilliant",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "鮮{あざ}やか",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "秋{あき}の山{やま}は、",
+   "post": "な赤{あか}や黄色{きいろ}に染{そ}まる。",
+   "ans": "あざやか",
+   "surf": "鮮やか",
+   "en": "In autumn the mountains turn vivid reds and yellows.",
+   "sid": "bl:鮮やか",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:過ち",
+  "w": "過ち",
+  "r": "あやまち",
+  "m": "mistake, fault",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "過{あやま}ち",
+  "bl": {
+   "pre": "同{おな}じ",
+   "post": "を二度{にど}と繰{く}り返{かえ}さないようにしよう。",
+   "ans": "あやまち",
+   "surf": "過ち",
+   "en": "Let's make sure never to repeat the same mistake.",
+   "sid": "bl:過ち",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:一任",
+  "w": "一任",
+  "r": "いちにん",
+  "m": "leaving entirely to",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "一任{いちにん}",
+  "bl": {
+   "pre": "会場{かいじょう}選{えら}びは、幹事{かんじ}の田中{たなか}さんに",
+   "post": "します。",
+   "ans": "いちにん",
+   "surf": "一任",
+   "en": "We'll leave the choice of venue entirely to Tanaka, the organizer.",
+   "sid": "bl:一任",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:潤う",
+  "w": "潤う",
+  "r": "うるおう",
+  "m": "to be moistened; to profit",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "潤{うるお}う",
+  "cls": "godan",
+  "bl": {
+   "pre": "観光客{かんこうきゃく}が増{ふ}えて、町{まち}の経済{けいざい}が",
+   "post": "。",
+   "ans": "うるおった",
+   "surf": "潤った",
+   "en": "More tourists came, and the town's economy benefited.",
+   "sid": "bl:潤う"
+  }
+ },
+ {
+  "id": "v:上回る",
+  "w": "上回る",
+  "r": "うわまわる",
+  "m": "to exceed, to be above",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "上回{うわまわ}る",
+  "cls": "godan",
+  "bl": {
+   "pre": "来場者{らいじょうしゃ}は、予想{よそう}を",
+   "post": "一万人{いちまんにん}だった。",
+   "ans": "うわまわる",
+   "surf": "上回る",
+   "en": "There were ten thousand visitors, exceeding expectations.",
+   "sid": "bl:上回る",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:下回る",
+  "w": "下回る",
+  "r": "したまわる",
+  "m": "to fall below",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "下回{したまわ}る",
+  "cls": "godan",
+  "bl": {
+   "pre": "今年{ことし}の夏{なつ}は涼{すず}しく、気温{きおん}が平年{へいねん}を",
+   "post": "。",
+   "ans": "したまわった",
+   "surf": "下回った",
+   "en": "This summer was cool, with temperatures below the average.",
+   "sid": "bl:下回る"
+  }
+ },
+ {
+  "id": "v:打ち切る",
+  "w": "打ち切る",
+  "r": "うちきる",
+  "m": "to cut short, to discontinue",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "打{う}ち切{き}る",
+  "cls": "godan",
+  "bl": {
+   "pre": "視聴率{しちょうりつ}が低{ひく}くて、その番組{ばんぐみ}は",
+   "post": "。",
+   "ans": "うちきられた",
+   "surf": "打ち切られた",
+   "en": "The ratings were low, and the program was cancelled.",
+   "sid": "bl:打ち切る"
+  }
+ },
+ {
+  "id": "v:打ち込む",
+  "w": "打ち込む",
+  "r": "うちこむ",
+  "m": "to devote oneself to; to type in",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "打{う}ち込{こ}む",
+  "cls": "godan",
+  "bl": {
+   "pre": "高校{こうこう}時代{じだい}は、野球{やきゅう}に",
+   "post": "いた。",
+   "ans": "うちこんで",
+   "surf": "打ち込んで",
+   "en": "In high school I threw myself into baseball.",
+   "sid": "bl:打ち込む",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:重んじる",
+  "w": "重んじる",
+  "r": "おもんじる",
+  "m": "to value, to attach importance to",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "重{おも}んじる",
+  "cls": "ichidan",
+  "bl": {
+   "pre": "この学校{がっこう}は、昔{むかし}から礼儀{れいぎ}を",
+   "post": "いる。",
+   "ans": "おもんじて",
+   "surf": "重んじて",
+   "en": "This school has always attached importance to good manners.",
+   "sid": "bl:重んじる",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:面影",
+  "w": "面影",
+  "r": "おもかげ",
+  "m": "trace, vestige; look (of someone)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "面影{おもかげ}",
+  "bl": {
+   "pre": "大人{おとな}になった彼{かれ}に、子{こ}どものころの",
+   "post": "が残{のこ}っている。",
+   "ans": "おもかげ",
+   "surf": "面影",
+   "en": "Though he's grown up, he still has a look of his childhood self.",
+   "sid": "bl:面影",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:庇う",
+  "w": "庇う",
+  "r": "かばう",
+  "m": "to protect, to stick up for",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "庇{かば}う",
+  "cls": "godan",
+  "bl": {
+   "pre": "私{わたし}が怒{おこ}られたとき、姉{あね}が",
+   "post": "くれた。",
+   "ans": "かばって",
+   "surf": "庇って",
+   "en": "When I got scolded, my sister stuck up for me.",
+   "sid": "bl:庇う",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:くつろぐ",
+  "w": "くつろぐ",
+  "r": "くつろぐ",
+  "m": "to relax, to make oneself at home",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "くつろぐ",
+  "cls": "godan",
+  "bl": {
+   "pre": "どうぞ、自分{じぶん}の家{いえ}のように",
+   "post": "ください。",
+   "ans": "くつろいで",
+   "surf": "くつろいで",
+   "en": "Please relax and make yourself at home.",
+   "sid": "bl:くつろぐ"
+  }
+ },
+ {
+  "id": "v:打撃",
+  "w": "打撃",
+  "r": "だげき",
+  "m": "blow, damage; batting",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "打撃{だげき}",
+  "bl": {
+   "pre": "長雨{ながあめ}で、農家{のうか}は大{おお}きな",
+   "post": "を受{う}けた。",
+   "ans": "だげき",
+   "surf": "打撃",
+   "en": "The long rain dealt farmers a heavy blow.",
+   "sid": "bl:打撃",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:痛感",
+  "w": "痛感",
+  "r": "つうかん",
+  "m": "feeling keenly",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "痛感{つうかん}",
+  "bl": {
+   "pre": "海外{かいがい}旅行{りょこう}で、英語{えいご}の必要性{ひつようせい}を",
+   "post": "した。",
+   "ans": "つうかん",
+   "surf": "痛感",
+   "en": "Traveling abroad made me keenly feel the need for English.",
+   "sid": "bl:痛感",
+   "hint": 1
+  }
+ }
+]

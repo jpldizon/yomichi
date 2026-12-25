@@ -1,4 +1,4 @@
-// The curriculum, built by tools/build_content.py into curriculum.json (N5–N2).
+// The curriculum, built by tools/build_content.py into curriculum.json (N5–N2) and tools/add_n1.py.
 import data from './curriculum.json';
 import type { WordClass } from '../language/conjugate';
 
@@ -15,5 +15,5 @@ export interface ForgePred { dict: string; conj: string; conjR: string; label: s
 export interface ForgeSentence { id: string; lv: number; en: string; reg: string; pieces: ForgePiece[]; pred: ForgePred }
 export const CURRICULUM = data as { vocab: Vocab[]; grammar: GrammarPoint[]; sentences: Sentence[]; readings: Reading[]; kanjiLook: Record<string, string[]>; forge: ForgeSentence[] };
 
-export const LEVELS = [5, 4, 3, 2] as const;
+export const LEVELS = [5, 4, 3, 2, 1] as const;
 export const levelName = (lv: number) => `N${lv}`;

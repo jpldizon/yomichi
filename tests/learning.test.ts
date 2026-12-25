@@ -123,7 +123,7 @@ describe('proficiency', () => {
     const v = domainReports(L).find(r => r.domain === 'vocab')!;
     expect(v.readiness).toBeGreaterThan(0);
     expect(b1Report(L).measured).toBe(false);      // combat answers never count toward B1
-    expect(domainReports(L).find(r => r.domain === 'listening')!.levels.every(c => c.total > 0)).toBe(true);
+    expect(domainReports(L).find(r => r.domain === 'listening')!.levels.every(c => c.lv === 1 || c.total > 0)).toBe(true);
   });
 });
 

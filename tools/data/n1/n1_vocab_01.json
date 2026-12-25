@@ -1,0 +1,1754 @@
+[
+ {
+  "id": "v:獲得",
+  "w": "獲得",
+  "r": "かくとく",
+  "m": "acquisition, winning",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "獲得{かくとく}",
+  "bl": {
+   "pre": "日本{にほん}チームが金{きん}メダルを",
+   "post": "した。",
+   "ans": "かくとく",
+   "surf": "獲得",
+   "en": "The Japanese team won the gold medal.",
+   "sid": "bl:獲得",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:確保",
+  "w": "確保",
+  "r": "かくほ",
+  "m": "securing, ensuring",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "確保{かくほ}",
+  "bl": {
+   "pre": "花見{はなみ}の場所{ばしょ}を朝早{あさはや}く",
+   "post": "しておいた。",
+   "ans": "かくほ",
+   "surf": "確保",
+   "en": "I secured our cherry-blossom viewing spot early in the morning.",
+   "sid": "bl:確保",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:導入",
+  "w": "導入",
+  "r": "どうにゅう",
+  "m": "introduction (of a system)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "導入{どうにゅう}",
+  "bl": {
+   "pre": "来月{らいげつ}から新{あたら}しいシステムを",
+   "post": "します。",
+   "ans": "どうにゅう",
+   "surf": "導入",
+   "en": "We'll introduce a new system from next month.",
+   "sid": "bl:導入"
+  }
+ },
+ {
+  "id": "v:促進",
+  "w": "促進",
+  "r": "そくしん",
+  "m": "promotion, furthering",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "促進{そくしん}",
+  "bl": {
+   "pre": "運動{うんどう}には血行{けっこう}を",
+   "post": "する効果{こうか}がある。",
+   "ans": "そくしん",
+   "surf": "促進",
+   "en": "Exercise has the effect of promoting blood circulation.",
+   "sid": "bl:促進",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:推進",
+  "w": "推進",
+  "r": "すいしん",
+  "m": "pushing forward, promotion",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "推進{すいしん}",
+  "bl": {
+   "pre": "市{し}はごみを減{へ}らす運動{うんどう}を",
+   "post": "している。",
+   "ans": "すいしん",
+   "surf": "推進",
+   "en": "The city is pushing forward a campaign to reduce waste.",
+   "sid": "bl:推進",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:対処",
+  "w": "対処",
+  "r": "たいしょ",
+  "m": "dealing with, handling",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "対処{たいしょ}",
+  "bl": {
+   "pre": "トラブルには落{お}ち着{つ}いて",
+   "post": "してください。",
+   "ans": "たいしょ",
+   "surf": "対処",
+   "en": "Please deal with trouble calmly.",
+   "sid": "bl:対処",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:検証",
+  "w": "検証",
+  "r": "けんしょう",
+  "m": "verification",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "検証{けんしょう}",
+  "bl": {
+   "pre": "その説{せつ}が正{ただ}しいか、実験{じっけん}で",
+   "post": "する。",
+   "ans": "けんしょう",
+   "surf": "検証",
+   "en": "We'll verify by experiment whether the theory is correct.",
+   "sid": "bl:検証",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:分担",
+  "w": "分担",
+  "r": "ぶんたん",
+  "m": "dividing up (work)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "分担{ぶんたん}",
+  "bl": {
+   "pre": "家事{かじ}は夫婦{ふうふ}で",
+   "post": "しています。",
+   "ans": "ぶんたん",
+   "surf": "分担",
+   "en": "My spouse and I share the housework.",
+   "sid": "bl:分担",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:委託",
+  "w": "委託",
+  "r": "いたく",
+  "m": "outsourcing, entrusting",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "委託{いたく}",
+  "bl": {
+   "pre": "清掃{せいそう}は専門{せんもん}の会社{かいしゃ}に",
+   "post": "している。",
+   "ans": "いたく",
+   "surf": "委託",
+   "en": "We outsource the cleaning to a specialist company.",
+   "sid": "bl:委託",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:依存",
+  "w": "依存",
+  "r": "いぞん",
+  "m": "dependence",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "依存{いぞん}",
+  "bl": {
+   "pre": "この国{くに}は石油{せきゆ}を輸入{ゆにゅう}に",
+   "post": "している。",
+   "ans": "いぞん",
+   "surf": "依存",
+   "en": "This country depends on imports for its oil.",
+   "sid": "bl:依存",
+   "alts": [
+    "いそん"
+   ]
+  },
+  "alt": [
+   "いそん"
+  ]
+ },
+ {
+  "id": "v:意向",
+  "w": "意向",
+  "r": "いこう",
+  "m": "intention, wishes",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "意向{いこう}",
+  "bl": {
+   "pre": "まずお客様{きゃくさま}のご",
+   "post": "を伺{うかが}いましょう。",
+   "ans": "いこう",
+   "surf": "意向",
+   "en": "First, let's ask what the customer's wishes are.",
+   "sid": "bl:意向",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:一環",
+  "w": "一環",
+  "r": "いっかん",
+  "m": "part (of a larger plan)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "一環{いっかん}",
+  "bl": {
+   "pre": "研修{けんしゅう}の",
+   "post": "として、工場{こうじょう}を見学{けんがく}した。",
+   "ans": "いっかん",
+   "surf": "一環",
+   "en": "As part of our training, we toured the factory.",
+   "sid": "bl:一環"
+  }
+ },
+ {
+  "id": "v:一括",
+  "w": "一括",
+  "r": "いっかつ",
+  "m": "lump, all together",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "一括{いっかつ}",
+  "bl": {
+   "pre": "代金{だいきん}は",
+   "post": "でお支払{しはら}いですか。",
+   "ans": "いっかつ",
+   "surf": "一括",
+   "en": "Will you pay the whole amount at once?",
+   "sid": "bl:一括"
+  }
+ },
+ {
+  "id": "v:一律",
+  "w": "一律",
+  "r": "いちりつ",
+  "m": "uniform, across the board",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "一律{いちりつ}",
+  "bl": {
+   "pre": "送料{そうりょう}は全国{ぜんこく}",
+   "post": "五百円{ごひゃくえん}です。",
+   "ans": "いちりつ",
+   "surf": "一律",
+   "en": "Shipping is a flat 500 yen nationwide.",
+   "sid": "bl:一律"
+  }
+ },
+ {
+  "id": "v:一連",
+  "w": "一連",
+  "r": "いちれん",
+  "m": "a series (of)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "一連{いちれん}",
+  "bl": {
+   "pre": "作業{さぎょう}の",
+   "post": "の流{なが}れを説明{せつめい}します。",
+   "ans": "いちれん",
+   "surf": "一連",
+   "en": "I'll explain the whole sequence of the work.",
+   "sid": "bl:一連"
+  }
+ },
+ {
+  "id": "v:一切",
+  "w": "一切",
+  "r": "いっさい",
+  "m": "(not) at all, entirely",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "一切{いっさい}",
+  "bl": {
+   "pre": "この商品{しょうひん}に砂糖{さとう}は",
+   "post": "使{つか}っていません。",
+   "ans": "いっさい",
+   "surf": "一切",
+   "en": "No sugar at all is used in this product.",
+   "sid": "bl:一切",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:一概に",
+  "w": "一概に",
+  "r": "いちがいに",
+  "m": "(not) necessarily, sweepingly",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "一概{いちがい}に",
+  "bl": {
+   "pre": "高{たか}い物{もの}が良{よ}いとは、",
+   "post": "言{い}えない。",
+   "ans": "いちがいに",
+   "surf": "一概に",
+   "en": "You can't say across the board that expensive things are good.",
+   "sid": "bl:一概に"
+  }
+ },
+ {
+  "id": "v:異論",
+  "w": "異論",
+  "r": "いろん",
+  "m": "objection",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "異論{いろん}",
+  "bl": {
+   "pre": "この案{あん}に",
+   "post": "のある方{かた}はいますか。",
+   "ans": "いろん",
+   "surf": "異論",
+   "en": "Does anyone have an objection to this plan?",
+   "sid": "bl:異論"
+  }
+ },
+ {
+  "id": "v:違和感",
+  "w": "違和感",
+  "r": "いわかん",
+  "m": "feeling that something is off",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "違和感{いわかん}",
+  "bl": {
+   "pre": "新{あたら}しい眼鏡{めがね}に、まだ",
+   "post": "がある。",
+   "ans": "いわかん",
+   "surf": "違和感",
+   "en": "My new glasses still feel a little off.",
+   "sid": "bl:違和感"
+  }
+ },
+ {
+  "id": "v:運用",
+  "w": "運用",
+  "r": "うんよう",
+  "m": "operation, putting to use",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "運用{うんよう}",
+  "bl": {
+   "pre": "専門家{せんもんか}にお金{かね}の",
+   "post": "を任{まか}せている。",
+   "ans": "うんよう",
+   "surf": "運用",
+   "en": "I leave the investment of my money to an expert.",
+   "sid": "bl:運用"
+  }
+ },
+ {
+  "id": "v:閲覧",
+  "w": "閲覧",
+  "r": "えつらん",
+  "m": "viewing, browsing",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "閲覧{えつらん}",
+  "bl": {
+   "pre": "この資料{しりょう}は図書館{としょかん}の中{なか}でだけ",
+   "post": "できます。",
+   "ans": "えつらん",
+   "surf": "閲覧",
+   "en": "You can view these materials only inside the library.",
+   "sid": "bl:閲覧"
+  }
+ },
+ {
+  "id": "v:大筋",
+  "w": "大筋",
+  "r": "おおすじ",
+  "m": "outline, general lines",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "大筋{おおすじ}",
+  "bl": {
+   "pre": "両社{りょうしゃ}は",
+   "post": "で合意{ごうい}した。",
+   "ans": "おおすじ",
+   "surf": "大筋",
+   "en": "The two companies agreed on the main points.",
+   "sid": "bl:大筋"
+  }
+ },
+ {
+  "id": "v:該当",
+  "w": "該当",
+  "r": "がいとう",
+  "m": "applying to, falling under",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "該当{がいとう}",
+  "bl": {
+   "pre": "",
+   "post": "する項目{こうもく}に丸{まる}を付{つ}けてください。",
+   "ans": "がいとう",
+   "surf": "該当",
+   "en": "Please circle the items that apply.",
+   "sid": "bl:該当"
+  }
+ },
+ {
+  "id": "v:改革",
+  "w": "改革",
+  "r": "かいかく",
+  "m": "reform",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "改革{かいかく}",
+  "bl": {
+   "pre": "新{あたら}しい大臣{だいじん}は教育{きょういく}",
+   "post": "に取{と}り組{く}んでいる。",
+   "ans": "かいかく",
+   "surf": "改革",
+   "en": "The new minister is working on education reform.",
+   "sid": "bl:改革"
+  }
+ },
+ {
+  "id": "v:改定",
+  "w": "改定",
+  "r": "かいてい",
+  "m": "revision (of prices, rules)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "改定{かいてい}",
+  "bl": {
+   "pre": "四月{しがつ}に料金{りょうきん}を",
+   "post": "いたします。",
+   "ans": "かいてい",
+   "surf": "改定",
+   "en": "We will revise our prices in April.",
+   "sid": "bl:改定",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:改修",
+  "w": "改修",
+  "r": "かいしゅう",
+  "m": "repair, renovation",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "改修{かいしゅう}",
+  "bl": {
+   "pre": "駅{えき}の",
+   "post": "工事{こうじ}は来年{らいねん}まで続{つづ}く。",
+   "ans": "かいしゅう",
+   "surf": "改修",
+   "en": "The station's renovation work will go on until next year.",
+   "sid": "bl:改修",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:開拓",
+  "w": "開拓",
+  "r": "かいたく",
+  "m": "opening up, pioneering",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "開拓{かいたく}",
+  "bl": {
+   "pre": "会社{かいしゃ}は海外{かいがい}の市場{しじょう}を",
+   "post": "している。",
+   "ans": "かいたく",
+   "surf": "開拓",
+   "en": "The company is opening up overseas markets.",
+   "sid": "bl:開拓"
+  }
+ },
+ {
+  "id": "v:概念",
+  "w": "概念",
+  "r": "がいねん",
+  "m": "concept",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "概念{がいねん}",
+  "bl": {
+   "pre": "ゼロという",
+   "post": "はインドで生{う}まれたそうだ。",
+   "ans": "がいねん",
+   "surf": "概念",
+   "en": "I hear the concept of zero was born in India.",
+   "sid": "bl:概念"
+  }
+ },
+ {
+  "id": "v:概略",
+  "w": "概略",
+  "r": "がいりゃく",
+  "m": "outline, summary",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "概略{がいりゃく}",
+  "bl": {
+   "pre": "時間{じかん}がないので、計画{けいかく}の",
+   "post": "だけ話{はな}します。",
+   "ans": "がいりゃく",
+   "surf": "概略",
+   "en": "There isn't much time, so I'll give just an outline of the plan.",
+   "sid": "bl:概略",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:介護",
+  "w": "介護",
+  "r": "かいご",
+  "m": "nursing care",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "介護{かいご}",
+  "bl": {
+   "pre": "母{はは}は祖父{そふ}の",
+   "post": "をしている。",
+   "ans": "かいご",
+   "surf": "介護",
+   "en": "My mother takes care of my elderly grandfather.",
+   "sid": "bl:介護"
+  }
+ },
+ {
+  "id": "v:介入",
+  "w": "介入",
+  "r": "かいにゅう",
+  "m": "intervention",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "介入{かいにゅう}",
+  "bl": {
+   "pre": "親{おや}は子{こ}どものけんかに",
+   "post": "しすぎないほうがいい。",
+   "ans": "かいにゅう",
+   "surf": "介入",
+   "en": "Parents shouldn't intervene too much in children's quarrels.",
+   "sid": "bl:介入"
+  }
+ },
+ {
+  "id": "v:会談",
+  "w": "会談",
+  "r": "かいだん",
+  "m": "(official) talks",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "会談{かいだん}",
+  "bl": {
+   "pre": "両国{りょうこく}の首相{しゅしょう}が東京{とうきょう}で",
+   "post": "した。",
+   "ans": "かいだん",
+   "surf": "会談",
+   "en": "The two countries' prime ministers held talks in Tokyo.",
+   "sid": "bl:会談"
+  }
+ },
+ {
+  "id": "v:解雇",
+  "w": "解雇",
+  "r": "かいこ",
+  "m": "dismissal, layoff",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "解雇{かいこ}",
+  "bl": {
+   "pre": "理由{りゆう}もなく社員{しゃいん}を",
+   "post": "することはできない。",
+   "ans": "かいこ",
+   "surf": "解雇",
+   "en": "You can't dismiss an employee without a reason.",
+   "sid": "bl:解雇"
+  }
+ },
+ {
+  "id": "v:解除",
+  "w": "解除",
+  "r": "かいじょ",
+  "m": "cancellation, lifting",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "解除{かいじょ}",
+  "bl": {
+   "pre": "大雨{おおあめ}の警報{けいほう}が",
+   "post": "された。",
+   "ans": "かいじょ",
+   "surf": "解除",
+   "en": "The heavy rain warning was lifted.",
+   "sid": "bl:解除"
+  }
+ },
+ {
+  "id": "v:開示",
+  "w": "開示",
+  "r": "かいじ",
+  "m": "disclosure",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "開示{かいじ}",
+  "bl": {
+   "pre": "会社{かいしゃ}は株主{かぶぬし}に情報{じょうほう}を",
+   "post": "する義務{ぎむ}がある。",
+   "ans": "かいじ",
+   "surf": "開示",
+   "en": "Companies have a duty to disclose information to shareholders.",
+   "sid": "bl:開示",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:回避",
+  "w": "回避",
+  "r": "かいひ",
+  "m": "avoidance",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "回避{かいひ}",
+  "bl": {
+   "pre": "早{はや}めに連絡{れんらく}したので、混乱{こんらん}を",
+   "post": "できた。",
+   "ans": "かいひ",
+   "surf": "回避",
+   "en": "We were able to avoid confusion because we made contact early.",
+   "sid": "bl:回避"
+  }
+ },
+ {
+  "id": "v:解明",
+  "w": "解明",
+  "r": "かいめい",
+  "m": "clarifying, solving",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "解明{かいめい}",
+  "bl": {
+   "pre": "研究者{けんきゅうしゃ}が星{ほし}の謎{なぞ}を",
+   "post": "した。",
+   "ans": "かいめい",
+   "surf": "解明",
+   "en": "Researchers solved the mystery of the star.",
+   "sid": "bl:解明",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:核心",
+  "w": "核心",
+  "r": "かくしん",
+  "m": "core, heart (of a matter)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "核心{かくしん}",
+  "bl": {
+   "pre": "彼女{かのじょ}の質問{しつもん}は問題{もんだい}の",
+   "post": "を突{つ}いていた。",
+   "ans": "かくしん",
+   "surf": "核心",
+   "en": "Her question struck at the heart of the matter.",
+   "sid": "bl:核心"
+  }
+ },
+ {
+  "id": "v:確信",
+  "w": "確信",
+  "r": "かくしん",
+  "m": "firm belief, conviction",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "確信{かくしん}",
+  "bl": {
+   "pre": "きっとうまくいくと",
+   "post": "しています。",
+   "ans": "かくしん",
+   "surf": "確信",
+   "en": "I'm convinced that it will go well.",
+   "sid": "bl:確信",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:革新",
+  "w": "革新",
+  "r": "かくしん",
+  "m": "innovation",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "革新{かくしん}",
+  "bl": {
+   "pre": "技術{ぎじゅつ}の",
+   "post": "が私{わたし}たちの生活{せいかつ}を変{か}えた。",
+   "ans": "かくしん",
+   "surf": "革新",
+   "en": "Technological innovation has changed our lives.",
+   "sid": "bl:革新"
+  }
+ },
+ {
+  "id": "v:確立",
+  "w": "確立",
+  "r": "かくりつ",
+  "m": "establishment",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "確立{かくりつ}",
+  "bl": {
+   "pre": "彼{かれ}は独自{どくじ}の画風{がふう}を",
+   "post": "した。",
+   "ans": "かくりつ",
+   "surf": "確立",
+   "en": "He established his own style of painting.",
+   "sid": "bl:確立"
+  }
+ },
+ {
+  "id": "v:合併",
+  "w": "合併",
+  "r": "がっぺい",
+  "m": "merger",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "合併{がっぺい}",
+  "bl": {
+   "pre": "二{ふた}つの銀行{ぎんこう}が",
+   "post": "して、名前{なまえ}が変{か}わった。",
+   "ans": "がっぺい",
+   "surf": "合併",
+   "en": "The two banks merged and the name changed.",
+   "sid": "bl:合併",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:合致",
+  "w": "合致",
+  "r": "がっち",
+  "m": "agreement, match",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "合致{がっち}",
+  "bl": {
+   "pre": "この部屋{へや}は私{わたし}の条件{じょうけん}と",
+   "post": "している。",
+   "ans": "がっち",
+   "surf": "合致",
+   "en": "This apartment matches my conditions.",
+   "sid": "bl:合致",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:活性化",
+  "w": "活性化",
+  "r": "かっせいか",
+  "m": "revitalization",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "活性化{かっせいか}",
+  "bl": {
+   "pre": "祭{まつ}りで町{まち}の",
+   "post": "を図{はか}る。",
+   "ans": "かっせいか",
+   "surf": "活性化",
+   "en": "We aim to revitalize the town with a festival.",
+   "sid": "bl:活性化"
+  }
+ },
+ {
+  "id": "v:合意",
+  "w": "合意",
+  "r": "ごうい",
+  "m": "agreement",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "合意{ごうい}",
+  "bl": {
+   "pre": "長{なが}い話{はな}し合{あ}いの末{すえ}、双方{そうほう}が",
+   "post": "に達{たっ}した。",
+   "ans": "ごうい",
+   "surf": "合意",
+   "en": "After long discussions, the two sides reached an agreement.",
+   "sid": "bl:合意"
+  }
+ },
+ {
+  "id": "v:加入",
+  "w": "加入",
+  "r": "かにゅう",
+  "m": "joining, enrollment",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "加入{かにゅう}",
+  "bl": {
+   "pre": "海外旅行{かいがいりょこう}の前{まえ}に保険{ほけん}に",
+   "post": "した。",
+   "ans": "かにゅう",
+   "surf": "加入",
+   "en": "I took out insurance before my trip abroad.",
+   "sid": "bl:加入"
+  }
+ },
+ {
+  "id": "v:過労",
+  "w": "過労",
+  "r": "かろう",
+  "m": "overwork",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "過労{かろう}",
+  "bl": {
+   "pre": "",
+   "post": "で倒{たお}れないように、ちゃんと休{やす}んでね。",
+   "ans": "かろう",
+   "surf": "過労",
+   "en": "Be sure to rest so you don't collapse from overwork.",
+   "sid": "bl:過労"
+  }
+ },
+ {
+  "id": "v:稼働",
+  "w": "稼働",
+  "r": "かどう",
+  "m": "operation (of a machine)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "稼働{かどう}",
+  "bl": {
+   "pre": "新{あたら}しい工場{こうじょう}は来月{らいげつ}から",
+   "post": "する。",
+   "ans": "かどう",
+   "surf": "稼働",
+   "en": "The new factory starts operating next month.",
+   "sid": "bl:稼働"
+  }
+ },
+ {
+  "id": "v:構築",
+  "w": "構築",
+  "r": "こうちく",
+  "m": "building (a system, relationship)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "構築{こうちく}",
+  "bl": {
+   "pre": "取引先{とりひきさき}と信頼{しんらい}関係{かんけい}を",
+   "post": "する。",
+   "ans": "こうちく",
+   "surf": "構築",
+   "en": "We build relationships of trust with our clients.",
+   "sid": "bl:構築",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:簡潔",
+  "w": "簡潔",
+  "r": "かんけつ",
+  "m": "concise",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "簡潔{かんけつ}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "要点{ようてん}だけを",
+   "post": "に述{の}べてください。",
+   "ans": "かんけつ",
+   "surf": "簡潔",
+   "en": "Please state only the main points concisely.",
+   "sid": "bl:簡潔"
+  }
+ },
+ {
+  "id": "v:勧告",
+  "w": "勧告",
+  "r": "かんこく",
+  "m": "official advice, recommendation",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "勧告{かんこく}",
+  "bl": {
+   "pre": "住民{じゅうみん}に避難{ひなん}の",
+   "post": "が出{だ}された。",
+   "ans": "かんこく",
+   "surf": "勧告",
+   "en": "Residents were officially advised to evacuate.",
+   "sid": "bl:勧告"
+  }
+ },
+ {
+  "id": "v:還元",
+  "w": "還元",
+  "r": "かんげん",
+  "m": "giving back, returning",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "還元{かんげん}",
+  "bl": {
+   "pre": "店{みせ}は利益{りえき}の一部{いちぶ}をお客{きゃく}さんに",
+   "post": "している。",
+   "ans": "かんげん",
+   "surf": "還元",
+   "en": "The shop gives part of its profits back to customers.",
+   "sid": "bl:還元",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:換算",
+  "w": "換算",
+  "r": "かんさん",
+  "m": "conversion (units, money)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "換算{かんさん}",
+  "bl": {
+   "pre": "百{ひゃく}ドルを円{えん}に",
+   "post": "すると、いくらですか。",
+   "ans": "かんさん",
+   "surf": "換算",
+   "en": "How much is a hundred dollars converted into yen?",
+   "sid": "bl:換算"
+  }
+ },
+ {
+  "id": "v:監視",
+  "w": "監視",
+  "r": "かんし",
+  "m": "watching, surveillance",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "監視{かんし}",
+  "bl": {
+   "pre": "プールでは係員{かかりいん}が常{つね}に",
+   "post": "している。",
+   "ans": "かんし",
+   "surf": "監視",
+   "en": "At the pool, staff are always keeping watch.",
+   "sid": "bl:監視",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:慣習",
+  "w": "慣習",
+  "r": "かんしゅう",
+  "m": "custom, convention",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "慣習{かんしゅう}",
+  "bl": {
+   "pre": "この地域{ちいき}には古{ふる}い",
+   "post": "が残{のこ}っている。",
+   "ans": "かんしゅう",
+   "surf": "慣習",
+   "en": "Old customs remain in this region.",
+   "sid": "bl:慣習",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:干渉",
+  "w": "干渉",
+  "r": "かんしょう",
+  "m": "interference, meddling",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "干渉{かんしょう}",
+  "bl": {
+   "pre": "親{おや}に私生活{しせいかつ}まで",
+   "post": "されたくない。",
+   "ans": "かんしょう",
+   "surf": "干渉",
+   "en": "I don't want my parents interfering in my private life.",
+   "sid": "bl:干渉"
+  }
+ },
+ {
+  "id": "v:寛容",
+  "w": "寛容",
+  "r": "かんよう",
+  "m": "tolerant, generous",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "寛容{かんよう}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "部長{ぶちょう}は部下{ぶか}の失敗{しっぱい}に",
+   "post": "だ。",
+   "ans": "かんよう",
+   "surf": "寛容",
+   "en": "The department head is tolerant of subordinates' mistakes.",
+   "sid": "bl:寛容"
+  }
+ },
+ {
+  "id": "v:緩和",
+  "w": "緩和",
+  "r": "かんわ",
+  "m": "easing, relaxation",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "緩和{かんわ}",
+  "bl": {
+   "pre": "規制{きせい}が",
+   "post": "され、ビザが取{と}りやすくなった。",
+   "ans": "かんわ",
+   "surf": "緩和",
+   "en": "Regulations were eased, and visas became easier to get.",
+   "sid": "bl:緩和"
+  }
+ },
+ {
+  "id": "v:関与",
+  "w": "関与",
+  "r": "かんよ",
+  "m": "involvement",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "関与{かんよ}",
+  "bl": {
+   "pre": "私{わたし}はその決定{けってい}には",
+   "post": "していません。",
+   "ans": "かんよ",
+   "surf": "関与",
+   "en": "I was not involved in that decision.",
+   "sid": "bl:関与"
+  }
+ },
+ {
+  "id": "v:肝心",
+  "w": "肝心",
+  "r": "かんじん",
+  "m": "essential, crucial",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "肝心{かんじん}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "旅行{りょこう}に来{き}たのに、",
+   "post": "なカメラを忘{わす}れた。",
+   "ans": "かんじん",
+   "surf": "肝心",
+   "en": "I came on a trip but forgot the crucial thing, my camera.",
+   "sid": "bl:肝心"
+  }
+ },
+ {
+  "id": "v:観点",
+  "w": "観点",
+  "r": "かんてん",
+  "m": "point of view",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "観点{かんてん}",
+  "bl": {
+   "pre": "安全{あんぜん}の",
+   "post": "から、ここは立入禁止{たちいりきんし}です。",
+   "ans": "かんてん",
+   "surf": "観点",
+   "en": "From the standpoint of safety, this area is off limits.",
+   "sid": "bl:観点"
+  }
+ },
+ {
+  "id": "v:危機",
+  "w": "危機",
+  "r": "きき",
+  "m": "crisis",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "危機{きき}",
+  "bl": {
+   "pre": "みんなで協力{きょうりょく}して経営{けいえい}の",
+   "post": "を乗{の}り越{こ}えた。",
+   "ans": "きき",
+   "surf": "危機",
+   "en": "We all worked together and got over the business crisis.",
+   "sid": "bl:危機"
+  }
+ },
+ {
+  "id": "v:規格",
+  "w": "規格",
+  "r": "きかく",
+  "m": "standard, specification",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "規格{きかく}",
+  "bl": {
+   "pre": "この電池{でんち}は国際{こくさい}",
+   "post": "に合{あ}っている。",
+   "ans": "きかく",
+   "surf": "規格",
+   "en": "This battery meets the international standard.",
+   "sid": "bl:規格"
+  }
+ },
+ {
+  "id": "v:規制",
+  "w": "規制",
+  "r": "きせい",
+  "m": "regulation, control",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "規制{きせい}",
+  "bl": {
+   "pre": "花火大会{はなびたいかい}の日{ひ}は交通{こうつう}",
+   "post": "がある。",
+   "ans": "きせい",
+   "surf": "規制",
+   "en": "There are traffic restrictions on the day of the fireworks.",
+   "sid": "bl:規制"
+  }
+ },
+ {
+  "id": "v:規範",
+  "w": "規範",
+  "r": "きはん",
+  "m": "norm, model",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "規範{きはん}",
+  "bl": {
+   "pre": "社会{しゃかい}の",
+   "post": "は時代{じだい}とともに変{か}わる。",
+   "ans": "きはん",
+   "surf": "規範",
+   "en": "Society's norms change with the times.",
+   "sid": "bl:規範"
+  }
+ },
+ {
+  "id": "v:起源",
+  "w": "起源",
+  "r": "きげん",
+  "m": "origin",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "起源{きげん}",
+  "bl": {
+   "pre": "すしの",
+   "post": "は東南{とうなん}アジアにあるという。",
+   "ans": "きげん",
+   "surf": "起源",
+   "en": "The origin of sushi is said to lie in Southeast Asia.",
+   "sid": "bl:起源",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:機構",
+  "w": "機構",
+  "r": "きこう",
+  "m": "structure, organization",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "機構{きこう}",
+  "bl": {
+   "pre": "役所{やくしょ}の",
+   "post": "は複雑{ふくざつ}で分{わ}かりにくい。",
+   "ans": "きこう",
+   "surf": "機構",
+   "en": "The structure of the government office is complex and hard to grasp.",
+   "sid": "bl:機構",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:疑惑",
+  "w": "疑惑",
+  "r": "ぎわく",
+  "m": "suspicion, doubt",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "疑惑{ぎわく}",
+  "bl": {
+   "pre": "市長{しちょう}は会見{かいけん}で",
+   "post": "を否定{ひてい}した。",
+   "ans": "ぎわく",
+   "surf": "疑惑",
+   "en": "The mayor denied the suspicions at a press conference.",
+   "sid": "bl:疑惑"
+  }
+ },
+ {
+  "id": "v:兆し",
+  "w": "兆し",
+  "r": "きざし",
+  "m": "sign, indication",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "兆{きざ}し",
+  "bl": {
+   "pre": "景気{けいき}に回復{かいふく}の",
+   "post": "が見{み}えてきた。",
+   "ans": "きざし",
+   "surf": "兆し",
+   "en": "Signs of recovery have begun to show in the economy.",
+   "sid": "bl:兆し",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:棄権",
+  "w": "棄権",
+  "r": "きけん",
+  "m": "withdrawing, abstention",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "棄権{きけん}",
+  "bl": {
+   "pre": "足{あし}をけがして、マラソンを途中{とちゅう}で",
+   "post": "した。",
+   "ans": "きけん",
+   "surf": "棄権",
+   "en": "I hurt my foot and withdrew partway through the marathon.",
+   "sid": "bl:棄権",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:寄贈",
+  "w": "寄贈",
+  "r": "きぞう",
+  "m": "donation (of goods)",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "寄贈{きぞう}",
+  "bl": {
+   "pre": "卒業生{そつぎょうせい}が学校{がっこう}にピアノを",
+   "post": "した。",
+   "ans": "きぞう",
+   "surf": "寄贈",
+   "en": "A graduate donated a piano to the school.",
+   "sid": "bl:寄贈",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:軌道",
+  "w": "軌道",
+  "r": "きどう",
+  "m": "orbit; track",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "軌道{きどう}",
+  "bl": {
+   "pre": "新{あたら}しい事業{じぎょう}がやっと",
+   "post": "に乗{の}った。",
+   "ans": "きどう",
+   "surf": "軌道",
+   "en": "The new business has finally got on track.",
+   "sid": "bl:軌道"
+  }
+ },
+ {
+  "id": "v:寄与",
+  "w": "寄与",
+  "r": "きよ",
+  "m": "contribution",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "寄与{きよ}",
+  "bl": {
+   "pre": "彼{かれ}の研究{けんきゅう}は医学{いがく}の発展{はってん}に",
+   "post": "した。",
+   "ans": "きよ",
+   "surf": "寄与",
+   "en": "His research contributed to the advancement of medicine.",
+   "sid": "bl:寄与",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:決め手",
+  "w": "決め手",
+  "r": "きめて",
+  "m": "deciding factor",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "決{き}め手{て}",
+  "bl": {
+   "pre": "この家{いえ}に決{き}めた",
+   "post": "は、広{ひろ}い庭{にわ}です。",
+   "ans": "きめて",
+   "surf": "決め手",
+   "en": "The deciding factor in choosing this house was the big garden.",
+   "sid": "bl:決め手"
+  }
+ },
+ {
+  "id": "v:却下",
+  "w": "却下",
+  "r": "きゃっか",
+  "m": "rejection",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "却下{きゃっか}",
+  "bl": {
+   "pre": "私{わたし}の提案{ていあん}は会議{かいぎ}で",
+   "post": "された。",
+   "ans": "きゃっか",
+   "surf": "却下",
+   "en": "My proposal was rejected at the meeting.",
+   "sid": "bl:却下",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:究極",
+  "w": "究極",
+  "r": "きゅうきょく",
+  "m": "ultimate",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "究極{きゅうきょく}",
+  "bl": {
+   "pre": "これは私{わたし}にとって",
+   "post": "のラーメンだ。",
+   "ans": "きゅうきょく",
+   "surf": "究極",
+   "en": "This is the ultimate ramen for me.",
+   "sid": "bl:究極"
+  }
+ },
+ {
+  "id": "v:急遽",
+  "w": "急遽",
+  "r": "きゅうきょ",
+  "m": "in a hurry, on short notice",
+  "lv": 1,
+  "pos": "adverb",
+  "fur": "急遽{きゅうきょ}",
+  "bl": {
+   "pre": "台風{たいふう}のため、会場{かいじょう}が",
+   "post": "変更{へんこう}になった。",
+   "ans": "きゅうきょ",
+   "surf": "急遽",
+   "en": "Because of the typhoon, the venue was changed on short notice.",
+   "sid": "bl:急遽"
+  }
+ },
+ {
+  "id": "v:救済",
+  "w": "救済",
+  "r": "きゅうさい",
+  "m": "relief, aid",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "救済{きゅうさい}",
+  "bl": {
+   "pre": "被災者{ひさいしゃ}を",
+   "post": "する制度{せいど}ができた。",
+   "ans": "きゅうさい",
+   "surf": "救済",
+   "en": "A system for giving relief to disaster victims was set up.",
+   "sid": "bl:救済"
+  }
+ },
+ {
+  "id": "v:窮屈",
+  "w": "窮屈",
+  "r": "きゅうくつ",
+  "m": "cramped, constrained",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "窮屈{きゅうくつ}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "この上着{うわぎ}は",
+   "post": "で、腕{うで}が動{うご}かしにくい。",
+   "ans": "きゅうくつ",
+   "surf": "窮屈",
+   "en": "This jacket is tight, and it's hard to move my arms.",
+   "sid": "bl:窮屈",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:給付",
+  "w": "給付",
+  "r": "きゅうふ",
+  "m": "payment, benefit",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "給付{きゅうふ}",
+  "bl": {
+   "pre": "退職後{たいしょくご}に年金{ねんきん}の",
+   "post": "を受{う}ける。",
+   "ans": "きゅうふ",
+   "surf": "給付",
+   "en": "You receive pension benefits after you retire.",
+   "sid": "bl:給付"
+  }
+ },
+ {
+  "id": "v:起用",
+  "w": "起用",
+  "r": "きよう",
+  "m": "appointment, casting",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "起用{きよう}",
+  "bl": {
+   "pre": "監督{かんとく}は新人{しんじん}の俳優{はいゆう}を主役{しゅやく}に",
+   "post": "した。",
+   "ans": "きよう",
+   "surf": "起用",
+   "en": "The director cast a new actor in the lead role.",
+   "sid": "bl:起用"
+  }
+ },
+ {
+  "id": "v:驚異",
+  "w": "驚異",
+  "r": "きょうい",
+  "m": "wonder, marvel",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "驚異{きょうい}",
+  "bl": {
+   "pre": "人間{にんげん}の体{からだ}はまさに自然{しぜん}の",
+   "post": "だ。",
+   "ans": "きょうい",
+   "surf": "驚異",
+   "en": "The human body is truly a wonder of nature.",
+   "sid": "bl:驚異"
+  }
+ },
+ {
+  "id": "v:協議",
+  "w": "協議",
+  "r": "きょうぎ",
+  "m": "discussion, consultation",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "協議{きょうぎ}",
+  "bl": {
+   "pre": "関係者{かんけいしゃ}と",
+   "post": "した上{うえ}で決定{けってい}します。",
+   "ans": "きょうぎ",
+   "surf": "協議",
+   "en": "We'll decide after consulting with those involved.",
+   "sid": "bl:協議",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:強行",
+  "w": "強行",
+  "r": "きょうこう",
+  "m": "forcing through",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "強行{きょうこう}",
+  "bl": {
+   "pre": "反対{はんたい}が多{おお}かったが、工事{こうじ}は",
+   "post": "された。",
+   "ans": "きょうこう",
+   "surf": "強行",
+   "en": "There was much opposition, but the construction was forced through.",
+   "sid": "bl:強行"
+  }
+ },
+ {
+  "id": "v:強硬",
+  "w": "強硬",
+  "r": "きょうこう",
+  "m": "firm, hard-line",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "強硬{きょうこう}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "社長{しゃちょう}は値上{ねあ}げに",
+   "post": "に反対{はんたい}している。",
+   "ans": "きょうこう",
+   "surf": "強硬",
+   "en": "The president is firmly opposed to raising prices.",
+   "sid": "bl:強硬"
+  }
+ },
+ {
+  "id": "v:強制",
+  "w": "強制",
+  "r": "きょうせい",
+  "m": "compulsion, force",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "強制{きょうせい}",
+  "bl": {
+   "pre": "参加{さんか}は自由{じゆう}で、",
+   "post": "ではありません。",
+   "ans": "きょうせい",
+   "surf": "強制",
+   "en": "Taking part is optional, not compulsory.",
+   "sid": "bl:強制",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:業績",
+  "w": "業績",
+  "r": "ぎょうせき",
+  "m": "results, achievements",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "業績{ぎょうせき}",
+  "bl": {
+   "pre": "会社{かいしゃ}の",
+   "post": "が上{あ}がり、ボーナスが増{ふ}えた。",
+   "ans": "ぎょうせき",
+   "surf": "業績",
+   "en": "The company's results improved, and our bonuses went up.",
+   "sid": "bl:業績"
+  }
+ },
+ {
+  "id": "v:協調",
+  "w": "協調",
+  "r": "きょうちょう",
+  "m": "cooperation, harmony",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "協調{きょうちょう}",
+  "bl": {
+   "pre": "チームの仕事{しごと}では",
+   "post": "性{せい}が大切{たいせつ}だ。",
+   "ans": "きょうちょう",
+   "surf": "協調",
+   "en": "In teamwork, being cooperative is important.",
+   "sid": "bl:協調"
+  }
+ },
+ {
+  "id": "v:協定",
+  "w": "協定",
+  "r": "きょうてい",
+  "m": "agreement, pact",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "協定{きょうてい}",
+  "bl": {
+   "pre": "両国{りょうこく}は貿易{ぼうえき}",
+   "post": "を結{むす}んだ。",
+   "ans": "きょうてい",
+   "surf": "協定",
+   "en": "The two countries concluded a trade agreement.",
+   "sid": "bl:協定"
+  }
+ },
+ {
+  "id": "v:業務",
+  "w": "業務",
+  "r": "ぎょうむ",
+  "m": "business, duties",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "業務{ぎょうむ}",
+  "bl": {
+   "pre": "本日{ほんじつ}の",
+   "post": "は五時{ごじ}で終了{しゅうりょう}しました。",
+   "ans": "ぎょうむ",
+   "surf": "業務",
+   "en": "Business for today ended at five o'clock.",
+   "sid": "bl:業務",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:共鳴",
+  "w": "共鳴",
+  "r": "きょうめい",
+  "m": "sympathy; resonance",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "共鳴{きょうめい}",
+  "bl": {
+   "pre": "彼女{かのじょ}の考{かんが}えに",
+   "post": "して、活動{かつどう}に参加{さんか}した。",
+   "ans": "きょうめい",
+   "surf": "共鳴",
+   "en": "Her ideas struck a chord with me, so I joined the activities.",
+   "sid": "bl:共鳴",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:局面",
+  "w": "局面",
+  "r": "きょくめん",
+  "m": "phase, stage",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "局面{きょくめん}",
+  "bl": {
+   "pre": "交渉{こうしょう}は新{あたら}しい",
+   "post": "に入{はい}った。",
+   "ans": "きょくめん",
+   "surf": "局面",
+   "en": "The negotiations entered a new phase.",
+   "sid": "bl:局面"
+  }
+ },
+ {
+  "id": "v:拠点",
+  "w": "拠点",
+  "r": "きょてん",
+  "m": "base, hub",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "拠点{きょてん}",
+  "bl": {
+   "pre": "彼女{かのじょ}は京都{きょうと}を",
+   "post": "に活動{かつどう}している。",
+   "ans": "きょてん",
+   "surf": "拠点",
+   "en": "She works with Kyoto as her base.",
+   "sid": "bl:拠点"
+  }
+ },
+ {
+  "id": "v:許容",
+  "w": "許容",
+  "r": "きょよう",
+  "m": "tolerance, permission",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "許容{きょよう}",
+  "bl": {
+   "pre": "この程度{ていど}の遅{おく}れは",
+   "post": "範囲{はんい}だ。",
+   "ans": "きょよう",
+   "surf": "許容",
+   "en": "This much of a delay is within the acceptable range.",
+   "sid": "bl:許容",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:際立つ",
+  "w": "際立つ",
+  "r": "きわだつ",
+  "m": "to stand out",
+  "lv": 1,
+  "pos": "verb",
+  "fur": "際立{きわだ}つ",
+  "cls": "godan",
+  "bl": {
+   "pre": "白{しろ}い壁{かべ}に赤{あか}い花{はな}が",
+   "post": "見{み}える。",
+   "ans": "きわだって",
+   "surf": "際立って",
+   "en": "The red flowers stand out against the white wall.",
+   "sid": "bl:際立つ"
+  }
+ },
+ {
+  "id": "v:均衡",
+  "w": "均衡",
+  "r": "きんこう",
+  "m": "balance, equilibrium",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "均衡{きんこう}",
+  "bl": {
+   "pre": "後半{こうはん}に一点{いってん}入{はい}り、試合{しあい}の",
+   "post": "が破{やぶ}れた。",
+   "ans": "きんこう",
+   "surf": "均衡",
+   "en": "A goal in the second half broke the deadlock in the match.",
+   "sid": "bl:均衡"
+  }
+ },
+ {
+  "id": "v:緊迫",
+  "w": "緊迫",
+  "r": "きんぱく",
+  "m": "tension",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "緊迫{きんぱく}",
+  "bl": {
+   "pre": "",
+   "post": "した場面{ばめん}が続{つづ}き、映画{えいが}から目{め}が離{はな}せない。",
+   "ans": "きんぱく",
+   "surf": "緊迫",
+   "en": "Tense scenes keep coming, and I can't take my eyes off the film.",
+   "sid": "bl:緊迫",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:吟味",
+  "w": "吟味",
+  "r": "ぎんみ",
+  "m": "careful examination",
+  "lv": 1,
+  "pos": "noun",
+  "fur": "吟味{ぎんみ}",
+  "bl": {
+   "pre": "料理人{りょうりにん}は材料{ざいりょう}をよく",
+   "post": "して選{えら}ぶ。",
+   "ans": "ぎんみ",
+   "surf": "吟味",
+   "en": "A chef examines ingredients carefully before choosing them.",
+   "sid": "bl:吟味"
+  }
+ },
+ {
+  "id": "v:緊密",
+  "w": "緊密",
+  "r": "きんみつ",
+  "m": "close (cooperation)",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "緊密{きんみつ}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "支店{してん}と",
+   "post": "に連絡{れんらく}を取{と}り合{あ}う。",
+   "ans": "きんみつ",
+   "surf": "緊密",
+   "en": "We keep in close contact with our branch offices.",
+   "sid": "bl:緊密",
+   "hint": 1
+  }
+ },
+ {
+  "id": "v:勤勉",
+  "w": "勤勉",
+  "r": "きんべん",
+  "m": "diligent",
+  "lv": 1,
+  "pos": "adj",
+  "fur": "勤勉{きんべん}",
+  "cls": "na-adj",
+  "bl": {
+   "pre": "兄{あに}は",
+   "post": "で、毎朝{まいあさ}五時{ごじ}から勉強{べんきょう}する。",
+   "ans": "きんべん",
+   "surf": "勤勉",
+   "en": "My older brother is diligent and studies from five every morning.",
+   "sid": "bl:勤勉",
+   "hint": 1
+  }
+ }
+]

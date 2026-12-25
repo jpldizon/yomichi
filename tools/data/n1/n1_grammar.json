@@ -1,0 +1,1815 @@
+[
+ {
+  "id": "g:～が早いか",
+  "pat": "～が早いか",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "ti",
+  "en": "as soon as, the instant",
+  "ex": "チャイムが鳴{な}るが早{はや}いか、子{こ}どもたちは外{そと}へ飛{と}び出{だ}した。",
+  "exPlain": "チャイムが鳴るが早いか、子どもたちは外へ飛び出した。",
+  "target": "が早いか",
+  "exEn": "The instant the bell rang, the children rushed outside.",
+  "scroll": {
+   "rule": "Dictionary-form verb + が早いか: the instant X happens, Y follows; written style, not for requests or plans (鳴るが早いか).",
+   "ex": [
+    {
+     "ja": "弟{おとうと}は家{いえ}に帰{かえ}るが早{はや}いか、冷蔵庫{れいぞうこ}を開{あ}けた。",
+     "en": "The instant my brother got home, he opened the fridge."
+    },
+    {
+     "ja": "発売{はつばい}されるが早{はや}いか、チケットは売{う}り切{き}れた。",
+     "en": "The tickets sold out the instant they went on sale."
+    }
+   ]
+  },
+  "kw": [
+   "鳴る",
+   "外",
+   "飛び出す"
+  ]
+ },
+ {
+  "id": "g:～や否や",
+  "pat": "～や否や",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "ti",
+  "en": "as soon as, no sooner than",
+  "ex": "彼女{かのじょ}は席{せき}に着{つ}くや否{いな}や、パソコンを開{ひら}いた。",
+  "exPlain": "彼女は席に着くや否や、パソコンを開いた。",
+  "target": "や否や",
+  "exEn": "No sooner had she sat down than she opened her laptop.",
+  "scroll": {
+   "rule": "Dictionary-form verb + や否や: no sooner X than Y; written style (着くや否や).",
+   "ex": [
+    {
+     "ja": "ドアが開{ひら}くや否{いな}や、客{きゃく}が一斉{いっせい}に入{はい}ってきた。",
+     "en": "No sooner had the doors opened than the customers all came in."
+    },
+    {
+     "ja": "その動画{どうが}は公開{こうかい}されるや否{いな}や、話題{わだい}になった。",
+     "en": "The video became the talk of the town as soon as it was released."
+    }
+   ]
+  },
+  "kw": [
+   "彼女",
+   "席",
+   "着く",
+   "パソコン",
+   "開く"
+  ]
+ },
+ {
+  "id": "g:～なり（直後）",
+  "pat": "～なり（直後）",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "ti",
+  "en": "the moment (he/she) did",
+  "ex": "彼{かれ}は電話{でんわ}を切{き}るなり、部屋{へや}を飛{と}び出{だ}した。",
+  "exPlain": "彼は電話を切るなり、部屋を飛び出した。",
+  "target": "なり",
+  "exEn": "The moment he hung up the phone, he dashed out of the room.",
+  "scroll": {
+   "rule": "Dictionary-form verb + なり: the moment someone does X, the same person does something unexpected (切るなり).",
+   "ex": [
+    {
+     "ja": "妹{いもうと}は私{わたし}の顔{かお}を見{み}るなり、笑{わら}い出{だ}した。",
+     "en": "The moment my sister saw my face, she burst out laughing."
+    },
+    {
+     "ja": "父{ちち}はソファに座{すわ}るなり、眠{ねむ}ってしまった。",
+     "en": "My father fell asleep the moment he sat down on the sofa."
+    }
+   ]
+  },
+  "kw": [
+   "彼",
+   "電話",
+   "切る",
+   "部屋",
+   "飛び出す"
+  ]
+ },
+ {
+  "id": "g:～そばから",
+  "pat": "～そばから",
+  "lv": 1,
+  "conn": "V:d,V:ta",
+  "fn": "ti",
+  "en": "no sooner … than (again and again)",
+  "ex": "片付{かたづ}けるそばから、子{こ}どもが部屋{へや}を散{ち}らかす。",
+  "exPlain": "片付けるそばから、子どもが部屋を散らかす。",
+  "target": "そばから",
+  "exEn": "As fast as I tidy up, my kid messes up the room again.",
+  "scroll": {
+   "rule": "Dictionary-form or た-form verb + そばから: as soon as you do X, it is undone, over and over (片付けるそばから).",
+   "ex": [
+    {
+     "ja": "単語{たんご}を覚{おぼ}えるそばから、忘{わす}れてしまう。",
+     "en": "I forget words as fast as I learn them."
+    },
+    {
+     "ja": "クッキーは焼{や}いたそばから、なくなっていった。",
+     "en": "The cookies disappeared as fast as I baked them."
+    }
+   ]
+  },
+  "kw": [
+   "片付ける",
+   "部屋",
+   "散らかす"
+  ]
+ },
+ {
+  "id": "g:～てからというもの",
+  "pat": "～てからというもの",
+  "lv": 1,
+  "conn": "V:te",
+  "fn": "ti",
+  "en": "ever since (a big change)",
+  "ex": "犬{いぬ}を飼{か}ってからというもの、毎朝{まいあさ}早{はや}く起{お}きるようになった。",
+  "exPlain": "犬を飼ってからというもの、毎朝早く起きるようになった。",
+  "target": "てからというもの",
+  "exEn": "Ever since we got a dog, I've been getting up early every morning.",
+  "scroll": {
+   "rule": "て-form + からというもの: ever since X, things have been very different (飼ってからというもの).",
+   "ex": [
+    {
+     "ja": "彼女{かのじょ}に出会{であ}ってからというもの、毎日{まいにち}が楽{たの}しい。",
+     "en": "Ever since I met her, every day has been fun."
+    },
+    {
+     "ja": "一人{ひとり}暮{ぐ}らしを始{はじ}めてからというもの、料理{りょうり}が上手{じょうず}になった。",
+     "en": "Ever since I started living alone, I've become better at cooking."
+    }
+   ]
+  },
+  "kw": [
+   "犬",
+   "飼う",
+   "毎朝",
+   "早い",
+   "起きる"
+  ]
+ },
+ {
+  "id": "g:～にあって",
+  "pat": "～にあって",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "ti",
+  "en": "in, under (a special situation)",
+  "ex": "この不況{ふきょう}にあって、あの会社{かいしゃ}は売{う}り上{あ}げを伸{の}ばしている。",
+  "exPlain": "この不況にあって、あの会社は売り上げを伸ばしている。",
+  "target": "にあって",
+  "exEn": "Even in this recession, that company is increasing its sales.",
+  "scroll": {
+   "rule": "Noun + にあって: in such a special time, place or position; formal (不況にあって).",
+   "ex": [
+    {
+     "ja": "変化{へんか}の激{はげ}しい時代{じだい}にあって、学{まな}び続{つづ}けることが大切{たいせつ}だ。",
+     "en": "In an age of rapid change, it is important to keep learning."
+    },
+    {
+     "ja": "社長{しゃちょう}という立場{たちば}にあって、彼女{かのじょ}は誰{だれ}よりも早{はや}く出社{しゅっしゃ}する。",
+     "en": "In her position as president, she comes to work earlier than anyone."
+    }
+   ]
+  },
+  "kw": [
+   "不況",
+   "会社",
+   "売り上げ",
+   "伸ばす"
+  ]
+ },
+ {
+  "id": "g:～を皮切りに",
+  "pat": "～を皮切りに",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "ti",
+  "en": "starting with (the first of many)",
+  "ex": "東京{とうきょう}公演{こうえん}を皮切{かわき}りに、全国{ぜんこく}ツアーが始{はじ}まる。",
+  "exPlain": "東京公演を皮切りに、全国ツアーが始まる。",
+  "target": "を皮切りに",
+  "exEn": "The national tour begins, starting with a show in Tokyo.",
+  "scroll": {
+   "rule": "Noun + を皮切りに: starting with X, a series of similar things follows (東京公演を皮切りに).",
+   "ex": [
+    {
+     "ja": "駅前{えきまえ}の店{みせ}を皮切{かわき}りに、次々{つぎつぎ}と支店{してん}を出{だ}した。",
+     "en": "Starting with the shop by the station, they opened one branch after another."
+    },
+    {
+     "ja": "彼{かれ}の発言{はつげん}を皮切{かわき}りに、多{おお}くの意見{いけん}が出{で}た。",
+     "en": "His remark was the first of many opinions."
+    }
+   ]
+  },
+  "kw": [
+   "全国",
+   "始まる"
+  ]
+ },
+ {
+  "id": "g:～に至るまで",
+  "pat": "～に至るまで",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "right up to, down to (every last)",
+  "ex": "この店{みせ}は、料理{りょうり}から食器{しょっき}に至{いた}るまで、こだわっている。",
+  "exPlain": "この店は、料理から食器に至るまで、こだわっている。",
+  "target": "に至るまで",
+  "exEn": "This restaurant is particular about everything, from the food right down to the dishes.",
+  "scroll": {
+   "rule": "Noun + に至るまで: right up to or down to, stressing how far something reaches; often with ～から (食器に至るまで).",
+   "ex": [
+    {
+     "ja": "頭{あたま}から足{あし}の先{さき}に至{いた}るまで、雨{あめ}でびっしょりだ。",
+     "en": "I'm soaked with rain from head to toe."
+    },
+    {
+     "ja": "旅行{りょこう}の計画{けいかく}は、昼食{ちゅうしょく}の店{みせ}に至{いた}るまで決{き}まっている。",
+     "en": "The travel plans are set right down to where we'll have lunch."
+    }
+   ]
+  },
+  "kw": [
+   "店",
+   "料理",
+   "食器"
+  ]
+ },
+ {
+  "id": "g:～を限りに",
+  "pat": "～を限りに",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "ti",
+  "en": "as of, (today) being the last",
+  "ex": "今日{きょう}を限{かぎ}りに、甘{あま}い物{もの}をやめます。",
+  "exPlain": "今日を限りに、甘い物をやめます。",
+  "target": "を限りに",
+  "exEn": "As of today, I'm giving up sweets.",
+  "scroll": {
+   "rule": "Time noun + を限りに: that day is the last; something ends then (今日を限りに).",
+   "ex": [
+    {
+     "ja": "この店{みせ}は今月{こんげつ}を限{かぎ}りに閉店{へいてん}します。",
+     "en": "This shop will close for good at the end of this month."
+    },
+    {
+     "ja": "彼{かれ}は今{いま}の大会{たいかい}を限{かぎ}りに引退{いんたい}する。",
+     "en": "He will retire after the current tournament."
+    }
+   ]
+  },
+  "kw": [
+   "今日",
+   "甘い",
+   "物"
+  ]
+ },
+ {
+  "id": "g:～をもって",
+  "pat": "～をもって",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "ti",
+  "en": "as of, at (formal closing or start)",
+  "ex": "本日{ほんじつ}の営業{えいぎょう}は、午後{ごご}八時{はちじ}をもって終了{しゅうりょう}いたします。",
+  "exPlain": "本日の営業は、午後八時をもって終了いたします。",
+  "target": "をもって",
+  "exEn": "We will close for today at 8 p.m.",
+  "scroll": {
+   "rule": "Noun + をもって: as of, at (formal announcements); also \"by means of\" (八時をもって).",
+   "ex": [
+    {
+     "ja": "三月{さんがつ}末{まつ}をもって、退職{たいしょく}いたします。",
+     "en": "I will be leaving the company as of the end of March."
+    },
+    {
+     "ja": "これをもって、閉会{へいかい}とさせていただきます。",
+     "en": "With this, we will bring the meeting to a close."
+    }
+   ]
+  },
+  "kw": [
+   "営業",
+   "午後",
+   "八",
+   "時",
+   "終了"
+  ]
+ },
+ {
+  "id": "g:～といったところだ",
+  "pat": "～といったところだ",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "about … at most, roughly",
+  "ex": "駅{えき}からは、歩{ある}いて五分{ごふん}といったところだ。",
+  "exPlain": "駅からは、歩いて五分といったところだ。",
+  "target": "といったところだ",
+  "exEn": "It's about five minutes on foot from the station.",
+  "scroll": {
+   "rule": "Noun (often an amount) + といったところだ: roughly that, and not much more (五分といったところだ).",
+   "ex": [
+    {
+     "ja": "私{わたし}の英語{えいご}は、旅行{りょこう}で困{こま}らない程度{ていど}といったところだ。",
+     "en": "My English is about good enough to get by when traveling."
+    },
+    {
+     "ja": "参加者{さんかしゃ}は多{おお}くても二十人{にじゅうにん}といったところだ。",
+     "en": "There will be about twenty participants at most."
+    }
+   ]
+  },
+  "kw": [
+   "駅",
+   "歩く",
+   "五",
+   "分"
+  ]
+ },
+ {
+  "id": "g:～ならでは",
+  "pat": "～ならでは",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "only found in, unique to",
+  "ex": "この料理{りょうり}には、京都{きょうと}ならではの上品{じょうひん}さがある。",
+  "exPlain": "この料理には、京都ならではの上品さがある。",
+  "target": "ならでは",
+  "exEn": "This dish has an elegance you find only in Kyoto.",
+  "scroll": {
+   "rule": "Noun + ならでは(の): something only X could offer; praise (京都ならではの).",
+   "ex": [
+    {
+     "ja": "手作{てづく}りならではの温{あたた}かさが感{かん}じられる。",
+     "en": "You can feel the warmth that only handmade things have."
+    },
+    {
+     "ja": "これは子{こ}どもならではの面白{おもしろ}い発想{はっそう}だ。",
+     "en": "This is a fun idea that only a child could come up with."
+    }
+   ]
+  },
+  "kw": [
+   "料理"
+  ]
+ },
+ {
+  "id": "g:～たりとも",
+  "pat": "～たりとも",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "not even (one)",
+  "ex": "試験{しけん}まで、一日{いちにち}たりとも無駄{むだ}にできない。",
+  "exPlain": "試験まで、一日たりとも無駄にできない。",
+  "target": "たりとも",
+  "exEn": "I can't waste even a single day before the exam.",
+  "scroll": {
+   "rule": "一 + counter + たりとも + negative: not even one (一日たりとも).",
+   "ex": [
+    {
+     "ja": "お米{こめ}は一粒{ひとつぶ}たりとも残{のこ}してはいけない。",
+     "en": "You mustn't leave even a single grain of rice."
+    },
+    {
+     "ja": "あの日{ひ}のことは、一瞬{いっしゅん}たりとも忘{わす}れたことがない。",
+     "en": "I haven't forgotten that day for even a moment."
+    }
+   ]
+  },
+  "kw": [
+   "試験",
+   "一",
+   "日",
+   "無駄"
+  ]
+ },
+ {
+  "id": "g:～すら",
+  "pat": "～すら",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "even",
+  "ex": "忙{いそが}しくて、座{すわ}る時間{じかん}すらない。",
+  "exPlain": "忙しくて、座る時間すらない。",
+  "target": "すら",
+  "exEn": "I'm so busy I don't even have time to sit down.",
+  "scroll": {
+   "rule": "Noun + すら: even (an extreme example); a formal さえ, usually with a negative (時間すらない).",
+   "ex": [
+    {
+     "ja": "緊張{きんちょう}して、自分{じぶん}の名前{なまえ}すら言{い}えなかった。",
+     "en": "I was so nervous I couldn't even say my own name."
+    },
+    {
+     "ja": "そんなことは、子{こ}どもですら知{し}っている。",
+     "en": "Even a child knows that."
+    }
+   ]
+  },
+  "kw": [
+   "忙しい",
+   "座る",
+   "時間"
+  ]
+ },
+ {
+  "id": "g:～もさることながら",
+  "pat": "～もさることながら",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "li",
+  "en": "not only … but even more so",
+  "ex": "この映画{えいが}は、映像{えいぞう}もさることながら、音楽{おんがく}がすばらしい。",
+  "exPlain": "この映画は、映像もさることながら、音楽がすばらしい。",
+  "target": "もさることながら",
+  "exEn": "The visuals of this film are great, but the music is even more wonderful.",
+  "scroll": {
+   "rule": "Noun + もさることながら: X is of course true, but Y even more so (映像もさることながら).",
+   "ex": [
+    {
+     "ja": "あの店{みせ}は味{あじ}もさることながら、店員{てんいん}の対応{たいおう}がいい。",
+     "en": "The food at that place is good, but the service is even better."
+    },
+    {
+     "ja": "才能{さいのう}もさることながら、彼{かれ}は人一倍{ひといちばい}努力{どりょく}している。",
+     "en": "He has talent, of course, but he also works harder than anyone."
+    }
+   ]
+  },
+  "kw": [
+   "映画",
+   "音楽"
+  ]
+ },
+ {
+  "id": "g:～はおろか",
+  "pat": "～はおろか",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "let alone, not to mention",
+  "ex": "漢字{かんじ}はおろか、ひらがなもまだ読{よ}めない。",
+  "exPlain": "漢字はおろか、ひらがなもまだ読めない。",
+  "target": "はおろか",
+  "exEn": "I can't even read hiragana yet, let alone kanji.",
+  "scroll": {
+   "rule": "Noun + はおろか, Y も/さえ: X is out of the question, and not even Y (漢字はおろか).",
+   "ex": [
+    {
+     "ja": "忙{いそが}しくて、旅行{りょこう}はおろか、散歩{さんぽ}もできない。",
+     "en": "I'm so busy I can't even take a walk, let alone a trip."
+    },
+    {
+     "ja": "彼{かれ}は海外{かいがい}はおろか、県外{けんがい}にも出{で}たことがない。",
+     "en": "He has never even left his prefecture, let alone the country."
+    }
+   ]
+  },
+  "kw": [
+   "漢字"
+  ]
+ },
+ {
+  "id": "g:～にとどまらず",
+  "pat": "～にとどまらず",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "li",
+  "en": "not limited to, going beyond",
+  "ex": "アニメの人気{にんき}は日本{にほん}にとどまらず、世界中{せかいじゅう}に広{ひろ}がった。",
+  "exPlain": "アニメの人気は日本にとどまらず、世界中に広がった。",
+  "target": "にとどまらず",
+  "exEn": "The popularity of anime went beyond Japan and spread all over the world.",
+  "scroll": {
+   "rule": "Noun + にとどまらず: not limited to X but reaching further (日本にとどまらず).",
+   "ex": [
+    {
+     "ja": "彼女{かのじょ}の活動{かつどう}は音楽{おんがく}にとどまらず、映画{えいが}にも及{およ}ぶ。",
+     "en": "Her work is not limited to music but extends to film."
+    },
+    {
+     "ja": "流行{りゅうこう}は若者{わかもの}にとどまらず、中高年{ちゅうこうねん}にも広{ひろ}がっている。",
+     "en": "The trend is not limited to young people; it is spreading to older people too."
+    }
+   ]
+  },
+  "kw": [
+   "人気",
+   "日本",
+   "広がる"
+  ]
+ },
+ {
+  "id": "g:～いかんで",
+  "pat": "～いかんで",
+  "lv": 1,
+  "conn": "N:no,N:n",
+  "fn": "co",
+  "en": "depending on",
+  "ex": "努力{どりょく}いかんで、結果{けっか}は大{おお}きく変{か}わる。",
+  "exPlain": "努力いかんで、結果は大きく変わる。",
+  "target": "いかんで",
+  "exEn": "The result changes greatly depending on your effort.",
+  "scroll": {
+   "rule": "Noun (の) + いかんで: depending on how X is; formal (努力いかんで).",
+   "ex": [
+    {
+     "ja": "天候{てんこう}いかんで、出発{しゅっぱつ}を延期{えんき}する場合{ばあい}があります。",
+     "en": "Depending on the weather, we may postpone departure."
+    },
+    {
+     "ja": "交渉{こうしょう}のいかんで、計画{けいかく}が決{き}まる。",
+     "en": "The plan will be decided depending on how the negotiations go."
+    }
+   ]
+  },
+  "kw": [
+   "努力",
+   "結果",
+   "大きい",
+   "変わる"
+  ]
+ },
+ {
+  "id": "g:～をよそに",
+  "pat": "～をよそに",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "cn",
+  "en": "ignoring, indifferent to",
+  "ex": "親{おや}の心配{しんぱい}をよそに、息子{むすこ}は一人{ひとり}で旅{たび}に出{で}た。",
+  "exPlain": "親の心配をよそに、息子は一人で旅に出た。",
+  "target": "をよそに",
+  "exEn": "Ignoring his parents' worries, the son set off on a trip alone.",
+  "scroll": {
+   "rule": "Noun + をよそに: paying no attention to X (worry, criticism, noise) (心配をよそに).",
+   "ex": [
+    {
+     "ja": "周囲{しゅうい}の騒{さわ}ぎをよそに、猫{ねこ}はぐっすり眠{ねむ}っている。",
+     "en": "Indifferent to the fuss around it, the cat is fast asleep."
+    },
+    {
+     "ja": "住民{じゅうみん}の反対{はんたい}をよそに、工事{こうじ}が始{はじ}まった。",
+     "en": "The construction began despite the residents' opposition."
+    }
+   ]
+  },
+  "kw": [
+   "親",
+   "心配",
+   "息子",
+   "一人",
+   "旅",
+   "出る"
+  ]
+ },
+ {
+  "id": "g:～をものともせず",
+  "pat": "～をものともせず",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "cn",
+  "en": "undaunted by, in defiance of",
+  "ex": "選手{せんしゅ}たちは雨{あめ}をものともせず、最後{さいご}まで走{はし}った。",
+  "exPlain": "選手たちは雨をものともせず、最後まで走った。",
+  "target": "をものともせず",
+  "exEn": "Undaunted by the rain, the runners ran to the end.",
+  "scroll": {
+   "rule": "Noun (difficulty) + をものともせず: bravely, without being stopped by X; about other people, not oneself (雨をものともせず).",
+   "ex": [
+    {
+     "ja": "彼女{かのじょ}はけがをものともせず、試合{しあい}に勝{か}った。",
+     "en": "She won the match undaunted by her injury."
+    },
+    {
+     "ja": "寒{さむ}さをものともせず、子{こ}どもたちは外{そと}で遊{あそ}んでいる。",
+     "en": "The children are playing outside, undaunted by the cold."
+    }
+   ]
+  },
+  "kw": [
+   "選手",
+   "雨",
+   "最後",
+   "走る"
+  ]
+ },
+ {
+  "id": "g:～ともなると",
+  "pat": "～ともなると",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "co",
+  "en": "when it comes to, once it's",
+  "ex": "週末{しゅうまつ}ともなると、この店{みせ}は一時間{いちじかん}待{ま}ちだ。",
+  "exPlain": "週末ともなると、この店は一時間待ちだ。",
+  "target": "ともなると",
+  "exEn": "Once it's the weekend, there's an hour's wait at this place.",
+  "scroll": {
+   "rule": "Noun + ともなると: when it reaches the level or time of X, naturally… (週末ともなると).",
+   "ex": [
+    {
+     "ja": "大学生{だいがくせい}ともなると、親{おや}と出{で}かけることも減{へ}る。",
+     "en": "Once they're university students, they go out with their parents less."
+    },
+    {
+     "ja": "十二月{じゅうにがつ}ともなると、町{まち}は急{きゅう}に忙{いそが}しくなる。",
+     "en": "When December comes, the town suddenly gets busy."
+    }
+   ]
+  },
+  "kw": [
+   "店",
+   "一",
+   "時間"
+  ]
+ },
+ {
+  "id": "g:～ともあろう",
+  "pat": "～ともあろう",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "gu",
+  "en": "of all people, (someone) of such standing",
+  "ex": "先生{せんせい}ともあろう人{ひと}が、約束{やくそく}を忘{わす}れるなんて。",
+  "exPlain": "先生ともあろう人が、約束を忘れるなんて。",
+  "target": "ともあろう",
+  "exEn": "To think that a teacher, of all people, would forget a promise!",
+  "scroll": {
+   "rule": "Noun + ともあろう + 者/人が: someone respected did something unworthy; surprise or criticism (先生ともあろう人が).",
+   "ex": [
+    {
+     "ja": "一流{いちりゅう}ホテルともあろうところが、こんなミスをするとは。",
+     "en": "I can't believe a top hotel, of all places, would make a mistake like this."
+    },
+    {
+     "ja": "プロともあろう者{もの}が、道具{どうぐ}を忘{わす}れてはいけない。",
+     "en": "A professional, of all people, must not forget their tools."
+    }
+   ]
+  },
+  "kw": [
+   "先生",
+   "人",
+   "約束",
+   "忘れる"
+  ]
+ },
+ {
+  "id": "g:～たる",
+  "pat": "～たる",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "wi",
+  "en": "(one who is) in the position of",
+  "ex": "リーダーたる者{もの}は、仲間{なかま}の話{はなし}をよく聞{き}くべきだ。",
+  "exPlain": "リーダーたる者は、仲間の話をよく聞くべきだ。",
+  "target": "たる",
+  "exEn": "One who is a leader should listen carefully to the team.",
+  "scroll": {
+   "rule": "Noun + たる + noun: someone in the high position of X, with the duties that come with it; formal (リーダーたる者).",
+   "ex": [
+    {
+     "ja": "教師{きょうし}たる者{もの}、学{まな}び続{つづ}けなければならない。",
+     "en": "Anyone who is a teacher must keep on learning."
+    },
+    {
+     "ja": "親{おや}たる者{もの}、子{こ}どもの手本{てほん}になりたい。",
+     "en": "As a parent, I want to be a good example to my children."
+    }
+   ]
+  },
+  "kw": [
+   "者",
+   "仲間",
+   "話",
+   "聞く"
+  ]
+ },
+ {
+  "id": "g:～なり～なり",
+  "pat": "～なり～なり",
+  "lv": 1,
+  "conn": "V:d,N:n",
+  "fn": "li",
+  "en": "either … or (whichever you like)",
+  "ex": "分{わ}からなければ、調{しら}べるなり聞{き}くなりしてください。",
+  "exPlain": "分からなければ、調べるなり聞くなりしてください。",
+  "target": "なり",
+  "exEn": "If you don't understand, please look it up, ask, or something.",
+  "scroll": {
+   "rule": "Dictionary verb / noun + なり, twice: do X or Y or something like that; not for superiors (調べるなり聞くなり).",
+   "ex": [
+    {
+     "ja": "疲{つか}れたら、お茶{ちゃ}を飲{の}むなり横{よこ}になるなりしてね。",
+     "en": "If you get tired, have some tea or lie down or something."
+    },
+    {
+     "ja": "電話{でんわ}なりメールなりで、早{はや}めに知{し}らせてください。",
+     "en": "Please let me know early, by phone or email or whatever."
+    }
+   ]
+  },
+  "kw": [
+   "分かる",
+   "調べる",
+   "聞く"
+  ]
+ },
+ {
+  "id": "g:～であれ～であれ",
+  "pat": "～であれ～であれ",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "li",
+  "en": "whether … or",
+  "ex": "犬{いぬ}であれ猫{ねこ}であれ、動物{どうぶつ}は大切{たいせつ}に育{そだ}てよう。",
+  "exPlain": "犬であれ猫であれ、動物は大切に育てよう。",
+  "target": "であれ",
+  "exEn": "Whether it's a dog or a cat, let's raise animals with care.",
+  "scroll": {
+   "rule": "Noun + であれ, twice: whether X or Y, the same holds; formal (犬であれ猫であれ).",
+   "ex": [
+    {
+     "ja": "雨{あめ}であれ雪{ゆき}であれ、祭{まつ}りは行{おこな}われます。",
+     "en": "Rain or snow, the festival will be held."
+    },
+    {
+     "ja": "大人{おとな}であれ子{こ}どもであれ、ルールは守{まも}るべきだ。",
+     "en": "Adults and children alike should follow the rules."
+    }
+   ]
+  },
+  "kw": [
+   "犬",
+   "猫",
+   "動物",
+   "大切",
+   "育てる"
+  ]
+ },
+ {
+  "id": "g:～といい～といい",
+  "pat": "～といい～といい",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "li",
+  "en": "both … and (judging it all)",
+  "ex": "このホテルは、部屋{へや}といい食事{しょくじ}といい、文句{もんく}がない。",
+  "exPlain": "このホテルは、部屋といい食事といい、文句がない。",
+  "target": "といい",
+  "exEn": "From the room to the food, I have no complaints about this hotel.",
+  "scroll": {
+   "rule": "Noun + といい, twice: judging by X and by Y, the whole is good or bad (部屋といい食事といい).",
+   "ex": [
+    {
+     "ja": "色{いろ}といい形{かたち}といい、このかばんは私{わたし}の好{この}みだ。",
+     "en": "In both color and shape, this bag is to my taste."
+    },
+    {
+     "ja": "声{こえ}といい話{はな}し方{かた}といい、彼{かれ}は父親{ちちおや}にそっくりだ。",
+     "en": "From his voice to the way he talks, he's just like his father."
+    }
+   ]
+  },
+  "kw": [
+   "ホテル",
+   "部屋",
+   "食事",
+   "文句"
+  ]
+ },
+ {
+  "id": "g:～かたわら",
+  "pat": "～かたわら",
+  "lv": 1,
+  "conn": "V:d,N:no",
+  "fn": "li",
+  "en": "while (also doing a main job)",
+  "ex": "彼{かれ}は会社{かいしゃ}に勤{つと}めるかたわら、小説{しょうせつ}を書{か}いている。",
+  "exPlain": "彼は会社に勤めるかたわら、小説を書いている。",
+  "target": "かたわら",
+  "exEn": "While working at a company, he also writes novels.",
+  "scroll": {
+   "rule": "Dictionary verb / noun + の + かたわら: alongside a main activity, over a long time (勤めるかたわら).",
+   "ex": [
+    {
+     "ja": "母{はは}は家事{かじ}のかたわら、絵{え}を教{おし}えている。",
+     "en": "Alongside the housework, my mother teaches painting."
+    },
+    {
+     "ja": "大学{だいがく}で教{おし}えるかたわら、テレビにも出演{しゅつえん}している。",
+     "en": "While teaching at a university, she also appears on TV."
+    }
+   ]
+  },
+  "kw": [
+   "彼",
+   "会社",
+   "勤める",
+   "小説",
+   "書く"
+  ]
+ },
+ {
+  "id": "g:～がてら",
+  "pat": "～がてら",
+  "lv": 1,
+  "conn": "N:n,V:m",
+  "fn": "li",
+  "en": "while (at it), partly for",
+  "ex": "散歩{さんぽ}がてら、パンを買{か}ってきた。",
+  "exPlain": "散歩がてら、パンを買ってきた。",
+  "target": "がてら",
+  "exEn": "I bought some bread while out for a walk.",
+  "scroll": {
+   "rule": "Noun / ます-stem + がてら: doing X, and using the chance to do Y (散歩がてら).",
+   "ex": [
+    {
+     "ja": "買{か}い物{もの}がてら、新{あたら}しい駅{えき}を見{み}てきた。",
+     "en": "While out shopping, I went to see the new station."
+    },
+    {
+     "ja": "近{ちか}くまで来{き}たので、遊{あそ}びがてら寄{よ}ってみた。",
+     "en": "I was in the neighborhood, so I dropped by for fun."
+    }
+   ]
+  },
+  "kw": [
+   "散歩",
+   "パン",
+   "買う"
+  ]
+ },
+ {
+  "id": "g:～ながらに",
+  "pat": "～ながらに",
+  "lv": 1,
+  "conn": "N:n,V:m",
+  "fn": "li",
+  "en": "while, just as (it was)",
+  "ex": "少女{しょうじょ}は涙{なみだ}ながらに、感謝{かんしゃ}の気持{きも}ちを伝{つた}えた。",
+  "exPlain": "少女は涙ながらに、感謝の気持ちを伝えた。",
+  "target": "ながらに",
+  "exEn": "The girl tearfully expressed her thanks.",
+  "scroll": {
+   "rule": "Set nouns / ます-stems (涙・昔・生まれ・居) + ながらに: in that state (涙ながらに).",
+   "ex": [
+    {
+     "ja": "インターネットなら、家{いえ}に居{い}ながらに買{か}い物{もの}ができる。",
+     "en": "With the internet, you can shop without leaving home."
+    },
+    {
+     "ja": "彼女{かのじょ}は生{う}まれながらに音楽{おんがく}の才能{さいのう}がある。",
+     "en": "She was born with a talent for music."
+    }
+   ]
+  },
+  "kw": [
+   "少女",
+   "涙",
+   "感謝",
+   "気持ち",
+   "伝える"
+  ]
+ },
+ {
+  "id": "g:～まみれ",
+  "pat": "～まみれ",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "covered in (something dirty)",
+  "ex": "子{こ}どもたちは泥{どろ}まみれになって遊{あそ}んでいる。",
+  "exPlain": "子どもたちは泥まみれになって遊んでいる。",
+  "target": "まみれ",
+  "exEn": "The children are playing, covered in mud.",
+  "scroll": {
+   "rule": "Noun (mud, sweat, dust) + まみれ: covered all over in something unpleasant (泥まみれ).",
+   "ex": [
+    {
+     "ja": "父{ちち}は汗{あせ}まみれで庭{にわ}の手入{てい}れをしている。",
+     "en": "My father is tending the garden, dripping with sweat."
+    },
+    {
+     "ja": "古{ふる}い本棚{ほんだな}がほこりまみれになっていた。",
+     "en": "The old bookshelf was covered in dust."
+    }
+   ]
+  },
+  "kw": [
+   "遊ぶ"
+  ]
+ },
+ {
+  "id": "g:～ずくめ",
+  "pat": "～ずくめ",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "entirely, nothing but",
+  "ex": "今年{ことし}は結婚{けっこん}や昇進{しょうしん}など、いいことずくめだった。",
+  "exPlain": "今年は結婚や昇進など、いいことずくめだった。",
+  "target": "ずくめ",
+  "exEn": "This year was nothing but good things, like my marriage and promotion.",
+  "scroll": {
+   "rule": "Noun + ずくめ: nothing but X; common with colors, good things, rules (いいことずくめ).",
+   "ex": [
+    {
+     "ja": "彼{かれ}はいつも黒{くろ}ずくめの服{ふく}を着{き}ている。",
+     "en": "He always dresses entirely in black."
+    },
+    {
+     "ja": "あの学校{がっこう}は規則{きそく}ずくめで、窮屈{きゅうくつ}だ。",
+     "en": "That school is all rules, and it feels stifling."
+    }
+   ]
+  },
+  "kw": [
+   "今年",
+   "結婚",
+   "昇進"
+  ]
+ },
+ {
+  "id": "g:～めく",
+  "pat": "～めく",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "gu",
+  "en": "to feel like, to show signs of",
+  "ex": "三月{さんがつ}に入{はい}り、だんだん春{はる}めいてきた。",
+  "exPlain": "三月に入り、だんだん春めいてきた。",
+  "target": "めいて",
+  "exEn": "It's March, and it's gradually starting to feel like spring.",
+  "scroll": {
+   "rule": "Noun + めく: to take on the air of X; conjugates as a godan verb (春めいてきた).",
+   "ex": [
+    {
+     "ja": "彼女{かのじょ}は謎{なぞ}めいた笑顔{えがお}を見{み}せた。",
+     "en": "She gave a mysterious smile."
+    },
+    {
+     "ja": "冗談{じょうだん}めいた口調{くちょう}だったが、目{め}は本気{ほんき}だった。",
+     "en": "His tone was half joking, but his eyes were serious."
+    }
+   ]
+  },
+  "kw": [
+   "三",
+   "月",
+   "入る",
+   "春"
+  ]
+ },
+ {
+  "id": "g:～ごとく",
+  "pat": "～ごとく",
+  "lv": 1,
+  "conn": "V:d,N:no,V:ta",
+  "fn": "gu",
+  "en": "like, as (literary)",
+  "ex": "時間{じかん}は矢{や}のごとく過{す}ぎていった。",
+  "exPlain": "時間は矢のごとく過ぎていった。",
+  "target": "ごとく",
+  "exEn": "Time flew by like an arrow.",
+  "scroll": {
+   "rule": "Noun + の / verb (+が) + ごとく: like, as; literary ように; before a noun, use ごとき (矢のごとく).",
+   "ex": [
+    {
+     "ja": "前{まえ}に述{の}べたごとく、計画{けいかく}は順調{じゅんちょう}に進{すす}んでいる。",
+     "en": "As stated earlier, the plan is going smoothly."
+    },
+    {
+     "ja": "彼{かれ}は風{かぜ}のごとく現{あらわ}れ、すぐに去{さ}った。",
+     "en": "He appeared like the wind and soon was gone."
+    }
+   ]
+  },
+  "kw": [
+   "時間",
+   "過ぎる"
+  ]
+ },
+ {
+  "id": "g:～とばかりに",
+  "pat": "～とばかりに",
+  "lv": 1,
+  "conn": "V:p,N:n",
+  "fn": "gu",
+  "en": "as if to say",
+  "ex": "犬{いぬ}は早{はや}く行{い}こうとばかりに、ドアの前{まえ}で待{ま}っている。",
+  "exPlain": "犬は早く行こうとばかりに、ドアの前で待っている。",
+  "target": "とばかりに",
+  "exEn": "The dog is waiting at the door as if to say, \"Let's go already.\"",
+  "scroll": {
+   "rule": "Phrase + とばかりに: acting as if to say X, without words (行こうとばかりに).",
+   "ex": [
+    {
+     "ja": "妹{いもうと}は嫌{いや}だとばかりに、首{くび}を横{よこ}に振{ふ}った。",
+     "en": "My sister shook her head as if to say \"No way.\""
+    },
+    {
+     "ja": "彼{かれ}は待{ま}っていましたとばかりに、話{はな}し始{はじ}めた。",
+     "en": "He began to talk as if he had been waiting for this very moment."
+    }
+   ]
+  },
+  "kw": [
+   "犬",
+   "早い",
+   "行く",
+   "ドア",
+   "前",
+   "待つ"
+  ]
+ },
+ {
+  "id": "g:～んばかりに",
+  "pat": "～んばかりに",
+  "lv": 1,
+  "conn": "V:n",
+  "fn": "gu",
+  "en": "almost, as if about to",
+  "ex": "彼女{かのじょ}は飛{と}び上{あ}がらんばかりに喜{よろこ}んだ。",
+  "exPlain": "彼女は飛び上がらんばかりに喜んだ。",
+  "target": "んばかりに",
+  "exEn": "She was so happy she almost jumped for joy.",
+  "scroll": {
+   "rule": "ない-stem + んばかりに: as if just about to do X; する → せん ; before a noun, んばかりの (飛び上がらんばかりに).",
+   "ex": [
+    {
+     "ja": "会場{かいじょう}は割{わ}れんばかりの拍手{はくしゅ}に包{つつ}まれた。",
+     "en": "The hall was filled with thunderous applause."
+    },
+    {
+     "ja": "子犬{こいぬ}は、遊{あそ}ぼうと言{い}わんばかりに尾{お}を振{ふ}った。",
+     "en": "The puppy wagged its tail as if to say, \"Let's play.\""
+    }
+   ]
+  },
+  "kw": [
+   "彼女",
+   "喜ぶ"
+  ]
+ },
+ {
+  "id": "g:～きらいがある",
+  "pat": "～きらいがある",
+  "lv": 1,
+  "conn": "V:d,N:no",
+  "fn": "gu",
+  "en": "to tend to (a bad habit)",
+  "ex": "彼{かれ}は何{なん}でも一人{ひとり}で決{き}めてしまうきらいがある。",
+  "exPlain": "彼は何でも一人で決めてしまうきらいがある。",
+  "target": "きらいがある",
+  "exEn": "He has a tendency to decide everything by himself.",
+  "scroll": {
+   "rule": "Dictionary verb / noun + の + きらいがある: to have an undesirable tendency; formal (決めてしまうきらいがある).",
+   "ex": [
+    {
+     "ja": "私{わたし}は物事{ものごと}を悪{わる}く考{かんが}えるきらいがある。",
+     "en": "I tend to look on the dark side of things."
+    },
+    {
+     "ja": "最近{さいきん}の若者{わかもの}は、新聞{しんぶん}を読{よ}まないきらいがある。",
+     "en": "Young people these days tend not to read newspapers."
+    }
+   ]
+  },
+  "kw": [
+   "彼",
+   "何",
+   "一人",
+   "決める"
+  ]
+ },
+ {
+  "id": "g:～べく",
+  "pat": "～べく",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "wi",
+  "en": "in order to (formal)",
+  "ex": "試験{しけん}に合格{ごうかく}するべく、毎日{まいにち}勉強{べんきょう}している。",
+  "exPlain": "試験に合格するべく、毎日勉強している。",
+  "target": "べく",
+  "exEn": "I'm studying every day in order to pass the exam.",
+  "scroll": {
+   "rule": "Dictionary-form verb + べく: in order to; formal ために; する → するべく or すべく (合格するべく).",
+   "ex": [
+    {
+     "ja": "父{ちち}を驚{おどろ}かせるべく、こっそり料理{りょうり}を練習{れんしゅう}した。",
+     "en": "I secretly practiced cooking in order to surprise my father."
+    },
+    {
+     "ja": "問題{もんだい}を解決{かいけつ}すべく、専門家{せんもんか}が集{あつ}まった。",
+     "en": "Experts gathered in order to solve the problem."
+    }
+   ]
+  },
+  "kw": [
+   "試験",
+   "合格",
+   "毎日",
+   "勉強"
+  ]
+ },
+ {
+  "id": "g:～べからず",
+  "pat": "～べからず",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "wi",
+  "en": "must not (on signs)",
+  "ex": "公園{こうえん}に「芝生{しばふ}に入{はい}るべからず」という看板{かんばん}がある。",
+  "exPlain": "公園に「芝生に入るべからず」という看板がある。",
+  "target": "べからず",
+  "exEn": "There's a sign in the park that says \"Keep off the grass.\"",
+  "scroll": {
+   "rule": "Dictionary-form verb + べからず: must not; stiff, on signs and in sayings; before a noun, べからざる (入るべからず).",
+   "ex": [
+    {
+     "ja": "「初心{しょしん}忘{わす}るべからず」は有名{ゆうめい}な言葉{ことば}だ。",
+     "en": "\"Never forget your beginner's spirit\" is a famous saying."
+    },
+    {
+     "ja": "古{ふる}い門{もん}に「許可{きょか}なく開{あ}けるべからず」と書{か}いてあった。",
+     "en": "On the old gate was written, \"Do not open without permission.\""
+    }
+   ]
+  },
+  "kw": [
+   "公園",
+   "芝生",
+   "入る",
+   "看板"
+  ]
+ },
+ {
+  "id": "g:～まじき",
+  "pat": "～まじき",
+  "lv": 1,
+  "conn": "V:d",
+  "fn": "wi",
+  "en": "unbecoming, that must not be",
+  "ex": "うそをつくとは、教師{きょうし}にあるまじき行為{こうい}だ。",
+  "exPlain": "うそをつくとは、教師にあるまじき行為だ。",
+  "target": "まじき",
+  "exEn": "Telling lies is conduct unbecoming of a teacher.",
+  "scroll": {
+   "rule": "Dictionary verb + まじき + noun: something a person in X's position must not do; mostly にあるまじき, すまじき (教師にあるまじき).",
+   "ex": [
+    {
+     "ja": "客{きゃく}を待{ま}たせて遊{あそ}ぶなど、店員{てんいん}にあるまじき態度{たいど}だ。",
+     "en": "Playing around while customers wait is an attitude unbecoming of a clerk."
+    },
+    {
+     "ja": "それは紳士{しんし}にあるまじき発言{はつげん}だ。",
+     "en": "That is a remark unbecoming of a gentleman."
+    }
+   ]
+  },
+  "kw": [
+   "教師"
+  ]
+ },
+ {
+  "id": "g:～ないまでも",
+  "pat": "～ないまでも",
+  "lv": 1,
+  "conn": "V:nai",
+  "fn": "cn",
+  "en": "even if not, though not to the point of",
+  "ex": "毎日{まいにち}とは言{い}わないまでも、週{しゅう}に二回{にかい}は運動{うんどう}したい。",
+  "exPlain": "毎日とは言わないまでも、週に二回は運動したい。",
+  "target": "ないまでも",
+  "exEn": "I won't say every day, but I'd like to exercise at least twice a week.",
+  "scroll": {
+   "rule": "Verb ない-form + までも: even if not as much as X, at least Y (言わないまでも).",
+   "ex": [
+    {
+     "ja": "完璧{かんぺき}とは言{い}えないまでも、よくできている。",
+     "en": "It may not be perfect, but it's well done."
+    },
+    {
+     "ja": "手伝{てつだ}わないまでも、邪魔{じゃま}はしないでほしい。",
+     "en": "Even if you won't help, I'd like you at least not to get in the way."
+    }
+   ]
+  },
+  "kw": [
+   "毎日",
+   "言う",
+   "週",
+   "二",
+   "回",
+   "運動"
+  ]
+ },
+ {
+  "id": "g:～なくして",
+  "pat": "～なくして",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "co",
+  "en": "without (there can be no)",
+  "ex": "努力{どりょく}なくして、成功{せいこう}はない。",
+  "exPlain": "努力なくして、成功はない。",
+  "target": "なくして",
+  "exEn": "Without effort, there is no success.",
+  "scroll": {
+   "rule": "Noun + なくして(は): without X, Y is impossible; formal (努力なくして).",
+   "ex": [
+    {
+     "ja": "皆様{みなさま}の協力{きょうりょく}なくして、この祭{まつ}りは続{つづ}けられません。",
+     "en": "Without everyone's cooperation, we cannot keep this festival going."
+    },
+    {
+     "ja": "信頼{しんらい}なくしては、いい関係{かんけい}は作{つく}れない。",
+     "en": "Without trust, you can't build a good relationship."
+    }
+   ]
+  },
+  "kw": [
+   "努力",
+   "成功"
+  ]
+ },
+ {
+  "id": "g:～とあれば",
+  "pat": "～とあれば",
+  "lv": 1,
+  "conn": "N:n,V:p",
+  "fn": "co",
+  "en": "if it's for, if (that's the case)",
+  "ex": "子{こ}どものためとあれば、何{なん}でもするつもりだ。",
+  "exPlain": "子どものためとあれば、何でもするつもりだ。",
+  "target": "とあれば",
+  "exEn": "If it's for my child, I'm ready to do anything.",
+  "scroll": {
+   "rule": "Noun / plain form + とあれば: if that is the case, then naturally or willingly… (子どものためとあれば).",
+   "ex": [
+    {
+     "ja": "あなたの頼{たの}みとあれば、断{ことわ}れません。",
+     "en": "If it's you asking, I can't refuse."
+    },
+    {
+     "ja": "仕事{しごと}とあれば、どこへでも行{い}きます。",
+     "en": "If it's for work, I'll go anywhere."
+    }
+   ]
+  },
+  "kw": [
+   "何"
+  ]
+ },
+ {
+  "id": "g:～ものを",
+  "pat": "～ものを",
+  "lv": 1,
+  "conn": "V:p",
+  "fn": "cn",
+  "en": "if only … (regret), but",
+  "ex": "早{はや}く言{い}ってくれれば、手伝{てつだ}ったものを。",
+  "exPlain": "早く言ってくれれば、手伝ったものを。",
+  "target": "ものを",
+  "exEn": "If only you'd told me sooner, I would have helped.",
+  "scroll": {
+   "rule": "Plain form + ものを: regret or complaint that things didn't go that way; often with ～ば (手伝ったものを).",
+   "ex": [
+    {
+     "ja": "黙{だま}っていればいいものを、また余計{よけい}なことを言{い}った。",
+     "en": "He could have just kept quiet, but he said something unnecessary again."
+    },
+    {
+     "ja": "傘{かさ}を持{も}っていけば濡{ぬ}れなかったものを。",
+     "en": "If you'd taken an umbrella, you wouldn't have got wet."
+    }
+   ]
+  },
+  "kw": [
+   "早い",
+   "言う",
+   "手伝う"
+  ]
+ },
+ {
+  "id": "g:～とはいえ",
+  "pat": "～とはいえ",
+  "lv": 1,
+  "conn": "V:p,N:n",
+  "fn": "cn",
+  "en": "though, even so",
+  "ex": "春{はる}とはいえ、夜{よる}はまだ寒{さむ}い。",
+  "exPlain": "春とはいえ、夜はまだ寒い。",
+  "target": "とはいえ",
+  "exEn": "It may be spring, but the nights are still cold.",
+  "scroll": {
+   "rule": "Noun / plain form + とはいえ: that is true, but even so; formal (春とはいえ).",
+   "ex": [
+    {
+     "ja": "仕事{しごと}とはいえ、毎週{まいしゅう}の出張{しゅっちょう}は大変{たいへん}だ。",
+     "en": "It may be my job, but going on business trips every week is hard."
+    },
+    {
+     "ja": "慣{な}れたとはいえ、雪道{ゆきみち}の運転{うんてん}は緊張{きんちょう}する。",
+     "en": "I may be used to it, but driving on snowy roads still makes me nervous."
+    }
+   ]
+  },
+  "kw": [
+   "春",
+   "夜",
+   "寒い"
+  ]
+ },
+ {
+  "id": "g:～といえども",
+  "pat": "～といえども",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "cn",
+  "en": "even (though), however",
+  "ex": "専門家{せんもんか}といえども、間違{まちが}えることはある。",
+  "exPlain": "専門家といえども、間違えることはある。",
+  "target": "といえども",
+  "exEn": "Even experts make mistakes sometimes.",
+  "scroll": {
+   "rule": "Noun + といえども: even X (whom you'd expect otherwise); stiff (専門家といえども).",
+   "ex": [
+    {
+     "ja": "社長{しゃちょう}といえども、会社{かいしゃ}の規則{きそく}は守{まも}らなければならない。",
+     "en": "Even the president has to follow company rules."
+    },
+    {
+     "ja": "子{こ}どもといえども、一人{ひとり}の人間{にんげん}として尊重{そんちょう}すべきだ。",
+     "en": "Even a child should be respected as a person."
+    }
+   ]
+  },
+  "kw": [
+   "間違える"
+  ]
+ },
+ {
+  "id": "g:～と思いきや",
+  "pat": "～と思いきや",
+  "lv": 1,
+  "conn": "V:p,N:n",
+  "fn": "cn",
+  "en": "just when I thought … (but)",
+  "ex": "雨{あめ}がやんだと思{おも}いきや、また降{ふ}り出{だ}した。",
+  "exPlain": "雨がやんだと思いきや、また降り出した。",
+  "target": "と思いきや",
+  "exEn": "Just when I thought the rain had stopped, it started again.",
+  "scroll": {
+   "rule": "Plain form + と思いきや: I expected X, but surprisingly Y (やんだと思いきや).",
+   "ex": [
+    {
+     "ja": "難{むずか}しいと思{おも}いきや、試験{しけん}は意外{いがい}に簡単{かんたん}だった。",
+     "en": "I expected it to be hard, but the exam was surprisingly easy."
+    },
+    {
+     "ja": "怒{おこ}られると思{おも}いきや、父{ちち}は笑{わら}っていた。",
+     "en": "I thought I'd be scolded, but my father was smiling."
+    }
+   ]
+  },
+  "kw": [
+   "雨",
+   "思う",
+   "降る",
+   "出す"
+  ]
+ },
+ {
+  "id": "g:～にひきかえ",
+  "pat": "～にひきかえ",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "cn",
+  "en": "in contrast to",
+  "ex": "静{しず}かな兄{あに}にひきかえ、弟{おとうと}はとてもよくしゃべる。",
+  "exPlain": "静かな兄にひきかえ、弟はとてもよくしゃべる。",
+  "target": "にひきかえ",
+  "exEn": "In contrast to his quiet older brother, the younger one talks a lot.",
+  "scroll": {
+   "rule": "Noun / plain form + の + にひきかえ: in sharp contrast to X (兄にひきかえ).",
+   "ex": [
+    {
+     "ja": "去年{きょねん}にひきかえ、今年{ことし}の夏{なつ}は涼{すず}しい。",
+     "en": "In contrast to last year, this summer is cool."
+    },
+    {
+     "ja": "部屋{へや}がきれいな姉{あね}にひきかえ、私{わたし}の部屋{へや}は散{ち}らかっている。",
+     "en": "My sister keeps her room tidy; mine, in contrast, is a mess."
+    }
+   ]
+  },
+  "kw": [
+   "静か",
+   "兄",
+   "弟"
+  ]
+ },
+ {
+  "id": "g:～にかたくない",
+  "pat": "～にかたくない",
+  "lv": 1,
+  "conn": "N:n,V:d",
+  "fn": "gu",
+  "en": "not hard to (imagine)",
+  "ex": "合格{ごうかく}した彼女{かのじょ}の喜{よろこ}びは、想像{そうぞう}にかたくない。",
+  "exPlain": "合格した彼女の喜びは、想像にかたくない。",
+  "target": "にかたくない",
+  "exEn": "It's not hard to imagine how happy she was to pass.",
+  "scroll": {
+   "rule": "想像・察する・理解 + にかたくない: easy to imagine or understand; formal set phrase (想像にかたくない).",
+   "ex": [
+    {
+     "ja": "子{こ}どもを送{おく}り出{だ}す親{おや}の気持{きも}ちは、察{さっ}するにかたくない。",
+     "en": "It isn't hard to guess how parents feel as they see their child off."
+    },
+    {
+     "ja": "準備{じゅんび}が大変{たいへん}だったことは、想像{そうぞう}にかたくない。",
+     "en": "It's not hard to imagine how tough the preparations were."
+    }
+   ]
+  },
+  "kw": [
+   "合格",
+   "彼女",
+   "喜び",
+   "想像"
+  ]
+ },
+ {
+  "id": "g:～に足る",
+  "pat": "～に足る",
+  "lv": 1,
+  "conn": "V:d,N:n",
+  "fn": "de",
+  "en": "worthy of, good enough to",
+  "ex": "彼{かれ}は信頼{しんらい}に足{た}る人物{じんぶつ}だ。",
+  "exPlain": "彼は信頼に足る人物だ。",
+  "target": "に足る",
+  "exEn": "He is a person worthy of trust.",
+  "scroll": {
+   "rule": "Dictionary verb / する-noun + に足る + noun: worth X-ing; formal (信頼に足る).",
+   "ex": [
+    {
+     "ja": "これは世界{せかい}に誇{ほこ}るに足{た}る技術{ぎじゅつ}だ。",
+     "en": "This is a technology worthy of showing proudly to the world."
+    },
+    {
+     "ja": "満足{まんぞく}に足{た}る結果{けっか}が出{で}た。",
+     "en": "We got results good enough to be satisfied with."
+    }
+   ]
+  },
+  "kw": [
+   "彼",
+   "信頼",
+   "人物"
+  ]
+ },
+ {
+  "id": "g:～てやまない",
+  "pat": "～てやまない",
+  "lv": 1,
+  "conn": "V:te",
+  "fn": "de",
+  "en": "never cease to, sincerely (wish)",
+  "ex": "皆様{みなさま}のご活躍{かつやく}を願{ねが}ってやまない。",
+  "exPlain": "皆様のご活躍を願ってやまない。",
+  "target": "てやまない",
+  "exEn": "I sincerely wish you all every success.",
+  "scroll": {
+   "rule": "て-form of a feeling verb (願う・愛する・尊敬する) + やまない: the feeling never stops; formal (願ってやまない).",
+   "ex": [
+    {
+     "ja": "これは祖父{そふ}が愛{あい}してやまない曲{きょく}だ。",
+     "en": "This is a piece my grandfather never stops loving."
+    },
+    {
+     "ja": "世界{せかい}の平和{へいわ}を祈{いの}ってやまない。",
+     "en": "I never cease to pray for world peace."
+    }
+   ]
+  },
+  "kw": [
+   "皆",
+   "活躍",
+   "願う"
+  ]
+ },
+ {
+  "id": "g:～を禁じ得ない",
+  "pat": "～を禁じ得ない",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "de",
+  "en": "can't help feeling",
+  "ex": "彼{かれ}の温{あたた}かい言葉{ことば}に、涙{なみだ}を禁{きん}じ得{え}ない。",
+  "exPlain": "彼の温かい言葉に、涙を禁じ得ない。",
+  "target": "を禁じ得ない",
+  "exEn": "I can't hold back my tears at his kind words.",
+  "scroll": {
+   "rule": "Noun (tears, surprise, anger) + を禁じ得ない: can't hold back a feeling; formal (涙を禁じ得ない).",
+   "ex": [
+    {
+     "ja": "突然{とつぜん}の発表{はっぴょう}に、驚{おどろ}きを禁{きん}じ得{え}ない。",
+     "en": "I can't help being surprised at the sudden announcement."
+    },
+    {
+     "ja": "被災地{ひさいち}の方々{かたがた}に、同情{どうじょう}を禁{きん}じ得{え}ない。",
+     "en": "I can't help feeling sympathy for the people in the disaster area."
+    }
+   ]
+  },
+  "kw": [
+   "彼",
+   "言葉",
+   "涙",
+   "得る"
+  ]
+ },
+ {
+  "id": "g:～を余儀なくされる",
+  "pat": "～を余儀なくされる",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "wi",
+  "en": "to be forced to",
+  "ex": "大雪{おおゆき}で、旅行{りょこう}の中止{ちゅうし}を余儀{よぎ}なくされた。",
+  "exPlain": "大雪で、旅行の中止を余儀なくされた。",
+  "target": "を余儀なくされ",
+  "exEn": "Heavy snow forced us to cancel our trip.",
+  "scroll": {
+   "rule": "Noun (action) + を余儀なくされる: circumstances force you to do X; formal (中止を余儀なくされた).",
+   "ex": [
+    {
+     "ja": "けがのため、彼{かれ}は引退{いんたい}を余儀{よぎ}なくされた。",
+     "en": "His injury forced him to retire."
+    },
+    {
+     "ja": "計画{けいかく}は大幅{おおはば}な変更{へんこう}を余儀{よぎ}なくされている。",
+     "en": "The plan is being forced to undergo major changes."
+    }
+   ]
+  },
+  "kw": [
+   "旅行",
+   "中止"
+  ]
+ },
+ {
+  "id": "g:～ばそれまでだ",
+  "pat": "～ばそれまでだ",
+  "lv": 1,
+  "conn": "V:e",
+  "fn": "co",
+  "en": "if … that's the end of it",
+  "ex": "どんなに練習{れんしゅう}しても、本番{ほんばん}で失敗{しっぱい}すればそれまでだ。",
+  "exPlain": "どんなに練習しても、本番で失敗すればそれまでだ。",
+  "target": "ばそれまでだ",
+  "exEn": "However much you practice, if you fail on the day, that's that.",
+  "scroll": {
+   "rule": "ば-form + それまでだ: if X happens, it's all over; often after ～ても (失敗すればそれまでだ).",
+   "ex": [
+    {
+     "ja": "高{たか}いカメラも、壊{こわ}れてしまえばそれまでだ。",
+     "en": "Even an expensive camera is worthless once it breaks."
+    },
+    {
+     "ja": "鍵{かぎ}があっても、かけ忘{わす}れればそれまでだ。",
+     "en": "You may have a lock, but it's no use if you forget to lock it."
+    }
+   ]
+  },
+  "kw": [
+   "練習",
+   "失敗"
+  ]
+ },
+ {
+  "id": "g:～極まりない",
+  "pat": "～極まりない",
+  "lv": 1,
+  "conn": "A:s",
+  "fn": "de",
+  "en": "extremely, utterly",
+  "ex": "夜中{よなか}に電話{でんわ}をかけるとは、失礼{しつれい}極{きわ}まりない。",
+  "exPlain": "夜中に電話をかけるとは、失礼極まりない。",
+  "target": "極まりない",
+  "exEn": "Calling in the middle of the night is utterly rude.",
+  "scroll": {
+   "rule": "な-adjective stem + 極まりない: extremely X, usually criticism; formal (失礼極まりない).",
+   "ex": [
+    {
+     "ja": "信号{しんごう}を無視{むし}するのは、危険{きけん}極{きわ}まりない。",
+     "en": "Ignoring traffic lights is extremely dangerous."
+    },
+    {
+     "ja": "この手続{てつづ}きは面倒{めんどう}極{きわ}まりない。",
+     "en": "This procedure is an utter nuisance."
+    }
+   ]
+  },
+  "kw": [
+   "夜中",
+   "電話",
+   "失礼"
+  ]
+ },
+ {
+  "id": "g:～たら最後",
+  "pat": "～たら最後",
+  "lv": 1,
+  "conn": "V:ta",
+  "fn": "co",
+  "en": "once … (there's no going back)",
+  "ex": "このゲームは、始{はじ}めたら最後{さいご}、朝{あさ}までやめられない。",
+  "exPlain": "このゲームは、始めたら最後、朝までやめられない。",
+  "target": "たら最後",
+  "exEn": "Once you start this game, you can't stop until morning.",
+  "scroll": {
+   "rule": "た-form + ら最後: once X happens, it can't be stopped or undone (始めたら最後).",
+   "ex": [
+    {
+     "ja": "姉{あね}は怒{おこ}ったら最後{さいご}、一週間{いっしゅうかん}は口{くち}をきかない。",
+     "en": "Once my sister gets angry, she won't speak for a week."
+    },
+    {
+     "ja": "彼{かれ}に貸{か}したら最後{さいご}、本{ほん}は戻{もど}ってこない。",
+     "en": "Once you lend him a book, you'll never get it back."
+    }
+   ]
+  },
+  "kw": [
+   "ゲーム",
+   "始める",
+   "朝"
+  ]
+ },
+ {
+  "id": "g:～ようにも～ない",
+  "pat": "～ようにも～ない",
+  "lv": 1,
+  "conn": "V:v",
+  "fn": "de",
+  "en": "can't, even if one wants to",
+  "ex": "電話{でんわ}番号{ばんごう}が分{わ}からず、連絡{れんらく}しようにもできない。",
+  "exPlain": "電話番号が分からず、連絡しようにもできない。",
+  "target": "ようにも",
+  "exEn": "I don't know the phone number, so I can't get in touch even if I want to.",
+  "scroll": {
+   "rule": "Volitional verb + にも + potential negative: can't do X even though you want to (連絡しようにもできない).",
+   "ex": [
+    {
+     "ja": "風{かぜ}が強{つよ}くて、傘{かさ}をさそうにもさせない。",
+     "en": "The wind is so strong that I can't put up my umbrella even if I try."
+    },
+    {
+     "ja": "足{あし}がしびれて、立{た}とうにも立{た}てない。",
+     "en": "My legs have gone numb, and I can't stand up even if I try."
+    }
+   ]
+  },
+  "kw": [
+   "分かる",
+   "連絡"
+  ]
+ },
+ {
+  "id": "g:～ではあるまいし",
+  "pat": "～ではあるまいし",
+  "lv": 1,
+  "conn": "N:n",
+  "fn": "ca",
+  "en": "it's not as if",
+  "ex": "子{こ}どもではあるまいし、自分{じぶん}で起{お}きなさい。",
+  "exPlain": "子どもではあるまいし、自分で起きなさい。",
+  "target": "ではあるまいし",
+  "exEn": "You're not a child, so get up by yourself.",
+  "scroll": {
+   "rule": "Noun + ではあるまいし (casual じゃあるまいし): since it's not X, of course…; scolding or advice (子どもではあるまいし).",
+   "ex": [
+    {
+     "ja": "夏{なつ}ではあるまいし、そんな薄着{うすぎ}では風邪{かぜ}をひくよ。",
+     "en": "It's not summer, you know; you'll catch cold dressed that lightly."
+    },
+    {
+     "ja": "神様{かみさま}ではあるまいし、未来{みらい}のことは分{わ}からない。",
+     "en": "I'm not a god, so I can't know the future."
+    }
+   ]
+  },
+  "kw": [
+   "自分",
+   "起きる"
+  ]
+ },
+ {
+  "id": "g:～手前",
+  "pat": "～手前",
+  "lv": 1,
+  "conn": "V:d,V:ta,N:no",
+  "fn": "ca",
+  "en": "since (one's pride is at stake)",
+  "ex": "「簡単{かんたん}だ」と言{い}った手前{てまえ}、できないとは言{い}えない。",
+  "exPlain": "「簡単だ」と言った手前、できないとは言えない。",
+  "target": "手前",
+  "exEn": "Having said it was easy, I can't very well say I can't do it.",
+  "scroll": {
+   "rule": "Verb / noun + の + 手前: because of how it would look to others, you must or can't… (言った手前).",
+   "ex": [
+    {
+     "ja": "子{こ}どもの手前{てまえ}、好{す}き嫌{きら}いは言{い}えない。",
+     "en": "With my child watching, I can't be a picky eater."
+    },
+    {
+     "ja": "約束{やくそく}した手前{てまえ}、行{い}かないわけにはいかない。",
+     "en": "Having promised, I can't not go."
+    }
+   ]
+  },
+  "kw": [
+   "簡単",
+   "言う"
+  ]
+ },
+ {
+  "id": "g:～とあって",
+  "pat": "～とあって",
+  "lv": 1,
+  "conn": "N:n,V:p",
+  "fn": "ca",
+  "en": "because (of a special situation)",
+  "ex": "三連休{さんれんきゅう}とあって、どの観光地{かんこうち}も人{ひと}でいっぱいだ。",
+  "exPlain": "三連休とあって、どの観光地も人でいっぱいだ。",
+  "target": "とあって",
+  "exEn": "With it being a three-day weekend, every tourist spot is packed.",
+  "scroll": {
+   "rule": "Noun / plain form + とあって: because of a special situation, naturally…; news style (三連休とあって).",
+   "ex": [
+    {
+     "ja": "人気{にんき}歌手{かしゅ}が来{く}るとあって、会場{かいじょう}は満員{まんいん}だ。",
+     "en": "With a popular singer coming, the venue is full."
+    },
+    {
+     "ja": "初{はじ}めての海外{かいがい}旅行{りょこう}とあって、母{はは}はとても緊張{きんちょう}していた。",
+     "en": "It being her first trip abroad, my mother was very nervous."
+    }
+   ]
+  },
+  "kw": [
+   "人"
+  ]
+ },
+ {
+  "id": "g:～ゆえに",
+  "pat": "～ゆえに",
+  "lv": 1,
+  "conn": "N:n,V:p",
+  "fn": "ca",
+  "en": "because of (formal)",
+  "ex": "若{わか}さゆえに、失敗{しっぱい}することもある。",
+  "exPlain": "若さゆえに、失敗することもある。",
+  "target": "ゆえに",
+  "exEn": "Sometimes we fail because of our youth.",
+  "scroll": {
+   "rule": "Noun (の) / plain form + ゆえに: because of; formal, written (若さゆえに).",
+   "ex": [
+    {
+     "ja": "忙{いそが}しさゆえに、家族{かぞく}と過{す}ごす時間{じかん}が減{へ}った。",
+     "en": "Because I'm so busy, I have less time with my family."
+    },
+    {
+     "ja": "彼{かれ}は正直{しょうじき}であるがゆえに、損{そん}をすることが多{おお}い。",
+     "en": "Because he is honest, he often loses out."
+    }
+   ]
+  },
+  "kw": [
+   "若い",
+   "失敗"
+  ]
+ }
+]

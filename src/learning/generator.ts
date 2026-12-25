@@ -160,7 +160,7 @@ export class Generator {
       const readyList = all.filter(k => k.startsWith('vocab|')).map(k => k.slice(8).slice(2)).filter(Boolean);
       if (readyList.length) {
         const ready = new Set(readyList);
-        const keys = [5, 4, 3, 2].flatMap(lv => pool(d, lv)).filter(id => this.itemOk(d, id, ready, readyList)).map(id => prefix + id);
+        const keys = [5, 4, 3, 2, 1].flatMap(lv => pool(d, lv)).filter(id => this.itemOk(d, id, ready, readyList)).map(id => prefix + id);
         if (keys.length) {
           const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
           const rest = keys.filter(k => !this.last.includes(k)), fresh = d === 'grammar' ? (this.freshWords?.() ?? []).filter(k => rest.includes(k)) : [];
