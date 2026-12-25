@@ -151,6 +151,6 @@ export class PaintedShopScene extends Phaser.Scene {
   private async play() { if (!this.master || this.playing) return; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.btn!.classList.remove('show'); try { await challengeMatch(this.game, this.master); } finally { this.playing = false; } }
   private leave() {
     this.leaving = true; getUI().banner(null); setReturnPos(this.doorOut.x, this.doorOut.y);
-    this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true }));
+    this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true, shop: this.poi }));
   }
 }

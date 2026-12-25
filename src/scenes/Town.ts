@@ -88,6 +88,7 @@ export function setReturnPos(x: number, y: number, town = 'dotonbori') { lastPos
 interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number; bi?: number }
 const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a, boutique: 0xe8d8b0, sweets: 0x7aa86a };
 
+const shopKey = (p: ShopPoi) => `${p.n}|${Math.round(p.x)}|${Math.round(p.y)}`;
 export class TownScene extends Phaser.Scene {
   private town = 'dotonbori';
   private U = 1;
@@ -109,11 +110,12 @@ export class TownScene extends Phaser.Scene {
 
   constructor() { super('street'); }
 
-  private fromShopUntil = 0;
-  private sensei?: { im: Phaser.GameObjects.Image; x: number; y: number; next: number };
-  init(data: { returning?: boolean; won?: boolean; fromShop?: boolean }) {
+  /** Shops you are standing at and have been greeted by: they greet again only once you've walked away and come back. */
+  private greeted = new Set<string>(); private leftShop: { key: string; until: number } | null = null;
+  private sensei?: { im: Phaser.GameObjects.Image; x: number; y: number; said: boolean };
+  init(data: { returning?: boolean; won?: boolean; fromShop?: boolean; shop?: ShopPoi }) {
     this.starting = false; this.announced = false;
-    this.fromShopUntil = data.fromShop ? -1 : 0;   // set to a time once the scene clock runs
+    this.greeted.clear(); this.leftShop = data.shop ? { key: shopKey(data.shop), until: 0 } : null;
     this.flameBackAt = data.returning ? this.time.now + 15000 : 0;
   }
 
@@ -231,7 +233,7 @@ export class TownScene extends Phaser.Scene {
     if (this.tf.shrine && this.textures.exists('keeper-takeda')) {
       const sp0 = (this.tf.shrine as { path?: number[] }).path, kx = sp0 ? sp0[0] - 1.0 : this.tf.shrine!.door[0] - 2.4, ky = sp0 ? sp0[3] + 1.0 : this.tf.shrine!.door[1] + 0.6, q = iso(kx, ky);   // beside the gate, on the pavement
       const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
-      im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, next: 0 };
+      im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, said: false };
     }
     // shops where someone plays Warlords have a shogi piece over the door
     for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const q = iso(d.x, d.y, 4.6); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
@@ -1074,7 +1076,7 @@ export class TownScene extends Phaser.Scene {
     // konbini glass sliding doors (they open as you walk up) under a lit brand band; staff stand beside the door
     for (const dr of this.dChunks.get(key) ?? []) {
       const g = this.add.graphics(); extra.push(g);
-      const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, nextGreet: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
+      const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
       this.doorArt.add(rec); g.once('destroy', () => { this.doorArt.delete(rec); rec.staff?.destroy(); rec.bubble?.destroy(); (rec as { gl?: Phaser.GameObjects.GameObject[] }).gl?.forEach(o => o.destroy()); });
       const ents = this.kitList('entrances', 'door');
       if (dr.type !== 'konbini' && ents.length >= 6) {
@@ -1456,7 +1458,7 @@ export class TownScene extends Phaser.Scene {
     n.x = n.tx = p[0]; n.y = n.ty = p[1];
   }
 
-  private doorArt = new Set<{ dr: Door; g: Phaser.GameObjects.Graphics; m?: Phaser.GameObjects.GameObject; gl?: Phaser.GameObjects.GameObject[]; open: number; staff?: Phaser.GameObjects.Image; sx: number; sy: number; step: number; until: number; nextGreet: number; bubble?: Phaser.GameObjects.Text }>();
+  private doorArt = new Set<{ dr: Door; g: Phaser.GameObjects.Graphics; m?: Phaser.GameObjects.GameObject; gl?: Phaser.GameObjects.GameObject[]; open: number; staff?: Phaser.GameObjects.Image; sx: number; sy: number; step: number; until: number; bubble?: Phaser.GameObjects.Text }>();
   /** One shop doorway, in the plane of its wall (the wall is where the door point steps back 0.6 m into the shop). */
   private drawDoor(r: { dr: Door; g: Phaser.GameObjects.Graphics; open: number }) {
     const { dr, g } = r, wx = dr.x + dr.dx * 1.0, wy = dr.y + dr.dy * 1.0, ax = -dr.dy, ay = dr.dx, W = 0.85;
@@ -1516,11 +1518,13 @@ export class TownScene extends Phaser.Scene {
       if (r.dr.type === 'konbini') { const tgt = d < 3.2 ? 1 : 0, o = Phaser.Math.Linear(r.open, tgt, 0.15); if (Math.abs(o - r.open) > 0.002) { r.open = o; if (r.m) this.drawKonbiniGlass(r); else this.drawDoor(r); } }
       if (!r.staff) continue;
       const chef = r.staff.texture.key.startsWith('staff-chef'), greet = chef ? ['staff-chef-greet', 'staff-chef-welcome'] : ['staff-clerk-bow', 'staff-clerk-invite'];
-      const near = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy) < 3.5;
-      if (this.fromShopUntil === -1) this.fromShopUntil = now + 5000;
-      const leaving = now < this.fromShopUntil && Math.hypot(this.pos.x - r.dr.x, this.pos.y - r.dr.y) < 3;
-      if (near && now > r.nextGreet && r.step < 0 && !this.menuOpen(now)) {
-        r.step = 0; r.until = now + 1100; r.nextGreet = now + 12000;
+      const id = shopKey(r.dr.poi), away = Math.hypot(this.pos.x - r.sx, this.pos.y - r.sy), left = this.leftShop, leaving = left?.key === id;
+      if (left && !left.until) left.until = now + 4000;                          // the scene clock runs now: the thank-you has the street to itself for a moment
+      if (away > 5) this.greeted.delete(id);
+      if (left && now < left.until && !leaving && r.step < 0) { if (away < 5) this.greeted.add(id); continue; }      // next door doesn't talk over it
+      if ((leaving || (away < 3.5 && !this.greeted.has(id))) && r.step < 0 && !this.menuOpen(now)) {
+        this.greeted.add(id); if (leaving) { left!.key = ''; left!.until = now + 3000; }
+        r.step = 0; r.until = now + 1100;
         const q = iso(r.sx, r.sy, 2.3);
         const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
@@ -1607,8 +1611,9 @@ export class TownScene extends Phaser.Scene {
     this.updateDoorArt(this.time.now);
     if (this.sensei) {
       const se = this.sensei, now = this.time.now;
-      if (Math.hypot(this.pos.x - se.x, this.pos.y - se.y) < 4 && now > se.next && !this.menuOpen(now)) {
-        se.next = now + 15000;
+      const away = Math.hypot(this.pos.x - se.x, this.pos.y - se.y); if (away > 6) se.said = false;      // once per visit, like the shop staff
+      if (away < 4 && !se.said && !this.menuOpen(now)) {
+        se.said = true;
         const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
         void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
@@ -1887,7 +1892,7 @@ export class TownScene extends Phaser.Scene {
   }
   private quietNow(open: boolean): boolean {
     if (open && !this.menuWas) stopVoice();   // cut off a greeting already under way
-    if (!open && this.menuWas && this.sensei) this.sensei.next = this.time.now + 15000;   // no repeat the moment you come back out
+    if (!open && this.menuWas && this.sensei) this.sensei.said = true;   // no repeat the moment you come back out
     this.menuWas = open; return open;
   }
 

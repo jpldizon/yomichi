@@ -477,6 +477,7 @@ if canal:
                 if not (6 < yy < HEI - 8): break
                 if near_cross(d): d += 4; continue
                 kind = gr.choice([2, 2, 3, 4])
+                if kind == 3: kind = 2      # (east side: see the vending machine note below)
                 arc_props.append([round(fx, 1), round(yy, 1), kind, 1])
                 if kind == 3:
                     for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']
@@ -508,6 +509,7 @@ if canal:
                     if any(band(d + t) in ('road', 'walk') and band(d + t) != band(OUT + RW + 6) or (P1 - 6 < d + t < P1 + ST + 6) or (P2 - 6 < d + t < P2 + ST + 6) for t in (-3, 0, 3)) or gr.random() < 0.3: d += 8; continue
                     if any(math.hypot(fx - ddx, yy - ddy) < 5 for _b, _px, _py, ddx, ddy in play_shops): d += 6; continue   # keep shop doors clear
                     kind = gr.choice([2, 2, 3, 4, 4])
+                    if kind == 3 and side > 0: kind = 2      # the painted machine shows its front: against an east-side wall it would face down the street
                     furn.append([round(fx, 1), round(yy, 1), kind, side])
                     if kind == 3:
                         for cy_ in range(int(yy - 0.5), int(yy + 1)): g[cy_, int(fx)] = CODE['building']

@@ -33,14 +33,14 @@ export class InteriorScene extends Phaser.Scene {
   private joyId = -1; private joyBase = new Phaser.Math.Vector2(); private joyVec = new Phaser.Math.Vector2();
   private joyG!: Phaser.GameObjects.Graphics; private uiCam!: Phaser.Cameras.Scene2D.Camera;
   private drawn: { g: Phaser.GameObjects.Graphics; p: Room['pieces'][number]; base: number }[] = [];
-  private shop = ''; private leaving = false; private exitArmed = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
+  private shop = ''; private poi!: ShopPoi; private leaving = false; private exitArmed = false; private panel?: HTMLDivElement; private ticketArmed = true; private moving = { x: 0, y: 0 };
 
   private rival: { c: Challenger; x: number; y: number; r: number; tag: Phaser.GameObjects.Container; im?: Phaser.GameObjects.Image; depth: number } | null = null; private rivalBtn?: HTMLButtonElement; private playing = false;
 
   constructor() { super('interior'); }
 
   init(data: { poi: ShopPoi; frontage: number; doorOut: { x: number; y: number } }) {
-    this.doorOut = data.doorOut; this.leaving = false; this.playing = false; this.rival = null; this.shop = data.poi.n;
+    this.doorOut = data.doorOut; this.leaving = false; this.playing = false; this.rival = null; this.shop = data.poi.n; this.poi = data.poi;
     this.room = generateRoom(data.poi, data.frontage);
   }
 
@@ -263,6 +263,6 @@ export class InteriorScene extends Phaser.Scene {
     this.leaving = true; getUI().banner(null);
     setReturnPos(this.doorOut.x, this.doorOut.y);
     this.cameras.main.fadeOut(180, 0, 0, 0);
-    this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true }));
+    this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true, shop: this.poi }));
   }
 }
