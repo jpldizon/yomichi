@@ -1,4 +1,4 @@
-// The Ofuda Workshop (札所) at a town's shrine: the Learn activity. A session makes ~6 ofuda; each new word
+// Soul Script (一筆入魂), the ofuda workshop at a town's shrine: the Learn activity. A session makes ~6 ofuda; each new word
 // becomes one through six steps, each tied to a combat skill:
 //   Hear 聴 (listening) · Write 書 (brush, stroke order) · Name 読 (reading, kana ring) · Seal 印 (meaning)
 //   Bind 文 (flick keyboard into a blessing line) · Speak 話 (recite; read aloud if Speaking Mode is off)
@@ -21,7 +21,7 @@ import { settings } from '../core/settings';
 import { speechSupported, loadSpeech, openMic, closeMic, startRecording, gradeHeard, micStream } from '../speech/service';
 import { watchEndpoint } from '../speech/endpoint';
 import type { PartResult } from '../learning/outcome';
-import { nextSession, practiceSession, townInfo, unsetKeys } from './ofuda';
+import { nextSession, practiceSession, unsetKeys } from './ofuda';
 import { getLearner } from '../learning/session';
 
 export interface WorkshopEvidence { parts: PartResult[]; mode: 'choice' | 'typed' | 'tiles' | 'spoken'; ms: number }
@@ -47,11 +47,10 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
   const practice = mode === 'practice';
   const items = practice ? practiceSession(holdOf) : nextSession(town);
   const words = items.flatMap(it => it.kind === 'word' ? [it.v] : []);
-  const info = townInfo(town);
   const root = document.createElement('div');
   root.id = 'workshop';
   root.innerHTML = `
-    <div class="ow-top"><div class="ow-shrine">言霊の間 ${practice ? 'Practice' : 'Ofuda Workshop'} · <span>${esc(info.shrine)}</span></div>
+    <div class="ow-top"><div class="ow-shrine">一筆入魂 Soul Script${practice ? ' · Practice' : ''}</div>
       <div class="ow-rack">${items.map((it, i) => `<span class="ow-slot${it.kind === 'scroll' ? ' scroll' : ''}" data-i="${i}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
     <div class="ow-steps"></div>

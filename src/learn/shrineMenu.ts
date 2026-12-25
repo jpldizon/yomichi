@@ -1,4 +1,4 @@
-// The shrine menu: walking into a town's shrine opens 言霊の間 with its keeper, Takeda, on the left and three
+// The shrine menu: walking into a town's shrine opens Soul Script (一筆入魂) with its keeper, Takeda, on the left and three
 // vertical banners on the right: make new ofuda, practice (おさらい), and this town's ofuda (progress).
 // Japanese labels chosen by the language reviewer, 23 Dec.
 
@@ -27,7 +27,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
   const root = document.createElement('div');
   root.id = 'shrine-menu';
   root.innerHTML = `
-    <div class="sm-head"><span lang="ja">${ja('言霊{ことだま}の間{ま}')}</span> · ${esc(info.shrine)}</div>
+    <div class="sm-head"><span lang="ja">${ja('一筆入魂{いっぴつにゅうこん}')}</span> Soul Script · ${esc(info.shrine)}</div>
     <div class="sm-say mg-panel"><b lang="ja">${ja(K.name)}</b><span lang="ja">${ja(K.greet)}</span><small>${esc(K.en)}</small></div>
     <div class="sm-body">
       <div class="sm-keeper"><img src="${K.img}" alt="" onerror="this.outerHTML=window.__keeperSvg">
