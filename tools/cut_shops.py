@@ -42,7 +42,10 @@ for room, G in PEOPLE.items():
         near = (c.min(2) >= 243).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(near, connectivity=4)
         bg = lab == lab[0, 0]
         for j in range(1, n):          # gaps inside handles and between limbs: large, perfectly flat white
-            if j != lab[0, 0] and st[j][4] > 25 * s * s and c[lab == j].min() >= 249 and c[lab == j].std() < 1.2: bg |= lab == j
+            q = c[lab == j]
+            if j != lab[0, 0] and st[j][4] > 14 * s * s:
+                if os.environ.get('SHOW'): print(room, k, st[j].tolist(), round(float(q.mean()), 2), round(float(q.min(1).mean()), 2))
+                if q.min(1).mean() > 249: bg |= lab == j
         a = (~bg).astype(np.uint8) * 255
         n, lab, st, _ = cv2.connectedComponentsWithStats(a); keep = 1 + int(np.argmax(st[1:, 4])); a[(lab != keep)] = 0
         if off: q = np.int32([[(x*s - x0 + 4), (y*s - y0 + 4)] for x, y in off]); cv2.fillPoly(a, [q], 0)

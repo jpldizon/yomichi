@@ -105,8 +105,9 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       msg.textContent = 'Read it aloud. (Speaking Mode is off, so this isn’t checked.)';
       await button('I said it'); return null;
     }
+    let again = false;                                                   // they already tapped Try again: record straight away
     for (let attempt = 0; attempt < 3; attempt++) {
-      await button(attempt ? '🎙 Try again' : '🎙 Recite');
+      if (!again) await button(attempt ? '🎙 Try again' : '🎙 Recite'); again = false;
       msg.textContent = 'Getting ready…';
       try { await loadSpeech(); } catch { msg.textContent = 'Speech recognition isn’t available right now.'; await button('Continue'); return null; }
       if (!await openMic()) { msg.textContent = 'The microphone isn’t available.'; await button('Continue'); return null; }
@@ -118,11 +119,17 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       let heard; try { heard = await rec.stop(); } catch { heard = null; }
       closeMic();
       if (!heard) continue;
+      const fake = (window as unknown as { yomichiHeard?: (answer: string) => string }).yomichiHeard; if (fake) { heard.text = fake(toWritten(answer)); heard.reading = heard.text; }      // tests
       const g = gradeHeard(heard, [answer]);
-      if (g.uncertain) { msg.textContent = 'That wasn’t clear. Try again.'; continue; }
-      msg.innerHTML = g.ok ? `<b class="good">Empowered</b> · heard <span lang="ja">${esc(heard.text)}</span>` : `<b class="bad">Not quite</b> · heard <span lang="ja">${esc(heard.text)}</span>`;
-      await wait(g.ok ? 900 : 1800);
-      return g.ok;
+      if (g.uncertain) { msg.innerHTML = `That wasn’t clear${heard.text ? ` · heard <span lang="ja">${esc(heard.text)}</span>` : ''}. Try again.`; continue; }
+      if (g.ok) { msg.innerHTML = `<b class="good">Empowered</b> · heard <span lang="ja">${esc(heard.text)}</span>`; await wait(900); return true; }
+      // the engine can be the one that got it wrong: a miss gets another go, and you can overrule it (then nothing is recorded either way)
+      msg.innerHTML = `<b class="bad">Not quite</b> · heard <span lang="ja">${esc(heard.text)}</span>`;
+      const row = document.createElement('div'); row.className = 'ow-again'; row.innerHTML = `${attempt < 2 ? '<button class="ow-go mg-panel" data-a="again">🎙 Try again</button>' : ''}<button class="ow-go mg-panel" data-a="said">I said it right</button><button class="ow-go mg-panel" data-a="miss">I missed it</button>`; stage.appendChild(row);
+      const a = await new Promise<string>(r => row.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]'); if (b) r(b.dataset.a!); })); row.remove();
+      if (a === 'said') { msg.textContent = 'Okay, taking your word for it.'; await wait(700); return null; }
+      if (a === 'miss') return false;
+      again = true;
     }
     msg.textContent = 'Let’s move on; it will come back.'; await wait(900); return null;
   };

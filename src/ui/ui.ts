@@ -2,7 +2,7 @@ import { BRANCHES, branchById, type BranchId } from '../combat/branches';
 import { ABILITIES, type Challenge } from '../combat/content';
 import { ISSUE_TEXT } from '../speech/grade';
 import { say, unlockAudio, stopVoice, audioManifest, sampleLine } from '../audio/voice';
-import { loadSpeech, speechState, speechProgress, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
+import { loadSpeech, speechState, speechProgress, speechEngine, speechSupported, startRecording, gradeHeard, openMic, closeMic, type Recording } from '../speech/service';
 import { knowsKanjiRun, getLearner, resetLearning } from '../learning/session';
 import { domainReports, b1Report } from '../learning/proficiency';
 import { settings, saveSettings } from '../core/settings';
@@ -297,10 +297,11 @@ export class UI {
     const note = () => document.getElementById('s-speech');
     const show = (t: string) => { const n = note(); if (n) n.textContent = t; };
     if (!speechSupported()) return show('The microphone isn’t available in this browser.');
-    if (speechState() === 'ready') return show('Offline speech ready.');
+    const done = () => show(speechEngine() === 'reazon' ? '✓ New Japanese speech engine is installed and working. Nothing else to download.' : 'This phone couldn’t run the new Japanese speech engine, so the older, less accurate one is in use.');
+    if (speechState() === 'ready') return done();
     show('Downloading the offline speech engine (about 130 MB, first time only; Wi-Fi recommended)…');
     loadSpeech(f => show(`Downloading the offline speech engine: ${Math.round(f * 100)}% (first time only)`))
-      .then(() => show('Offline speech ready. Works without internet from now on.'))
+      .then(done)
       .catch(() => show('Download failed. Check the connection and toggle Speaking Mode again.'));
   }
 
