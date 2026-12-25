@@ -1,11 +1,12 @@
 import * as Phaser from 'phaser';
 import { settings } from '../core/settings';
 import { getUI } from '../ui/instance';
-import { ja } from '../ui/ui';
+import { ticketPanel } from '../ui/ticketPanel';
 import { generateRoom, type Room, type ShopPoi } from '../world/interiors';
 import { setReturnPos } from './Town';
 import { komaTag } from '../world/komaTag';
-import { CHALLENGERS, challengerIn, wins, type Challenger } from '../world/challengers';
+import { challengeMatch } from '../world/challengeMatch';
+import { challengerIn, wins, type Challenger } from '../world/challengers';
 
 // Inside a shop: the room comes from its rulebook and seed (src/world/interiors.ts), drawn as a cutaway (the two
 // back walls stand, the front ones are left open). Walk back out through the door to return to the street.
@@ -222,16 +223,7 @@ export class InteriorScene extends Phaser.Scene {
     if (this.heroImg && this.textures.exists(key) && this.heroImg.texture.key !== key) { this.heroImg.setTexture(key); this.heroImg.setScale(HERO_PX / (this.heroImg.height * 0.985)); }
   }
 
-  /** The ticket machine (券売機): its menu, with readings. Ordering comes later; for now it is something to read. */
-  private openTicket() {
-    this.joyId = -1; this.joyVec.set(0, 0);
-    const el = document.createElement('div'); el.className = 'ticket-panel mg-panel';
-    el.innerHTML = `<div class="tp-title"><span lang="ja">${ja('券売機{けんばいき}')}</span> · ticket machine</div>
-      <div class="tp-grid">${(this.room.menu ?? []).map(m => `<div class="tp-btn" lang="ja">${ja(m)}</div>`).join('')}</div>
-      <button class="tp-close mg-panel">Close</button>`;
-    el.querySelector('.tp-close')!.addEventListener('click', () => this.closePanel());
-    document.body.appendChild(el); this.panel = el;
-  }
+  private openTicket() { this.joyId = -1; this.joyVec.set(0, 0); this.panel = ticketPanel(this.room.menu ?? [], () => this.closePanel()); }
   /** Where the challenger waits: behind the counter if it's their shop, else by a table or stool you can walk up to. */
   private rivalSpot(ch: Challenger): { x: number; y: number; r: number } | null {
     const R = this.room, st = 0.25, seen = new Set<string>(), reach: [number, number][] = [], q: [number, number][] = [[R.door.x, R.d - 1.8]];
@@ -262,11 +254,7 @@ export class InteriorScene extends Phaser.Scene {
   private async play() {
     const r = this.rival; if (!r || this.playing) return;
     this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.rivalBtn!.classList.remove('show');
-    const [{ warlords }, { reviewWord, facetRecall, recordOutcome }] = await Promise.all([import('../minigames/warlords'), import('../learning/session')]);
-    const rest = CHALLENGERS.dotonbori.filter(c => c !== r.c), others = [rest[0], rest[1]] as [Challenger, Challenger];
-    this.game.loop.sleep();                                              // the board covers the screen: don't draw the shop behind it
-    try { await warlords({ host: r.c, others, word: reviewWord, recall: facetRecall, record: e => recordOutcome({ language: { parts: e.parts, mode: e.mode, assisted: false, ms: e.ms } }, 'arena') }); }
-    finally { this.game.loop.wake(); this.playing = false; }
+    try { await challengeMatch(this.game, r.c); } finally { this.playing = false; }
   }
 
   private closePanel() { this.panel?.remove(); this.panel = undefined; }

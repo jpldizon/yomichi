@@ -8,6 +8,7 @@ import '@fontsource/cormorant-garamond/700.css';
 import { releaseLostFingers, reliableTaps } from './ui/tap';
 import { TownScene } from './scenes/Town';
 import { InteriorScene } from './scenes/Interior';
+import { PaintedShopScene } from './scenes/PaintedShop';
 import { CombatScene } from './scenes/Combat';
 import { unlockSpeechOnFirstTap } from './ui/ui';
 import { loadLearning } from './learning/session';
@@ -35,7 +36,7 @@ const game = new Phaser.Game({
   height: s.h,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 4 },
-  scene: [TownScene, CombatScene, InteriorScene],
+  scene: [TownScene, CombatScene, InteriorScene, PaintedShopScene],
 });
 
 releaseLostFingers(() => game.input?.pointers ?? [], p => game.scene.getScenes(true).forEach(sc => sc.input.emit('pointerup', p)));   // so a joystick held by it lets go too

@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { paintedRoom } from '../world/paintedRooms';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { challengerIn, wins } from '../world/challengers';
@@ -1864,7 +1865,7 @@ export class TownScene extends Phaser.Scene {
     this.joyId = -1; this.joyVec.set(0, 0);
     this.cameras.main.fadeOut(180, 0, 0, 0);
     const out = { x: near.x - near.dx * 1.2, y: near.y - near.dy * 1.2 };
-    this.time.delayedCall(200, () => this.scene.start('interior', { poi: near!.poi, frontage: near!.frontage, doorOut: this.walkable(out.x, out.y) ? out : { x: near!.x, y: near!.y } }));
+    this.time.delayedCall(200, () => this.scene.start(paintedRoom(near!.poi) ? 'painted-shop' : 'interior', { poi: near!.poi, frontage: near!.frontage, doorOut: this.walkable(out.x, out.y) ? out : { x: near!.x, y: near!.y } }));
   }
 
   // ---------- menus: the street goes quiet behind any of them ----------
