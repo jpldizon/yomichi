@@ -8,10 +8,6 @@ describe('a town', () => {
     expect(townState(many(10, i => ({ held: i < 9 })), false).phase).toBe('learning');
     expect(townState(many(10), false).phase).toBe('boss'); expect(townState(many(10), true).phase).toBe('cleared');
   });
-  it('opens the next town before everything here is done', () => {
-    expect(townState(many(10, i => ({ held: i < 6 })), false).nextOpen).toBe(false);
-    const s = townState(many(10, i => ({ held: i < 7 })), false); expect(s.nextOpen).toBe(true); expect(s.phase).toBe('learning');
-  });
   it('gold tarnishes as words fade, calls you back, and shines again', () => {
     const f = (n: number) => townState(many(10, i => ({ strong: true, fading: i < n })), true);
     expect(f(0)).toMatchObject({ perfect: true, calling: false, ring: 1 }); expect(f(1).perfect).toBe(false); expect(f(1).calling).toBe(false);

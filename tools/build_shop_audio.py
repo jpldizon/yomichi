@@ -24,6 +24,9 @@ add('vv-kurono', pre('G1', 'G2', 'G3', 'G4', 'G5', 'G6'), 0.02, 1.0); add('vv-ku
 for i, sp, p, v in [('P1','vv-aoyama',0,1), ('P2','vv-tsumugi',0,1), ('P3','vv-benizakura',0,1.08), ('P4','vv-kurono',.04,1.1), ('P5','vv-whitecul',-.05,.95), ('P6','vv-aoyama',-.04,1), ('P7','vv-metan',0,1.1), ('P8','vv-benizakura',-.05,.9),
     ('P9','vv-tsumugi',.02,1.05), ('P10','vv-kurono',0,1.05), ('P11','vv-aoyama',.03,1.08), ('P12','vv-whitecul',.02,1), ('Q1','vv-tsumugi',0,1.1), ('Q2','vv-kurono',.03,1.05), ('Q3','vv-whitecul',-.07,.88), ('Q4','vv-metan',-.03,1.1),
     ('Q5','vv-whitecul',.03,.95), ('Q6','vv-aoyama',-.05,.92), ('Q7','vv-tsumugi',.04,1.15), ('Q8','vv-benizakura',-.06,.88), ('Q9','vv-kurono',.05,.95), ('Q10','vv-metan',-.02,1), ('Q11','vv-aoyama',0,.98), ('Q12','vv-kurono',0,1.08)]: add(sp, [i], p, v)
+# what they say back, once you've answered
+add('vv-aoyama', ['X13'], 0, 1.05); add('vv-kurono', ['X1', 'X2', 'X3', 'X4', 'X6', 'X7', 'X8'], 0.02, 1.0); add('vv-whitecul', ['X9'], 0, 1.05); add('vv-whitecul', ['X11'], -0.05, 0.94); add('vv-metan', ['X10'], -0.06, 1.08, 1.15)
+for sp, p, v in (('vv-kurono', 0.0, 1.12), ('vv-whitecul', -0.05, 1.0)): add(sp, ['X12k', 'X12i', *[L['X12c'].replace('{円}', y) for y in prices]], p, v)
 for i in ('B1', 'B2', 'B2b', 'B3'): add('vv-benizakura', [i], -0.1, 1.0, 1.35)
 ch = open('src/world/challengers.ts').read()
 for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95)}.items():

@@ -1,6 +1,6 @@
 // The compass card (how this town is going) and the travel map at the station.
 import { JOURNEY, townInfo, townNow } from '../learn/ofuda';
-import { NEXT_AT, type TownState } from '../learn/town';
+import type { TownState } from '../learn/town';
 import { settings } from '../core/settings';
 
 const ring = (T: TownState, label: string) => `<div class="tn-ring ${T.phase === 'cleared' && !T.calling ? 'gold' : ''}" style="--ring:${Math.round(T.ring * 360)}deg"><b>${label}</b></div>`;
@@ -17,15 +17,14 @@ const pressed = (el: HTMLElement) => new Promise<string>(r => el.querySelectorAl
 
 /** Tapping the compass. `out`: a spirit is already hiding (or the street is still settling after a fight). */
 export function compassCard(town: string, T: TownState, out: boolean): Promise<string> {
-  const need = Math.ceil(T.total * NEXT_AT);
   return pressed(overlay(`<div class="mg-panel tn-card"><h3>${townInfo(town).name}</h3>${ring(T, T.phase === 'cleared' ? `${T.total - T.fading.length}/${T.total}` : `${T.held}/${T.total}`)}
-    <p>${status(T)}</p>${T.nextOpen || settings.playtest ? '' : `<p class="tn-dim">The line to the next town opens at ${need} mastered. You don’t have to finish here first.</p>`}
+    <p>${status(T)}</p>
     <div>${out ? '' : '<button class="mg-panel go" data-a="hunt">Look for a spirit</button>'}<button class="mg-panel" data-a="map">Map</button><button class="mg-panel" data-a="close">Close</button></div></div>`));
 }
 /** The map at the station: every town on the line and how it stands. */
 export async function travelMap(here: string): Promise<string> {
-  const towns = JOURNEY.flatMap(j => j.towns.map(t => ({ ...t, pref: j.pref, T: townNow(t.id) }))), last = towns[towns.length - 1], need = Math.ceil(last.T.total * NEXT_AT);
+  const towns = JOURNEY.flatMap(j => j.towns.map(t => ({ ...t, pref: j.pref, T: townNow(t.id) })));
   return pressed(overlay(`<div class="mg-panel tn-card tn-map"><h3>Where to?</h3><div class="tn-line">${towns.map(t => `<button class="tn-stop ${t.id === here ? 'here' : ''}" data-a="${t.id === here ? 'close' : `go:${t.id}`}">${ring(t.T, t.T.phase === 'cleared' ? (t.T.perfect ? '極' : '済') : `${Math.round(t.T.ring * 100)}%`)}<span>${townInfo(t.id).name}<small>${t.id === here ? 'You are here' : t.pref}</small></span></button>`).join('<i></i>')}
-      <i></i><div class="tn-stop soon"><div class="tn-ring"><b>?</b></div><span>Next town<small>${last.T.nextOpen ? 'The line is open. Coming soon' : `Opens at ${need} mastered (${last.T.held} now)`}</small></span></div></div>
+      <i></i><div class="tn-stop soon"><div class="tn-ring"><b>?</b></div><span>More towns<small>Coming soon</small></span></div></div>
     <div><button class="mg-panel" data-a="close">Back to the street</button></div></div>`));
 }

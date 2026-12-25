@@ -27,7 +27,7 @@ interface TownFile {
   buildings: { id: number; p: [number, number][]; h: number; k: string; n?: string; in?: number[]; shrine?: boolean }[];
   pois: { n: string; en?: string; k: string; x: number; y: number; door: [number, number]; shop?: string; amenity?: string; cuisine?: string }[];
   labels: { n: string; x: number; y: number }[];
-  spawn: [number, number]; flame: [number, number];
+  station?: [number, number, number, number]; spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
     grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][]; furn?: number[][] } };
@@ -614,7 +614,7 @@ export class TownScene extends Phaser.Scene {
     const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
     if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
     const sp = (this.tf.shrine as { path?: number[] } | null)?.path; if (sp && x >= sp[0] && x <= sp[2] && y >= sp[1] && y <= sp[3] + 0.5) return true;   // the path in through the torii
-    return A.sides.some(([a, b]) => x >= a && x <= b && ad <= gd.p1);
+    return A.sides.some(([a, b]) => x >= a && x <= b && ad <= (d > 0 && this.tf.station ? gd.p2 + 1 : gd.p1));      // south as far as the station
   }
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
@@ -1977,17 +1977,17 @@ export class TownScene extends Phaser.Scene {
   /** In a cleared town nothing hides unless words are fading or you go looking for a fight. */
   private roused = false;
   private wantsSpirit() { const T = this.prog; return !T || T.phase !== 'cleared' || T.calling || this.roused; }
-  // ---------- the station: a subway entrance at the south end of the side street ----------
+  // ---------- the station: on its own corner lot at the south end of the side street ----------
   private station: { x: number; y: number; x0: number; x1: number; y0: number; y1: number } | null = null; private stationArmed = true;
   private makeStation() {
-    const gd = this.tf.canal?.grid; if (!gd || !this.textures.exists('station')) return;
-    const x0 = TownScene.AREA.sides[0][0] + 0.4, x1 = x0 + 3.6, y1 = this.canalY(x0) + gd.p1 - 7, y0 = y1 - 3; this.station = { x: x1 + 1, y: (y0 + y1) / 2, x0, x1, y0, y1 };
-    const p = iso(x1, y1, 0), im = this.add.image(p.x, p.y, 'station').setOrigin(0.5495, 0.985).setDepth(depthOf(x1 - 0.6, y1 - 0.3)); im.setScale(6.71 * T / 2 / im.width);
+    const lot = this.tf.station; if (!lot || !this.textures.exists('station')) return;      // its own lot in the block, flush with the shopfronts
+    const [x0, y0, x1, y1] = lot; this.station = { x: x1 + 0.6, y: (y0 + y1) / 2, x0, x1, y0, y1 };
+    const p = iso(x1, y1, 0), im = this.add.image(p.x, p.y, 'station').setOrigin(0.5495, 0.985).setDepth(depthOf(x1 - 0.6, y1 - 0.3)); im.setScale(6.71 / 3 * (y1 - y0) * T / 2 / im.width);
   }
   private inStation(x: number, y: number) { const s = this.station; return !!s && x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1; }
   private updateStation() {
     const s = this.station; if (!s) return; const { x, y } = this.pos; if (Math.hypot(x - s.x, y - s.y) > 2.6) this.stationArmed = true;
-    if (x < s.x1 + 0.9 && x > s.x1 - 0.2 && y > s.y0 - 0.2 && y < s.y1 + 0.2 && this.stationArmed && this.lastMove.x < 0 && !this.starting && !this.inWorkshop) { this.stationArmed = false; this.joyId = -1; this.joyVec.set(0, 0); void this.openMap(); }
+    if (x < s.x1 + 0.9 && x > s.x1 - 0.2 && y > s.y0 - 0.5 && y < s.y1 + 0.5 && this.stationArmed && this.lastMove.x < 0 && !this.starting && !this.inWorkshop) { this.stationArmed = false; this.joyId = -1; this.joyVec.set(0, 0); void this.openMap(); }
   }
   private async openMap() { this.inWorkshop = true; try { await travelMap(this.town); } finally { this.inWorkshop = false; } }
   private async compassTap() {

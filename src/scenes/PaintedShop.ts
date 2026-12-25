@@ -130,8 +130,8 @@ export class PaintedShopScene extends Phaser.Scene {
     if (this.R.ticket && !this.bowl) { getUI().toast('Buy a ticket from the machine by the door first', 2600); return; }
     const S = SERVICE[this.R.art]; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.hush(); getUI().banner(null);
     try {
-      const r = await talkPanel(this.R.art, S.who, this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : S.voice, this.bowl ?? undefined);
-      if (r.finished) { this.bowl = null; getUI().toast(r.slips ? `Done, with ${r.slips} slip${r.slips > 1 ? 's' : ''}` : 'Done without a slip', 2200); }
+      const done = await talkPanel(this.R.art, S.who, this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : S.voice, this.bowl ?? undefined);
+      if (done) this.bowl = null;
     } finally { this.playing = false; }
   }
   /** A short tap on a customer: they say something. */

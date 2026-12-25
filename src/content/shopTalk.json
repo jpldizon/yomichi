@@ -331,6 +331,62 @@
   "B3": {
    "ja": "見事{みごと}や！この町{まち}の灯{あか}り、返{かえ}したるわ。忘{わす}れたら、また取{と}りに来{く}るで。",
    "en": "Splendid! I'll give this town its light back. Forget, and I'll come and take it again."
+  },
+  "X1": {
+   "ja": "ごゆっくりご覧{らん}くださいませ。",
+   "en": "Please take your time looking around."
+  },
+  "X2": {
+   "ja": "では、サイズをお測{はか}りしますね。",
+   "en": "Then I'll measure you for your size."
+  },
+  "X3": {
+   "ja": "はい、ございます。こちらです。",
+   "en": "Yes, we do. Here it is."
+  },
+  "X4": {
+   "ja": "かしこまりました。では、こちらでよろしいですか？",
+   "en": "Certainly. So, will you be taking this one?"
+  },
+  "X6": {
+   "ja": "かしこまりました。またいつでもお越{こ}しくださいませ。",
+   "en": "Certainly. Please come again any time."
+  },
+  "X7": {
+   "ja": "では、ひとつ小{ちい}さいサイズをお持{も}ちしますね。",
+   "en": "Then I'll bring you one size smaller."
+  },
+  "X8": {
+   "ja": "では、ひとつ大{おお}きいサイズをお持{も}ちしますね。",
+   "en": "Then I'll bring you one size larger."
+  },
+  "X9": {
+   "ja": "はい、お決{き}まりになったら、お呼{よ}びくださいね。",
+   "en": "Sure, just call me when you've decided."
+  },
+  "X10": {
+   "ja": "お連{つ}れさんは、あとから来{き}はるん？",
+   "en": "Is your friend coming later?"
+  },
+  "X11": {
+   "ja": "では、お包{つつ}みしますね。少々{しょうしょう}お待{ま}ちください。",
+   "en": "Then I'll wrap them up for you. One moment, please."
+  },
+  "X12c": {
+   "ja": "{円}円{えん}、ちょうどいただきます。",
+   "en": "{円} yen, exact amount. Thank you."
+  },
+  "X12k": {
+   "ja": "こちらにカードをお願{ねが}いします。",
+   "en": "Your card here, please."
+  },
+  "X12i": {
+   "ja": "こちらにタッチをお願{ねが}いします。",
+   "en": "Please tap here."
+  },
+  "X13": {
+   "ja": "はいよ。",
+   "en": "You got it."
   }
  },
  "replies": {
@@ -848,6 +904,37 @@
     "ja": "いえ、自分用{じぶんよう}です。",
     "en": "No, it's for me.",
     "means": "self"
+   }
+  ],
+  "X4": [
+   {
+    "ja": "はい、これにします。",
+    "en": "Yes, I'll take it.",
+    "means": "buy"
+   },
+   {
+    "ja": "すみません、やっぱりやめておきます。",
+    "en": "Sorry, I'll leave it after all.",
+    "means": "leave"
+   }
+  ],
+  "X10": [
+   {
+    "ja": "はい、あとから来{き}ます。",
+    "en": "Yes, they're coming later.",
+    "means": "later"
+   },
+   {
+    "ja": "あ、すみません、一人{ひとり}です。",
+    "en": "Oh, sorry, it's just me.",
+    "means": "alone"
+   }
+  ],
+  "X12": [
+   {
+    "ja": "はい。",
+    "en": "Okay.",
+    "means": "ok"
    }
   ]
  }

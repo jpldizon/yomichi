@@ -8,7 +8,11 @@ export function reliableTaps(doc: Document = document) {
   const button = (t: EventTarget | null) => { const b = t instanceof Element ? t.closest<HTMLElement>('button, [role="button"]') : null; return b && !(b as HTMLButtonElement).disabled ? b : null; };
   const press = (b: HTMLElement) => { if (b.isConnected && !(b as HTMLButtonElement).disabled) b.click(); };
   doc.addEventListener('pointerdown', e => { ready = null; if (e.pointerType === 'mouse') return; const b = button(e.target); down = b ? { id: e.pointerId, b, x: e.clientX, y: e.clientY } : null; }, true);
-  doc.addEventListener('pointercancel', e => { if (down?.id === e.pointerId) down = null; }, true);      // the page scrolled instead
+  // The page started to scroll instead. Inside a scrolling panel a phone calls the slightest slide a scroll, so a quick
+  // touch that hardly moved still counts as a tap (JP, 25 Dec: menu options not going on the first tap).
+  let slid: { b: HTMLElement; x: number; y: number; t: number } | null = null, downAt = 0;
+  doc.addEventListener('pointerdown', () => { downAt = performance.now(); slid = null; }, true);
+  doc.addEventListener('pointercancel', e => { if (down?.id === e.pointerId) { slid = e.pointerType === 'touch' ? { ...down, t: downAt } : null; down = null; } }, true);
   doc.addEventListener('pointerup', e => {
     const d = down; if (!d || d.id !== e.pointerId) return; down = null;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLIP) return;
@@ -19,7 +23,10 @@ export function reliableTaps(doc: Document = document) {
     // finger is still down (JP's freeze, 24 Dec). So a touch presses on touchend, while the event is already on its way.
     if (e.pointerType === 'touch') ready = d.b; else press(d.b);
   }, true);
-  doc.addEventListener('touchend', () => { const b = ready; ready = null; if (b) press(b); }, true);
+  doc.addEventListener('touchend', e => {
+    const s = slid, f = e.changedTouches?.[0]; slid = null;
+    if (s && f && performance.now() - s.t < 450 && Math.hypot(f.clientX - s.x, f.clientY - s.y) < 18) { last = { t: performance.now(), x: f.clientX, y: f.clientY }; press(s.b); return; }
+    const b = ready; ready = null; if (b) press(b); }, true);
   doc.addEventListener('click', e => {
     if (e.isTrusted && e.detail > 0 && performance.now() - last.t < 600 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < SLIP + 20) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);

@@ -56,6 +56,7 @@ PEOPLE = {
     'clerk1': [(90,0,200,284), None, None], 'clerk2': [(335,10,430,284), None, None], 'trench': [(545,0,710,284), None, None], 'driver': [(775,0,965,284), None, None],
     'reader': [(60,284,210,576), None, None], 'grandpa': [(280,290,440,576), None, None], 'nurse': [(535,284,690,576), None, None], 'musician': [(755,320,980,576), None, None]}},
 }
+KEEP = {'denim': [(524, 67)]}      # shut-in white that belongs to the person (her teeth), in the 1024-wide grid; all other such pockets are gaps
 exec(open('tools/cut_shops_people.py').read())      # the five shops of 25 December
 os.makedirs(O, exist_ok=True); meta = {}
 for room, R in ROOMS.items():
@@ -75,6 +76,12 @@ for room, G in PEOPLE.items():
             if j != lab[0, 0] and st[j][4] > 14 * s * s:
                 if os.environ.get('SHOW'): print(room, k, st[j].tolist(), round(float(q.mean()), 2), round(float(q.min(1).mean()), 2))
                 if q.min(1).mean() > 249: bg |= lab == j
+        # white left in small pockets (between hair strands, inside an elbow): paper white that touches the background or is
+        # shut in by the figure. The drawn outline stops this at white clothes, shoes and hair.
+        flat = (c.min(2) >= 205) & (c.max(2).astype(int) - c.min(2) < 16)
+        for _ in range(int(round(3 * s))): bg |= flat & (cv2.dilate(bg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+        for j in range(1, n):
+            if st[j][4] > 4 * s * s and not bg[lab == j].any() and c[lab == j].min(1).mean() > 246 and not any(abs(st[j][0] + st[j][2]/2 + x0 - px*s) < 9*s and abs(st[j][1] + st[j][3]/2 + y0 - py*s) < 9*s for px, py in KEEP.get(k, [])): bg |= cv2.dilate((lab == j).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
         a = (~bg).astype(np.uint8) * 255
         n, lab, st, _ = cv2.connectedComponentsWithStats(a); keep = 1 + int(np.argmax(st[1:, 4])); a[(lab != keep)] = 0
         if off: q = np.int32([[(x*s - x0 + 4), (y*s - y0 + 4)] for x, y in off]); cv2.fillPoly(a, [q], 0)

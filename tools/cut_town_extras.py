@@ -8,6 +8,8 @@ def cut(c, holes=0):
     """White background off, edges cleaned of the white fringe. holes: also clear enclosed white areas this big or more."""
     near = (c.min(2) >= 243).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(near, connectivity=4)
     edge = set(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}; bg = np.isin(lab, [j for j in edge if near[lab == j].all()])
+    flat = (c.min(2) >= 205) & (c.max(2).astype(int) - c.min(2) < 16)
+    for _ in range(4): bg |= flat & (cv2.dilate(bg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
     if holes:
         for j in range(1, n):
             if j not in edge and st[j][4] >= holes and c[lab == j].min(1).mean() > 246: bg |= lab == j
@@ -29,7 +31,7 @@ print('station front corner', round(((1024-480)*s - x) / out.shape[1], 4), round
 im = cv2.imread(first(f'{A}/v3_boss.png', '/tmp/concepts/boss.jpg')); s = im.shape[1] / 1024
 CX = {'idle': (0, 249, 115, 282), 'charge': (249, 598, 405, 307), 'lunge': (580, 1024, 780, 327)}      # box, then the middle of the lantern
 for n, (x0, x1, mx, my) in CX.items():
-    c = im[:, int(x0*s):int(x1*s)]; c, a = cut(cv2.copyMakeBorder(c, 6, 6, 6, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255)), 60 * s * s)
+    c = im[:, int(x0*s):int(x1*s)]; c, a = cut(cv2.copyMakeBorder(c, 6, 6, 6, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255)), 8 * s * s)
     k, lab, st, _ = cv2.connectedComponentsWithStats((a > 40).astype(np.uint8)); a[np.isin(lab, [j for j in range(1, k) if st[j][4] < 30 * s * s or (j != 1 + int(np.argmax(st[1:, 4])) and n != 'idle' and (st[j][0] < 14 or st[j][0] + st[j][2] > a.shape[1] - 14))])] = 0
     w, h = int(490 * s), int(780 * s); M = np.float32([[1, 0, w * .5 - (mx - x0) * s - 6], [0, 1, h * .55 - my * s - 6]])     # every pose on the same canvas, lantern at (0.5, 0.55)
     out = cv2.warpAffine(np.dstack([c, a]), M, (w, h)); cv2.imwrite(f'public/art/enemy/ooji-{n}.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 92])

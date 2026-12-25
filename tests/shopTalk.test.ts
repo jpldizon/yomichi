@@ -1,19 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { BOWLS, smallTalk, visit, type TalkId } from '../src/world/shopTalk';
+import { BOWLS, smallTalk, visit, type Step, type TalkId } from '../src/world/shopTalk';
 import { PAINTED } from '../src/world/paintedRooms';
 import { rng } from '../src/world/interiors';
+const ALL: TalkId[] = ['ramen', 'konbini', 'kushi', 'udon', 'teishoku', 'sweets', 'boutique'];
 describe('shop conversations', () => {
-  it('every question can be answered with what is on the order card, and only one reply fits', () => {
-    for (const id of ['ramen', 'konbini', 'kushi', 'udon', 'teishoku', 'sweets', 'boutique'] as TalkId[]) for (let s = 0; s < 300; s++) {
-      const v = visit(id, rng(s).r, BOWLS[s % 4].id); let asked = 0;
-      for (const t of v.turns) {
-        expect(t.say === null || (!!t.say?.ja && !t.say.ja.includes('円}')), `${id} ${s}`).toBe(true);
-        if (t.want === '*' || !t.replies.length) continue;
-        expect(t.replies.filter(r => r.means === t.want).length, `${id} ${s} ${t.want}`).toBe(1); if (t.replies.length > 1) asked++;
-        expect(new Set(t.replies.map(r => r.ja)).size).toBe(t.replies.length);
+  it('any answer moves the conversation on, and every one of them ends', () => {
+    for (const id of ALL) for (let s = 0; s < 400; s++) {
+      const R = rng(s).r, talk = visit(id, R, BOWLS[s % 4].id), seen: Step[] = []; let st = talk.next();
+      while (!st.done) {
+        const t = st.value; seen.push(t); expect(seen.length, `${id} ${s}`).toBeLessThan(25);
+        expect(t.say || t.replies.length, `${id} ${s}`).toBeTruthy(); if (t.say) { expect(t.say.ja).toBeTruthy(); expect(t.say.ja + t.say.en).not.toContain('円}'); }
+        expect(t.replies.length).toBeLessThanOrEqual(4); expect(new Set(t.replies.map(r => r.ja)).size).toBe(t.replies.length); for (const r of t.replies) expect(r.ja && r.en && r.means).toBeTruthy();
+        st = talk.next(t.replies.length ? t.replies[Math.floor(R() * t.replies.length)].means : '');
       }
-      expect(v.order.length, id).toBe(asked); expect(v.order.every(Boolean)).toBe(true);
+      expect(seen.length).toBeGreaterThan(1);
     }
+  });
+  it('staff react to what you said', () => {
+    const run = (id: TalkId, answers: Record<string, string>) => { const talk = visit(id, () => 0.3), said: string[] = []; let st = talk.next(); while (!st.done) { const t = st.value; if (t.say) said.push(t.say.ja); const a = t.replies.find(r => Object.values(answers).includes(r.means)) ?? t.replies[0]; st = talk.next(a?.means ?? ''); } return said.join(' '); };
+    expect(run('boutique', { a: 'jacket', b: 'unsure', c: 'try', d: 'buy' })).toContain('お測'); expect(run('boutique', { a: 'looking' })).toContain('ごゆっくりご覧'); expect(run('boutique', { a: 'big' })).toContain('小{ちい}さいサイズ');
+    expect(run('konbini', { a: 'card' })).toContain('カードをお願'); expect(run('konbini', { a: 'cash' })).toContain('ちょうど');
   });
   it('every customer has something to say', () => { for (const R of Object.values(PAINTED)) for (const p of R.people) if (!p.rival) expect(smallTalk(p.id), p.id).toBeTruthy(); });
 });

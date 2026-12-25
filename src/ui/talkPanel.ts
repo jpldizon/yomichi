@@ -1,68 +1,70 @@
-// A conversation at a shop counter: they ask, you answer by tapping a reply or saying it.
+// A conversation at a shop counter: they ask, you answer by tapping a reply or saying it. Any answer is fine.
 import { ja } from './ui';
 import { say, stopVoice } from '../audio/voice';
 import { toReading, toWritten } from '../language/furigana';
 import { settings } from '../core/settings';
-import { addClean, cleanVisits, visit, type Reply, type TalkId, type Turn } from '../world/shopTalk';
-import type { Recording } from '../speech/service';
+import { addVisit, visitsDone, visit, type Reply, type Step, type TalkId } from '../world/shopTalk';
 
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 const esc = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 
-/** Resolves with whether the visit was finished (not walked out of) and how many slips there were. */
-export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: string): Promise<{ finished: boolean; slips: number }> {
-  const { turns, order } = visit(id, Math.random, bowl), listenFirst = cleanVisits(id) > 0;
+/** Resolves true when the conversation was finished, false when you walked out of it. */
+export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: string): Promise<boolean> {
+  const talk = visit(id, Math.random, bowl), listenFirst = visitsDone(id) > 0;
   const el = document.createElement('div'); el.className = 'talk'; el.dataset.menu = '1';
-  el.innerHTML = `<div class="talk-order mg-panel"><b>This time</b> ${order.map(o => `<span>${esc(o)}</span>`).join('')}</div>
+  el.innerHTML = `<div class="talk-order mg-panel"><b>Your order</b></div>
     <div class="talk-box mg-panel"><div class="talk-who">${esc(who)}<button class="talk-x" aria-label="Leave">✕</button></div><div class="talk-line"></div><div class="talk-msg"></div><div class="talk-replies"></div></div>`;
   document.body.appendChild(el);
-  const $ = (q: string) => el.querySelector(q) as HTMLElement, line = $('.talk-line'), msg = $('.talk-msg'), box = $('.talk-replies'), chips = [...el.querySelectorAll('.talk-order span')];
-  let quit = false, slips = 0, chip = 0; const left = new Promise<'quit'>(r => $('.talk-x').addEventListener('click', () => { quit = true; r('quit'); }));
-  const speech = settings.speakingMode ? await import('../speech/service') : null, canSpeak = !!speech?.speechSupported();
-  const show = (t: Turn) => {
+  const $ = (q: string) => el.querySelector(q) as HTMLElement, line = $('.talk-line'), msg = $('.talk-msg'), box = $('.talk-replies'), card = $('.talk-order');
+  let quit = false; const left = new Promise<'quit'>(r => $('.talk-x').addEventListener('click', () => { quit = true; r('quit'); }));
+  const speech = settings.speakingMode ? await import('../speech/service') : null, canSpeak = !!speech?.speechSupported(); if (canSpeak) void speech!.loadSpeech().catch(() => undefined);
+  const show = (t: Step) => {
     msg.textContent = '';
-    if (!t.say) { line.innerHTML = '<i>Your turn to speak first.</i>'; return; }
-    const s = t.say, text = (hidden: boolean) => `<button class="talk-play" aria-label="Hear it again">▶</button><div>${hidden ? '<button class="talk-peek">Listen first · show the words</button>' : `<p lang="ja">${ja(s.ja)}</p><button class="talk-en">English</button>`}</div>`;
-    const draw = (hidden: boolean) => {
-      line.innerHTML = text(hidden); line.querySelector('.talk-play')!.addEventListener('click', () => void say(s.ja, { speaker: voice }));
+    if (!t.say) { line.innerHTML = '<i>You speak first this time.</i>'; return; }
+    const s = t.say, draw = (hidden: boolean) => {
+      line.innerHTML = `<button class="talk-play" aria-label="Hear it again">▶</button><div>${hidden ? '<button class="talk-peek">Listen first · show the words</button>' : `<p lang="ja">${ja(s.ja)}</p><button class="talk-en">English</button>`}</div>`;
+      line.querySelector('.talk-play')!.addEventListener('click', () => void say(s.ja, { speaker: voice }));
       line.querySelector('.talk-peek')?.addEventListener('click', () => draw(false));
       line.querySelector('.talk-en')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).outerHTML = `<small>${esc(s.en)}</small>`; });
     };
     draw(listenFirst && t.replies.length > 1); void say(s.ja, { speaker: voice });
   };
-  const choose = (t: Turn) => new Promise<Reply>(res => {
-    box.innerHTML = t.replies.map((r, i) => `<button class="talk-r mg-panel" data-i="${i}" lang="ja">${ja(r.ja)}</button>`).join('') + (canSpeak ? '<button class="talk-mic mg-panel">🎤 Say it</button>' : '');
-    box.querySelectorAll<HTMLElement>('.talk-r').forEach(b => b.addEventListener('click', () => res(t.replies[Number(b.dataset.i)])));
-    const mic = box.querySelector<HTMLButtonElement>('.talk-mic'); let rec: Recording | null = null, busy = false;
+  const choose = (t: Step) => new Promise<Reply>(res => {
+    let over = false; const give = (r: Reply) => { if (!over) { over = true; res(r); } };
+    box.innerHTML = t.replies.map((r, i) => `<button class="talk-r mg-panel" data-i="${i}" lang="ja">${ja(r.ja)}</button>`).join('') + (canSpeak ? '<button class="talk-mic mg-panel">🎙 Say it</button>' : '');
+    box.querySelectorAll<HTMLElement>('.talk-r').forEach(b => b.addEventListener('click', () => give(t.replies[Number(b.dataset.i)])));
+    const mic = box.querySelector<HTMLButtonElement>('.talk-mic'); let stop: (() => void) | null = null, busy = false;
+    // one tap: speak, and it goes in by itself when you stop talking (tapping again ends it sooner)
     mic?.addEventListener('click', async () => {
-      if (busy) return; busy = true;
+      if (stop) { stop(); return; } if (busy) return; busy = true;
+      const S = speech!, label = (s: string) => { mic.textContent = s; };
       try {
-        if (!rec) { stopVoice(); rec = await speech!.startRecording(8); mic.textContent = '■ Done'; msg.textContent = 'Listening…'; }
-        else {
-          mic.textContent = '…'; const h = await rec.stop(); rec = null; mic.textContent = '🎤 Say it';
-          const g = t.replies.map(r => ({ r, g: speech!.gradeHeard(h, [toWritten(r.ja), toReading(r.ja)]) })).sort((a, b) => Number(b.g.ok) - Number(a.g.ok) || b.g.similarity - a.g.similarity)[0];
-          if (g.g.ok) { res(g.r); return; }
-          msg.innerHTML = h.text ? `Heard <span lang="ja">${esc(h.text)}</span>. Try once more, or tap a reply.` : 'Didn’t catch that. Try once more, or tap a reply.';
-        }
-      } catch { rec = null; mic.remove(); msg.textContent = 'The microphone isn’t available. Tap a reply instead.'; }
+        stopVoice(); label('Getting ready…'); await S.loadSpeech(); if (!await S.openMic()) throw new Error('mic');
+        const rec = await S.startRecording(10), { watchEndpoint } = await import('../speech/endpoint'), ear = S.micStream(); label('■ Listening · tap when done'); mic.classList.add('on');
+        const tapped = new Promise<void>(r => { stop = r; }); await Promise.race([left, tapped, ear ? watchEndpoint(ear, { silenceMs: 1000, noSpeechMs: 6000, maxMs: 9000 }).done : wait(4000)]); stop = null;
+        mic.classList.remove('on'); label('One moment…'); const h = await rec.stop(); S.closeMic(); if (over || quit) return;
+        const fake = (window as unknown as { yomichiHeard?: (a: string) => string }).yomichiHeard; if (fake) h.text = h.reading = fake(toWritten(t.any[0].ja));      // tests
+        const best = t.any.map(r => ({ r, g: S.gradeHeard(h, [toWritten(r.ja), toReading(r.ja)]) })).sort((a, b) => Number(b.g.ok) - Number(a.g.ok) || b.g.similarity - a.g.similarity)[0];
+        if (best.g.ok) { give(best.r); return; }
+        msg.innerHTML = h.text ? `I heard <span lang="ja">${esc(h.text)}</span>, which doesn’t match a reply. Say it once more, or tap one.` : 'I didn’t hear anything. Say it once more, or tap a reply.'; label('🎙 Say it again');
+      } catch { S.closeMic(); stop = null; mic.remove(); msg.textContent = 'The microphone isn’t available. Tap a reply instead.'; }
       busy = false;
     });
   });
+  const tapOn = (label: string) => { box.innerHTML = `<button class="talk-r mg-panel">${label}</button>`; return Promise.race([left, new Promise<'ok'>(r => box.firstElementChild!.addEventListener('click', () => r('ok')))]); };
   try {
-    for (const t of turns) {
-      show(t); const asked = t.replies.length > 1 && t.want !== '*';
-      if (!t.replies.length) { box.innerHTML = '<button class="talk-r mg-panel">Go on</button>'; if (await Promise.race([left, new Promise<'ok'>(r => box.firstElementChild!.addEventListener('click', () => r('ok')))]) === 'quit') break; continue; }
-      if (asked) chips[chip]?.classList.add('now');
-      for (;;) {
-        const r = await Promise.race([left, choose(t)]); if (r === 'quit') break;
-        if (t.want !== '*' && r.means !== t.want) { slips++; msg.innerHTML = `That says “${esc(r.en)}” Check what you want and try again.`; continue; }
-        box.innerHTML = `<div class="talk-you" lang="ja">${ja(r.ja)}<small>${esc(r.en)}</small></div>`; msg.textContent = ''; stopVoice();
-        if (asked) { chips[chip]?.classList.remove('now'); chips[chip++]?.classList.add('got'); }
-        await Promise.race([left, wait(1500)]); break;
-      }
-      if (quit) break;
+    let st = talk.next();
+    while (!st.done && !quit) {
+      const t = st.value; show(t);
+      if (!t.replies.length) { if (await tapOn('Continue') === 'quit') break; st = talk.next(''); continue; }
+      const r = await Promise.race([left, choose(t)]); if (r === 'quit') break;
+      // straight on: your line and what it meant stay in view for a moment, and a tap skips the wait
+      box.innerHTML = `<button class="talk-you" lang="ja">${ja(r.ja)}<small>${esc(r.en)}</small></button>`; msg.textContent = ''; stopVoice();
+      const add = t.order?.(r.means); if (add) card.insertAdjacentHTML('beforeend', `<span>${esc(add)}</span>`);
+      await Promise.race([left, wait(1400), new Promise<void>(d => box.firstElementChild!.addEventListener('click', () => d()))]);
+      st = talk.next(r.means);
     }
-    if (!quit && !slips) addClean(id);
+    if (!quit) addVisit(id);
   } finally { stopVoice(); speech?.closeMic(); el.remove(); }
-  return { finished: !quit, slips };
+  return !quit;
 }
