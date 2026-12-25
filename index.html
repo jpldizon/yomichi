@@ -40,7 +40,7 @@
     opacity: 0; transition: opacity .15s; pointer-events: none; }
   #banner.show { opacity: 1; } #banner b { font-size: 1.35em; color: var(--c); } #banner .enemy { color: #ff8a5a; font-weight: 700; }
   body[data-mode=street] #banner { top: auto; bottom: calc(env(safe-area-inset-bottom) + 20px); font-size: 15px; border-color: #555; }
-  #toast { position: fixed; z-index: 8; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 56px); transform: translateX(-50%); max-width: 84vw;
+  #toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 56px); transform: translateX(-50%); max-width: 84vw;
     background: rgba(0,0,0,.75); padding: 8px 14px; border-radius: 10px; font-size: 14px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.show { opacity: 1; }
   #challenge { position: fixed; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(6,4,8,.55);
@@ -230,6 +230,7 @@
   #shrine-menu .sm-progress { background: rgba(18,11,15,.975); }
   #workshop .ow-stage { flex-wrap: nowrap; flex-direction: column; justify-content: safe center; align-content: normal; gap: 8px; } #workshop .ow-card { max-width: 100%; max-height: none; flex: none; overflow: visible; background: none; box-shadow: none; color: var(--paper); padding: 0; gap: 6px; } #workshop .ow-card.intro .ow-paper { background: none; box-shadow: none; border: 0; padding: 0; color: #fff3dc; font-size: 28px; } #workshop .ow-kc { color: #f0b490; } #workshop .ow-rule { background: rgba(217,178,106,.14); } #workshop .ow-bless, #workshop .ow-line, #workshop .ow-opts { max-width: 100%; } #workshop .ow-type { width: 100%; } #workshop .ow-steps { gap: 2px 8px; } #workshop .ow-steps span { white-space: nowrap; } #workshop .ow-done-list span { color: #1d1a22; } #workshop .ow-wword { font-size: 32px; text-align: center; } #workshop .ow-wword small { display: block; font-size: 16px; }
   @media (orientation: landscape) { #workshop > .ow-top { max-width: none; } #workshop > .ow-side { margin-left: calc(var(--col, 40%) - 12px); margin-right: 0; width: auto; max-width: none; align-self: stretch; } }
+  #shrine-menu .sm-banner.locked { filter: brightness(.78) saturate(.75); } #shrine-menu .sm-banner.locked small { font-size: 14px; font-weight: 700; color: #9b2c2c; } .sm-pace p { margin: 8px auto; max-width: 560px; text-align: center; line-height: 1.45; } .sm-pace .soon { color: #ffe08a; } .sm-pace .sm-grid { flex: none; }
   #shrine-menu .sm-banner:disabled { opacity: 1; filter: brightness(.55) saturate(.6); } #shrine-menu { overflow: hidden; } #shrine-menu .sm-head, #shrine-menu .sm-say, #shrine-menu .sm-banners, #shrine-menu .sm-leave { z-index: 1; position: relative; }
   #shrine-menu .sm-keeper { height: 100%; position: relative; } #shrine-menu .sm-keeper img { position: absolute; left: 50%; top: 0; width: auto; height: 128vh; max-height: none; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 8px 20px rgba(10,4,8,.7)); }
   @media (orientation: portrait) { #shrine-menu .sm-keeper img { height: 92vh; top: 8vh; left: 34%; } }

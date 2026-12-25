@@ -5,8 +5,11 @@ import { loadSlot, saveSlot } from '../save/db';
 import { settings } from '../core/settings';
 import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
 
+import { pace, type Batch, type Pace } from './pacing';
+import type { Learner } from '../learning/learner';
+
 export interface Ofuda { key: string; at: number; town: string; set: boolean }
-interface OfudaState { v: 1; made: Record<string, Ofuda>; sessions: Record<string, number> }
+interface OfudaState { v: 1; made: Record<string, Ofuda>; sessions: Record<string, number>; batch?: Batch }
 const SLOT = 'ofuda';
 let state: OfudaState = { v: 1, made: {}, sessions: {} };
 
@@ -28,9 +31,21 @@ export function addOfuda(keys: { key: string; set: boolean }[], town: string, ne
     const prev = state.made[k.key];
     state.made[k.key] = { key: k.key, at: prev?.at ?? Date.now(), town: prev?.town ?? town, set: k.set || !!prev?.set };
   }
-  if (newSession) state.sessions[town] = (state.sessions[town] ?? 0) + 1;
+  if (newSession) { state.sessions[town] = (state.sessions[town] ?? 0) + 1; state.batch = { keys: keys.filter(k => k.set).map(k => k.key), at: Date.now() }; }
   save();
 }
+/** Whether the shrine will teach the next set yet (pacing.ts). Playtest mode records no answers, so nothing is held back there. */
+let learnerNow: (() => Learner) | null = null;
+export const setPaceLearner = (f: () => Learner) => { learnerNow = f; };
+export function paceNow(): Pace {
+  if (settings.playtest || !learnerNow) return pace(undefined, [], 0, Date.now());
+  const L = learnerNow(); return pace(state.batch, L.state.evidence, L.due(readyKeys()).length, Date.now());
+}
+/** The last set's ofuda still waiting to be used: practice and the games bring these up first. */
+export const waitingKeys = () => { const p = paceNow(); return p.wait ? [] : p.pending; };
+/** Tell the player the moment the next set opens, wherever they are. */
+let wasOpen: boolean | null = null;
+export function notePace() { const o = paceNow().open; if (o && wasOpen === false) window.dispatchEvent(new CustomEvent('yomichi-next-set')); wasOpen = o; }
 export async function resetOfuda() { state = { v: 1, made: {}, sessions: {} }; await saveSlot(SLOT, state); }
 
 // ---------- town curricula ----------
@@ -153,10 +168,10 @@ export function nextSession(town: string, size = 6): LearnItem[] {
 
 /** Practice: set ofuda (any town), the weakest first by the given memory score (lower = weaker). */
 export function practiceSession(weak: (key: string) => number, words = 6): LearnItem[] {
-  const all = Object.values(state.made).filter(o => o.set).map(o => o.key);
+  const all = Object.values(state.made).filter(o => o.set).map(o => o.key), waiting = new Set(waitingKeys()), first = (k: string) => waiting.has(k) ? 0 : 1;
   const byKey = new Map<string, LearnItem>();
   for (const v of VOCAB) byKey.set(`vocab|${v.id}`, word(v));
   for (const g of CURRICULUM.grammar) byKey.set(`grammar|${g.id}`, { kind: 'scroll', g, key: `grammar|${g.id}` });
-  const items = all.map(k => byKey.get(k)).filter((x): x is LearnItem => !!x).sort((a, b) => weak(a.key) - weak(b.key));
+  const items = all.map(k => byKey.get(k)).filter((x): x is LearnItem => !!x).sort((a, b) => first(a.key) - first(b.key) || weak(a.key) - weak(b.key));
   return [...items.filter(it => it.kind === 'word').slice(0, words), ...items.filter(it => it.kind === 'scroll').slice(0, 1)];
 }

@@ -85,6 +85,8 @@ export class Generator {
    * taken from words made into ofuda at a shrine; never from unseen material. Unset in Playtest mode.
    */
   eligibleWords: (() => string[]) | null = null;
+  /** Newly made ofuda that need using: about half of the word questions go to these while there are any. */
+  freshWords: (() => string[]) | null = null;
   private readyGrammar = new Set<string>();
 
   /** Whether an item only needs words the player has learned (all its kanji words are set ofuda). */
@@ -140,7 +142,8 @@ export class Generator {
       const keys = ids.map(id => prefix + id).filter(k => d === 'vocab' || KANJI_TARGET_IDS.has(k.split('|')[1]));
       if (keys.length) {
         const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
-        const rest = keys.filter(k => !this.last.includes(k));
+        const rest = keys.filter(k => !this.last.includes(k)), fresh = d === 'vocab' ? (this.freshWords?.() ?? []).filter(k => rest.includes(k)) : [];
+        if (fresh.length && this.rand() < 0.5) return pick(fresh, this.rand);
         return pick(due.length && this.rand() < 0.7 ? due.slice(0, 3) : rest.length ? rest : keys, this.rand);
       }
     }

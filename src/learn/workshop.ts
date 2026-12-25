@@ -348,9 +348,14 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
   };
   const setScroll = async (g: GrammarPoint, i: number): Promise<boolean> => {
     clear(); steps(-1); room.charm('');
-    const exs = scrollExamples(g), e = exs[2] ?? exs[0], bl = blankOf(e.ja, g.target);
+    const exs = scrollExamples(g), e = [exs[2], ...exs].find(x => x && blankOf(x.ja, g.target)) ?? exs[0], bl = blankOf(e.ja, g.target);
     root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), set: true, scroll: true });
-    if (!bl) return true;
+    if (!bl) {                                                          // no example contains the bare pattern: recall its meaning instead
+      const opts = shuffle([g, ...shuffle(CURRICULUM.grammar.filter(x => x.lv === g.lv && x.en !== g.en)).slice(0, 3)]), t1 = performance.now();
+      stage.innerHTML = `<div class="ow-bless"><span lang="ja">${esc(g.pat)}</span></div>`; msg.textContent = 'Set the ink: what does this pattern mean?';
+      const n = await choose(opts.map(o => esc(o.en)), 'en'), right = opts.indexOf(g); mark(n, right); log0(g, 'set', n === right, 'choice', performance.now() - t1);
+      room.charm(g.pat, { stamp: n === right, dim: n !== right }); slot(i, n === right ? 'set' : 'drying'); await wait(n === right ? 700 : 1700); return n === right;
+    }
     stage.innerHTML = `<div class="ow-bless"><span lang="ja">${ja(bl.pre)}<span class="ow-blank">＿＿</span>${ja(bl.post)}</span><small>${esc(e.en)}</small></div>`;
     msg.innerHTML = `Set the ink: fill in the pattern that means <b>${esc(g.en)}</b>, no other help this time.`;
     const t0 = performance.now();

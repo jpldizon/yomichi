@@ -2,9 +2,10 @@
 // vertical banners on the right: make new ofuda, practice (おさらい), and this town's ofuda (progress).
 // Japanese labels chosen by the language reviewer, 23 Dec.
 
+import { DUE_OK } from './pacing';
 import { ja } from '../ui/ui';
 import { soulRoom } from './room';
-import { townInfo, townProgress, statusOf, readyKeys, keeperOf, type LearnItem } from './ofuda';
+import { townInfo, townProgress, statusOf, readyKeys, keeperOf, paceNow, type LearnItem } from './ofuda';
 
 export type ShrineChoice = 'make' | 'practice' | 'leave';
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
@@ -24,6 +25,7 @@ const KEEPER = `<svg viewBox="0 0 200 320" aria-hidden="true"><defs><linearGradi
 export function shrineMenu(town: string): Promise<ShrineChoice> {
   const info = townInfo(town), prog = townProgress(town), K = keeperOf(town);
   const left = prog.plan.filter(it => statusOf(it.key) === 'none').length;
+  const P = paceNow(), locked = left > 0 && !P.open;
   const canPractice = readyKeys().length > 0;
   const root = document.createElement('div');
   root.id = 'shrine-menu';
@@ -35,7 +37,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
 
       </div>
       <div class="sm-banners">
-        <button class="sm-banner make" data-c="make" ${left ? '' : 'disabled'}><span class="v" lang="ja">${ja('御札{おふだ}を作{つく}る')}</span><small>${left ? 'Make new ofuda' : 'All made here'}</small></button>
+        <button class="sm-banner make${locked ? ' locked' : ''}" data-c="make" ${left ? '' : 'disabled'}><span class="v" lang="ja">${ja('御札{おふだ}を作{つく}る')}</span><small>${!left ? 'All made here' : !locked ? 'Make new ofuda' : P.pending.length ? `Used ${P.used.length}/${P.keys.length}` : `${P.due} fading`}</small></button>
         <button class="sm-banner practice" data-c="practice" ${canPractice ? '' : 'disabled'}><span class="v" lang="ja">おさらい</span><small>${canPractice ? 'Practice' : 'Set an ofuda first'}</small></button>
         <button class="sm-banner progress" data-c="progress"><span class="v" lang="ja">${ja('町{まち}の御札{おふだ}')}</span><small>${prog.set}/${prog.total}</small></button>
       </div>
@@ -71,12 +73,24 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
     pane.querySelector('.sm-back')!.addEventListener('click', () => pane.remove());
   };
 
+  /** Why the next set isn't open yet, and what opens it. */
+  const showPace = () => {
+    const pane = document.createElement('div'); pane.className = 'sm-progress sm-pace';
+    const min = Math.ceil(P.wait / 60000), item = (k: string) => prog.plan.find(x => x.key === k);
+    pane.innerHTML = `<div class="sm-ptitle">${P.pending.length ? 'Use your new ofuda first' : 'Some older ofuda are fading'} <b>${P.pending.length ? `${P.used.length}/${P.keys.length}` : P.due}</b></div>
+      ${P.pending.length ? `<div class="sm-grid">${P.keys.map(k => { const it = item(k), on = P.used.includes(k); return `<span class="sm-of ${on ? 'set' : 'drying'}${it?.kind === 'scroll' ? ' scroll' : ''}"><span lang="ja">${it ? esc(label(it)) : ''}</span>${on ? '<i>✓</i>' : ''}</span>`; }).join('')}</div>
+        <p>Get each one right once more to open the next set. Words come up first in Warlords, spirit fights and <span lang="ja">おさらい</span>. Grammar (the rounded one) is quickest in <span lang="ja">おさらい</span>.</p>${min ? `<p class="soon">Answers start counting in ${min} min. A short break before you recall something is what makes it stick, so go play.</p>` : ''}`
+      : `<p>You have ${P.due} ofuda you’re likely to forget soon. Bring that down to ${DUE_OK} by playing Warlords, fighting spirits or doing <span lang="ja">おさらい</span>, and the next set opens.</p>`}
+      <button class="sm-back mg-panel">← Back</button>`;
+    root.appendChild(pane); pane.querySelector('.sm-back')!.addEventListener('click', () => pane.remove());
+  };
+
   return new Promise(resolve => {
     const close = (c: ShrineChoice) => { root.classList.remove('open'); setTimeout(() => { room.destroy(); root.remove(); }, 260); resolve(c); };
     root.querySelector('.sm-leave')!.addEventListener('click', () => close('leave'));
     root.querySelector('.sm-banners')!.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.sm-banner'); if (!b || b.disabled) return;
-      if (b.dataset.c === 'progress') showProgress(); else close(b.dataset.c as ShrineChoice);
+      if (b.dataset.c === 'progress') showProgress(); else if (b.dataset.c === 'make' && locked) showPace(); else close(b.dataset.c as ShrineChoice);
     });
   });
 }

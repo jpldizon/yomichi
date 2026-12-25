@@ -23,7 +23,8 @@ const s = size();
 
 // learner model and progress from IndexedDB, before anything asks for a challenge
 await loadLearning();
-{ const of = await import('./learn/ofuda'); await of.loadOfuda(); (await import('./learning/session')).setEligibility(of.readyKeys); }
+{ const of = await import('./learn/ofuda'); await of.loadOfuda(); const ls = await import('./learning/session'); of.setPaceLearner(ls.getLearner); ls.setEligibility(of.readyKeys, of.waitingKeys, of.notePace); }
+window.addEventListener('yomichi-next-set', () => { void import('./ui/instance').then(m => m.getUI().toast('The shrine has a new set of ofuda for you', 3500)); });
 
 // wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)
 await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() => null), new Promise(r => setTimeout(r, 1500))]);
@@ -65,6 +66,7 @@ if (location.search.includes('test')) {
         return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },
       gaeshi: () => { const kinds = ['meaning', 'reading', 'kanji'] as const; let i = 0;
         return kg.kotodamaGaeshi({ rows: () => { const r = ss.gaeshiRow(kinds[i++ % 3]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, hardRow: () => { const r = ss.gaeshiRow('kanji', true); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, color: '#a070e0' }); },
+      ofudaMod: () => import('./learn/ofuda'),
       hear: (pcm: number[]) => import('./speech/service').then(m => m.hearPcm(Float32Array.from(pcm))),
       workshop: (mode: 'make' | 'practice' = 'make') => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori', mode)),
       shrine: () => import('./learn/shrineMenu').then(m => m.shrineMenu('dotonbori')),

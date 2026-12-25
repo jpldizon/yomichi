@@ -37,11 +37,12 @@ export const getLearner = () => learner;
  * Combat uses only words whose ofuda ink is set, once any exist. In Playtest mode ofuda made this session count
  * until the app closes (they're never saved), so a test session can learn and then fight with what it learned.
  */
-export function setEligibility(words: () => string[]) {
-  generator.eligibleWords = words;
+let answered: (() => void) | null = null;
+export function setEligibility(words: () => string[], fresh: () => string[] = () => [], onAnswer?: () => void) {
+  generator.eligibleWords = words; generator.freshWords = fresh; answered = onAnswer ?? null;
 }
 /** Erase all learning progress (settings button). */
-export async function resetLearning() { const e = generator.eligibleWords; learner = new Learner(newLearnerState()); generator = new Generator(learner); generator.eligibleWords = e; await saveSlot(SLOT, learner.state); }
+export async function resetLearning() { const e = generator.eligibleWords, f = generator.freshWords; learner = new Learner(newLearnerState()); generator = new Generator(learner); generator.eligibleWords = e; generator.freshWords = f; await saveSlot(SLOT, learner.state); }
 export const getWorld = () => world;
 export const challengeFor = (branch: BranchId): GenChallenge => generator.forBranch(branch);
 export const gaeshiRow = (kind: GaeshiRow['kind'], hard = false): GaeshiRow => generator.forGaeshi(kind, hard);
@@ -71,7 +72,7 @@ export function recordOutcome(o: ChallengeOutcome, ctx: EvidenceContext) {
   if (L.uncertain || settings.playtest) return;
   const each = L.ms / Math.max(1, L.parts.length);
   for (const p of L.parts) learner.review(p.key, { ok: p.ok, score: p.score, hinted: L.assisted, ms: each, ctx, mode: L.mode, sig: p.sig });
-  saveSoon();
+  saveSoon(); if (ctx !== 'study') answered?.();
 }
 
 /** Combat's single-answer challenges, reported through the shared outcome. */
