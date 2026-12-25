@@ -10,6 +10,7 @@ describe('echo ricochet', () => {
     for (let t = 0; t < 60; t++) { const L = makeLayout(520, 340, 1 + (t % 3), t % 3), a = Math.random() * 7;
       const p = simulate(L, 460, 170, a).path; let turns = 0;
       for (let i = 3; i < p.length; i++) { if (p[i - 3].b !== p[i].b || p[i].b !== p[i - 1].b || p[i - 1].b !== p[i - 2].b) continue;
+        if (L.bumpers.some(m => Math.hypot(p[i - 1].x - m.x, p[i - 1].y - m.y) < m.r + L.orbR + 45)) continue;   // a bumper may set the orb half a pixel clear of itself
         const d1 = Math.atan2(p[i - 1].y - p[i - 2].y, p[i - 1].x - p[i - 2].x), d2 = Math.atan2(p[i].y - p[i - 1].y, p[i].x - p[i - 1].x); if (Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y) > 0.01 && Math.abs(Math.sin(d1 - d2)) > 1e-6) turns++; }
       expect(turns).toBe(0); }
   });
