@@ -98,8 +98,8 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     box.querySelector('.ow-keys')!.appendChild(kb.el);
   });
 
-  /** Recite a line: with Speaking Mode, recorded and checked; otherwise read aloud (no evidence). */
-  const recite = async (lineMarkup: string, plain: string): Promise<boolean | null> => {
+  /** Recite a line (answers keep their furigana, so a transcript in kana counts too): with Speaking Mode, recorded and checked; otherwise read aloud (no evidence). */
+  const recite = async (lineMarkup: string, answer: string): Promise<boolean | null> => {
     if (lineMarkup) stage.insertAdjacentHTML('beforeend', `<div class="ow-line" lang="ja"><span>${ja(lineMarkup)}</span></div>`);
     if (!(settings.speakingMode && speechSupported())) {
       msg.textContent = 'Read it aloud. (Speaking Mode is off, so this isn’t checked.)';
@@ -118,7 +118,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       let heard; try { heard = await rec.stop(); } catch { heard = null; }
       closeMic();
       if (!heard) continue;
-      const g = gradeHeard(heard, [plain]);
+      const g = gradeHeard(heard, [answer]);
       if (g.uncertain) { msg.textContent = 'That wasn’t clear. Try again.'; continue; }
       msg.innerHTML = g.ok ? `<b class="good">Empowered</b> · heard <span lang="ja">${esc(heard.text)}</span>` : `<b class="bad">Not quite</b> · heard <span lang="ja">${esc(heard.text)}</span>`;
       await wait(g.ok ? 900 : 1800);
@@ -237,7 +237,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     // 6 Speak
     clear(); steps(5);
     const line = v.bl ? v.bl.pre + v.bl.surf + v.bl.post : v.fur;
-    const spoke = await recite(line, toWritten(line));
+    const spoke = await recite(line, line);
     if (spoke !== null) log(v, 'speak', spoke, 'spoken', 0, `vocab|${v.id}|spoken`);
     steps(6);
     slot(i, 'drying');
@@ -333,7 +333,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
 
     // 唱 Recite
     clear(); steps(5);
-    const spoke = await recite(g.ex, plainEx);
+    const spoke = await recite(g.ex, g.ex);
     if (spoke !== null) log0(g, 'speak', spoke, 'spoken', 0, 'spoken');
     steps(6); slot(i, 'drying');
     msg.innerHTML = `<b class="gold">Scroll made</b> · <span lang="ja">${esc(g.pat)}</span> is drying`;
@@ -438,7 +438,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     if (!ok) line.innerHTML = chunks.map(c => `<span>${ja(c)}</span>`).join('');
     await wait(ok ? 600 : 1600);
     tray.remove();
-    await recite('', toWritten(pick.ja));
+    await recite('', pick.ja);
   };
 
   return new Promise(resolve => {

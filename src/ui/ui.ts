@@ -298,7 +298,7 @@ export class UI {
     const show = (t: string) => { const n = note(); if (n) n.textContent = t; };
     if (!speechSupported()) return show('The microphone isn’t available in this browser.');
     if (speechState() === 'ready') return show('Offline speech ready.');
-    show('Downloading the offline speech engine (about 97 MB, first time only; Wi-Fi recommended)…');
+    show('Downloading the offline speech engine (about 130 MB, first time only; Wi-Fi recommended)…');
     loadSpeech(f => show(`Downloading the offline speech engine: ${Math.round(f * 100)}% (first time only)`))
       .then(() => show('Offline speech ready. Works without internet from now on.'))
       .catch(() => show('Download failed. Check the connection and toggle Speaking Mode again.'));

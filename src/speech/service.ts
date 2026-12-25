@@ -1,14 +1,19 @@
-// Reusable offline speech service: microphone → 16 kHz audio → Whisper base (on the phone, no server)
+// Reusable offline speech service: microphone → 16 kHz audio → ReazonSpeech (on the phone, no server)
 // → transcript + kana reading → grade against the expected answers. Any challenge, conversation or
 // practical situation can call listenAndGrade(); the Speaking combat minigame is not designed yet.
-// First use downloads the engine (~80 MB) and dictionary (~17 MB); after that everything works offline.
+// First use downloads the engine (~130 MB); after that everything works offline.
 
 import { gradeSpeech, type SpeechGrade } from './grade';
 import { toKanaReading } from './reading';
 
-// recognition runs in a worker so the game stays responsive while the engine loads (~80 MB) or listens
+// recognition runs in a worker so the game stays responsive while the engine loads or listens
 let worker: Worker | null = null, ready = false, loading: Promise<void> | null = null, nextId = 1;
 const pending = new Map<number, (r: { text?: string; ms?: number; error?: string }) => void>();
+/** ReazonSpeech, unless this phone has failed to start it twice (too little memory): then the smaller Whisper base. */
+const ENGINE = 'yomichi.speech.engine', TRIES = 'yomichi.speech.tries';
+const store = (k: string, v?: string) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private mode */ } return null; };
+export const speechEngine = (): 'reazon' | 'base' => store(ENGINE) === 'base' || typeof DecompressionStream === 'undefined' ? 'base' : 'reazon';
+let downloaded = false;     // all files are here, so a failure from now on is the phone, not the connection
 const progressFns = new Set<(f: number) => void>();
 
 export type SpeechState = 'idle' | 'loading' | 'ready' | 'failed';
@@ -23,7 +28,7 @@ function getWorker(): Worker {
   worker = new Worker(new URL('./speech.worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = (e: MessageEvent) => {
     const m = e.data;
-    if (m.type === 'progress') { lastProgress = m.f; progressFns.forEach(f => f(m.f)); }
+    if (m.type === 'progress') { lastProgress = m.f; if (m.f >= 0.999 && !downloaded) { downloaded = true; if (speechEngine() === 'reazon') store(TRIES, String(Number(store(TRIES) ?? 0) + 1)); } progressFns.forEach(f => f(m.f)); }
     else if (m.type === 'result') { pending.get(m.id)?.(m); pending.delete(m.id); }
   };
   worker.onerror = () => resetWorker('The speech engine stopped. It will restart; try again.');
@@ -42,15 +47,19 @@ function resetWorker(reason: string) {
 export function loadSpeech(onProgress?: (f: number) => void): Promise<void> {
   if (onProgress) progressFns.add(onProgress);
   if (ready) return Promise.resolve();
+  if (!ready && !loading && speechEngine() === 'reazon' && Number(store(TRIES) ?? 0) >= 2) store(ENGINE, 'base');
   return loading ??= new Promise<void>((resolve, reject) => {
     state = 'loading';
     const w = getWorker();
     const onMsg = (e: MessageEvent) => {
-      if (e.data.type === 'ready') { ready = true; state = 'ready'; w.removeEventListener('message', onMsg); resolve(); }
+      if (e.data.type === 'ready') { ready = true; state = 'ready'; store(TRIES, '0'); w.removeEventListener('message', onMsg); resolve(); }
+      if (e.data.type === 'error' && downloaded && speechEngine() === 'reazon') {       // everything arrived but this phone can't run it: use the smaller engine
+        store(ENGINE, 'base'); w.removeEventListener('message', onMsg); w.terminate(); worker = null; loading = null; loadSpeech().then(resolve, reject); return;
+      }
       if (e.data.type === 'error') { state = 'failed'; lastError = e.data.message; loading = null; w.removeEventListener('message', onMsg); reject(new Error(e.data.message)); }
     };
     w.addEventListener('message', onMsg);
-    w.postMessage({ type: 'load' });
+    downloaded = false; w.postMessage({ type: 'load', engine: speechEngine(), base: new URL('./', document.baseURI).href });
   });
 }
 
@@ -64,6 +73,9 @@ function transcribe(pcm: Float32Array): Promise<{ text: string; reading: string;
     getWorker().postMessage({ type: 'transcribe', id, pcm: copy }, [copy.buffer]);
   });
 }
+
+/** For tests: recognize raw 16 kHz sound. */
+export const hearPcm = async (pcm: Float32Array) => { await loadSpeech(); return transcribe(pcm); };
 
 async function toPcm16k(blob: Blob): Promise<Float32Array> {
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

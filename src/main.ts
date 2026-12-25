@@ -64,6 +64,7 @@ if (location.search.includes('test')) {
         return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },
       gaeshi: () => { const kinds = ['meaning', 'reading', 'kanji'] as const; let i = 0;
         return kg.kotodamaGaeshi({ rows: () => { const r = ss.gaeshiRow(kinds[i++ % 3]); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, hardRow: () => { const r = ss.gaeshiRow('kanji', true); (window as unknown as { lastRow: unknown }).lastRow = r; return r; }, color: '#a070e0' }); },
+      hear: (pcm: number[]) => import('./speech/service').then(m => m.hearPcm(Float32Array.from(pcm))),
       workshop: (mode: 'make' | 'practice' = 'make') => import('./learn/workshop').then(m => m.ofudaWorkshop('dotonbori', mode)),
       shrine: () => import('./learn/shrineMenu').then(m => m.shrineMenu('dotonbori')),
       warlords: (n = 0) => Promise.all([import('./minigames/warlords'), import('./world/challengers')]).then(([m, ch]) => { const C = ch.CHALLENGERS.dotonbori; return m.warlords({ host: C[n], others: C.filter((_, i) => i !== n).slice(0, 2) as [typeof C[0], typeof C[0]], word: ss.reviewWord, recall: ss.facetRecall, record: () => undefined }); }),
