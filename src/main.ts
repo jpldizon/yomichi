@@ -1,3 +1,4 @@
+import { onRouteBack } from './speech/route';
 import { FlickTextInput } from './ui/flickKeyboard';
 import { NativeTextInput, setTextInput } from './ui/textInput';
 import * as Phaser from 'phaser';
@@ -29,6 +30,8 @@ window.addEventListener('yomichi-next-set', () => { void import('./ui/instance')
 // wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)
 await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() => null), new Promise(r => setTimeout(r, 1500))]);
 
+// the game's own sounds wake up again after the phone switches back from listening
+onRouteBack(() => { const c = (game.sound as unknown as { context?: AudioContext }).context; if (c && c.state !== 'running') void c.resume().catch(() => undefined); });
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',

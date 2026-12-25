@@ -30,10 +30,10 @@ interface TownFile {
   labels: { n: string; x: number; y: number }[];
   station?: [number, number, number, number];
   // towns laid out by their own tool (tools/shinsekai.py): where you may walk, which facade kit, and the things in the street
-  play?: [number, number, number, number][]; kit?: string; objects?: [string, number, number, number, number][]; strings?: [number, number, number][]; tower?: [number, number]; spawn: [number, number]; flame: [number, number];
+  play?: [number, number, number, number][]; kit?: string; objects?: [string, number, number, number, number][]; strings?: [number, number, number][]; lane?: [number, number, number, number]; tower?: [number, number]; spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
-    grid?: { rw: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][]; furn?: number[][] } };
+    grid?: { rw: number; rwS?: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][]; furn?: number[][] } };
   bridges?: { n: string; x0: number; x1: number; style: 'stone' | 'wood' | 'road' }[];
   stairs?: { x0: number; x1: number; bank: number; top: 'west' | 'east' }[];
 }
@@ -138,7 +138,7 @@ export class TownScene extends Phaser.Scene {
       }
     });
     if (!this.textures.exists(`station-${this.town}`)) this.load.image(`station-${this.town}`, `art/world/station-${this.town}.webp`);
-    if (this.town === 'shinsekai') for (const k of ['tower', 'tower-back']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
+    if (this.town === 'shinsekai') for (const k of ['tower', 'tower-back', 'gate-shinsekai']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
     if (!this.textures.exists('keeper-takeda')) this.load.image('keeper-takeda', 'art/npc/keeper-takeda.webp');
@@ -621,19 +621,29 @@ export class TownScene extends Phaser.Scene {
     if (this.tf.play) return this.tf.play.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
     const cn = this.tf.canal, gd = cn?.grid; if (!cn || !gd) return true;
     const d = y - this.canalY(x), ad = Math.abs(d), A = TownScene.AREA;
-    if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + gd.rw) return true;
+    if (x >= A.x0 && x <= A.x1 && ad <= cn.water + cn.walk + (d > 0 ? gd.rwS ?? gd.rw : gd.rw)) return true;
     const sp = (this.tf.shrine as { path?: number[] } | null)?.path; if (sp && x >= sp[0] && x <= sp[2] && y >= sp[1] && y <= sp[3] + 0.5) return true;   // the path in through the torii
     return A.sides.some(([a, b]) => x >= a && x <= b && ad <= (d > 0 && this.tf.station ? gd.p2 + 1 : gd.p1));      // south as far as the station
   }
   private playerWalkable(x: number, y: number) {
     const v = this.cellAt(x, y);
-    if (v === C.stairs) return Math.abs(this.stairZ(x, y) - this.playerZ()) < 0.8;
+    const px = this.pos.x, py = this.pos.y, onStairs = this.cellAt(px, py) === C.stairs, RAIL = 0.5;   // beside the top tread the pavement is open; from the second tread down a railing runs along the edge
+    if (v === C.stairs) return Math.abs(this.stairZ(x, y) - this.playerZ()) < 0.8 && (onStairs || this.level === 'river' || !!this.bridgeAt(px, py) || this.stairZ(x, y) > -RAIL);
+    if (onStairs && !RIVER.has(v) && !this.bridgeAt(x, y) && this.stairZ(px, py) < -RAIL) return false;
     const cn = this.tf.canal, gd = cn?.grid;
     if ((gd || this.tf.play) && (!this.inPlayArea(x, y) || this.inStation(x, y))) return false;
     if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
     return v === C.promenade;
   }
   private playerBlocked(x: number, y: number, r: number) { return !(this.playerWalkable(x - r, y - r) && this.playerWalkable(x + r, y - r) && this.playerWalkable(x - r, y + r) && this.playerWalkable(x + r, y + r)); }
+  /** Take a step, unless it is blocked or would leave you somewhere you couldn't step out of again. */
+  private step(x: number, y: number): boolean {
+    if (this.playerBlocked(x, y, PLAYER_R)) return false;
+    const ox = this.pos.x, oy = this.pos.y, ol = this.level, was = this.playerBlocked(ox, oy, PLAYER_R);
+    this.pos.x = x; this.pos.y = y; this.updateLevel();
+    if (!was && (this.playerBlocked(x, y, PLAYER_R) || this.playerBlocked(ox, oy, PLAYER_R))) { this.pos.x = ox; this.pos.y = oy; this.level = ol; return false; }
+    return true;
+  }
   private updateLevel() {
     const v = this.cellAt(this.pos.x, this.pos.y);
     if (this.level === 'street' && this.bridgeAt(this.pos.x, this.pos.y)) return;   // on a deck you stay on the deck
@@ -753,7 +763,14 @@ export class TownScene extends Phaser.Scene {
           let z = NaN;
           if (v === C.promenade && nb === C.water) z = this.promZ(x + 0.5, y + 0.5);
           else if (!RIVER.has(v) && v !== C.building && nb === C.promenade && !this.bridgeAt(x + 0.5, ey)) z = 0;
+          else if (!RIVER.has(v) && v !== C.building && nb === C.stairs && !this.bridgeAt(x + 0.5, ey) && this.stairZ(x + 0.5, y + dy + 0.5) < -0.5) z = 0;   // and beside the stairs, below the top tread
           if (isNaN(z)) continue;
+          if (z === 0 && dy === 1) {   // the bank in front of you: an iron railing standing on the edge, over the paving and over whoever is behind it
+            const r = this.add.graphics().setDepth(depthOf(x + 0.5, ey) + 0.2); extra.push(r);
+            for (const [h, wd, col] of [[1.05, 4, 0x1e181e], [1.09, 1.4, 0xa89a94], [0.6, 2, 0x2a2228], [0.18, 2, 0x2a2228]] as const) { const p = iso(x, ey, h), q = iso(x + 1, ey, h); r.lineStyle(wd, col, 1).lineBetween(p.x, p.y, q.x, q.y); }
+            for (const [dx, wd] of [[0, x % 2 ? 1.5 : 4], [0.5, 1.5]] as const) { const p = iso(x + dx, ey, 0), q = iso(x + dx, ey, 1.05); r.lineStyle(wd, 0x2a2228, 1).lineBetween(p.x, p.y, q.x, q.y); }
+            continue;
+          }
           const a = iso(x, ey, z + 1.0), b = iso(x + 1, ey, z + 1.0);
           rl.lineStyle(2.5, 0x1e181e, 1).lineBetween(a.x, a.y, b.x, b.y);
           rl.lineStyle(1, 0x8a7e88, 0.9).lineBetween(a.x, a.y - 1, b.x, b.y - 1);
@@ -825,7 +842,7 @@ export class TownScene extends Phaser.Scene {
         // the roof starts level with the first shopfronts (not out over the riverside pavement)
         const dR = Math.abs(ys + 1.5 - this.canalY(cx)), gdR = this.tf.canal!.grid!;
         const dNear = Math.min(Math.abs(ys - this.canalY(cx)), Math.abs(ys + 3 - this.canalY(cx)));
-        if (dNear < this.tf.canal!.water + this.tf.canal!.walk + gdR.rw - 0.01 || dR < 0) continue;
+        if (dNear < this.tf.canal!.water + this.tf.canal!.walk + (ys > this.canalY(cx) ? gdR.rwS ?? gdR.rw : gdR.rw) - 0.01 || dR < 0) continue;
         if (this.cellAt(cx, ys) === C.road || this.cellAt(cx, ys + 3) === C.road || this.cellAt(cx, ys + 1.5) === C.road) continue;   // open over a crossing street
         if (![0, -5, 5].some(o => this.cellAt(cx - w / 2 + 1, ys + 1.5 + o) === C.arcade || this.cellAt(cx, ys + 1.5 + o) === C.arcade)) continue;
         const seg = this.add.graphics().setDepth(depthOf(xb, ys + 3) + 1); extra.push(seg);
@@ -1137,7 +1154,6 @@ export class TownScene extends Phaser.Scene {
       const o = OBJ[k], r = o && list[o.i]; if (!r || !inC(x, y)) continue;
       const tex = this.textures.get(`kit-${kit}`), key = `obj-${o.i}`; if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
       const p = iso(x, y), im = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, k === 'gate' ? 0.98 : k === 'lamp' ? 0.97 : 0.86).setDepth(depthOf(x, y) + (k === 'gate' ? 0.6 : 0)).setFlipX(!!flip); im.setScale(w * T / (k === 'lamp' ? 1.2 : 2 ** 0.5) / im.width * (k === 'gate' ? 1.1 : 1)).setTint(0xf0e6e2); extra.push(im);
-      if (k === 'gate') { const s = im.scaleX, t = this.add.text(p.x, im.y - im.displayHeight * 0.735, 'ジャンジャン横丁', { fontFamily: '"Shippori Mincho","Noto Serif JP",serif', fontSize: '26px', fontStyle: '800', color: '#a3271d' }).setOrigin(0.5).setDepth(im.depth + 0.01); t.setScale(im.width * s * 0.45 / t.width); extra.push(t); }
       if (k === 'lamp' || k === 'cart') { const gl = this.add.image(p.x, p.y - (k === 'lamp' ? 4 : 1.6) * T / 2, 'soft').setTint(0xffc46a).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / (k === 'lamp' ? 34 : 46)).setAlpha(0.32).setDepth(depthOf(x, y) + 1); extra.push(gl); }
     }
     // paper lanterns strung across the street, red and cream by turns, swaying a little
@@ -1148,6 +1164,30 @@ export class TownScene extends Phaser.Scene {
       for (let i = 1; i < 10; i++) { const p = at(i / 10), red = i % 2, cy = p.y + 12; g.fillStyle(red ? 0xff6a4a : 0xffd890, 0.16).fillCircle(p.x, cy, 17); g.fillStyle(red ? 0xd8392c : 0xf6e2b8, 1).fillEllipse(p.x, cy, 15, 19); g.fillStyle(red ? 0xff8a5a : 0xfff6dc, 0.75).fillEllipse(p.x, cy, 8, 13); g.fillStyle(0x2a1c1a, 1).fillRect(p.x - 4, cy - 11, 8, 2.5).fillRect(p.x - 4, cy + 8.5, 8, 2.5); }
       this.tweens.add({ targets: g, y: 1.6, duration: 1700 + hash(y * 3 + xa) * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(g);
     }
+    // the covered lane: a painted gate across its mouth, turned to face the main street, and an arched glass roof behind it
+    const ln = this.tf.lane;
+    if (ln) {
+      const [xa, ya, xb, yb] = ln, w = yb - ya, arch = (t: number) => 5.1 + 1.25 * Math.sin(Math.PI * t);
+      for (let xs = Math.floor(x0 / 3) * 3; xs < x0 + CH; xs += 3) {
+        if (xs < x0 || !(ya >= y0 && ya < y0 + CH) || xs + 3 <= xa || xs >= xb) continue;
+        const l = Math.max(xa, xs), r = Math.min(xb - 0.25, xs + 3), g = this.add.graphics().setDepth(depthOf(r, yb) + 0.8), N = 8, c = 0xf6d9a0; extra.push(g);
+        for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N; this.quad(g, [[l, ya + w * t0, arch(t0)], [r, ya + w * t0, arch(t0)], [r, ya + w * t1, arch(t1)], [l, ya + w * t1, arch(t1)]], [0x5f7f7c, 0x6f9490, 0x86aaa2, 0xb3c4ae, 0xc9c8a4, 0xa3b8a4, 0x7b9f98, 0x628480][k], 0.94); }
+        g.lineStyle(1.5, 0x24504c, 0.9); for (let k = 1; k < N; k++) { const a = iso(l, ya + w * k / N, arch(k / N)), b = iso(r, ya + w * k / N, arch(k / N)); g.lineBetween(a.x, a.y, b.x, b.y); }
+        for (const x of [l, (l + r) / 2]) { g.lineStyle(x === l ? 4 : 1.5, 0x1f5a55, 1).beginPath(); for (let k = 0; k <= 14; k++) { const q = iso(x, ya + w * k / 14, arch(k / 14)); if (k) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); } g.strokePath(); }
+        // the near eave: a teal beam with warm bulbs, on posts, with the lit lane showing under it
+        this.quad(g, [[l, yb, 5.1], [r, yb, 5.1], [r, yb, 4.6], [l, yb, 4.6]], 0x1f5a55, 1); this.quad(g, [[l, yb, 4.6], [r, yb, 4.6], [r, yb, 3.4], [l, yb, 3.4]], c, 0.22);
+        const p0 = iso(l, yb, 4.6), p1 = iso(l, yb, 3.4); g.lineStyle(4, 0x1f5a55, 1).lineBetween(p0.x, p0.y, p1.x, p1.y);
+        for (let k = 0; k < 4; k++) { const q = iso(l + (r - l) * (k + 0.5) / 4, yb, 4.85); g.fillStyle(0xffd27a, 0.3).fillCircle(q.x, q.y, 6); g.fillStyle(0xfff0c0, 1).fillCircle(q.x, q.y, 2.6); }
+        this.laneRoof.add(g); g.once('destroy', () => this.laneRoof.delete(g));
+      }
+      if (inC(xb, ya) && this.textures.exists('gate-shinsekai')) {
+        const im = this.textures.get('gate-shinsekai').getSourceImage(), over = 0.45, W = w + over * 2, H = W * im.height / im.width;
+        for (const [x, tint] of [[xb - 0.45, 0x4a4650], [xb - 0.3, 0x5a5660], [xb - 0.15, 0x6a666e], [xb, 0xf4ece6]]) {      // a few dark copies behind give it thickness
+          const a = iso(x, yb + over, H), b = iso(x, ya - over, H), c = iso(x, ya - over), d = iso(x, yb + over);
+          extra.push(this.add.mesh2d(0, 0, 'gate-shinsekai', [a.x, a.y, 0, 0, b.x, b.y, 1, 0, c.x, c.y, 1, 1, d.x, d.y, 0, 1], [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depthOf(xb, ya) + 0.9 + x * 0.0001).setTint(tint));
+        }
+      }
+    }
     const tw = this.tf.tower;
     if (tw && inC(tw[0], tw[1]) && this.textures.exists('tower')) {
       const p = iso(tw[0], tw[1]), back = this.add.image(p.x, p.y, 'tower-back').setOrigin(0.4993, 0.9672).setDepth(depthOf(tw[0] - 2.6, tw[1] - 2.6)), im = this.add.image(p.x, p.y, 'tower').setOrigin(0.4993, 0.9672).setDepth(depthOf(tw[0] + 0.5, tw[1] + 0.5));
@@ -1155,6 +1195,9 @@ export class TownScene extends Phaser.Scene {
       this.towerArt = im; im.once('destroy', () => { this.towerArt = undefined; }); extra.push(back, im, glow);
     }
   }
+  private laneRoof = new Set<Phaser.GameObjects.Graphics>();
+  /** In the lane, or just behind it: the roof turns to a faint outline so you see yourself. */
+  private fadeLane() { const l = this.tf.lane; if (!l || !this.laneRoof.size) return; const { x, y } = this.pos, inside = x > l[0] - 1 && x < l[2] + 0.6 && y > l[1] - 1 && y < l[3] + 1; for (const g of this.laneRoof) g.setAlpha(g.alpha + ((inside ? 0.1 : 1) - g.alpha) * 0.14); }
   private towerArt?: Phaser.GameObjects.Image;
   /** You're behind the tower: it lets you show through. */
   private fadeTower() { const t = this.towerArt, tw = this.tf.tower; if (!t || !tw) return; const dx = this.pos.x - tw[0], dy = this.pos.y - tw[1], behind = dx + dy < -5 && Math.abs(dx - dy) < 9 && dx + dy > -90; t.setAlpha(t.alpha + ((behind ? 0.42 : 1) - t.alpha) * 0.12); }
@@ -1710,10 +1753,7 @@ export class TownScene extends Phaser.Scene {
     const dx = (sx / (T / 2) + sy / (T / 4)) / 2, dy = (sy / (T / 4) - sx / (T / 2)) / 2;
     this.lastMove = { x: dx, y: dy };
     // slide along walls: try both axes, then each alone
-    if (!this.playerBlocked(this.pos.x + dx, this.pos.y + dy, PLAYER_R)) { this.pos.x += dx; this.pos.y += dy; }
-    else if (!this.playerBlocked(this.pos.x + dx, this.pos.y, PLAYER_R)) this.pos.x += dx;
-    else if (!this.playerBlocked(this.pos.x, this.pos.y + dy, PLAYER_R)) this.pos.y += dy;
-    this.updateLevel();
+    if (!this.step(this.pos.x + dx, this.pos.y + dy) && !this.step(this.pos.x + dx, this.pos.y)) this.step(this.pos.x, this.pos.y + dy);
     if (Math.hypot(sx, sy) > 0.01) {
       const oct = ((Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) % 8) + 8) % 8;
       const o = OCTANTS[oct], d = FALLBACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se';
@@ -1852,7 +1892,7 @@ export class TownScene extends Phaser.Scene {
     this.stream();
 
     const active = now >= this.flameBackAt;
-    this.updateSense(now, active); this.updateStation(); this.fadeTower();
+    this.updateSense(now, active); this.updateStation(); this.fadeTower(); this.fadeLane();
 
     for (const n of this.npcs) {
       if (Math.hypot(n.x - this.pos.x, n.y - this.pos.y) > 55) { this.respawnNpc(n); continue; }

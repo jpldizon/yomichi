@@ -44,3 +44,13 @@ for n, (x0, x1, mx, my) in CX.items():
     k, lab, st, _ = cv2.connectedComponentsWithStats((a > 40).astype(np.uint8)); a[np.isin(lab, [j for j in range(1, k) if st[j][4] < 30 * s * s or (j != 1 + int(np.argmax(st[1:, 4])) and n != 'idle' and (st[j][0] < 14 or st[j][0] + st[j][2] > a.shape[1] - 14))])] = 0
     w, h = int(490 * s), int(780 * s); M = np.float32([[1, 0, w * .5 - (mx - x0) * s - 6], [0, 1, h * .55 - my * s - 6]])     # every pose on the same canvas, lantern at (0.5, 0.55)
     out = cv2.warpAffine(np.dstack([c, a]), M, (w, h)); cv2.imwrite(f'public/art/enemy/ooji-{n}.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+# ---- the lane gate (Shinsekai): the arch and posts only; what was painted inside is cut away, so the real lane shows through
+from PIL import Image, ImageDraw, ImageFont
+im = cv2.imread('tools/data/kits/v4_shin_street.png')[530:995, 700:1100]; bg = im.min(2) > 243
+_, lab = cv2.connectedComponents(bg.astype(np.uint8), connectivity=4); edge = set(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]) - {0}
+al = np.where(np.isin(lab, list(edge)), 0, 255).astype(np.uint8); al = cv2.erode(al, np.ones((3, 3), np.uint8)); al = cv2.GaussianBlur(al, (3, 3), 0)
+al[194:350, 64:342] = 0; al[340:, 79:328] = 0
+ys, xs = np.where(al > 40); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+g = Image.fromarray(np.dstack([im[:, :, ::-1], al])); d = ImageDraw.Draw(g); f = ImageFont.truetype(sys.argv[1].replace('Sans', 'Serif') if len(sys.argv) > 1 else '', 21)
+d.text((201, 108), 'ジャンジャン横丁', font=f, fill=(163, 39, 29, 255), anchor='mm'); g.crop(box).save('public/art/world/gate-shinsekai.webp', quality=94); print('gate', g.crop(box).size)

@@ -3,6 +3,8 @@
 // practical situation can call listenAndGrade(); the Speaking combat minigame is not designed yet.
 // First use downloads the engine (~130 MB); after that everything works offline.
 
+import { micClosed, micOpening } from './route';
+import { restMeter } from './endpoint';
 import { gradeSpeech, type SpeechGrade } from './grade';
 import { tidySpeech } from './endpoint';
 import { toKanaReading } from './reading';
@@ -93,27 +95,28 @@ export interface Heard { text: string; reading: string; seconds: number; ms: num
 // The mic opens when a fight starts (permission is asked then, never mid-challenge) and closes when it ends.
 let held: MediaStream | null = null;
 // raw mic, like the speech test: noise suppression and echo cancellation distort speech for Whisper
-const getMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+const getMic = async () => { micOpening(); try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); } catch (e) { micClosed(); throw e; } };
+const shut = (s: MediaStream) => { s.getTracks().forEach(t => t.stop()); restMeter(); micClosed(); };
 let micGen = 0;   // a close that happens while the mic is still opening wins
 export async function openMic(): Promise<boolean> {
   if (held?.active) return true;
   const gen = ++micGen;
   try {
     const s = await getMic();
-    if (gen !== micGen) { s.getTracks().forEach(t => t.stop()); return false; }
+    if (gen !== micGen) { shut(s); return false; }
     held = s; return true;
   } catch { held = null; return false; }
 }
 /** The open mic stream (for the hands-free end-of-answer check), if any. */
 export const micStream = (): MediaStream | null => held?.active ? held : null;
-export function closeMic() { micGen++; held?.getTracks().forEach(t => t.stop()); held = null; }
+export function closeMic() { micGen++; if (held) { const s = held; held = null; shut(s); } }
 
 export async function startRecording(maxSeconds = 8): Promise<Recording> {
   const own = !held?.active;
   const stream = own ? await getMic() : held!;
   const rec = new MediaRecorder(stream), chunks: Blob[] = [];
   rec.ondataavailable = e => chunks.push(e.data);
-  const done = new Promise<Blob>(res => { rec.onstop = () => { if (own) stream.getTracks().forEach(t => t.stop()); res(new Blob(chunks, { type: rec.mimeType })); }; });
+  const done = new Promise<Blob>(res => { rec.onstop = () => { if (own) shut(stream); res(new Blob(chunks, { type: rec.mimeType })); }; });
   // short pause after starting so the first syllable isn't clipped (the spike lost one that way)
   rec.start();
   const cap = window.setTimeout(() => rec.state === 'recording' && rec.stop(), maxSeconds * 1000);

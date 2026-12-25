@@ -37,6 +37,9 @@ export function primeEar() {
   try { const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!meter || meter.state === 'closed') meter = new AC(); if (meter.state !== 'running') void meter.resume(); } catch { meter = null; }
 }
 
+/** The mic is off: put the meter to sleep too, or an iPhone thinks the page is still listening. The next tap to speak wakes it. */
+export function restMeter() { if (meter && meter.state === 'running') void meter.suspend().catch(() => undefined); }
+
 /** `onDeaf`: the meter isn't getting any sound, so it can't tell when the answer ends: offer a Done button. */
 export function watchEndpoint(stream: MediaStream, o: EndpointOptions = {}): Endpoint {
   const silenceMs = o.silenceMs ?? 1600, noSpeechMs = o.noSpeechMs ?? 7000, maxMs = o.maxMs ?? 14000;

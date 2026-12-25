@@ -82,10 +82,6 @@ def resplit(cond, along, f):
 resplit(lambda x0, y0, x1, y1: abs(y1 - PLAZA[1]) < .6 and x1 > PLAZA[0] - 8 and x0 < PLAZA[2] + 8 and not (x1 <= MX0 and x0 >= MX0 - D - .1 and False), 'x', 's')
 resplit(lambda x0, y0, x1, y1: abs(x1 - PLAZA[0]) < .6 and y1 > PLAZA[1] + 1 and y0 < PLAZA[3] - 1, 'y', 'e')
 resplit(lambda x0, y0, x1, y1: abs(y1 - 318) < .6 and 196 < x0 < 326, 'x', 's')
-# nothing tall close to where you walk: the sky and the tower stay open
-for b in B:
-    x0, y0, x1, y1 = *b['p'][0], *b['p'][2]
-    if 186 < x1 and x0 < 330 and 165 < y1 and y0 < 440: b['h'] = min(b['h'], 6.8 * (2 if y0 > 277 or x0 >= MX1 else 3))
 for b in B:
     if b.get('f') and b['k'] == 'shop': b['s'] = pick_front()
 # ---- the station: its own lot on the main street's west side, flush with the shops
@@ -112,7 +108,6 @@ for x, y in ((270, 248.2), (212, 319), (243, 365)): put('capsule', x, y, 2.0, .7
 for x, y in ((249, 248.2), (236, 319), (292, 319), (221, 365), (205, 365)): put('bike', x, y, 2.0, .5)
 for x, y in ((247, 268), (252.5, 274.5), (247, 261)): put('shogi', x, y, 2.4, .9)
 for x, y in ((256, 330), (264.4, 391), (273.5, 258)): put('cart', x, y, 2.9, 1.1)
-obj.append(['gate', 253.6, 366.5, 5.0, 0])
 FEET = [(-3.7, 3.7), (3.7, -3.7), (-4.47, -.53), (-.53, -4.47)]
 for dx, dy in FEET: solid.append((TX + dx, TY + dy, 1.3))
 for x, y, r in solid:
@@ -130,11 +125,29 @@ for (f, _), r in sorted(rows.items()):
         n = max(1, round((b['p'][2][ax] - b['p'][0][ax]) / 5.5)); run = lambda s: [(s + 3 * i) % 8 for i in range(n)]
         b['s'] = min(range(8), key=lambda s: (sum(x in last[-3:] for x in run(s)), R.random())); last += run(b['s'])
 play = [[MX0, 174, MX1, 406], [*PLAZA], [204, 318, 312, 326], [196, 364, 254, 369], [SX - 1.5, 313.5, SX + 1.5, 319]]
+# ---- heights: a skyline that goes up and down (JP, 25 Dec), but a building between you and the camera is never tall enough to hide the middle of a street
+def room(b):
+    """How tall b may be, in metres: a building d metres in front of you, straight down the screen, hides you once it is about d metres tall."""
+    x0, y0, x1, y1 = *b['p'][0], *b['p'][2]; best = 99
+    for px, py in [(x0, y0 + (y1 - y0) * k / 6) for k in range(7)] + [(x0 + (x1 - x0) * k / 6, y0) for k in range(7)]:
+        for x, y, X, Y in play:
+            t = [k / 2 for k in range(70) if x <= px - k / 2 <= X and y <= py - k / 2 <= Y]
+            if t and len(t) > 3: best = min(best, t[0] + .5 * (t[-1] - t[0]))
+    return best
+HR = random.Random(11); byrow = {}
+for b in sorted(B, key=lambda b: (b['p'][2][1], b['p'][0][0])):
+    if b.get('shrine'): continue
+    m = room(b); top = max(1, min(5, int((m + .6) / 3.4))); lo = 2 if b.get('f') and top >= 2 else 1
+    near = [o for o in byrow.values() if abs(o[0] - b['p'][0][0]) < 14 and abs(o[1] - b['p'][0][1]) < 14 and (abs(o[0] - b['p'][2][0]) < .6 or abs(o[2] - b['p'][0][0]) < .6 or abs(o[1] - b['p'][2][1]) < .6 or abs(o[3] - b['p'][0][1]) < .6)]
+    opts = [n for n in range(lo, top + 1)]; w = [{1: 2, 2: 5, 3: 5, 4: 3, 5: 1.5}[n] * (.12 if any(o[4] == n for o in near) else 1) for n in opts]
+    n = HR.choices(opts, w)[0]; b['h'] = round(6.8 * n, 1); byrow[b['id']] = (*b['p'][0], *b['p'][2], n)
+from collections import Counter
+print('floors near the streets', sorted(Counter(round(b['h'] / 6.8) for b in B if 180 < b['p'][0][0] < 330 and 165 < b['p'][0][1] < 420).items()))
 g[:2, :] = g[-2:, :] = CODE['out']; g[:, :2] = g[:, -2:] = CODE['out']
 labels = [{'n': n, 'x': x, 'y': y} for n, x, y in (('通天閣本通', 260, 206), ('通天閣南本通', 260, 300), ('新世界本通', 260, 376), ('合邦通', 292, 322), ('ジャンジャン横丁', 226, 366.5))]
 rle = lambda r: re.sub(r'(.)\1*', lambda m: m[1] + (str(len(m[0])) if len(m[0]) > 1 else ''), ''.join(chr(65 + int(v)) for v in r))
 out = {'v': 1, 'id': 'shinsekai', 'source': 'Street names © OpenStreetMap contributors (ODbL)', 'w': W, 'h': H, 'cell': CELL, 'grid': [rle(r) for r in g], 'buildings': B, 'pois': [], 'labels': labels, 'spawn': [260, 300], 'shrine': shrine,
-       'flame': [260, 340], 'station': station, 'play': play, 'kit': 'shin', 'objects': obj, 'strings': strings, 'tower': [TX, TY]}
+       'flame': [260, 340], 'station': station, 'play': play, 'kit': 'shin', 'objects': obj, 'strings': strings, 'tower': [TX, TY], 'lane': [196, ALLEY[1], MX0, ALLEY[3]]}
 json.dump(out, open('public/towns/shinsekai.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'buildings; station', station, 'shrine', shrine['door'])
 import cv2

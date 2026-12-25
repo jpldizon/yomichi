@@ -3,6 +3,7 @@
 // Clips are fetched on first play and kept by the service worker for offline use.
 
 import { speak as phoneVoice } from '../ui/ui';
+import { onRouteBack } from '../speech/route';
 import { toWritten, toReading } from '../language/furigana';
 
 declare const __BUILD__: string;
@@ -48,6 +49,8 @@ function audioCtx(): AudioContext {
 // iOS can leave the context 'suspended' or 'interrupted' (after the phone's speech voice or the mic); resuming
 // only works reliably inside a tap, so every play button calls this synchronously before anything async
 export function unlockAudio() { try { const c = audioCtx(); if (c.state !== 'running') void c.resume(); } catch { /* no audio */ } }
+
+onRouteBack(() => { if (ctx) unlockAudio(); });
 
 function buffer(file: string): Promise<AudioBuffer> {
   let b = buffers.get(file);
