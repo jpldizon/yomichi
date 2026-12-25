@@ -14,6 +14,7 @@ import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum
 import KANJI from '../content/kanji_info.json';
 import { loadStrokes } from './strokes';
 import { brushPad } from './brushPad';
+import { soulRoom } from './room';
 import { kanaRing } from '../minigames/kotodamaGaeshi';
 import { flickKeyboard } from '../ui/flickKeyboard';
 import { splitChunks } from '../learning/generator';
@@ -53,10 +54,11 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     <div class="ow-top"><div class="ow-shrine">一筆入魂 Soul Script${practice ? ' · Practice' : ''}</div>
       <div class="ow-rack">${items.map((it, i) => `<span class="ow-slot${it.kind === 'scroll' ? ' scroll' : ''}" data-i="${i}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}</span>`).join('')}</div>
       <button class="ow-quit" aria-label="Leave">✕</button></div>
-    <div class="ow-steps"></div>
+    <div class="ow-side"><div class="ow-steps"></div>
     <div class="ow-stage"></div>
-    <div class="ow-msg"></div>`;
+    <div class="ow-msg"></div></div>`;
   document.body.appendChild(root);
+  const room = soulRoom(root); requestAnimationFrame(() => room.view('desk'));      // from the doorway to the desk
   requestAnimationFrame(() => root.classList.add('open'));
   const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
   const stage = $('.ow-stage'), msg = $('.ow-msg'), stepsEl = $('.ow-steps');
@@ -65,7 +67,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
   const log = (v: Vocab, facet: string, ok: boolean, mode: WorkshopEvidence['mode'], ms = 0, key = `vocab|${v.id}`) =>
     evidence.push({ parts: [{ key, ok, sig: `ofuda-${facet}` }], mode, ms });
   const steps = (active: number) => { stepsEl.innerHTML = STEPS.map((s, i) => `<span class="${practice && i === 1 ? 'skip' : i < active ? 'done' : i === active ? 'on' : ''}">${s}</span>`).join(''); };
-  const clear = () => { stage.innerHTML = ''; msg.innerHTML = ''; };
+  const clear = () => { stage.innerHTML = ''; msg.innerHTML = ''; stage.scrollTop = 0; };
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
   const button = (label: string, cls = '') => new Promise<void>(r => {
     const b = document.createElement('button'); b.className = `ow-go mg-panel ${cls}`; b.textContent = label;
@@ -131,7 +133,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     root.dataset.cur = JSON.stringify({ w: v.w, r: v.r, g: gloss(v), ans: v.bl?.ans ?? v.r });   // for the test harness
     const kanji = [...v.w].filter(isKanji);
     // first exposure: the word, its sound, its meaning, its kanji and an example
-    clear(); steps(-1);
+    clear(); steps(-1); room.view('desk'); room.charm(practice ? '' : v.w, { dim: true });
     if (!practice) {
     const parts = kanji.map(ch => {
       const k = KI[ch];
@@ -156,7 +158,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     }
 
     // 1 Hear
-    clear(); steps(0); msg.textContent = 'Listen, then pick what you heard.';
+    clear(); steps(0); room.charm(''); msg.textContent = 'Listen, then pick what you heard.';
     const hearOpts = shuffle([v, ...others(v, 2)]);
     stage.insertAdjacentHTML('beforeend', `<button class="ow-big-hear mg-panel">▶ Hear again</button>`);
     stage.querySelector('.ow-big-hear')!.addEventListener('click', () => void say(v.w));
@@ -168,7 +170,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
 
     // 2 Write (practice skips the brushwork)
     if (!practice) {
-    clear(); steps(1);
+    clear(); steps(1); room.view('write');
     const toWrite = kanji.length ? kanji : [...v.w].filter(ch => ch !== 'ー');
     let assisted = 0;
     for (const ch of toWrite) {
@@ -176,19 +178,20 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       if (!d) continue;
       stage.innerHTML = `<div class="ow-wword" lang="ja">${[...v.w].map(c => c === ch ? `<b>${c}</b>` : c).join('')} <small>${esc(gloss(v))}</small></div>`;
       msg.textContent = 'Trace each stroke from the red dot, in order.';
-      const r = await brushPad(stage, ch, d, (g, combo) => {
+      const r = await brushPad(room.pad(), ch, d, (g, combo) => {
         msg.innerHTML = g === 'perfect' ? `<b class="gold">Perfect stroke</b>${combo >= 2 ? ` ×${combo}` : ''}` : g === 'good' || g === 'ok' ? '<b class="good">Good</b>'
           : g === 'reversed' ? '<b class="bad">Other direction: start at the red dot</b>' : '<b class="bad">Try that stroke again</b>';
       });
       assisted += r.assisted;
     }
     log(v, 'write', true, 'tiles');      // tracing a model is guided practice, never recall
+    room.view('desk'); room.charm(v.w);
     msg.textContent = assisted ? 'Inked (the brush helped with a stroke).' : 'Inked.';
     await wait(500);
     }
 
     // 3 Name: the reading on the kana ring, word shown without furigana
-    clear(); steps(2); msg.textContent = 'Trace its reading.';
+    clear(); steps(2); room.charm(v.w); msg.textContent = 'Trace its reading.';
     t0 = performance.now();
     const named = await kanaRing(stage, { w: v.w, r: v.r });
     log(v, 'name', named, 'tiles', performance.now() - t0, `vocab|${v.id}|kana`);
@@ -203,6 +206,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     t0 = performance.now();
     const s = await choose(sealOpts.map(o => esc(gloss(o))), 'seal');
     const sr = sealOpts.indexOf(v); mark(s, sr); log(v, 'seal', s === sr, 'choice', performance.now() - t0);
+    room.charm(v.w, { stamp: true });
     await wait(s === sr ? 600 : 1400);
 
     // 5 Bind: write it into the blessing line with the flick keyboard
@@ -257,7 +261,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
   const scrollExamples = (g: GrammarPoint) => [{ ja: g.ex, en: g.exEn }, ...(g.scroll?.ex ?? [])];
   const RULES: Record<string, string> = { 'V:m': 'verb ます-stem', 'V:d': 'verb dictionary form', 'V:te': 'verb て-form', 'V:ta': 'verb た-form', 'V:nai': 'verb ない-form', 'V:p': 'plain form', 'N:n': 'noun', 'N:no': 'noun + の', 'A:d': 'adjective' };
   const makeScroll = async (g: GrammarPoint, i: number) => {
-    slot(i, 'inking');
+    slot(i, 'inking'); room.view('desk'); room.charm(g.pat, { dim: true });
     const exs = scrollExamples(g);
     const plainEx = toWritten(g.ex);
     root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), ex: g.exEn, scroll: true });
@@ -274,7 +278,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     await button('Make the scroll');
 
     // 聴 Hear: what did the example mean?
-    clear(); steps(0); msg.textContent = 'Listen, then pick what it means.';
+    clear(); steps(0); room.charm(''); msg.textContent = 'Listen, then pick what it means.';
     stage.insertAdjacentHTML('beforeend', `<button class="ow-big-hear mg-panel">▶ Hear again</button>`);
     stage.querySelector('.ow-big-hear')!.addEventListener('click', () => void say(plainEx));
     await wait(200); void say(plainEx);
@@ -295,7 +299,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     }
 
     // 読 Read: the pattern's kana on the ring
-    clear(); steps(2); msg.textContent = 'Trace the pattern.';
+    clear(); steps(2); room.charm(g.pat); msg.textContent = 'Trace the pattern.';
     t0 = performance.now();
     const named = await kanaRing(stage, { w: g.pat, r: toHira(g.target) });
     log0(g, 'name', named, 'tiles', performance.now() - t0, 'form');
@@ -308,6 +312,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     t0 = performance.now();
     const sc = await choose(sOpts.map(esc), 'seal');
     mark(sc, sOpts.indexOf(g.en)); log0(g, 'seal', sc === sOpts.indexOf(g.en), 'choice', performance.now() - t0);
+    room.charm(g.pat, { stamp: true });
     await wait(sc === sOpts.indexOf(g.en) ? 600 : 1400);
 
     // 綴 Bind: write the pattern into a new sentence
@@ -335,7 +340,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     await wait(800);
   };
   const setScroll = async (g: GrammarPoint, i: number): Promise<boolean> => {
-    clear(); steps(-1);
+    clear(); steps(-1); room.charm('');
     const exs = scrollExamples(g), e = exs[2] ?? exs[0], bl = blankOf(e.ja, g.target);
     root.dataset.cur = JSON.stringify({ w: g.target, r: toHira(g.target), g: g.en, ans: toHira(g.target), set: true, scroll: true });
     if (!bl) return true;
@@ -346,6 +351,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     const ok = toHira(typed) === toHira(g.target) || typed === g.target;
     log0(g, 'set', ok, 'typed', performance.now() - t0, 'use');
     stage.querySelector('.ow-type')?.remove();
+    room.charm(g.pat, { stamp: ok, dim: !ok });
     msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(g.target)}</span>; it will come back`;
     slot(i, ok ? 'set' : 'drying');
     await wait(ok ? 700 : 1700);
@@ -377,7 +383,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
 
   // ---------- setting the ink: unassisted recall after the other words ----------
   const setInk = async (v: Vocab, i: number): Promise<boolean> => {
-    clear(); steps(-1);
+    clear(); steps(-1); room.charm([...v.w].some(isKanji) ? v.w : '', { dim: true });
     root.dataset.cur = JSON.stringify({ w: v.w, r: v.r, g: gloss(v), ans: v.r, set: true });
     const t0 = performance.now();
     if ([...v.w].some(isKanji)) {
@@ -387,7 +393,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       const ok = readingOk(typed, v);
       log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|kana`);
       stage.querySelector('.ow-type')?.remove();
-      msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>; it will come back`;
+      msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.r)}</span>; it will come back`; room.charm(v.w, { stamp: ok, dim: !ok });
       slot(i, ok ? 'set' : 'drying');
       await wait(ok ? 700 : 1700);
       return ok;
@@ -398,7 +404,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     const ok = readingOk(typed, v);
     log(v, 'set', ok, 'typed', performance.now() - t0, `vocab|${v.id}|recall`);
     stage.querySelector('.ow-type')?.remove();
-    msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.w)}</span>; it will come back`;
+    msg.innerHTML = ok ? '<b class="good">Set</b>' : `<b class="bad">It’s</b> <span lang="ja">${esc(v.w)}</span>; it will come back`; room.charm(v.w, { stamp: ok, dim: !ok });
     slot(i, ok ? 'set' : 'drying');
     await wait(ok ? 700 : 1700);
     return ok;
@@ -411,7 +417,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       .filter(x => x.n >= 1).sort((a, b) => b.n - a.n || toWritten(a.s.ja).length - toWritten(b.s.ja).length);
     const pick = cand[0]?.s;
     if (!pick) return;
-    clear(); steps(-1);
+    clear(); steps(-1); room.charm('');
     const chunks = splitChunks(pick.ja, pick.cut);
     if (chunks.length < 2) return;
     msg.innerHTML = `祈り The prayer · build it: <b>${esc(pick.en)}</b>`;
@@ -437,7 +443,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
 
   return new Promise(resolve => {
     const done = (quit: boolean, made: { key: string; set: boolean }[]) => {
-      closeMic(); root.classList.remove('open'); setTimeout(() => root.remove(), 200);
+      closeMic(); root.classList.remove('open'); setTimeout(() => { room.destroy(); root.remove(); }, 200);
       resolve({ made, evidence, quit });
     };
     void quit.then(() => done(true, []));
@@ -463,11 +469,11 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
       if (quitting) return;
       await prayer();
       if (quitting) return;
-      clear(); steps(-1);
+      clear(); steps(-1); room.charm('一筆入魂', { stamp: true });
       stage.innerHTML = `<div class="ow-card done"><div class="ow-done-t">${items.length} ofuda ${practice ? 'practised' : 'made'}</div>
         <div class="ow-done-list">${items.map((it, i) => `<span class="${made[i].set ? 'set' : 'drying'}${it.kind === 'scroll' ? ' scroll' : ''}" lang="ja">${esc(it.kind === 'word' ? it.v.w : it.g.pat)}<small>${esc(it.kind === 'word' ? gloss(it.v) : it.g.en)}</small></span>`).join('')}</div>
         <div class="ow-done-n">${made.some(m => m.set) ? 'The set ones are ready for battle.' : ''} ${made.some(m => !m.set) ? (practice ? 'The faint ones slipped: practice them again soon (they stay ready for battle).' : 'The faint ones aren’t ready yet: they come back next session.') : ''}</div></div>`;
-      await button('Leave the workshop');
+      await button('Finish');
       done(false, made);
     })();
   });

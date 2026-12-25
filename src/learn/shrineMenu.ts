@@ -3,6 +3,7 @@
 // Japanese labels chosen by the language reviewer, 23 Dec.
 
 import { ja } from '../ui/ui';
+import { soulRoom } from './room';
 import { townInfo, townProgress, statusOf, readyKeys, keeperOf, type LearnItem } from './ofuda';
 
 export type ShrineChoice = 'make' | 'practice' | 'leave';
@@ -42,6 +43,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
     <button class="sm-leave mg-panel"><span lang="ja">${ja('失礼{しつれい}します')}</span> · Leave</button>`;
   (window as unknown as { __keeperSvg: string }).__keeperSvg = KEEPER;
   document.body.appendChild(root);
+  const room = soulRoom(root);
   requestAnimationFrame(() => root.classList.add('open'));
 
   const showProgress = () => {
@@ -70,7 +72,7 @@ export function shrineMenu(town: string): Promise<ShrineChoice> {
   };
 
   return new Promise(resolve => {
-    const close = (c: ShrineChoice) => { root.classList.remove('open'); setTimeout(() => root.remove(), 200); resolve(c); };
+    const close = (c: ShrineChoice) => { root.classList.remove('open'); setTimeout(() => { room.destroy(); root.remove(); }, 260); resolve(c); };
     root.querySelector('.sm-leave')!.addEventListener('click', () => close('leave'));
     root.querySelector('.sm-banners')!.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.sm-banner'); if (!b || b.disabled) return;

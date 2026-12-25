@@ -17,7 +17,7 @@ export function brushPad(host: HTMLElement, ch: string, data: CharStrokes, onStr
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   let S = 0;                                              // canvas size in CSS px (square)
   const size = () => {
-    S = Math.min(wrap.clientWidth, wrap.clientHeight - 24, 340);
+    S = Math.min(wrap.clientWidth, wrap.clientHeight - (host.classList.contains('sr-pad') ? 0 : 24), 340);
     canvas.style.width = canvas.style.height = `${S}px`;
     canvas.width = canvas.height = S * dpr;
     ctx.setTransform((S * dpr) / 109, 0, 0, (S * dpr) / 109, 0, 0);
