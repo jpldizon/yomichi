@@ -17,16 +17,25 @@ def cut(c, holes=0):
     return cv2.inpaint(c, pale, 3, cv2.INPAINT_TELEA), cv2.GaussianBlur(inner, (0, 0), 0.7)
 def crop(c, a): x, y, w, h = cv2.boundingRect((a > 8).astype(np.uint8)); return np.dstack([c, a])[y:y+h, x:x+w], (x, y)
 
-# ---- station: outlines measured in a 1024-wide grid
-im = cv2.imread(first(f'{A}/v3_station.png', '/tmp/concepts/station.jpg')); s = im.shape[1] / 1024; im = cv2.flip(im, 1); W = im.shape[1]
-font = ImageFont.truetype(sys.argv[1], 200); t = Image.new('L', (260, 4 * 215 + 40), 0); d = ImageDraw.Draw(t)
-for i, ch in enumerate('なんば駅'): d.text((130, 20 + i * 215 + 100), ch, font=font, fill=255, anchor='mm')
-t = np.array(t); q = np.float32([(1024-797, 203), (1024-754, 189), (1024-754, 335), (1024-797, 349)]) * s
-M = cv2.getPerspectiveTransform(np.float32([(0, 0), (260, 0), (260, t.shape[0]), (0, t.shape[0])]), q); m = cv2.warpPerspective(t, M, (W, im.shape[0]), flags=cv2.INTER_AREA)[..., None] / 255.
-im = (im * (1 - m) + np.array([255, 250, 240]) * m).astype(np.uint8)
-c, a = cut(im); out, (x, y) = crop(c, a); k = 520 / out.shape[1]; o = cv2.resize(out, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-cv2.imwrite('public/art/world/station.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 90])
-print('station front corner', round(((1024-480)*s - x) / out.shape[1], 4), round((664*s - y) / out.shape[0], 4), 'metres per width', round(out.shape[1] / s / 285 * 3, 2))
+# ---- stations: outlines measured in a 1024-wide grid; each town's own name on the sign
+font = ImageFont.truetype(sys.argv[1], 200)
+for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '恵美須町駅'}.items():
+    im = cv2.imread(first(f'{A}/v3_station.png', '/tmp/concepts/station.jpg')); s = im.shape[1] / 1024; im = cv2.flip(im, 1); W = im.shape[1]
+    t = Image.new('L', (260, len(name) * 215 + 40), 0); d = ImageDraw.Draw(t)
+    for i, ch in enumerate(name): d.text((130, 20 + i * 215 + 100), ch, font=font, fill=255, anchor='mm')
+    t = np.array(t); q = np.float32([(1024-797, 203), (1024-754, 189), (1024-754, 335), (1024-797, 349)]) * s
+    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (260, 0), (260, t.shape[0]), (0, t.shape[0])]), q); m = cv2.warpPerspective(t, M, (W, im.shape[0]), flags=cv2.INTER_AREA)[..., None] / 255.
+    im = (im * (1 - m) + np.array([255, 250, 240]) * m).astype(np.uint8)
+    c, a = cut(im); out, (x, y) = crop(c, a); k = 520 / out.shape[1]; o = cv2.resize(out, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    cv2.imwrite(f'public/art/world/station-{town}.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 90])
+    print('station front corner', round(((1024-480)*s - x) / out.shape[1], 4), round((664*s - y) / out.shape[0], 4), 'metres per width', round(out.shape[1] / s / 285 * 3, 2))
+# ---- Tsūtenkaku: the two far legs on their own picture, so you can walk in between
+im = cv2.imread('tools/data/kits/v4_shin_tower.png'); c, a = cut(im, 40)
+back = np.zeros(a.shape, np.uint8); Q = [(412, 1172), (426, 1172), (430, 1300), (438, 1388), (390, 1406), (383, 1365), (366, 1345), (386, 1290)]
+for q in (Q, [(1023 - x, y) for x, y in Q]): cv2.fillPoly(back, [np.int32(q)], 1)
+x, y, w, h = cv2.boundingRect((a > 8).astype(np.uint8))
+for n, m in (('', a * (1 - back)), ('-back', a * back)): cv2.imwrite(f'public/art/world/tower{n}.webp', np.dstack([c, m])[y:y+h, x:x+w], [cv2.IMWRITE_WEBP_QUALITY, 92])
+print('tower origin', round((511.5 - x) / w, 4), round((1460 - y) / h, 4))
 # ---- boss
 im = cv2.imread(first(f'{A}/v3_boss.png', '/tmp/concepts/boss.jpg')); s = im.shape[1] / 1024
 CX = {'idle': (0, 249, 115, 282), 'charge': (249, 598, 405, 307), 'lunge': (580, 1024, 780, 327)}      # box, then the middle of the lantern

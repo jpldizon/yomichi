@@ -22,9 +22,9 @@ export function compassCard(town: string, T: TownState, out: boolean): Promise<s
     <div>${out ? '' : '<button class="mg-panel go" data-a="hunt">Look for a spirit</button>'}<button class="mg-panel" data-a="map">Map</button><button class="mg-panel" data-a="close">Close</button></div></div>`));
 }
 /** The map at the station: every town on the line and how it stands. */
-export async function travelMap(here: string): Promise<string> {
+export async function travelMap(here: string, first = false): Promise<string> {
   const towns = JOURNEY.flatMap(j => j.towns.map(t => ({ ...t, pref: j.pref, T: townNow(t.id) })));
-  return pressed(overlay(`<div class="mg-panel tn-card tn-map"><h3>Where to?</h3><div class="tn-line">${towns.map(t => `<button class="tn-stop ${t.id === here ? 'here' : ''}" data-a="${t.id === here ? 'close' : `go:${t.id}`}">${ring(t.T, t.T.phase === 'cleared' ? (t.T.perfect ? '極' : '済') : `${Math.round(t.T.ring * 100)}%`)}<span>${townInfo(t.id).name}<small>${t.id === here ? 'You are here' : t.pref}</small></span></button>`).join('<i></i>')}
+  return pressed(overlay(`<div class="mg-panel tn-card tn-map"><h3>${first ? 'Where do you want to start?' : 'Where to?'}</h3>${first ? '<p>Every town teaches different words, and each has some from every level. You can travel anytime from a station.</p>' : ''}<div class="tn-line">${towns.map(t => `<button class="tn-stop ${t.id === here ? 'here' : ''}" data-a="${t.id === here ? 'close' : `go:${t.id}`}">${ring(t.T, t.T.phase === 'cleared' ? (t.T.perfect ? '極' : '済') : `${Math.round(t.T.ring * 100)}%`)}<span>${townInfo(t.id).name}<small>${t.id === here && !first ? 'You are here' : t.pref}</small></span></button>`).join('<i></i>')}
       <i></i><div class="tn-stop soon"><div class="tn-ring"><b>?</b></div><span>More towns<small>Coming soon</small></span></div></div>
-    <div><button class="mg-panel" data-a="close">Back to the street</button></div></div>`));
+    ${first ? '' : '<div><button class="mg-panel" data-a="close">Back to the street</button></div>'}</div>`));
 }

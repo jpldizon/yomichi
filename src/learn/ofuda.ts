@@ -83,6 +83,7 @@ const GRAMMAR_ORDER = [5, 4, 3, 2].flatMap(lv => CURRICULUM.grammar.filter(g => 
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
 const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
   dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
+  shinsekai: { name: 'Shinsekai', shrine: '今宮戎神社 Imamiya Ebisu Shrine', first: [] },
 };
 /** The eight regions; each has its own shrine keeper (names and lines: language review, 23 Dec). */
 export type Region = 'hokkaido' | 'tohoku' | 'kanto' | 'chubu' | 'kansai' | 'chugoku' | 'shikoku' | 'kyushu';
@@ -118,7 +119,7 @@ export const townInfo = (town: string) => TOWNS[town] ?? TOWNS.dotonbori;
 export type Tier = 'easy' | 'medium' | 'hard';
 /** Prefectures in travel order, each with its towns (towns are added as they are built). */
 export const JOURNEY: { pref: string; towns: { id: string; tier: Tier }[] }[] = [
-  { pref: 'Osaka', towns: [{ id: 'dotonbori', tier: 'easy' }] },
+  { pref: 'Osaka', towns: [{ id: 'dotonbori', tier: 'easy' }, { id: 'shinsekai', tier: 'medium' }] },
 ];
 const N_PREF = 47;
 const TIERS: Tier[] = ['easy', 'medium', 'hard'];

@@ -91,7 +91,7 @@ for kind, ps in groups.items():
     for p in ps:
         if kind == 'roof':   # roof textures: drop the painted border so the tiles meet without frames
             m = int(min(p.shape[:2]) * 0.08); p = p[m:-m, m:-m]
-        hh = PANEL // 2 if kind in ('roof', 'rooftop', 'prop', 'canopy', 'hang') else PANEL
+        hh = PANEL * 3 // 4 if kind == 'obj' else PANEL // 2 if kind in ('roof', 'rooftop', 'prop', 'canopy', 'hang') else PANEL
         s = hh / p.shape[0]
         items.append((kind, cv2.resize(p, (max(1, int(p.shape[1] * s)), hh), interpolation=cv2.INTER_AREA)))
 MAXW = 4096
