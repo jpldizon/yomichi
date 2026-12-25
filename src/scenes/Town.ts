@@ -247,7 +247,7 @@ export class TownScene extends Phaser.Scene {
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, said: false };
     }
     // shops where someone plays Warlords have a shogi piece over the door
-    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const q = iso(d.x, d.y, 4.6); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
+    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const p = d.poi.painted, q = p ? iso(d.x + d.dy * 1.9, d.y - d.dx * 1.9, 3.1) : iso(d.x, d.y, 4.6); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
     this.input.on('pointerdown', () => unlockAudio());
     const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
     this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
@@ -1108,6 +1108,10 @@ export class TownScene extends Phaser.Scene {
     // doorways of the shops you can enter, drawn in the shop's wall: a lit doorway with noren hanging in it, or for a
     // konbini glass sliding doors (they open as you walk up) under a lit brand band; staff stand beside the door
     for (const dr of this.dChunks.get(key) ?? []) {
+      if (dr.poi.painted) {      // its front already has its own door: just warm light spilling onto the street, so you see it is open
+        const q = iso(dr.x - dr.dx * 0.6, dr.y - dr.dy * 0.6), gl = this.add.image(q.x, q.y, 'soft').setTint(0xffc878).setBlendMode(Phaser.BlendModes.ADD).setDepth(base + 4); gl.setScale(T * 1.9 / gl.width, T * 0.95 / gl.height).setAlpha(0.5);
+        this.tweens.add({ targets: gl, alpha: 0.32, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(gl); continue;
+      }
       const g = this.add.graphics(); extra.push(g);
       const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
       this.doorArt.add(rec); g.once('destroy', () => { this.doorArt.delete(rec); rec.staff?.destroy(); rec.bubble?.destroy(); (rec as { gl?: Phaser.GameObjects.GameObject[] }).gl?.forEach(o => o.destroy()); });

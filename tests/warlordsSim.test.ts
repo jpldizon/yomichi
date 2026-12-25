@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LEVELS, newTable, answersFor, newMatch, reach, chooseAct, doMove, doClaim, doTake, doDrop, endTurn, byId, claimable, claimOdds, rivalOdds, landOf, pieceAt, guardOf, townAt, settle, KINDS, ROUNDS, type State, type Seat, type Kind, type Level, type StyleId } from '../src/minigames/warlordsSim';
 
+import { CHALLENGERS } from '../src/world/challengers';
 function rng(seed: number) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; }; }
 
 const me0 = (s: State) => s.cur === 2;
@@ -43,6 +44,12 @@ describe('warlords: matches', () => {
     const win: number[] = []; for (const lv of Object.keys(LEVELS) as Level[]) { const lo = rate(lv, 0.5), mid = rate(lv, 0.8), hi = rate(lv, 0.95); win.push(mid); expect(hi).toBeGreaterThan(lo); }
     for (let i = 1; i < win.length; i++) expect(win[i]).toBeLessThan(win[i - 1]);
   }, 60000);
+  it('every town’s four get harder in order', () => {
+    for (const [town, C] of Object.entries(CHALLENGERS)) {
+      const w = C.map(c => { const o = C.filter(x => x !== c), R = Array.from({ length: 80 }, (_, i) => play([0, 0, 0], 0.8, i + 1, 1.5, r => newTable(c.level, c.style, o[0].style, o[1].style, r), LEVELS[c.level].hits)); return R.filter(x => x.s.winner === 0).length / 80; });
+      console.log(town, C.map((c, i) => `${c.id} ${(w[i] * 100).toFixed(0)}%`).join(' | ')); for (let i = 1; i < 4; i++) expect(w[i], C[i].id).toBeLessThan(w[i - 1] + 0.02); expect(new Set(C.map(c => c.style)).size).toBe(4);
+    }
+  }, 90000);
   it('no seat has an advantage between equals', () => {
     const n = [0, 0, 0, 0]; for (let i = 0; i < 160; i++) { const r = play([0.6, 0.6, 0.6], 0.6, 500 + i, 2); n[r.s.winner!]++; } console.log('seat wins', n);
   });

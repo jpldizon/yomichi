@@ -6,6 +6,7 @@ import { generateRoom, type Room, type ShopPoi } from '../world/interiors';
 import { setReturnPos } from './Town';
 import { komaTag } from '../world/komaTag';
 import { challengeMatch } from '../world/challengeMatch';
+import { townHere } from '../core/where';
 import { challengerIn, wins, type Challenger } from '../world/challengers';
 
 // Inside a shop: the room comes from its rulebook and seed (src/world/interiors.ts), drawn as a cutaway (the two
@@ -45,7 +46,7 @@ export class InteriorScene extends Phaser.Scene {
   }
 
   preload() {
-    const ch = challengerIn('dotonbori', this.shop), key = ch && `${ch.art}-se-idle`;
+    const ch = challengerIn(townHere(), this.shop), key = ch && `${ch.art}-se-idle`;
     if (key && !this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
   }
 
@@ -77,7 +78,7 @@ export class InteriorScene extends Phaser.Scene {
     // staff behind the counter, facing you
     const uniform = R.type === 'noodle' || R.type === 'izakaya' || R.type === 'teishoku' ? 'staff-chef-idle' : 'staff-clerk-idle';
     const npcKey = this.textures.exists(uniform) ? uniform : this.textures.getTextureKeys().find(k => /-se-idle$/.test(k) && !k.startsWith('ow-') && !k.startsWith('keeper'));
-    const ch = challengerIn('dotonbori', this.shop), spot = ch ? this.rivalSpot(ch) : null;
+    const ch = challengerIn(townHere(), this.shop), spot = ch ? this.rivalSpot(ch) : null;
     for (const s of R.staff) {
       if (ch?.owner || s !== R.staff[0]) continue;                       // the owner is the one you play; never the same face twice in a room
       const p = iso(s.x, s.y);

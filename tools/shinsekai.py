@@ -143,10 +143,17 @@ for b in sorted(B, key=lambda b: (b['p'][2][1], b['p'][0][0])):
     n = HR.choices(opts, w)[0]; b['h'] = round(6.8 * n, 1); byrow[b['id']] = (*b['p'][0], *b['p'][2], n)
 from collections import Counter
 print('floors near the streets', sorted(Counter(round(b['h'] / 6.8) for b in B if 180 < b['p'][0][0] < 330 and 165 < b['p'][0][1] < 420).items()))
+# ---- shops you can walk into: each on a front that already looks the part (0 skewers, 2 arcade, 3 shogi, 4 cafe)
+pois = []
+def shop(n, en, x, y, s):
+    b = min((b for b in B if b.get('s') == s and b.get('f')), key=lambda b: abs((b['p'][0][0] + b['p'][2][0]) / 2 - x) + abs((b['p'][0][1] + b['p'][2][1]) / 2 - y)); (x0, y0), (x1, y1) = b['p'][0], b['p'][2]
+    door = [round(x1 + .7, 2), round((y0 + y1) / 2, 2)] if b['f'] == 'e' else [round((x0 + x1) / 2, 2), round(y1 + .7, 2)]
+    b['n'] = n; b['in'] = [len(pois)]; b['h'] = max(b['h'], 13.6); pois.append({'n': n, 'en': en, 'k': 'food', 'x': round((x0 + x1) / 2, 1), 'y': round((y0 + y1) / 2, 1), 'door': door, 'play': True, 'painted': True}); print(n, 'door', door)
+shop('立ち飲み 千成', 'Standing bar Sennari', 248, 291, 0); shop('将棋クラブ 王手', 'Shogi club Ote', 210, 360, 3); shop('ゲームセンター 銀河', 'Arcade Ginga', 248, 238, 2); shop('純喫茶 すみれ', 'Coffee house Sumire', 248, 377, 4)
 g[:2, :] = g[-2:, :] = CODE['out']; g[:, :2] = g[:, -2:] = CODE['out']
 labels = [{'n': n, 'x': x, 'y': y} for n, x, y in (('通天閣本通', 260, 206), ('通天閣南本通', 260, 300), ('新世界本通', 260, 376), ('合邦通', 292, 322), ('ジャンジャン横丁', 226, 366.5))]
 rle = lambda r: re.sub(r'(.)\1*', lambda m: m[1] + (str(len(m[0])) if len(m[0]) > 1 else ''), ''.join(chr(65 + int(v)) for v in r))
-out = {'v': 1, 'id': 'shinsekai', 'source': 'Street names © OpenStreetMap contributors (ODbL)', 'w': W, 'h': H, 'cell': CELL, 'grid': [rle(r) for r in g], 'buildings': B, 'pois': [], 'labels': labels, 'spawn': [260, 300], 'shrine': shrine,
+out = {'v': 1, 'id': 'shinsekai', 'source': 'Street names © OpenStreetMap contributors (ODbL)', 'w': W, 'h': H, 'cell': CELL, 'grid': [rle(r) for r in g], 'buildings': B, 'pois': pois, 'labels': labels, 'spawn': [260, 300], 'shrine': shrine,
        'flame': [260, 340], 'station': station, 'play': play, 'kit': 'shin', 'objects': obj, 'strings': strings, 'tower': [TX, TY], 'lane': [196, ALLEY[1], MX0, ALLEY[3]]}
 json.dump(out, open('public/towns/shinsekai.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'buildings; station', station, 'shrine', shrine['door'])

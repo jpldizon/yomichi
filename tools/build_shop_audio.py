@@ -28,8 +28,14 @@ for i, sp, p, v in [('P1','vv-aoyama',0,1), ('P2','vv-tsumugi',0,1), ('P3','vv-b
 add('vv-aoyama', ['X13'], 0, 1.05); add('vv-kurono', ['X1', 'X2', 'X3', 'X4', 'X6', 'X7', 'X8'], 0.02, 1.0); add('vv-whitecul', ['X9'], 0, 1.05); add('vv-whitecul', ['X11'], -0.05, 0.94); add('vv-metan', ['X10'], -0.06, 1.08, 1.15)
 for sp, p, v in (('vv-kurono', 0.0, 1.12), ('vv-whitecul', -0.05, 1.0)): add(sp, ['X12k', 'X12i', *[L['X12c'].replace('{円}', y) for y in prices]], p, v)
 for i in ('B1', 'B2', 'B2b', 'B3'): add('vv-benizakura', [i], -0.1, 1.0, 1.35)
+# Shinsekai: the four shops of 25 December
+own = lambda k: [i for i in L if re.fullmatch(k + r'\d+\w*', i) or i.startswith(k + 'E')]
+yen = {k: v.replace("'", '').replace(' ', '').split(',') for k, v in re.findall(r"(standing|coffee): \[(.*?)\]", open('src/world/shopTalk.ts').read()[open('src/world/shopTalk.ts').read().index('const YEN'):][:400])}
+for k, shop, sp, p, v, i in (('S', 'standing', 'vv-tsumugi', -.1, 1.08, 1.2), ('J', '', 'vv-whitecul', -.03, .98, 1.0), ('A', '', 'vv-kurono', .04, 1.12, 1.1), ('C', 'coffee', 'vv-aoyama', -.02, .92, .95)):
+    for x in own(k): add(sp, [L[x].replace('{円}', y) for y in yen[shop]] if '{円}' in L[x] else [x], p, v, i)
+for who, sp, p, v in (('SP1', 'vv-benizakura', -.06, .9), ('SP2', 'vv-metan', .02, 1.08), ('SP3', 'vv-aoyama', -.05, 1.05), ('JP1', 'vv-benizakura', -.1, .82), ('JP2', 'vv-kurono', .06, 1.1), ('JP3', 'vv-aoyama', .03, 1.05), ('AP1', 'vv-metan', -.03, 1.05), ('AP2', 'vv-benizakura', .02, 1.0), ('AP3', 'vv-kurono', .03, 1.12), ('CP1', 'vv-whitecul', -.08, .86), ('CP2', 'vv-kurono', -.05, .9), ('CP3', 'vv-tsumugi', -.02, 1.0)): add(sp, [who + x for x in 'abc'], p, v)
 ch = open('src/world/challengers.ts').read()
-for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95)}.items():
+for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95), 'shinsekai-student': ('vv-kurono', .03, 1.12), 'shinsekai-novelist': ('vv-kurono', -.05, .9), 'shinsekai-porter': ('vv-aoyama', -.05, 1.05), 'shinsekai-master': ('vv-benizakura', -.1, .82)}.items():
     block = ch[ch.index(f"id: '{who}'"):]; block = block[:block.index("} },")]
     add(sp, re.findall(r"(?:greet|loses|wins): \{ ja: '([^']+)'", block), p, v)
 m = load_manifest(); n = 0; odd = []
@@ -40,7 +46,7 @@ for sp, ja, pitch, speed, into, style in jobs:
         got = hira(''.join(mo['text'] for ap in q['accent_phrases'] for mo in ap['moras'])); want = hira(PUNCT.sub('', reading(ja)))
         same = lambda a: re.sub('[ーあうおいえぁぃぅぇぉっ]', '', a.replace('づ', 'ず').replace('ぢ', 'じ').replace('は', 'わ').replace('へ', 'え').replace('を', 'お'))
         if not re.search(r'\d', ja) and same(got) != same(want):
-            q2 = json.loads(vv(H, '/audio_query', {'text': reading(ja), 'speaker': sid})); odd.append(f'{sp} {written(ja)}\n   read {got}\n   want {want}\n   kana {hira("".join(mo["text"] for ap in q2["accent_phrases"] for mo in ap["moras"]))}')
+            q2 = json.loads(vv(H, '/audio_query', {'text': reading(ja).replace('てへん', 'テヘン'), 'speaker': sid})); odd.append(f'{sp} {written(ja)}\n   read {got}\n   want {want}\n   kana {hira("".join(mo["text"] for ap in q2["accent_phrases"] for mo in ap["moras"]))}')
             q = q2
         q.update(pitchScale=pitch, speedScale=speed, intonationScale=into); wav = vv(H, '/synthesis', {'speaker': sid}, json.dumps(q).encode())
         tmp = os.path.join(WORK, 'tmp.wav'); open(tmp, 'wb').write(wav); encode(tmp, dst); n += 1

@@ -58,11 +58,15 @@ PEOPLE = {
 }
 KEEP = {'denim': [(524, 67)]}      # shut-in white that belongs to the person (her teeth), in the 1024-wide grid; all other such pockets are gaps
 exec(open('tools/cut_shops_people.py').read())      # the five shops of 25 December
+exec(open('tools/cut_shops_shinsekai.py').read())      # and Shinsekai's four
 os.makedirs(O, exist_ok=True); meta = {}
 for room, R in ROOMS.items():
     im = cv2.resize(cv2.imread(R['src']), (1672, 941), interpolation=cv2.INTER_LANCZOS4); cv2.imwrite(f'{O}/{room}.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 86]); meta[room] = {'things': {}, 'people': {}}
     for k, pts in R['things'].items():
-        m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(pts)], 255, cv2.LINE_AA); m = cv2.GaussianBlur(m, (0, 0), 0.7)
+        m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(pts)], 255, cv2.LINE_AA)
+        if k in R.get('wood', ()):
+            q = im.astype(int); w = ((q[:, :, 2] > q[:, :, 1] + 6) & (q[:, :, 2] > q[:, :, 0] + 14)).astype(np.uint8); w = cv2.morphologyEx(w, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); w = cv2.morphologyEx(w, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); m[cv2.dilate(w, np.ones((3, 3), np.uint8)) == 0] = 0
+        m = cv2.GaussianBlur(m, (0, 0), 0.7)
         x, y, w, h = cv2.boundingRect(np.int32(pts)); x, y = max(0, x-2), max(0, y-2); w, h = min(w+4, 1672-x), min(h+4, 941-y)
         cv2.imwrite(f'{O}/{room}-{k}.webp', np.dstack([im, m])[y:y+h, x:x+w], [cv2.IMWRITE_WEBP_QUALITY, 88]); meta[room]['things'][k] = [x, y]
 for room, G in PEOPLE.items():
@@ -92,6 +96,6 @@ for room, G in PEOPLE.items():
         if seat: ax, ay = seat[0]*s - x0 + 4 - x, seat[1]*s - y0 + 4 - y
         else: low = np.nonzero(out[int(h*.9):, :, 3].max(0) > 100)[0]; ax, ay = (low[0] + low[-1]) / 2, h - 4 * s * .6
         # sizes in the painting's pixels per sprite pixel are set in paintedRooms.ts from `unit`: sprite pixels per sheet pixel
-        f = min(1, 1.1 / s) if s > 1.1 else 1; out = cv2.resize(out, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+        f = min(1, G.get('fine', 1.1) / s) if s > 1.1 else 1; out = cv2.resize(out, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
         cv2.imwrite(f'{O}/{room}-{k}.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 90]); meta[room]['people'][k] = [round(ax / w, 4), round(ay / h, 4), round(s * f, 4)]
 json.dump(meta, open('src/world/paintedRooms.json', 'w'))

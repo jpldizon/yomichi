@@ -10,11 +10,12 @@ export interface Room {
   door: { x: number; y: number }; pieces: Piece[]; staff: { x: number; y: number }[]; signs: { text: string; x: number; y: number; z: number; color: string }[];
   greeting: string; menu?: string[]; brand?: 'seven' | 'family' | 'lawson' | 'other';
 }
-export interface ShopPoi { n: string; x: number; y: number; shop?: string; amenity?: string; cuisine?: string; brand?: string }
+export interface ShopPoi { n: string; x: number; y: number; shop?: string; amenity?: string; cuisine?: string; brand?: string; painted?: boolean }
 
 /** Which rulebook a place uses (null: not enterable yet). */
 export function shopType(p: ShopPoi): ShopType | null {
   const n = p.n;
+  if (p.painted) return 'sweets';      // it has a painted room of its own (world/paintedRooms.ts): this only lets the door open
   if (p.shop === 'convenience') return 'konbini';
   if (['clothes', 'boutique', 'jewelry', 'bag', 'shoes', 'watches', 'fashion_accessories'].includes(p.shop ?? '')) return 'boutique';
   if (p.amenity === 'cafe' || ['confectionery', 'pastry', 'tea'].includes(p.shop ?? '') || /カフェ|甘味|和菓子|パフェ|たい焼/.test(n)) return 'sweets';

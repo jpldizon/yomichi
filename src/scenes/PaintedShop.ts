@@ -5,8 +5,9 @@ import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
 import { ticketPanel } from '../ui/ticketPanel';
 import { talkPanel } from '../ui/talkPanel';
-import { BOWLS, smallTalk, type Said } from '../world/shopTalk';
+import { BOWLS, doorLine, partingLine, smallTalk, visitsDone, type Said } from '../world/shopTalk';
 import { say } from '../audio/voice';
+import { toWritten } from '../language/furigana';
 import { generateRoom, shopSeed, type Room, type ShopPoi } from '../world/interiors';
 import { anchor, free, lineAt, paintedRoom, paintingOf, type PaintedRoom, type RoomArt, type Spot } from '../world/paintedRooms';
 import { crowdNow } from '../world/crowd';
@@ -14,6 +15,7 @@ import { challengerIn, wins, type Challenger } from '../world/challengers';
 import { challengeMatch } from '../world/challengeMatch';
 import { komaTag } from '../world/komaTag';
 import { setReturnPos } from './Town';
+import { townHere } from '../core/where';
 
 // Inside a shop with a painted interior. The painting is the room; you walk on its floor, behind and in front of its
 // furniture, among staff and customers who keep the hours of real ones (src/world/crowd.ts).
@@ -27,6 +29,7 @@ const FALLBACK: Record<Dir, Dir[]> = { s: ['s', 'se'], se: ['se', 's'], e: ['e',
 const SERVICE: Record<RoomArt, { who: string; act: string; voice: string }> = {
   ramen: { who: 'Ramen master', act: 'Hand over your ticket', voice: 'vv-aoyama' }, konbini: { who: 'Clerk', act: 'Pay at the register', voice: 'vv-kurono' }, kushi: { who: 'Cook', act: 'Order', voice: 'vv-metan' },
   teishoku: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, udon: { who: 'Udon master', act: 'Order', voice: 'vv-kurono' }, sweets: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, boutique: { who: 'Assistant', act: 'Talk to the assistant', voice: 'vv-kurono' },
+  standing: { who: 'Owner', act: 'Order', voice: 'vv-tsumugi' }, shogi: { who: 'Keeper', act: 'Talk to the keeper', voice: 'vv-whitecul' }, arcade: { who: 'Clerk', act: 'Talk to the clerk', voice: 'vv-kurono' }, coffee: { who: 'Master', act: 'Order', voice: 'vv-aoyama' },
 };
 
 export class PaintedShopScene extends Phaser.Scene {
@@ -36,14 +39,14 @@ export class PaintedShopScene extends Phaser.Scene {
   /** Things and people that stand still: how deep they sort, how wide they are, and whether a point is in front of them. */
   private still: { depth: number; x0: number; x1: number; front: (x: number, y: number) => boolean }[] = [];
   private standing: { x: number; y: number }[] = []; private who: string[] = []; private sitting: string[] = []; private images: Phaser.GameObjects.Image[] = [];
-  private master?: Challenger; private acts?: HTMLDivElement; private bowl: string | null = null; private folk: { im: Phaser.GameObjects.Image; line: Said; voice?: string }[] = []; private bubble?: { el: HTMLDivElement; im: Phaser.GameObjects.Image; until: number }; private tap: { id: number; x: number; y: number; t: number } | null = null; private panel?: HTMLDivElement; private nameTag?: HTMLDivElement;
-  private leaving = false; private exitArmed = false; private ticketArmed = true; private playing = false;
+  private master?: Challenger; private acts?: HTMLDivElement; private bowl: string | null = null; private folk: { im: Phaser.GameObjects.Image; lines: Said[]; next: number }[] = []; private bubble?: { el: HTMLDivElement; im: Phaser.GameObjects.Image; until: number }; private tap: { id: number; x: number; y: number; t: number } | null = null; private panel?: HTMLDivElement; private nameTag?: HTMLDivElement;
+  private served = false; private leaving = false; private exitArmed = false; private ticketArmed = true; private playing = false;
 
   constructor() { super('painted-shop'); }
   init(d: { poi: ShopPoi; frontage: number; doorOut: { x: number; y: number } }) {
     this.poi = d.poi; this.doorOut = d.doorOut; this.R = paintedRoom(d.poi)!; this.art = paintingOf(this.R, hourNow()); this.info = generateRoom(d.poi, d.frontage);
-    this.leaving = this.exitArmed = this.playing = false; this.ticketArmed = true; this.joyId = -1; this.joyVec.set(0, 0); this.still = []; this.standing = []; this.images = []; this.sitting = []; this.folk = []; this.bubble = undefined; this.tap = null; this.bowl = null;
-    this.master = challengerIn('dotonbori', d.poi.n); this.who = crowdNow(this.R.crowd, this.R.people, hourNow(), new Date(), shopSeed(d.poi));
+    this.leaving = this.exitArmed = this.playing = this.served = false; this.ticketArmed = true; this.joyId = -1; this.joyVec.set(0, 0); this.still = []; this.standing = []; this.images = []; this.sitting = []; this.folk = []; this.bubble = undefined; this.tap = null; this.bowl = null;
+    this.master = challengerIn(townHere(), d.poi.n); this.who = crowdNow(this.R.crowd, this.R.people, hourNow(), new Date(), shopSeed(d.poi));
   }
   preload() {
     const load = (k: string, dir = 'shops') => { if (!this.textures.exists(k)) this.load.image(k, `art/${dir}/${k}.webp`); };
@@ -58,7 +61,7 @@ export class PaintedShopScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(({ konbini: '#10131f', udon: '#0b1020', teishoku: '#1a1416', boutique: '#0a0f1c', sweets: '#0a0c16' } as Record<string, string>)[R.art] ?? '#0c0716');
     this.add.image(0, 0, this.art).setOrigin(0).setDepth(-1);
     for (const t of R.things) { this.add.image(t.at[0], t.at[1], `${this.art}-${t.key}`).setOrigin(0).setDepth(t.depth); this.still.push({ depth: t.depth, x0: t.base[0][0], x1: t.base[t.base.length - 1][0], front: (x, y) => y > lineAt(t.base, x) }); }
-    if (R.staff) this.person(R.staff.who, R.staff.spot, true);
+    if (R.staff) this.person(R.staff.who, R.staff.spot, !R.staff.out);
     this.seatEveryone();
     if (this.master && R.owner) this.seatMaster(this.master, R.owner);
     this.breath(); this.makeActs();
@@ -87,19 +90,21 @@ export class PaintedShopScene extends Phaser.Scene {
     this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
 
     this.nameTag = document.createElement('div'); this.nameTag.className = 'place-label show'; this.nameTag.textContent = this.info.name; document.body.appendChild(this.nameTag);
-    getUI().banner(`「${this.info.greeting}」`); this.time.delayedCall(2600, () => getUI().banner(null));
+    const hi = doorLine(this.R.art, visitsDone(this.R.art)); if (hi) void say(hi.ja, { speaker: SERVICE[this.R.art].voice });
+    getUI().banner(`「${hi ? toWritten(hi.ja) : this.info.greeting}」`); this.time.delayedCall(2600, () => getUI().banner(null));
     this.cameras.main.fadeIn(220, 0, 0, 0); this.place();
     (window as unknown as { yomichi: unknown }).yomichi = { interior: this };
   }
 
   /** One still person. `behind`: they stand where you can't walk (staff). */
   private person(who: string, s: Spot, behind = false) {
-    const [ax, ay, unit] = anchor(this.R.art, who), k = (behind ? this.R.staffSize ?? this.R.size : this.R.size) / unit, seated = !!this.R.seats && !behind && !this.R.standing, im = this.add.image(s.x, s.y, `${this.R.art}-${who}`).setOrigin(s.flip ? 1 - ax : ax, ay).setScale(k).setDepth(s.depth);
+    const standsUp = !!this.R.standing || who === this.R.staff?.who || anchor(this.R.art, who)[1] > 0.97;
+    const [ax, ay, unit] = anchor(this.R.art, who), k = (behind ? this.R.staffSize ?? this.R.size : this.R.size) / unit, seated = !!this.R.seats && !behind && !standsUp, im = this.add.image(s.x, s.y, `${this.R.art}-${who}`).setOrigin(s.flip ? 1 - ax : ax, ay).setScale(k).setDepth(s.depth);
     if (s.flip) im.setFlipX(true);
-    if (!seated && !behind) { const sh = this.add.ellipse(s.x, s.y, 96, 30, 0x1a1420, 0.28).setDepth(s.depth - 0.5); sh.setName('shadow'); this.standing.push({ x: s.x, y: s.y }); }
+    if (!seated && !behind) { const sh = this.add.ellipse(s.x, s.y, this.R.hero * 0.45, this.R.hero * 0.14, 0x1a1420, 0.28).setDepth(s.depth - 0.5); sh.setName('shadow'); this.standing.push({ x: s.x, y: s.y }); }
     this.still.push({ depth: s.depth, x0: s.x - 70, x1: s.x + 70, front: (_x, y) => y > (s.front ?? s.depth) });
-    const rival = this.R.people.find(p => p.id === who)?.rival, line = rival && this.master ? this.master.greet : smallTalk(who); if (line) this.folk.push({ im, line });
-    if (rival && this.master) komaTag(this, s.x, s.y - this.R.hero * 0.72, this.R.hero * 0.2, !!wins()[this.master.id]).setDepth(5000);
+    const rival = this.R.people.find(p => p.id === who)?.rival, lines = who === this.R.staff?.who ? [] : [...(rival && this.master ? [this.master.greet] : []), ...smallTalk(who)]; if (lines.length) this.folk.push({ im, lines, next: rival ? 0 : Math.floor(Math.random() * lines.length) });
+    if (rival && this.master) komaTag(this, s.x, im.getBounds().top - this.R.hero * 0.03, this.R.hero * 0.2, !!wins()[this.master.id]).setDepth(5000);
     // breathing: from the feet up, each at their own pace
     this.tweens.add({ targets: im, scaleY: k * 1.012, duration: 1500 + (who.length * 173) % 700, delay: (who.charCodeAt(0) * 37) % 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.images.push(im); this.sitting.push(who);
@@ -131,7 +136,7 @@ export class PaintedShopScene extends Phaser.Scene {
     const S = SERVICE[this.R.art]; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.hush(); getUI().banner(null);
     try {
       const done = await talkPanel(this.R.art, S.who, this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : S.voice, this.bowl ?? undefined);
-      if (done) this.bowl = null;
+      if (done) { this.bowl = null; this.served = true; }
     } finally { this.playing = false; }
   }
   /** A short tap on a customer: they say something. */
@@ -139,8 +144,9 @@ export class PaintedShopScene extends Phaser.Scene {
     const t = this.tap; if (!t || t.id !== p.id) return; this.tap = null;
     if (this.panel || this.playing || this.leaving || this.time.now - t.t > 350 || Math.hypot(p.x - t.x, p.y - t.y) > 14 * this.U) return;
     const w = this.cameras.main.getWorldPoint(p.x, p.y), hit = this.folk.filter(f => f.im.getBounds().contains(w.x, w.y)).sort((a, b) => b.im.depth - a.im.depth)[0]; if (!hit) return;
-    this.hush(); const el = document.createElement('div'); el.className = 'folk-say mg-panel'; el.innerHTML = `<span lang="ja">${ja(hit.line.ja)}</span><small>${hit.line.en}</small>`; document.body.appendChild(el);
-    this.bubble = { el, im: hit.im, until: this.time.now + 5500 }; void say(hit.line.ja); this.placeBubble();
+    const line = hit.lines[hit.next++ % hit.lines.length];
+    this.hush(); const el = document.createElement('div'); el.className = 'folk-say mg-panel'; el.innerHTML = `<span lang="ja">${ja(line.ja)}</span><small>${line.en}</small>`; document.body.appendChild(el);
+    this.bubble = { el, im: hit.im, until: this.time.now + 5500 }; void say(line.ja); this.placeBubble();
   }
   private hush() { this.bubble?.el.remove(); this.bubble = undefined; }
   private placeBubble() {
@@ -197,7 +203,8 @@ export class PaintedShopScene extends Phaser.Scene {
   private frame(f: string) { const k = `ow-${this.dir}-${f}`; if (this.hero && this.textures.exists(k) && this.hero.texture.key !== k) { this.hero.setTexture(k); this.hero.setScale(this.R.hero / (this.hero.height * 0.985)); } }
   private async play() { if (!this.master || this.playing) return; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.acts?.classList.remove('show'); this.hush(); try { await challengeMatch(this.game, this.master); } finally { this.playing = false; } }
   private leave() {
-    this.leaving = true; getUI().banner(null); setReturnPos(this.doorOut.x, this.doorOut.y);
+    this.leaving = true; getUI().banner(null); const bye = this.served ? undefined : partingLine(this.R.art); if (bye) { void say(bye.ja, { speaker: SERVICE[this.R.art].voice }); getUI().toast(`「${toWritten(bye.ja)}」 ${bye.en}`, 2200); }
+    setReturnPos(this.doorOut.x, this.doorOut.y);
     this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true, shop: this.poi }));
   }
 }

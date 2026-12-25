@@ -26,6 +26,20 @@ export const CHALLENGERS: Record<string, Challenger[]> = {
       plays: 'Patient. Plans ahead and works his way toward your general.',
       greet: { ja: '食{た}べ終{お}わったか。なら、一局{いっきょく}指{さ}そう。', en: 'Finished eating? Then let’s play a game.' }, loses: { ja: '……見事{みごと}だ。', en: '…Impressive.' }, wins: { ja: '焦{あせ}ったな。スープも勝負{しょうぶ}も、待{ま}つのが肝心{かんじん}だ。', en: 'You rushed. In soup and in a match, patience is what matters.' } },
   ],
+  shinsekai: [
+    { id: 'shinsekai-student', name: 'College student', ja: '大学生{だいがくせい}', shop: 'ゲームセンター 銀河', level: 'easy', tag: 'Easy', style: 'collector', art: '', portrait: 'art/shops/arcade-hoodie.webp',
+      plays: 'Races to grab towns and almost never attacks, so nobody is watching over the pieces.',
+      greet: { ja: '町{まち}集{あつ}めるの、めっちゃ楽{たの}しいねん。一回{いっかい}やってみいひん？', en: 'Collecting towns is so much fun. Want to give it a try?' }, loses: { ja: 'え、もう終{お}わり？町{まち}しか見{み}てへんかったわ！', en: 'Huh, it’s over already? I was only looking at the towns!' }, wins: { ja: 'うそ、勝{か}ってもうた！今日{きょう}、ついてるわ！', en: 'No way, I won! It’s my lucky day!' } },
+    { id: 'shinsekai-novelist', name: 'Novelist', ja: '小説家{しょうせつか}', shop: '純喫茶 すみれ', level: 'medium', tag: 'Medium', style: 'schemer', art: '', portrait: 'art/shops/coffee-novelist.webp',
+      plays: 'Keeps out of fights and loves dropping captured pieces back in where you least want them.',
+      greet: { ja: 'ちょうど、筆{ふで}が止{と}まったところです。一局{いっきょく}、お付{つ}き合{あ}いください。', en: 'I’ve just run out of words. Please keep me company for a game.' }, loses: { ja: 'この結末{けつまつ}は、私{わたし}には書{か}けませんでした。', en: 'I could never have written this ending.' }, wins: { ja: '最後{さいご}のどんでん返{がえ}し、いかがでしたか？', en: 'So, how did you like the twist at the end?' } },
+    { id: 'shinsekai-porter', name: 'Market porter', ja: '市場{いちば}の兄{にい}さん', shop: '立ち飲み 千成', level: 'medhard', tag: 'Medium-hard', style: 'rival', art: '', portrait: 'art/shops/standing-porter.webp',
+      plays: 'Comes straight for you: your pieces and your land first, whoever is winning.',
+      greet: { ja: '今日{きょう}の荷物{にもつ}は全部{ぜんぶ}運{はこ}んだ。次{つぎ}は、あんたの陣地{じんち}をもらうで。', en: 'I’ve hauled everything for today. Next I’m taking your land.' }, loses: { ja: '参{まい}った！荷物{にもつ}より重{おも}い一手{いって}やったわ。', en: 'I give up! That move was heavier than any load I carry.' }, wins: { ja: '朝{あさ}の早{はや}い男{おとこ}は、攻{せ}めるんも早{はや}いんや！', en: 'A man who’s up early is early to attack, too!' } },
+    { id: 'shinsekai-master', name: 'Shogi master', ja: '将棋{しょうぎ}の先生{せんせい}', shop: '将棋クラブ 王手', level: 'hard', tag: 'Hard', style: 'counter', art: '', portrait: 'art/shops/shogi-master.webp',
+      plays: 'Almost never leaves a piece undefended, and punishes you when you do.',
+      greet: { ja: 'ゆっくりでええ。隙{すき}ができるまで、わしは何時間{なんじかん}でも待{ま}つで。', en: 'Take your time. I’ll wait for hours until you leave an opening.' }, loses: { ja: 'ほう……。長生{ながい}きはするもんやなあ。', en: 'Well, well... It pays to live a long life.' }, wins: { ja: '悔{くや}しいか？その気持{きも}ちが、あんたを強{つよ}うするんや。', en: 'Frustrating, isn’t it? That feeling is what will make you strong.' } },
+  ],
 };
 export const portraitOf = (c: Challenger) => c.portrait ?? `art/npc/${c.art}-se-idle.webp`;
 export const challengerIn = (town: string, shop: string) => CHALLENGERS[town]?.find(c => c.shop === shop);

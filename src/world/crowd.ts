@@ -3,7 +3,7 @@
 // The same people stay for a while (one "sitting"), then others take their place.
 import { rng } from './interiors';
 
-export type CrowdKind = 'ramen' | 'konbini' | 'izakaya' | 'teishoku' | 'udon' | 'sweets' | 'boutique';
+export type CrowdKind = 'ramen' | 'konbini' | 'izakaya' | 'teishoku' | 'udon' | 'sweets' | 'boutique' | 'shogi' | 'arcade' | 'coffee';
 /** [from hour, customers] on workdays and on weekends. */
 const RHYTHM: Record<CrowdKind, { work: [number, number][]; off: [number, number][] }> = {
   konbini: { work: [[0, 1], [6.5, 2], [7, 3], [9, 1], [12, 2], [13, 1], [17, 2], [20, 1]], off: [[0, 1], [9, 2], [14, 1], [17, 2], [20, 1]] },
@@ -13,6 +13,10 @@ const RHYTHM: Record<CrowdKind, { work: [number, number][]; off: [number, number
   teishoku: { work: [[0, 1], [7, 2], [9, 1], [11.5, 3], [13.5, 1], [17.5, 2], [18.5, 3], [21, 1]], off: [[0, 1], [9, 2], [11.5, 3], [14, 2], [21, 1]] },
   udon: { work: [[0, 1], [11.5, 3], [13.5, 1], [17.5, 2], [21, 1]], off: [[0, 1], [11, 3], [14, 2], [21, 1]] },
   sweets: { work: [[0, 1], [14, 2], [17, 1]], off: [[0, 1], [11, 2], [13, 3], [18, 1]] },
+  // these three count the Warlords player too
+  shogi: { work: [[0, 1], [13, 2], [16, 3], [21, 2]], off: [[0, 1], [10, 2], [13, 3], [21, 2]] },
+  arcade: { work: [[0, 1], [12, 2], [14, 1], [17, 2], [19, 3], [23, 1]], off: [[0, 1], [10, 2], [13, 3], [22, 2]] },
+  coffee: { work: [[0, 1], [7, 3], [10, 2], [12, 3], [14, 2], [18, 1]], off: [[0, 1], [8, 2], [10, 3], [17, 2], [20, 1]] },
   boutique: { work: [[0, 1], [17, 2], [20, 1]], off: [[0, 1], [12, 2], [15, 3], [19, 1]] },
 };
 export function crowdSize(kind: CrowdKind, hour: number, weekend: boolean): number {

@@ -42,12 +42,16 @@ const firstMoves = (seat: Seat) => [4, 3, 2, 1][seat];
 
 /** How a rival likes to play. 1 is ordinary; towns can mix their own people from these. */
 export interface Style { attack: number; towns: number; care: number; hunt: number; drops: number; grudge: 'leader' | 'you' | 'none' }
-export type StyleId = 'reckless' | 'careful' | 'brawler' | 'hunter';
+export type StyleId = 'reckless' | 'careful' | 'brawler' | 'hunter' | 'collector' | 'schemer' | 'rival' | 'counter';
 export const STYLES: Record<StyleId, Style> = {
   reckless: { attack: 1.2, towns: 0.8, care: 0.15, hunt: 0.3, drops: 1, grudge: 'none' },      // charges in, leaves pieces hanging
   careful: { attack: 0.6, towns: 1.5, care: 1.7, hunt: 0, drops: 0.8, grudge: 'none' },         // towns first, never risks a piece it needn't
   brawler: { attack: 1.7, towns: 0.9, care: 0.6, hunt: 0.4, drops: 1.7, grudge: 'leader' },     // picks fights with whoever is ahead, throws captures straight back in
   hunter: { attack: 1.15, towns: 1.05, care: 1.2, hunt: 1.3, drops: 1.2, grudge: 'you' },       // works its way toward your general
+  collector: { attack: 0.45, towns: 1.8, care: 0.3, hunt: 0, drops: 0.7, grudge: 'none' },      // races for towns, forgets to guard
+  schemer: { attack: 0.75, towns: 0.95, care: 1.3, hunt: 0, drops: 2.2, grudge: 'none' },      // avoids fights, drops captures where they hurt
+  rival: { attack: 1.4, towns: 1.2, care: 0.9, hunt: 0.2, drops: 0.9, grudge: 'you' },      // comes for you, whoever is winning
+  counter: { attack: 1.35, towns: 1.1, care: 2, hunt: 0.3, drops: 1, grudge: 'leader' },      // guards everything and waits for a mistake
 };
 /** Challenger levels. skill = how well the challenger knows its words and how far it looks ahead; side = the two others
  *  at the table; moves = its moves a turn; hits = attacks on you a turn; tough = its pieces that take two right answers. */

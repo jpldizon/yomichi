@@ -3,6 +3,7 @@ import { ja } from './ui';
 import { say, stopVoice } from '../audio/voice';
 import { toReading, toWritten } from '../language/furigana';
 import { primeEar, watchEndpoint } from '../speech/endpoint';
+import { hourNow } from '../core/clock';
 import { settings } from '../core/settings';
 import { addVisit, visitsDone, visit, type Reply, type Step, type TalkId } from '../world/shopTalk';
 
@@ -11,7 +12,7 @@ const esc = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /** Resolves true when the conversation was finished, false when you walked out of it. */
 export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: string): Promise<boolean> {
-  const talk = visit(id, Math.random, bowl), listenFirst = visitsDone(id) > 0;
+  const talk = visit(id, Math.random, bowl, visitsDone(id), hourNow() >= 5 && hourNow() < 11), listenFirst = visitsDone(id) > 0;
   const el = document.createElement('div'); el.className = 'talk'; el.dataset.menu = '1';
   el.innerHTML = `<div class="talk-order mg-panel"><b>Your order</b></div>
     <div class="talk-box mg-panel"><div class="talk-who">${esc(who)}<button class="talk-x" aria-label="Leave">✕</button></div><div class="talk-line"></div><div class="talk-msg"></div><div class="talk-replies"></div></div>`;

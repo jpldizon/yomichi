@@ -7,7 +7,7 @@ import type { ShopPoi } from './interiors';
 export type Pt = [number, number];
 export interface Thing { key: string; at: Pt; /** the line its front stands on, left to right: below it you are in front */ base: Pt[]; /** which way the drawing order falls for people standing still */ depth: number }
 export interface Spot { x: number; y: number; flip?: boolean; /** drawing order */ depth: number; /** below this line you stand in front of them (default: depth) */ front?: number }
-export type RoomArt = 'ramen' | 'konbini' | 'kushi' | 'teishoku' | 'udon' | 'sweets' | 'boutique';
+export type RoomArt = 'ramen' | 'konbini' | 'kushi' | 'teishoku' | 'udon' | 'sweets' | 'boutique' | 'standing' | 'shogi' | 'arcade' | 'coffee';
 export interface PaintedRoom {
   art: RoomArt; day?: boolean;               // has a daylight painting too (same layout)
   crowd: CrowdKind;
@@ -17,7 +17,7 @@ export interface PaintedRoom {
   people: (Regular & { spots?: Spot[]; /** plays Warlords (world/challengers.ts): always here, and you can sit down with them from `near` */ rival?: { near: { x: number; y: number; r: number } } })[]; seats?: Spot[];     // people with a fixed place, or free seats anyone takes
   size: number; staffSize?: number;                    // painting pixels per pixel of the people sheet; staff may come from another sheet
   standing?: boolean;                                  // customers stand (default: they sit when the room has seats)
-  staff?: { who: string; spot: Spot }; owner?: Spot; counter: { x: number; y: number; r: number };
+  staff?: { who: string; spot: Spot; /** out on the floor, not behind a counter */ out?: boolean }; owner?: Spot; counter: { x: number; y: number; r: number };
   light: number;                                       // tint on everyone drawn for the street, so they belong in this light
   ticket?: { x: number; y: number; r: number }; steam: Pt[];
 }
@@ -113,7 +113,54 @@ const BOUTIQUE: PaintedRoom = {
   people: [{ id: 'shirt', hours: [[11, 16]], spots: [{ x: 590, y: 585, depth: 585 }] }, { id: 'father', hours: [[16, 20]], spots: [{ x: 500, y: 520, depth: 520 }] }, { id: 'bomber', hours: [[13, 22]], spots: [{ x: 1190, y: 775, depth: 775 }] }],
   staff: { who: 'tailor', spot: { x: 1405, y: 508, depth: 530 } }, counter: { x: 1390, y: 665, r: 130 }, steam: [],
 };
-const BY_NAME: Record<string, PaintedRoom> = { 'ラーメン 浪花屋': RAMEN, '串カツ 天馬': KUSHI, '定食 ひなた': TEISHOKU, 'うどん 道頓': UDON, '甘味処 ふじ': SWEETS, 'ブティック 銀糸': BOUTIQUE };
+// ---------- Shinsekai ----------
+const STANDING: PaintedRoom = {
+  art: 'standing', crowd: 'izakaya', light: 0xffecd0, hero: 272, size: 0.425, standing: true,
+  floor: [[165, 622], [345, 552], [585, 492], [700, 482], [780, 494], [1412, 724], [1440, 706], [960, 924], [860, 924], [165, 638]],
+  blocks: [[[452, 640], [470, 612], [540, 598], [608, 612], [625, 640], [602, 674], [540, 686], [474, 674]], [[896, 826], [912, 795], [995, 778], [1080, 795], [1097, 826], [1067, 864], [995, 878], [924, 864]]],
+  things: [thing('standing', 'counter', [[780, 472], [1412, 706]], 460), thing('standing', 'barrel1', [[468, 645], [500, 660], [540, 667], [575, 662], [608, 645]], 650), thing('standing', 'barrel2', [[912, 830], [950, 850], [995, 857], [1040, 850], [1078, 828]], 840)],
+  start: [405, 590], exit: { x: 285, y: 580, r: 60 },
+  people: [{ id: 'porter', hours: always, spots: [{ x: 1160, y: 776, depth: 776 }], rival: { near: { x: 1235, y: 730, r: 100 } } }, { id: 'flatcap', hours: [[11, 17], [20, 23]], spots: [{ x: 420, y: 668, depth: 668 }] }, { id: 'painter', hours: [[16, 1]], spots: [{ x: 838, y: 838, depth: 838 }] }],
+  staff: { who: 'okami', spot: { x: 945, y: 492, depth: 450 } }, counter: { x: 930, y: 610, r: 130 }, steam: [[1255, 325], [1355, 350], [975, 232]],
+};
+const SHOGI: PaintedRoom = {
+  art: 'shogi', crowd: 'shogi', light: 0xf4f0dc, hero: 264, size: 0.41,
+  floor: [[125, 614], [290, 556], [470, 494], [715, 408], [775, 396], [900, 396], [1185, 492], [1190, 534], [1515, 648], [1545, 630], [880, 924], [775, 924], [130, 632]],
+  blocks: [
+    [[460, 505], [480, 465], [600, 430], [716, 500], [716, 552], [648, 586], [560, 568], [485, 538]], [[864, 485], [880, 445], [1000, 405], [1130, 475], [1130, 522], [1062, 556], [985, 538], [880, 505]],
+    [[383, 728], [400, 690], [540, 630], [686, 745], [686, 802], [602, 844], [505, 818], [408, 772]], [[873, 745], [890, 705], [1030, 645], [1200, 755], [1200, 814], [1118, 860], [1015, 838], [908, 792]],
+  ],
+  things: [thing('shogi', 'counter', [[1190, 520], [1515, 632]], 500),
+    thing('shogi', 'chair1', [[475, 505], [550, 540]], 510), thing('shogi', 'table1', [[480, 508], [500, 524], [572, 552], [645, 568], [702, 548]], 520), thing('shogi', 'chair2', [[875, 485], [945, 505]], 490), thing('shogi', 'table2', [[882, 487], [985, 517], [1060, 536], [1114, 517]], 500),
+    thing('shogi', 'chair3', [[400, 725], [470, 772]], 740), thing('shogi', 'table3', [[402, 727], [425, 754], [515, 798], [600, 824]], 760), thing('shogi', 'chair3r', [[540, 805], [600, 826], [668, 800]], 780),
+    thing('shogi', 'chair4', [[890, 742], [960, 788]], 750), thing('shogi', 'table4', [[892, 742], [925, 773], [1022, 816], [1115, 839], [1180, 810]], 770)],
+  start: [345, 600], exit: { x: 215, y: 594, r: 60 },
+  people: [{ id: 'master', hours: always, spots: [{ x: 936, y: 672, depth: 755 }], rival: { near: { x: 1240, y: 735, r: 100 } } }, { id: 'schoolboy', hours: [[16, 21]], spots: [{ x: 446, y: 658, depth: 745 }] }, { id: 'dispatcher', hours: [[12, 15], [21, 24]], spots: [{ x: 600, y: 732, depth: 770, front: 826 }] }], seats: [],
+  staff: { who: 'keeper', spot: { x: 1338, y: 526, depth: 490 } }, counter: { x: 1290, y: 630, r: 125 }, steam: [[1272, 292]],
+};
+const ARCADE: PaintedRoom = {
+  art: 'arcade', crowd: 'arcade', light: 0xf0e2e8, hero: 268, size: 0.415, seats: [],
+  floor: [[112, 642], [300, 576], [365, 556], [440, 580], [530, 545], [625, 510], [725, 480], [815, 450], [905, 424], [960, 462], [1045, 486], [1300, 576], [1325, 632], [1410, 660], [1545, 604], [905, 908], [880, 908], [122, 652]],
+  blocks: [[[412, 712], [425, 675], [480, 640], [600, 600], [720, 628], [788, 655], [772, 684], [700, 692], [595, 728], [500, 698], [492, 726], [424, 730]], [[829, 830], [845, 790], [900, 765], [1020, 715], [1130, 735], [1213, 755], [1198, 786], [1130, 800], [1015, 850], [922, 822], [907, 848], [846, 850]]],
+  things: [thing('arcade', 'stool1r', [[703, 662], [737, 669], [770, 662]], 660), thing('arcade', 'table1', [[470, 658], [595, 708], [703, 665]], 690), thing('arcade', 'stool1', [[426, 708], [458, 717], [492, 708]], 700),
+    thing('arcade', 'stool2r', [[1130, 764], [1161, 770], [1195, 764]], 770), thing('arcade', 'table2', [[890, 780], [1015, 828], [1128, 778]], 800), thing('arcade', 'stool2', [[843, 826], [877, 836], [910, 826]], 815)],
+  start: [345, 625], exit: { x: 212, y: 624, r: 58 },
+  people: [{ id: 'hoodie', hours: always, spots: [{ x: 1268, y: 668, flip: true, depth: 668 }], rival: { near: { x: 1170, y: 610, r: 110 } } }, { id: 'bob', hours: [[12, 13], [18, 23]], spots: [{ x: 460, y: 612, depth: 705, front: 712 }] }, { id: 'angler', hours: [[9, 12], [13, 18]], spots: [{ x: 800, y: 512, depth: 512 }] }],
+  staff: { who: 'mullet', spot: { x: 1000, y: 512, depth: 512 }, out: true }, counter: { x: 985, y: 590, r: 115 }, steam: [],
+};
+const COFFEE: PaintedRoom = {
+  art: 'coffee', crowd: 'coffee', light: 0xffe8c8, hero: 264, size: 0.41, seats: [],
+  floor: [[112, 668], [330, 596], [480, 556], [560, 526], [655, 502], [700, 520], [832, 502], [850, 462], [875, 450], [945, 450], [952, 545], [985, 602], [1030, 608], [1145, 635], [1268, 674], [1330, 664], [1420, 682], [1500, 672], [1545, 638], [985, 918], [800, 918], [112, 680]],
+  blocks: [[[356, 665], [375, 620], [500, 560], [640, 560], [747, 600], [752, 655], [668, 697], [610, 724], [555, 734], [490, 720], [433, 710]], [[848, 812], [866, 767], [993, 708], [1135, 708], [1242, 752], [1248, 806], [1166, 850], [1105, 876], [1050, 886], [985, 872], [926, 858]]],
+  things: [thing('coffee', 'counter', [[955, 520], [1395, 650], [1590, 610]], 500),
+    thing('coffee', 'chair1', [[374, 665], [440, 690], [500, 705]], 660), thing('coffee', 'chair1r', [[600, 705], [665, 677], [735, 650]], 661), thing('coffee', 'table1', [[430, 688], [510, 705], [555, 714], [600, 705], [680, 672]], 700),
+    thing('coffee', 'chair2', [[865, 812], [931, 837], [995, 857]], 810), thing('coffee', 'chair2r', [[1098, 860], [1163, 834], [1233, 807]], 811), thing('coffee', 'table2', [[925, 838], [1005, 857], [1050, 866], [1095, 857], [1178, 826]], 845)],
+  start: [310, 705], exit: { x: 225, y: 648, r: 60 },
+  people: [{ id: 'novelist', hours: always, spots: [{ x: 1168, y: 756, depth: 820, front: 850 }], rival: { near: { x: 795, y: 790, r: 100 } } }, { id: 'beret', hours: [[9, 12], [14, 17]], spots: [{ x: 440, y: 608, depth: 670, front: 700 }] }, { id: 'bookworm', hours: [[7, 9], [12, 14], [17, 20]], spots: [{ x: 668, y: 600, flip: true, depth: 671, front: 700 }] }],
+  staff: { who: 'barista', spot: { x: 1268, y: 496, depth: 490 } }, counter: { x: 1330, y: 725, r: 120 }, steam: [[1097, 248], [1155, 260]],
+};
+const BY_NAME: Record<string, PaintedRoom> = { 'ラーメン 浪花屋': RAMEN, '串カツ 天馬': KUSHI, '定食 ひなた': TEISHOKU, 'うどん 道頓': UDON, '甘味処 ふじ': SWEETS, 'ブティック 銀糸': BOUTIQUE,
+  '立ち飲み 千成': STANDING, '将棋クラブ 王手': SHOGI, 'ゲームセンター 銀河': ARCADE, '純喫茶 すみれ': COFFEE };
 
 /** The painted room for a shop, if it has one yet. */
 export function paintedRoom(p: ShopPoi): PaintedRoom | null {
@@ -121,7 +168,7 @@ export function paintedRoom(p: ShopPoi): PaintedRoom | null {
   if (p.shop === 'convenience') { const near = (x: number, y: number) => Math.hypot(p.x - x, p.y - y) < 6; if (near(728.4, 526.2)) return KONBINI_1; if (near(894.9, 524.5)) return KONBINI_2; }
   return null;
 }
-export const PAINTED = { kushi: KUSHI, teishoku: TEISHOKU, udon: UDON, sweets: SWEETS, boutique: BOUTIQUE, ramen: RAMEN, konbini1: KONBINI_1, konbini2: KONBINI_2 };
+export const PAINTED = { kushi: KUSHI, teishoku: TEISHOKU, udon: UDON, sweets: SWEETS, boutique: BOUTIQUE, ramen: RAMEN, konbini1: KONBINI_1, konbini2: KONBINI_2, standing: STANDING, shogi: SHOGI, arcade: ARCADE, coffee: COFFEE };
 
 /** Which painting to show: daylight through the windows while the sun is up. */
 export const paintingOf = (R: PaintedRoom, hour: number) => R.day && hour >= 6.25 && hour < 17.25 ? `${R.art}-day` : R.art;
