@@ -1,7 +1,7 @@
 // Warlords (review game, prototype): the board, the questions and the turn flow. Rules live in warlordsSim.ts.
 // You and three rivals take turns on a small iso board. Attacking, defending, claiming a town and keeping it all turn on
 // remembering a word; three right in a row on one word (or as many steps as it has) promotes the piece that did it.
-// The match is saved at every turn, so it can be left and picked up again. Placeholder art: wooden shogi-style pieces.
+// The match is saved at every turn, so it can be left and picked up again. Painted miniatures and board: warlordsArt.ts.
 
 import { ja } from '../ui/ui';
 import { flickKeyboard } from '../ui/flickKeyboard';
@@ -11,6 +11,7 @@ import { hasKanji } from '../language/kana';
 import type { PartResult } from '../learning/outcome';
 import { KINDS, LEVELS, N, ROUNDS, newTable, answersFor, reach, dropSpots, canAct, claimable, byId, pieceAt, townAt, landOf, guardOf, doMove, doTake, doClaim, doDrop, settle, endTurn, chooseAct, rivalOdds, claimOdds, type State, type Piece, type Kind, type Seat, type Level, type Town, type Spot } from './warlordsSim';
 import { addWin, wins, type Challenger } from '../world/challengers';
+import { UNOWNED, artHtml, artOf, clearWarCache, drawArt, loadWarArt, paintBoard, warArtReady, type ArtName } from './warlordsArt';
 import { ladder, choices, typedOk, gloss, keyOf, sentence, TYPED, type Step } from './warlordsWords';
 
 export interface WarEvidence { parts: PartResult[]; mode: 'choice' | 'typed'; ms: number }
@@ -39,7 +40,7 @@ function intro(root: HTMLElement, h: Challenger, saved: Saved | null): Promise<'
         <p>${h.plays}${extra ? ` <span class="gold">${extra}</span>` : ''}</p>
         <div class="wr-btns">${saved ? `<button class="tb-ch mg-panel go" data-d="resume">Continue (round ${saved.s.round})</button><button class="tb-ch mg-panel" data-d="new">New match</button>` : '<button class="tb-ch mg-panel go" data-d="new">Play</button>'}<button class="tb-ch mg-panel" data-d="how">How to play</button><button class="tb-ch mg-panel" data-d="no">Not now</button></div></div></div>
       <div class="wr-how"><div class="tb-rules mg-panel">Hold the most land after ${ROUNDS} rounds, or capture every rival general. You get <b>2 moves a turn</b> (4 in the first round). Tap a piece to see where it can go. <b>Answer a word</b> to capture, to defend, and to claim towns. Captured pieces become yours: <b>drag one onto your land</b> to place it. That uses a move.</div>
-      <div class="tb-guide mg-panel">${(Object.keys(KINDS) as Kind[]).filter(k => k !== 'taisho').map(k => `<div><b lang="ja">${KINDS[k].ja}</b><span>${KINDS[k].en}</span></div>`).join('')}</div><button class="tb-ch mg-panel" data-d="how">Back</button></div>`;
+      <div class="tb-guide mg-panel">${(Object.keys(KINDS) as Kind[]).filter(k => k !== 'taisho').map(k => `<div>${artHtml(k, 46)}<b lang="ja">${KINDS[k].ja}</b><span>${KINDS[k].en}</span></div>`).join('')}</div><button class="tb-ch mg-panel" data-d="how">Back</button></div>`;
     root.appendChild(el);
     el.addEventListener('click', e => { const d = (e.target as HTMLElement).closest<HTMLElement>('button')?.dataset.d; if (!d) return; if (d === 'how') { el.classList.toggle('how'); return; } el.remove(); res(d === 'no' ? null : d as 'new' | 'resume'); });
   });
@@ -49,8 +50,9 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   const root = document.createElement('div'); root.id = 'war'; document.body.appendChild(root);
   requestAnimationFrame(() => root.classList.add('open'));
   const close = () => { root.classList.remove('open'); setTimeout(() => root.remove(), 200); };
-  const saved = load(c.host.id), p0 = await intro(root, c.host, saved);
+  const saved = load(c.host.id); void loadWarArt(); const p0 = await intro(root, c.host, saved);
   if (!p0) { close(); return 'left'; }
+  await loadWarArt();
   const lv: Level = c.host.level, id = c.host.id;
   const s: State = p0 === 'resume' ? saved!.s : newTable(lv, c.host.style, c.others[0].style, c.others[1].style);
   const NAME = ['You', c.others[0].name, c.host.name, c.others[1].name];
@@ -145,11 +147,11 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   const longWord = () => { let v = nextWord(); for (let i = 0; i < 6 && !(v.bl && hasKanji(v.w)); i++) v = nextWord(); return v; };
 
   // ---------- drawing ----------
-  let W = 0, H = 0, dpr = 1, A = 30, CX = 0, CY = 0, raf = 0;
+  let W = 0, H = 0, dpr = 1, A = 30, CX = 0, CY = 0, raf = 0, boardKey = ''; const board = document.createElement('canvas');
   const pos = new Map<number, { x: number; y: number }>(), bursts: { x: number; y: number; t: number; c: string }[] = [], trails: { a: { x: number; y: number }; b: { x: number; y: number }; t: number }[] = [];
   const resize = () => {
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = field.clientWidth; H = field.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    A = Math.min(W / (N * 2 + 0.6), (H - 34) / (N + 0.6)); CX = W / 2; CY = (W > H ? 30 : H * 0.42 - (N * A) / 2) + A * 0.1;
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = root.clientWidth; H = root.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    A = Math.min(W / (N * 2 + 2), H / (N + 2.15)); CX = W / 2; CY = (W > H ? A * 1.1 + (H - A * (N + 2.15)) / 2 : H * 0.42 - (N * A) / 2); clearWarCache(); boardKey = '';
   };
   resize(); window.addEventListener('resize', resize);
   const P = (x: number, y: number) => ({ x: CX + (x - y) * A, y: CY + (x + y) * A * 0.5 });          // a tile's top corner
@@ -171,15 +173,9 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   };
   const draw = (now: number) => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    // the table edge of the board
-    const c0 = P(0, N), c1 = P(N, N), c2 = P(N, 0), e = A * 0.35;
-    g.fillStyle = '#4a321d'; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c1.x, c1.y); g.lineTo(c1.x, c1.y + e); g.lineTo(c0.x, c0.y + e); g.fill();
-    g.fillStyle = '#5f4126'; g.beginPath(); g.moveTo(c2.x, c2.y); g.lineTo(c1.x, c1.y); g.lineTo(c1.x, c1.y + e); g.lineTo(c2.x, c2.y + e); g.fill();
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const o = s.land[y * N + x]; quad(x, y); g.fillStyle = (x + y) & 1 ? '#6d8a4e' : '#668349'; g.fill();
-      if (o !== null) { g.globalAlpha = 0.5; g.fillStyle = COL[o]; g.fill(); g.globalAlpha = 1; }
-      g.strokeStyle = 'rgba(20,14,8,.28)'; g.lineWidth = 1; g.stroke();
-    }
+    const bk = s.land.join();
+    if (bk !== boardKey) { boardKey = bk; board.width = canvas.width; board.height = canvas.height; const q = board.getContext('2d')!; q.setTransform(dpr, 0, 0, dpr, 0, 0); paintBoard(q, N, A, P, s.land); }
+    g.drawImage(board, 0, 0, W, H);
     for (const f of focus) { quad(f.x, f.y, 0.08); g.strokeStyle = '#fff3c8'; g.lineWidth = 2.5; g.stroke(); }
     const pulse = 0.55 + 0.25 * Math.sin(now / 220);
     for (const q of spots) {
@@ -189,32 +185,38 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     if (sel) { quad(sel.x, sel.y, 0.05); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); }
     // everything standing on the board, back to front
     const items: { d: number; f: () => void }[] = [];
-    s.rock.forEach((r, i) => { if (!r) return; const x = i % N, y = Math.floor(i / N); items.push({ d: x + y, f: () => { const m = mid(x, y), h = A * 0.72;
-      g.fillStyle = '#5b5e66'; g.beginPath(); g.moveTo(m.x - A * 0.75, m.y); g.lineTo(m.x, m.y - h); g.lineTo(m.x, m.y + A * 0.38); g.fill(); g.fillStyle = '#7b7f89'; g.beginPath(); g.moveTo(m.x + A * 0.75, m.y); g.lineTo(m.x, m.y - h); g.lineTo(m.x, m.y + A * 0.38); g.fill();
-      g.fillStyle = '#eef2f5'; g.beginPath(); g.moveTo(m.x, m.y - h); g.lineTo(m.x + A * 0.2, m.y - h * 0.68); g.lineTo(m.x, m.y - h * 0.58); g.lineTo(m.x - A * 0.2, m.y - h * 0.68); g.fill(); } }); });
+    const art = warArtReady(), over: (() => void)[] = [];
+    s.rock.forEach((r, i) => { if (!r) return; const x = i % N, y = Math.floor(i / N), m = mid(x, y); items.push({ d: x + y, f: () => art ? drawArt(g, (x * 3 + y) & 1 ? 'rock1' : 'rock2', UNOWNED, m.x, m.y + A * 0.44, A * 1.72, dpr) : block(x, y, A * 0.5, 0.7, '#8b8f99', '#5b5e66', '#70747d') }); });
     for (const t of s.towns) items.push({ d: t.x + t.y - 0.1, f: () => {
-      const m = mid(t.x, t.y), on = pieceAt(s, t.x, t.y), col = t.owner === null ? '#b9b2a4' : COL[t.owner], dk = t.owner === null ? '#77716a' : DARK[t.owner];
-      block(t.x, t.y, A * 0.14, 0.8, '#b8ab94', '#7d7261', '#948874');
-      if (!on) { const top = { x: m.x, y: m.y - A * 0.14 }, w = A * (t.castle ? 0.5 : 0.42), h = A * (t.castle ? 0.42 : 0.3);
-        const wall = (dx: number, c2_: string) => { g.fillStyle = c2_; g.beginPath(); g.moveTo(top.x + dx * w, top.y); g.lineTo(top.x, top.y + w * 0.5); g.lineTo(top.x, top.y + w * 0.5 - h); g.lineTo(top.x + dx * w, top.y - h); g.fill(); }; wall(-1, '#d8cfbd'); wall(1, '#f1eadb');
-        const roof = (z: number, rw: number, rh: number) => { g.fillStyle = dk; g.beginPath(); g.moveTo(top.x - rw, top.y - z); g.lineTo(top.x, top.y + rw * 0.5 - z); g.lineTo(top.x, top.y - z - rh); g.fill(); g.fillStyle = col; g.beginPath(); g.moveTo(top.x + rw, top.y - z); g.lineTo(top.x, top.y + rw * 0.5 - z); g.lineTo(top.x, top.y - z - rh); g.fill(); };
-        roof(h, w * 1.3, A * 0.42); if (t.castle) roof(h + A * 0.32, w * 0.85, A * 0.4); }
-      const tag = (txt: string, bg: string, fg: string) => { g.font = `bold ${Math.round(Math.max(10, A * 0.36))}px ${JF}`; g.textAlign = 'center'; const w = g.measureText(txt).width + 8, hh = Math.max(13, A * 0.46), y = m.y + A * 0.24; g.fillStyle = bg; g.beginPath(); g.roundRect(m.x - w / 2, y, w, hh, 3); g.fill(); g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(txt, m.x, y + hh / 2 + 0.5); g.textBaseline = 'alphabetic'; };
-      if (t.owner === 0 && t.word) { if (!t.restless) tag(VOC.get(t.word)?.w ?? '', 'rgba(16,12,20,.82)', '#f2e9d6'); }
-      else if (t.gift && !t.given.includes(0)) tag('+' + KINDS[t.gift].mark, '#f0c860', '#1a1208');
-      if (t.restless) { const r = A * 0.34, y = m.y - A * (on ? 1.2 : 1.0) - Math.abs(Math.sin(now / 200)) * 4; g.fillStyle = '#ff5a45'; g.beginPath(); g.arc(m.x + (on ? A * 0.62 : 0), y, r, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = `bold ${Math.round(r * 1.5)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', m.x + (on ? A * 0.62 : 0), y + 1); g.textBaseline = 'alphabetic'; }
+      const m = mid(t.x, t.y), on = pieceAt(s, t.x, t.y), seat = t.owner ?? UNOWNED, name: ArtName = t.castle ? 'castle' : (t.x * 3 + t.y) & 1 ? 'town1' : 'town2';
+      if (!art) block(t.x, t.y, A * 0.14, 0.8, t.owner === null ? '#b8ab94' : COL[t.owner], '#7d7261', '#948874');
+      else drawArt(g, name, seat, m.x, m.y + (on ? A * 0.16 : A * 0.46), A * (on ? 1.5 : t.castle ? 1.7 : 1.8), dpr);          // the town stands back when someone is in it
+      over.push(() => {
+        const tag = (txt: string, bg: string, fg: string) => { g.font = `bold ${Math.round(Math.max(11, A * 0.38))}px ${JF}`; g.textAlign = 'center'; const w = g.measureText(txt).width + 9, hh = Math.max(14, A * 0.5), y = m.y + A * 0.3; g.fillStyle = bg; g.beginPath(); g.roundRect(m.x - w / 2, y, w, hh, 4); g.fill(); g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(txt, m.x, y + hh / 2 + 0.5); g.textBaseline = 'alphabetic'; };
+        if (t.owner === 0 && t.word) { if (!t.restless) tag(VOC.get(t.word)?.w ?? '', 'rgba(16,12,20,.86)', '#f2e9d6'); }
+        else if (t.gift && !t.given.includes(0)) tag('+' + KINDS[t.gift].mark, '#f0c860', '#1a1208');
+        if (t.restless) { const r = A * 0.36, x = m.x + (on ? A * 0.62 : 0), y = m.y - A * 1.25 - Math.abs(Math.sin(now / 200)) * 4; g.fillStyle = '#ff5a45'; g.strokeStyle = '#3a0d08'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = `bold ${Math.round(r * 1.5)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, y + 1); g.textBaseline = 'alphabetic'; }
+      });
     } });
     for (const p of s.pieces) {
       const v = pos.get(p.id) ?? { x: p.x, y: p.y }; v.x += (p.x - v.x) * 0.22; v.y += (p.y - v.y) * 0.22; if (Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < 0.01) { v.x = p.x; v.y = p.y; } pos.set(p.id, v);
       items.push({ d: v.x + v.y, f: () => {
-        const m = mid(v.x, v.y), hop = Math.hypot(p.x - v.x, p.y - v.y) > 0.02 ? A * 0.25 : 0, lift = townAt(s, p.x, p.y) ? A * 0.14 : 0;
-        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(m.x, m.y + A * 0.12 - lift, A * 0.5, A * 0.22, 0, 0, Math.PI * 2); g.fill();
-        if (spots.some(q => q.take === p)) { g.strokeStyle = '#ff5a45'; g.lineWidth = 3.5; g.beginPath(); g.arc(m.x, m.y - A * 0.35, A * (0.78 + 0.06 * Math.sin(now / 180)), 0, Math.PI * 2); g.stroke(); }
-        if (guarded.includes(p)) { g.strokeStyle = '#9fd0ff'; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y - A * 0.4, A * 0.75, 0, Math.PI * 2); g.stroke(); }
-        koma(m.x, m.y + A * 0.2 - hop - lift, A * (p.k === 'taisho' ? 1.02 : 0.9), p.k, p.side, p.pro, p.side === 0 && s.cur === 0 && !busy && !canAct(s, p));
+        const m = mid(v.x, v.y), hop = Math.hypot(p.x - v.x, p.y - v.y) > 0.02 ? A * 0.25 : 0, tired = p.side === 0 && s.cur === 0 && !busy && !canAct(s, p), w = A * (p.k === 'taisho' ? 1.16 : 1.04);
+        const ring = (c: string, k: number) => { g.strokeStyle = c; g.lineWidth = 3.5; g.beginPath(); g.ellipse(m.x, m.y + A * 0.06, A * 0.84 * k, A * 0.44 * k, 0, 0, Math.PI * 2); g.stroke(); };
+        g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(m.x + A * 0.12, m.y + A * 0.14, A * 0.68, A * 0.32, 0, 0, Math.PI * 2); g.fill();
+        if (spots.some(q => q.take === p)) ring('#ff5a45', 1 + 0.07 * Math.sin(now / 180));
+        if (guarded.includes(p)) ring('#9fd0ff', 1);
+        if (!art) { koma(m.x, m.y + A * 0.2 - hop, A * (p.k === 'taisho' ? 1.02 : 0.9), p.k, p.side, p.pro, tired); return; }
+        drawArt(g, artOf(p.k, p.pro), p.side, m.x, m.y + A * 0.37 - hop, w, dpr, tired);
+        over.push(() => {                               // its kanji, on the corner of the base, never hidden by whoever stands in front
+          const r = Math.max(6.5, A * 0.225), bx = m.x - A * 0.36, by = m.y + A * 0.2 - hop;
+          g.fillStyle = tired ? '#3a3440' : p.pro ? '#f3cf72' : DARK[p.side]; g.strokeStyle = tired ? '#7d7686' : p.pro ? '#6b1d14' : '#f4e7cc'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(bx - r, by - r, r * 2, r * 2, 3); g.fill(); g.stroke();
+          g.fillStyle = tired ? '#a59db0' : p.pro ? '#8f1d12' : '#fff6e2'; g.font = `bold ${Math.round(r * 1.55)}px ${JF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(KINDS[p.k].mark, bx, by + 0.5); g.textBaseline = 'alphabetic';
+        });
       } });
     }
-    items.sort((a, b) => a.d - b.d).forEach(i => i.f());
+    items.sort((a, b) => a.d - b.d).forEach(i => i.f()); over.forEach(f => f());
+    for (const q of spots) { quad(q.x, q.y, 0.12); g.globalAlpha = 0.7; g.strokeStyle = q.take ? '#ff5a45' : '#f4fff0'; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; }
     for (const tr of [...trails]) { const k = (now - tr.t) / 450; if (k > 1) { trails.splice(trails.indexOf(tr), 1); continue; } const a = mid(tr.a.x, tr.a.y), b = mid(tr.b.x, tr.b.y), x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k - A * 0.5 - Math.sin(k * Math.PI) * A; g.fillStyle = '#fff1c0'; g.beginPath(); g.arc(x, y, A * 0.14, 0, Math.PI * 2); g.fill(); }
     for (const b of [...bursts]) { const k = (now - b.t) / 500; if (k > 1) { bursts.splice(bursts.indexOf(b), 1); continue; } if (k < 0) continue; const m = mid(b.x, b.y); g.globalAlpha = 1 - k; g.strokeStyle = b.c; g.lineWidth = 4; g.beginPath(); g.ellipse(m.x, m.y - A * 0.3, A * (0.4 + k * 1.1), A * (0.3 + k * 0.8), 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
     raf = requestAnimationFrame(draw);
@@ -231,7 +233,7 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     ranks.innerHTML = ([0, 1, 2, 3] as Seat[]).map(q => ({ q, n: landOf(s, q) })).sort((a, b) => Number(s.out[a.q]) - Number(s.out[b.q]) || b.n - a.n).map(r => `<div class="${s.out[r.q] ? 'out' : ''}"><i style="background:${COL[r.q]}"></i><span>${NAME[r.q]}</span><b>${s.out[r.q] ? 'out' : r.n}</b></div>`).join('');
     const count = new Map<Kind, number>(); s.hands[0].forEach(k => count.set(k, (count.get(k) ?? 0) + 1));
     const can = dropBlock() === null;
-    const html = count.size ? `<small></small><div>${[...count].map(([k, n]) => `<button class="wr-chip" data-k="${k}" lang="ja">${KINDS[k].mark}${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('')}</div>` : '';
+    const html = count.size ? `<small></small><div>${[...count].map(([k, n]) => `<button class="wr-chip" data-k="${k}" lang="ja">${artHtml(k, 50)}<b>${KINDS[k].mark}</b>${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('')}</div>` : '';
     if (html !== handHtml) { handEl.innerHTML = handHtml = html; }        // left alone when unchanged, so a finger already on a piece isn't interrupted
     const note = handEl.querySelector('small'); if (note) note.innerHTML = dropK ? 'Now tap a glowing tile' : can ? 'Captured pieces: tap one, or drag it onto your land' : s.cur !== 0 || busy ? 'Captured pieces' : 'Captured pieces: you can place these <b>next turn</b>';
     handEl.classList.toggle('off', !can); handEl.querySelectorAll<HTMLElement>('.wr-chip').forEach(b => b.classList.toggle('on', b.dataset.k === dropK));
@@ -277,9 +279,10 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     const r = canvas.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
     const u = (mx - CX) / A, w = (my - CY) / (A * 0.5), tx = Math.floor((u + w) / 2), ty = Math.floor((w - u) / 2);
     // pieces stand taller than their tile: a tap on one counts as its tile, unless the tile under the finger is a choice
-    const body = [...s.pieces].sort((a, b) => b.x + b.y - a.x - a.y).find(p => { const m = mid(p.x, p.y); return Math.abs(mx - m.x) < A * 0.5 && my < m.y + A * 0.3 && my > m.y - A * 0.95; });
+    const body = [...s.pieces].sort((a, b) => b.x + b.y - a.x - a.y).find(p => { const m = mid(p.x, p.y); return Math.abs(mx - m.x) < A * 0.5 && my < m.y + A * 0.3 && my > m.y - A * 1.35; });
     const hitSpot = (x: number, y: number) => spots.find(q => q.x === x && q.y === y);
-    const spot = (body && hitSpot(body.x, body.y)) || hitSpot(tx, ty);
+    const under = hitSpot(tx, ty), high = !!body && my < mid(body.x, body.y).y - A * 0.55;       // on a tall piece's head, a glowing tile behind it wins
+    const spot = (high && under) || (body && hitSpot(body.x, body.y)) || under;
     if (dropK) { const q = spot ?? spotNear(mx, my); if (q) { place(q); return; } if (!body) { toast('Pick one of the glowing tiles'); return; } }
     if (sel && sel.side === 0 && spot && canAct(s, sel)) { void goTo(sel, spot); return; }
     const p = body ?? pieceAt(s, tx, ty), t = townAt(s, p?.x ?? tx, p?.y ?? ty);
@@ -302,7 +305,7 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
   });
   const dragMove = (e: PointerEvent) => {
     if (!held) return;
-    if (!held.ghost && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 12) { const h = held.ghost = document.createElement('div'); h.className = 'wr-chip wr-ghost'; h.textContent = KINDS[held.k].mark; root.appendChild(h); }
+    if (!held.ghost && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 12) { const h = held.ghost = document.createElement('div'); h.className = 'wr-chip wr-ghost'; h.innerHTML = `${artHtml(held.k, 50)}<b>${KINDS[held.k].mark}</b>`; root.appendChild(h); }
     if (held.ghost) { held.ghost.style.left = `${e.clientX}px`; held.ghost.style.top = `${e.clientY}px`; const r = canvas.getBoundingClientRect(), q = spotNear(e.clientX - r.left, e.clientY - r.top); focus = q ? [q] : []; }
   };
   const dragEnd = (e: PointerEvent) => {

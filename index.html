@@ -215,18 +215,19 @@
     .ow-opts { max-width: 70%; } .ow-opt { font-size: 20px; padding: 8px 14px; min-width: 100px; }
   }
   /* ---- Warlords (prototype, placeholder look) ---- */
-  #war { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 45%, #33241d, #0d0a10 75%); opacity: 0; transition: opacity .18s; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--paper); font-family: var(--serif);
+  #war { position: fixed; z-index: 9; inset: 0; display: flex; flex-direction: column; background: #140b0c url(art/war/table.webp) center/cover; opacity: 0; transition: opacity .18s; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--paper); font-family: var(--serif);
     padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px); }
   #war.open { opacity: 1; } #war, #war * { box-sizing: border-box; } #war button { font: inherit; color: inherit; }
   #war .good { color: #8fe09c; } #war .bad, #war .red { color: #ff8a78; } #war .gold { color: #ffd76a; } #war .blue { color: #a9d4ff; }
-  .wr-top { display: flex; align-items: center; gap: 14px; font-size: 15px; min-height: 26px; } .wr-round { color: #cbbfa8; } .wr-turn { margin-right: auto; }
-  #war .tb-quit { color: #cbbfa8; }
-  .wr-field { position: relative; flex: 1; min-height: 0; } .wr-field canvas { position: absolute; inset: 0; }
+  .wr-top { display: flex; align-items: center; gap: 14px; font-size: 15px; min-height: 26px; } .wr-top { position: relative; z-index: 2; pointer-events: none; } .wr-top > * { pointer-events: auto; } .wr-round, .wr-turn { background: rgba(14,9,14,.84); border-radius: 7px; padding: 3px 10px; } .wr-round { color: #cbbfa8; } .wr-turn { margin-right: auto; margin-left: -8px; }
+  #war .tb-quit { color: #e6dcc6; background: rgba(14,9,14,.84); }
+  .wr-field { position: relative; flex: 1; min-height: 0; } #war > .wr-field canvas { position: fixed; left: 0; top: 0; }
   .wr-ranks { position: absolute; left: 0; top: 2px; border-radius: 8px; padding: 6px 10px; font-size: 14px; min-width: 146px; pointer-events: none; }
   .wr-ranks div { display: flex; align-items: center; gap: 7px; line-height: 1.45; } .wr-ranks i { width: 10px; height: 10px; border-radius: 2px; } .wr-ranks b { margin-left: auto; font-variant-numeric: tabular-nums; } .wr-ranks .out { opacity: .5; }
   .wr-info { position: absolute; right: 0; top: 2px; width: min(27%, 230px); border-radius: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.35; color: #d8ccb6; pointer-events: none; } .wr-info b { color: var(--paper); font-size: 15px; }
-  .wr-hand { position: absolute; left: 0; bottom: 0; max-width: 24%; } .wr-hand small { font-size: 12px; color: #cbbfa8; } .wr-hand > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+  .wr-hand { position: absolute; left: 0; bottom: 0; max-width: 24%; } .wr-hand small { display: inline-block; font-size: 12px; line-height: 1.3; color: #e6dcc6; background: rgba(14,9,14,.84); border-radius: 6px; padding: 3px 8px; } .wr-hand > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
   #war .wr-chip { position: relative; width: 44px; height: 46px; border: 0; clip-path: none; border-radius: 10px 10px 4px 4px; background: #e9c893; color: #22160c; font-family: var(--jserif); font-size: 23px; font-weight: 700; padding: 0; box-shadow: inset 0 0 0 3px #4b83ee; }
+  #war .wr-chip { width: 58px; height: 62px; border-radius: 9px; background: linear-gradient(180deg, #3a2a20, #211612); display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1.5px #a87d4a; } .wr-pic { display: inline-block; background-repeat: no-repeat; flex: none; } #war .wr-chip b { position: absolute; left: 3px; bottom: 3px; width: 19px; height: 19px; border-radius: 3px; display: grid; place-items: center; font-size: 13px; line-height: 1; background: #24457f; color: #fff6e2; box-shadow: 0 0 0 1px #f4e7cc; }
   #war .wr-chip.on { box-shadow: inset 0 0 0 3px #fff, 0 0 12px #fff8; } .wr-chip em { position: absolute; right: -4px; top: -4px; min-width: 18px; border-radius: 9px; background: #e0a83a; font: 700 12px var(--serif); padding: 1px 4px; }
   .wr-hand.off .wr-chip { filter: grayscale(.8) brightness(.6); } .wr-hand small b { color: #ffd76a; } .wr-chip.no { animation: tbshake .25s; } .wr-chip { touch-action: none; }
   #war .wr-ghost { position: fixed; z-index: 6; transform: translate(-50%, -110%) scale(1.15); display: grid; place-items: center; pointer-events: none; box-shadow: inset 0 0 0 3px #4b83ee, 0 8px 18px #000a; }
