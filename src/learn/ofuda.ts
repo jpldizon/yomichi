@@ -6,10 +6,11 @@ import { settings } from '../core/settings';
 import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
 
 import { pace, type Batch, type Pace } from './pacing';
+import { heldNow, studyDay, townState, type TownState } from './town';
 import type { Learner } from '../learning/learner';
 
-export interface Ofuda { key: string; at: number; town: string; set: boolean }
-interface OfudaState { v: 1; made: Record<string, Ofuda>; sessions: Record<string, number>; batch?: Batch }
+export interface Ofuda { key: string; at: number; town: string; set: boolean; /** got right again on a later day */ held?: boolean }
+interface OfudaState { v: 1; made: Record<string, Ofuda>; sessions: Record<string, number>; batch?: Batch; /** when each town's great spirit was first beaten */ beaten?: Record<string, number> }
 const SLOT = 'ofuda';
 let state: OfudaState = { v: 1, made: {}, sessions: {} };
 
@@ -29,7 +30,7 @@ export const sessionsDone = (town: string) => state.sessions[town] ?? 0;
 export function addOfuda(keys: { key: string; set: boolean }[], town: string, newSession = true) {
   for (const k of keys) {
     const prev = state.made[k.key];
-    state.made[k.key] = { key: k.key, at: prev?.at ?? Date.now(), town: prev?.town ?? town, set: k.set || !!prev?.set };
+    state.made[k.key] = { key: k.key, at: prev?.at ?? Date.now(), town: prev?.town ?? town, set: k.set || !!prev?.set, held: prev?.held };
   }
   if (newSession) { state.sessions[town] = (state.sessions[town] ?? 0) + 1; state.batch = { keys: keys.filter(k => k.set).map(k => k.key), at: Date.now() }; }
   save();
@@ -43,6 +44,27 @@ export function paceNow(): Pace {
 }
 /** The last set's ofuda still waiting to be used: practice and the games bring these up first. */
 export const waitingKeys = () => { const p = paceNow(); return p.wait ? [] : p.pending; };
+/** Mark the ofuda that have stuck: got right, unaided, on a later day than they were made. */
+let heldUpTo = 0;
+export function syncHeld() {
+  if (settings.playtest || !learnerNow) return;
+  const ev = learnerNow().state.evidence, open = Object.values(state.made).filter(o => o.set && !o.held); if (!open.length || !ev.length) return;
+  let i = ev.length; while (i > 0 && ev[i - 1].t > heldUpTo) i--;
+  const keys = heldNow(open, ev.slice(i)); heldUpTo = ev[ev.length - 1].t;
+  if (keys.length) { for (const k of keys) state.made[k].held = true; save(); }
+}
+export function townNow(town: string): TownState {
+  syncHeld(); const L = learnerNow?.(), plan = townPlan(town), fading = new Set(L && !settings.playtest ? L.due(plan.map(p => p.key)) : []);
+  return townState(plan.map(p => { const o = state.made[p.key]; return { key: p.key, set: !!o?.set, held: !!o?.held, fading: fading.has(p.key), strong: !!L?.isKnown(p.key) }; }), !!state.beaten?.[town]);
+}
+export function beatTown(town: string) { state.beaten ??= {}; state.beaten[town] ??= Date.now(); save(); }
+/** What a fight in this town should ask about first: the last lesson's ofuda, then what is fading, then what hasn't come back on a later day yet. */
+export function townNeeds(town: string): string[] {
+  const w = waitingKeys(); if (w.length) return w;
+  const T = townNow(town); if (T.fading.length) return T.fading;
+  const today = studyDay(Date.now()); return townPlan(town).map(p => state.made[p.key]).filter(o => o?.set && !o.held && studyDay(o.at) < today).map(o => o.key);
+}
+
 /** Tell the player the moment the next set opens, wherever they are. */
 let wasOpen: boolean | null = null;
 export function notePace() { const o = paceNow().open; if (o && wasOpen === false) window.dispatchEvent(new CustomEvent('yomichi-next-set')); wasOpen = o; }

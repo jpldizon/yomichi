@@ -5,7 +5,7 @@
 // failing it loses only the bonus). A short recap closes the round.
 // Placeholder visuals (art note at the bottom). First version: meaning, reading and shared-kanji rows.
 
-import { ja } from '../ui/ui';
+import { jaOptions } from '../ui/ui';
 import type { GaeshiRow, GaeshiSpirit } from '../learning/generator';
 import type { PartResult } from '../learning/outcome';
 
@@ -47,7 +47,7 @@ export function kotodamaGaeshi(c: GaeshiInput): Promise<GaeshiResult> {
     const rowMs = (hard ? 0.8 : 1) * (15000 - 5500 * skill);     // march time to the gate; adapts to play only
     const targets = row.spirits.filter(s => s.match).length;
     targetsTotal += targets; maxEnergy += targets + 1;
-    march.innerHTML = row.spirits.map((s, i) => `<button class="kg-spirit" data-i="${i}" lang="ja"><span>${row.show === 'fur' ? ja(s.fur) : esc(s.w)}</span></button>`).join('');
+    march.innerHTML = ((furs: string[]) => row.spirits.map((s, i) => `<button class="kg-spirit" data-i="${i}" lang="ja"><span>${row.show === 'fur' ? furs[i] : esc(s.w)}</span></button>`).join(''))(jaOptions(row.spirits.map(s => s.fur)));
     const els = [...march.querySelectorAll<HTMLElement>('.kg-spirit')];
     const state = row.spirits.map(() => ({ gone: false }));
     let prog = 0, last = performance.now(), paused = false, ended = false, banished = 0, raf = 0;

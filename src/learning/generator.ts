@@ -87,6 +87,8 @@ export class Generator {
   eligibleWords: (() => string[]) | null = null;
   /** Newly made ofuda that need using: about half of the word questions go to these while there are any. */
   freshWords: (() => string[]) | null = null;
+  /** Set during a boss fight: ask only these, words and grammar alike, until they run out. */
+  only: (() => string[]) | null = null;
   private readyGrammar = new Set<string>();
 
   /** Whether an item only needs words the player has learned (all its kanji words are set ofuda). */
@@ -137,6 +139,10 @@ export class Generator {
   /** Choose the item to ask next in a domain. */
   private chooseKey(d: Domain): string {
     const prefix = `${d}|`;
+    if (this.only && (d === 'vocab' || d === 'grammar')) {
+      const ks = this.only().filter(k => k.startsWith(prefix) && byId.has(k.slice(prefix.length))), rest = ks.filter(k => !this.last.includes(k));
+      if (ks.length) return pick(rest.length ? rest : ks, this.rand);
+    }
     if (this.eligibleWords && (d === 'vocab' || d === 'kanji')) {
       const ids = this.eligibleWords().filter(k => k.startsWith('vocab|')).map(k => k.split('|')[1]);
       const keys = ids.map(id => prefix + id).filter(k => d === 'vocab' || KANJI_TARGET_IDS.has(k.split('|')[1]));
@@ -157,7 +163,8 @@ export class Generator {
         const keys = [5, 4, 3, 2].flatMap(lv => pool(d, lv)).filter(id => this.itemOk(d, id, ready, readyList)).map(id => prefix + id);
         if (keys.length) {
           const due = this.learner.due(keys.filter(k => this.learner.seen(k))).filter(k => !this.last.includes(k));
-          const rest = keys.filter(k => !this.last.includes(k));
+          const rest = keys.filter(k => !this.last.includes(k)), fresh = d === 'grammar' ? (this.freshWords?.() ?? []).filter(k => rest.includes(k)) : [];
+          if (fresh.length && this.rand() < 0.5) return pick(fresh, this.rand);
           return pick(due.length && this.rand() < 0.7 ? due.slice(0, 3) : rest.length ? rest : keys, this.rand);
         }
       }

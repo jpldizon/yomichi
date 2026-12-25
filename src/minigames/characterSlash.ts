@@ -5,7 +5,7 @@
 // attack lands at all; timing only scales damage and never changes the language grade.
 // Placeholder visuals: replaceable nodes, guide and marker (see assets note at the bottom).
 
-import { ja } from '../ui/ui';
+import { ja, jaOptions } from '../ui/ui';
 
 import { gradeTiming, timingDamage, type Timing } from './timing';
 export { timingDamage, type Timing };
@@ -35,8 +35,8 @@ export function characterSlash(c: SlashChallenge): Promise<SlashResult> {
   root.innerHTML = `
     <div class="cs-banner mg-banner"><span class="cs-tag">読解 Character Slash <span class="lvl">${c.level}</span></span><div class="cs-q" lang="ja">${ja(c.question)}</div></div>
     <div class="cs-text mg-paper${c.textIsWord ? ' word' : ''}" lang="ja">${ja(c.textIsWord ? c.text.replace(/^\[|\]$/g, '') : c.text)}</div>
-    <div class="cs-answers">${c.options.map((o, i) => `
-      <div class="cs-row mg-panel" data-i="${i}"><div class="cs-ans" lang="ja">${ja(o)}</div>
+    <div class="cs-answers">${jaOptions(c.options).map((o, i) => `
+      <div class="cs-row mg-panel" data-i="${i}"><div class="cs-ans" lang="ja">${o}</div>
         <div class="cs-guide"><div class="cs-zone"></div><div class="cs-marker"></div></div>
         <button class="cs-node mg-seal" data-i="${i}" aria-label="Strike answer ${i + 1}"></button></div>`).join('')}
     </div>

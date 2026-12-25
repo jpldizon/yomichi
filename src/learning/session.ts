@@ -38,6 +38,11 @@ export const getLearner = () => learner;
  * until the app closes (they're never saved), so a test session can learn and then fight with what it learned.
  */
 let answered: (() => void) | null = null;
+/** For a boss fight: ask only these keys (words and grammar) while there are any left. */
+export function askOnly(keys: (() => string[]) | null) { generator.only = keys; }
+/** For a boss fight: hear every graded answer, even in Playtest mode. */
+let watcher: ((parts: PartResult[]) => void) | null = null;
+export const watchAnswers = (f: typeof watcher) => { watcher = f; };
 export function setEligibility(words: () => string[], fresh: () => string[] = () => [], onAnswer?: () => void) {
   generator.eligibleWords = words; generator.freshWords = fresh; answered = onAnswer ?? null;
 }
@@ -68,7 +73,7 @@ function saveSoon() { window.clearTimeout(saveTimer); saveTimer = window.setTime
  * unclear speech is not graded at all (the player retries). Execution scores never reach the learner model.
  */
 export function recordOutcome(o: ChallengeOutcome, ctx: EvidenceContext) {
-  const L = o.language;
+  const L = o.language; if (!L.uncertain) watcher?.(L.parts);
   if (L.uncertain || settings.playtest) return;
   const each = L.ms / Math.max(1, L.parts.length);
   for (const p of L.parts) learner.review(p.key, { ok: p.ok, score: p.score, hinted: L.assisted, ms: each, ctx, mode: L.mode, sig: p.sig });

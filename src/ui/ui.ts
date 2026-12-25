@@ -15,11 +15,17 @@ const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** 漢字{よみ} → ruby; [word] → highlighted target without furigana. */
-export function ja(s: string): string {
+export function ja(s: string, readings = false): string {
   return esc(s)
     .replace(/\[([^\]]+)\]/g, (_, w) => `<mark>${w.replace(/\{[^}]*\}/g, '')}</mark>`)
     // furigana fades over words you have learned
-    .replace(/([\u4e00-\u9fff々]+)\{([^}]+)\}/g, (_, k: string, r: string) => knowsKanjiRun(k) ? k : `<ruby>${k}<rt>${r}</rt></ruby>`);
+    .replace(/([\u4e00-\u9fff々]+)\{([^}]+)\}/g, (_, k: string, r: string) => !readings && knowsKanjiRun(k) ? k : `<ruby>${k}<rt>${r}</rt></ruby>`);
+}
+
+/** Answer options: readings on all of them, or on none once every word there is learned. One bare word among them would give the answer away. */
+export function jaOptions(opts: string[]): string[] {
+  const all = opts.every(o => [...o.matchAll(/([\u4e00-\u9fff々]+)\{/g)].every(m => knowsKanjiRun(m[1])));
+  return opts.map(o => ja(o, !all));
 }
 
 export interface ChallengeResult { correct: boolean; ms: number; spoken: boolean; }
@@ -110,7 +116,7 @@ export class UI {
         resolve({ correct, ms: performance.now() - started, spoken });
       };
       const choices = (opts: string[]) =>
-        `<div class="copts">${opts.map((o, i) => `<button data-i="${i}" lang="ja">${ja(o)}</button>`).join('')}</div>`;
+        `<div class="copts">${jaOptions(opts).map((o, i) => `<button data-i="${i}" lang="ja">${o}</button>`).join('')}</div>`;
       const bindChoices = (answer: number) =>
         panel.querySelectorAll<HTMLButtonElement>('.copts button').forEach(btn =>
           btn.addEventListener('click', () => {

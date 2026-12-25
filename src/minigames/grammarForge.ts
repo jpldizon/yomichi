@@ -6,7 +6,7 @@
 // right answer and the forge continues with it, so a single slip never blocks the later stages.
 // Combat turns the result into a temporary enhancement. Placeholder visuals (see the art note at the bottom).
 
-import { ja } from '../ui/ui';
+import { ja, jaOptions } from '../ui/ui';
 import { toWritten } from '../language/furigana';
 import { toHira } from '../language/kana';
 import { flickKeyboard, type Flick } from '../ui/flickKeyboard';
@@ -243,7 +243,7 @@ export function contextForge(c: ContextInput): Promise<ContextResult> {
       const slot = `<span class="gf-blank${cls}">${fill}</span>`;
       const html = ja(c.prompt);
       anvil.innerHTML = /[＿_]{2,}/.test(html) ? html.replace(/[＿_]{2,}/, slot) : `${html} ${slot}`;
-      if (!state) tray.innerHTML = c.options.map((o, i) => `<button class="gf-tile mg-panel${i === choice ? ' used' : ''}" data-i="${i}" lang="ja">${ja(o)}</button>`).join('');
+      if (!state) tray.innerHTML = jaOptions(c.options).map((o, i) => `<button class="gf-tile mg-panel${i === choice ? ' used' : ''}" data-i="${i}" lang="ja">${o}</button>`).join('');
       strike.disabled = choice < 0;
     } else {
       const cls = state === 'right' ? ' g-exact' : state === 'wrong' ? ' g-wrong' : '';

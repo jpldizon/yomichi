@@ -1,0 +1,854 @@
+{
+ "lines": {
+  "R1a": {
+   "ja": "いらっしゃい！食券{しょっけん}、お預{あず}かりします。",
+   "en": "Welcome! I'll take your meal ticket."
+  },
+  "R1b": {
+   "ja": "いらっしゃい！食券{しょっけん}、お願{ねが}いします。",
+   "en": "Welcome! Your meal ticket, please."
+  },
+  "R2": {
+   "ja": "麺{めん}の硬{かた}さは？",
+   "en": "How firm do you want your noodles?"
+  },
+  "R2b": {
+   "ja": "麺{めん}の硬{かた}さ、どうします？",
+   "en": "How would you like your noodles done?"
+  },
+  "R3": {
+   "ja": "ニンニク、入{い}れますか？",
+   "en": "Do you want garlic?"
+  },
+  "R3b": {
+   "ja": "ニンニクは入{い}れて大丈夫{だいじょうぶ}ですか？",
+   "en": "Is it okay to put garlic in?"
+  },
+  "R4": {
+   "ja": "味{あじ}の濃{こ}さは？",
+   "en": "How strong do you want the flavor?"
+  },
+  "R5-miso": {
+   "ja": "はい、お待{ま}ち！味噌{みそ}ラーメンです。",
+   "en": "Here you go! Miso ramen."
+  },
+  "R5-shoyu": {
+   "ja": "はい、お待{ま}ち！醤油{しょうゆ}ラーメンです。",
+   "en": "Here you go! Soy sauce ramen."
+  },
+  "R5-shio": {
+   "ja": "はい、お待{ま}ち！塩{しお}ラーメンです。",
+   "en": "Here you go! Salt ramen."
+  },
+  "R5-tonkotsu": {
+   "ja": "はい、お待{ま}ち！とんこつラーメンです。",
+   "en": "Here you go! Pork bone ramen."
+  },
+  "R6": {
+   "ja": "替{か}え玉{だま}、いります？",
+   "en": "Want a refill of noodles?"
+  },
+  "R7r": {
+   "ja": "ありがとうございました！またどうぞ！",
+   "en": "Thank you! Come again!"
+  },
+  "K1": {
+   "ja": "いらっしゃいませ。お弁当{べんとう}、温{あたた}めますか？",
+   "en": "Hello. Shall I heat up your bento?"
+  },
+  "K1b": {
+   "ja": "こちら、温{あたた}めますか？",
+   "en": "Shall I heat this up?"
+  },
+  "K2": {
+   "ja": "レジ袋{ぶくろ}はご利用{りよう}ですか？",
+   "en": "Do you need a bag?"
+  },
+  "K2b": {
+   "ja": "袋{ふくろ}はお付{つ}けしますか？",
+   "en": "Shall I add a bag?"
+  },
+  "K3": {
+   "ja": "お箸{はし}はお付{つ}けしますか？",
+   "en": "Would you like chopsticks?"
+  },
+  "K3b": {
+   "ja": "お箸{はし}は何膳{なんぜん}お付{つ}けしますか？",
+   "en": "How many pairs of chopsticks would you like?"
+  },
+  "K4": {
+   "ja": "ポイントカードはお持{も}ちですか？",
+   "en": "Do you have a point card?"
+  },
+  "K5": {
+   "ja": "お会計{かいけい}、{円}円{えん}です。お支払{しはら}い方法{ほうほう}はどうなさいますか？",
+   "en": "That's {円} yen. What payment method would you like to use?"
+  },
+  "K5b": {
+   "ja": "お会計{かいけい}、{円}円{えん}です。お支払{しはら}いはどうされますか？",
+   "en": "That's {円} yen. How would you like to pay?"
+  },
+  "K6": {
+   "ja": "レシートはご利用{りよう}ですか？",
+   "en": "Do you need the receipt?"
+  },
+  "K7": {
+   "ja": "ありがとうございました。またお越{こ}しくださいませ。",
+   "en": "Thank you very much. Please come again."
+  },
+  "T1": {
+   "ja": "いらっしゃい！何名{なんめい}さん？",
+   "en": "Welcome! How many of you?"
+  },
+  "T2": {
+   "ja": "お飲{の}み物{もの}、先{さき}に聞{き}いとこか？",
+   "en": "Shall I get your drinks order first?"
+  },
+  "T3": {
+   "ja": "ソースの二度漬{にどづ}けは禁止{きんし}やで！",
+   "en": "No double-dipping in the sauce!"
+  },
+  "T4": {
+   "ja": "何{なに}にしましょ？",
+   "en": "What'll it be?"
+  },
+  "T5": {
+   "ja": "はい、揚{あ}げたてやで！熱{あつ}いから気{き}ぃつけてな。",
+   "en": "Here, fresh out of the fryer! They're hot, so be careful."
+  },
+  "T6r": {
+   "ja": "おおきに！また来{き}てな！",
+   "en": "Thanks! Come again, okay?"
+  },
+  "U1": {
+   "ja": "いらっしゃい。温{あたた}かいのと冷{つめ}たいの、どっちにしましょ？",
+   "en": "Welcome. Hot or cold, which would you like?"
+  },
+  "U2": {
+   "ja": "並{なみ}でええですか？",
+   "en": "Is a regular size all right?"
+  },
+  "U2b": {
+   "ja": "サイズはどないしましょ？",
+   "en": "What size would you like?"
+  },
+  "U3": {
+   "ja": "天{てん}ぷらは付{つ}けはりますか？",
+   "en": "Would you like to add tempura?"
+  },
+  "U4": {
+   "ja": "ねぎと生姜{しょうが}はご自由{じゆう}にどうぞ。",
+   "en": "Please help yourself to green onion and ginger."
+  },
+  "U5": {
+   "ja": "お待{ま}ちどおさん。きつねうどんです。",
+   "en": "Thanks for waiting. Here's your kitsune udon."
+  },
+  "U5-cold": {
+   "ja": "お待{ま}ちどおさん。冷{つめ}たいきつねうどんです。",
+   "en": "Thanks for waiting. Here's your cold kitsune udon."
+  },
+  "H1": {
+   "ja": "いらっしゃいませ。お好{す}きな席{せき}へどうぞ。",
+   "en": "Welcome. Please sit anywhere you like."
+  },
+  "H2": {
+   "ja": "ご注文{ちゅうもん}はお決{き}まりですか？",
+   "en": "Are you ready to order?"
+  },
+  "H3": {
+   "ja": "ご飯{はん}、大盛{おおも}りにもできますけど、どうされますか？",
+   "en": "You can have a large rice if you like. What would you prefer?"
+  },
+  "H4": {
+   "ja": "お味噌汁{みそしる}のおかわりはいかがですか？",
+   "en": "Would you like more miso soup?"
+  },
+  "H5": {
+   "ja": "お会計{かいけい}はご一緒{いっしょ}でよろしいですか？",
+   "en": "Is it all right to put this on one bill?"
+  },
+  "F1": {
+   "ja": "いらっしゃいませ。店内{てんない}でお召{め}し上{あ}がりですか？",
+   "en": "Welcome. Will you be eating in?"
+  },
+  "F2": {
+   "ja": "お飲{の}み物{もの}はお抹茶{まっちゃ}とほうじ茶{ちゃ}がございますが、どちらになさいますか？",
+   "en": "For drinks we have matcha and roasted green tea. Which would you like?"
+  },
+  "F3": {
+   "ja": "お団子{だんご}はおいくつになさいますか？",
+   "en": "How many dango would you like?"
+  },
+  "F4": {
+   "ja": "お味{あじ}はいかがでしたか？",
+   "en": "How did you like it?"
+  },
+  "G1": {
+   "ja": "いらっしゃいませ。何{なに}かお探{さが}しですか？",
+   "en": "Welcome. Are you looking for anything in particular?"
+  },
+  "G2": {
+   "ja": "普段{ふだん}のサイズはおいくつですか？",
+   "en": "What size do you usually wear?"
+  },
+  "G3": {
+   "ja": "よろしければ、ご試着{しちゃく}もできますよ。",
+   "en": "You're welcome to try it on if you like."
+  },
+  "G4": {
+   "ja": "サイズはいかがですか？",
+   "en": "How's the size?"
+  },
+  "G5": {
+   "ja": "色違{いろちが}いもございますよ。",
+   "en": "We have it in other colors too."
+  },
+  "G6": {
+   "ja": "プレゼント用{よう}ですか？",
+   "en": "Is it a gift?"
+  },
+  "P1": {
+   "ja": "残業{ざんぎょう}のあとのラーメン、なんでこんなうまいんやろ。",
+   "en": "Why does ramen taste this good after overtime?"
+  },
+  "P2": {
+   "ja": "スープ、全部{ぜんぶ}飲{の}んじゃった。",
+   "en": "I drank all the soup."
+  },
+  "P3": {
+   "ja": "昼{ひる}はやっぱり大盛{おおも}りやろ。",
+   "en": "Lunch has got to be a large, right?"
+  },
+  "P4": {
+   "ja": "あちっ！ちょっと冷{さ}まさないと。",
+   "en": "Ow, hot! I'd better let it cool a bit."
+  },
+  "P5": {
+   "ja": "ここには、もう三十年{さんじゅうねん}通{かよ}ってるのよ。",
+   "en": "I've been coming here for thirty years now."
+  },
+  "P6": {
+   "ja": "この時間{じかん}に開{あ}いてるの、ほんま助{たす}かるわ。",
+   "en": "It's a real help that they're open at this hour."
+  },
+  "P7": {
+   "ja": "急{いそ}がないと、電車{でんしゃ}に乗{の}り遅{おく}れちゃう。",
+   "en": "I have to hurry or I'll miss my train."
+  },
+  "P8": {
+   "ja": "最近{さいきん}のカップ麺{めん}は種類{しゅるい}が多{おお}いなあ。",
+   "en": "There are so many kinds of cup noodles these days."
+  },
+  "P9": {
+   "ja": "新商品{しんしょうひん}、どれにしよっかな。",
+   "en": "Which of the new items should I get?"
+  },
+  "P10": {
+   "ja": "今日{きょう}も配達{はいたつ}、いっぱいやわ。",
+   "en": "Loads of deliveries again today."
+  },
+  "P11": {
+   "ja": "あ、すみません。邪魔{じゃま}でしたか？",
+   "en": "Oh, sorry. Was I in your way?"
+  },
+  "P12": {
+   "ja": "夜勤明{やきんあ}けのプリンって、最高{さいこう}なんですよね。",
+   "en": "Pudding after a night shift is the best, you know."
+  },
+  "Q1": {
+   "ja": "これ、めっちゃおいしい！何本{なんぼん}でもいけるわ。",
+   "en": "This is so good! I could eat any number of these."
+  },
+  "Q2": {
+   "ja": "ソースつけるの、一回{いっかい}だけですよね？緊張{きんちょう}するなあ。",
+   "en": "You only dip in the sauce once, right? I'm nervous."
+  },
+  "Q3": {
+   "ja": "ここのおだし、ほんまにやさしい味{あじ}やわ。",
+   "en": "The broth here has such a gentle flavor."
+  },
+  "Q4": {
+   "ja": "早{はや}い、安{やす}い、うまい。昼{ひる}はうどんに限{かぎ}るわ。",
+   "en": "Fast, cheap and tasty. Nothing beats udon for lunch."
+  },
+  "Q5": {
+   "ja": "やっと寝{ね}てくれた。今{いま}のうちに食{た}べないと。",
+   "en": "Finally asleep. I'd better eat while I can."
+  },
+  "Q6": {
+   "ja": "ここの味噌汁{みそしる}飲{の}むと、ほっとするわ。",
+   "en": "The miso soup here always makes me feel at ease."
+  },
+  "Q7": {
+   "ja": "見{み}て見{み}て、このパフェ！写真{しゃしん}撮{と}っとこ！",
+   "en": "Look, look at this parfait! I'm getting a photo!"
+  },
+  "Q8": {
+   "ja": "静{しず}かでええ店{みせ}ですやろ。毎日{まいにち}来{き}てますねん。",
+   "en": "Nice quiet place, isn't it? I come every day."
+  },
+  "Q9": {
+   "ja": "甘{あま}いもの、大好{だいす}きなんです。…内緒{ないしょ}ですよ。",
+   "en": "I love sweet things. ...Keep it a secret, okay?"
+  },
+  "Q10": {
+   "ja": "この色{いろ}、私{わたし}に似合{にあ}うと思{おも}います？",
+   "en": "Do you think this color suits me?"
+  },
+  "Q11": {
+   "ja": "娘{むすめ}へのプレゼントなんやけど、サイズがわからへん…。",
+   "en": "It's a present for my daughter, but I don't know her size..."
+  },
+  "Q12": {
+   "ja": "今日{きょう}だけで三軒目{さんげんめ}。もうお金{かね}ないわ。",
+   "en": "Third shop today alone. I'm out of money."
+  },
+  "E1": {
+   "ja": "いらっしゃい！",
+   "en": "Welcome!"
+  },
+  "E2": {
+   "ja": "いらっしゃい。",
+   "en": "Welcome."
+  },
+  "E3": {
+   "ja": "また来{き}てや！",
+   "en": "Come again!"
+  },
+  "B1": {
+   "ja": "ようここまで来{き}たな。この町{まち}の言葉{ことば}、ほんまに覚{おぼ}えたんか？",
+   "en": "You did well to get this far. Have you really learned this town's words?"
+  },
+  "B2": {
+   "ja": "まだまだ！最後{さいご}に、全部{ぜんぶ}聞{き}かせてもらうで！",
+   "en": "Not yet! To finish, I'll be hearing every last one from you!"
+  },
+  "B2b": {
+   "ja": "ちゃうちゃう！もういっぺんや！",
+   "en": "Nope, wrong! One more time!"
+  },
+  "B3": {
+   "ja": "見事{みごと}や！この町{まち}の灯{あか}り、返{かえ}したるわ。忘{わす}れたら、また取{と}りに来{く}るで。",
+   "en": "Splendid! I'll give this town its light back. Forget, and I'll come and take it again."
+  }
+ },
+ "replies": {
+  "R2": [
+   {
+    "ja": "硬{かた}めでお願{ねが}いします。",
+    "en": "Firm, please.",
+    "means": "firm"
+   },
+   {
+    "ja": "普通{ふつう}でお願{ねが}いします。",
+    "en": "Normal, please.",
+    "means": "normal"
+   },
+   {
+    "ja": "柔{やわ}らかめでお願{ねが}いします。",
+    "en": "Soft, please.",
+    "means": "soft"
+   }
+  ],
+  "R3": [
+   {
+    "ja": "はい、お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "少{すく}なめでお願{ねが}いします。",
+    "en": "Just a little, please.",
+    "means": "little"
+   },
+   {
+    "ja": "いえ、抜{ぬ}きでお願{ねが}いします。",
+    "en": "No, without it, please.",
+    "means": "none"
+   }
+  ],
+  "R4": [
+   {
+    "ja": "濃{こ}いめで。",
+    "en": "On the strong side.",
+    "means": "strong"
+   },
+   {
+    "ja": "普通{ふつう}で。",
+    "en": "Normal.",
+    "means": "normal"
+   },
+   {
+    "ja": "薄{うす}めで。",
+    "en": "On the light side.",
+    "means": "light"
+   }
+  ],
+  "R5": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "thanks"
+   }
+  ],
+  "R6": [
+   {
+    "ja": "お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、もうお腹{なか}いっぱいです。",
+    "en": "No thanks, I'm full.",
+    "means": "no"
+   }
+  ],
+  "R7": [
+   {
+    "ja": "ごちそうさまでした。おいしかったです。",
+    "en": "Thank you for the meal. It was delicious.",
+    "means": "thanks"
+   }
+  ],
+  "K1": [
+   {
+    "ja": "はい、お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、そのままで大丈夫{だいじょうぶ}です。",
+    "en": "No, it's fine as it is.",
+    "means": "no"
+   }
+  ],
+  "K2": [
+   {
+    "ja": "はい、一枚{いちまい}お願{ねが}いします。",
+    "en": "Yes, one please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、大丈夫{だいじょうぶ}です。",
+    "en": "No, I'm fine.",
+    "means": "no"
+   }
+  ],
+  "K3": [
+   {
+    "ja": "一膳{いちぜん}お願{ねが}いします。",
+    "en": "One pair, please.",
+    "means": "one"
+   },
+   {
+    "ja": "二膳{にぜん}お願{ねが}いします。",
+    "en": "Two pairs, please.",
+    "means": "two"
+   },
+   {
+    "ja": "お箸{はし}は大丈夫{だいじょうぶ}です。",
+    "en": "I don't need chopsticks, thanks.",
+    "means": "none"
+   }
+  ],
+  "K4": [
+   {
+    "ja": "はい、あります。",
+    "en": "Yes, I do.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、持{も}ってないです。",
+    "en": "No, I don't.",
+    "means": "no"
+   }
+  ],
+  "K5": [
+   {
+    "ja": "現金{げんきん}で。",
+    "en": "Cash.",
+    "means": "cash"
+   },
+   {
+    "ja": "カードで。",
+    "en": "By card.",
+    "means": "card"
+   },
+   {
+    "ja": "交通系{こうつうけい}ICで。",
+    "en": "With my transit card.",
+    "means": "ic"
+   }
+  ],
+  "K6": [
+   {
+    "ja": "はい、お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、大丈夫{だいじょうぶ}です。",
+    "en": "No, I'm fine.",
+    "means": "no"
+   }
+  ],
+  "T1": [
+   {
+    "ja": "一人{ひとり}です。",
+    "en": "Just me.",
+    "means": "one"
+   },
+   {
+    "ja": "二人{ふたり}です。",
+    "en": "Two of us.",
+    "means": "two"
+   }
+  ],
+  "T2": [
+   {
+    "ja": "生{なま}ビールください。",
+    "en": "A draft beer, please.",
+    "means": "beer"
+   },
+   {
+    "ja": "ウーロン茶{ちゃ}ください。",
+    "en": "An oolong tea, please.",
+    "means": "oolong"
+   },
+   {
+    "ja": "お水{みず}で大丈夫{だいじょうぶ}です。",
+    "en": "Water is fine.",
+    "means": "water"
+   }
+  ],
+  "T3": [
+   {
+    "ja": "はい、わかりました。",
+    "en": "Okay, got it.",
+    "means": "ok"
+   }
+  ],
+  "T4": {
+   "template": "[item1]を[count1]と、[item2]を[count2]ください。",
+   "template_en": "[count1] [item1] and [count2] [item2], please.",
+   "template_single": "[item1]を[count1]ください。",
+   "template_single_en": "[count1] [item1], please.",
+   "items": [
+    {
+     "ja": "牛{ぎゅう}",
+     "en": "beef",
+     "means": "beef"
+    },
+    {
+     "ja": "れんこん",
+     "en": "lotus root",
+     "means": "lotus"
+    },
+    {
+     "ja": "えび",
+     "en": "shrimp",
+     "means": "shrimp"
+    },
+    {
+     "ja": "玉{たま}ねぎ",
+     "en": "onion",
+     "means": "onion"
+    },
+    {
+     "ja": "うずら",
+     "en": "quail egg",
+     "means": "quail"
+    },
+    {
+     "ja": "アスパラ",
+     "en": "asparagus",
+     "means": "asparagus"
+    }
+   ],
+   "counters": [
+    {
+     "n": 1,
+     "ja": "一本{いっぽん}",
+     "en": "one"
+    },
+    {
+     "n": 2,
+     "ja": "二本{にほん}",
+     "en": "two"
+    },
+    {
+     "n": 3,
+     "ja": "三本{さんぼん}",
+     "en": "three"
+    }
+   ],
+   "example": {
+    "ja": "牛{ぎゅう}を二本{にほん}と、れんこんを一本{いっぽん}ください。",
+    "en": "Two beef and one lotus root, please."
+   }
+  },
+  "T5": [
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   }
+  ],
+  "T6": [
+   {
+    "ja": "お会計{かいけい}お願{ねが}いします。",
+    "en": "The bill, please.",
+    "means": "bill"
+   }
+  ],
+  "U1": [
+   {
+    "ja": "温{あたた}かいのでお願{ねが}いします。",
+    "en": "Hot, please.",
+    "means": "hot"
+   },
+   {
+    "ja": "冷{つめ}たいのでお願{ねが}いします。",
+    "en": "Cold, please.",
+    "means": "cold"
+   }
+  ],
+  "U2": [
+   {
+    "ja": "並{なみ}でお願{ねが}いします。",
+    "en": "Regular, please.",
+    "means": "regular"
+   },
+   {
+    "ja": "大盛{おおも}りでお願{ねが}いします。",
+    "en": "Large, please.",
+    "means": "large"
+   }
+  ],
+  "U3": [
+   {
+    "ja": "はい、えび天{てん}をお願{ねが}いします。",
+    "en": "Yes, shrimp tempura, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、大丈夫{だいじょうぶ}です。",
+    "en": "No, I'm fine.",
+    "means": "no"
+   }
+  ],
+  "U4": [
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   }
+  ],
+  "U5": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "thanks"
+   }
+  ],
+  "H2": [
+   {
+    "ja": "焼{や}き魚{ざかな}定食{ていしょく}をお願{ねが}いします。",
+    "en": "The grilled fish set, please.",
+    "means": "yakizakana"
+   },
+   {
+    "ja": "からあげ定食{ていしょく}をお願{ねが}いします。",
+    "en": "The fried chicken set, please.",
+    "means": "karaage"
+   },
+   {
+    "ja": "生姜焼{しょうがや}き定食{ていしょく}をお願{ねが}いします。",
+    "en": "The ginger pork set, please.",
+    "means": "shogayaki"
+   },
+   {
+    "ja": "日替{ひが}わり定食{ていしょく}をお願{ねが}いします。",
+    "en": "The daily special set, please.",
+    "means": "higawari"
+   },
+   {
+    "ja": "すみません、もう少{すこ}し待{ま}ってもらえますか？",
+    "en": "Sorry, could you give me a little longer?",
+    "means": "wait"
+   }
+  ],
+  "H3": [
+   {
+    "ja": "大盛{おおも}りでお願{ねが}いします。",
+    "en": "Large, please.",
+    "means": "large"
+   },
+   {
+    "ja": "普通{ふつう}で大丈夫{だいじょうぶ}です。",
+    "en": "Regular is fine.",
+    "means": "normal"
+   }
+  ],
+  "H4": [
+   {
+    "ja": "お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、もう大丈夫{だいじょうぶ}です。ありがとうございます。",
+    "en": "No, I'm fine now. Thank you.",
+    "means": "no"
+   }
+  ],
+  "H5": [
+   {
+    "ja": "はい、一緒{いっしょ}でお願{ねが}いします。",
+    "en": "Yes, together, please.",
+    "means": "together"
+   },
+   {
+    "ja": "別々{べつべつ}でお願{ねが}いします。",
+    "en": "Separately, please.",
+    "means": "separate"
+   }
+  ],
+  "F1": [
+   {
+    "ja": "はい、店内{てんない}で。",
+    "en": "Yes, eating in.",
+    "means": "in"
+   },
+   {
+    "ja": "いえ、持{も}ち帰{かえ}りで。",
+    "en": "No, to take away.",
+    "means": "takeaway"
+   }
+  ],
+  "F2": [
+   {
+    "ja": "抹茶{まっちゃ}をお願{ねが}いします。",
+    "en": "Matcha, please.",
+    "means": "matcha"
+   },
+   {
+    "ja": "ほうじ茶{ちゃ}をお願{ねが}いします。",
+    "en": "Roasted green tea, please.",
+    "means": "hojicha"
+   }
+  ],
+  "F3": [
+   {
+    "ja": "一{ひと}つお願{ねが}いします。",
+    "en": "One, please.",
+    "means": "one"
+   },
+   {
+    "ja": "二{ふた}つお願{ねが}いします。",
+    "en": "Two, please.",
+    "means": "two"
+   },
+   {
+    "ja": "三{みっ}つお願{ねが}いします。",
+    "en": "Three, please.",
+    "means": "three"
+   }
+  ],
+  "F4": [
+   {
+    "ja": "甘{あま}さがちょうどよかったです。",
+    "en": "The sweetness was just right.",
+    "means": "justright"
+   },
+   {
+    "ja": "とてもおいしかったです。",
+    "en": "It was delicious.",
+    "means": "delicious"
+   }
+  ],
+  "G1": [
+   {
+    "ja": "ジャケットを探{さが}しています。",
+    "en": "I'm looking for a jacket.",
+    "means": "jacket"
+   },
+   {
+    "ja": "ちょっと見{み}ているだけです。ありがとうございます。",
+    "en": "I'm just looking, thank you.",
+    "means": "looking"
+   }
+  ],
+  "G2": [
+   {
+    "ja": "Mです。",
+    "en": "M.",
+    "means": "M"
+   },
+   {
+    "ja": "Lです。",
+    "en": "L.",
+    "means": "L"
+   },
+   {
+    "ja": "ちょっとわからないです。",
+    "en": "I'm not really sure.",
+    "means": "unsure"
+   }
+  ],
+  "G3": [
+   {
+    "ja": "じゃあ、試着{しちゃく}してもいいですか？",
+    "en": "Then could I try it on?",
+    "means": "try"
+   },
+   {
+    "ja": "いえ、大丈夫{だいじょうぶ}です。",
+    "en": "No, that's all right.",
+    "means": "no"
+   }
+  ],
+  "G4": [
+   {
+    "ja": "ちょうどいいです。これにします。",
+    "en": "It's just right. I'll take it.",
+    "means": "buy"
+   },
+   {
+    "ja": "ちょっと大{おお}きいです。",
+    "en": "It's a bit big.",
+    "means": "big"
+   },
+   {
+    "ja": "ちょっと小{ちい}さいです。",
+    "en": "It's a bit small.",
+    "means": "small"
+   }
+  ],
+  "G5": [
+   {
+    "ja": "黒{くろ}はありますか？",
+    "en": "Do you have black?",
+    "means": "black"
+   },
+   {
+    "ja": "この色{いろ}で大丈夫{だいじょうぶ}です。",
+    "en": "This color is fine.",
+    "means": "this"
+   }
+  ],
+  "G6": [
+   {
+    "ja": "はい、包{つつ}んでもらえますか？",
+    "en": "Yes, could you wrap it?",
+    "means": "gift"
+   },
+   {
+    "ja": "いえ、自分用{じぶんよう}です。",
+    "en": "No, it's for me.",
+    "means": "self"
+   }
+  ]
+ }
+}

@@ -23,7 +23,7 @@ const s = size();
 
 // learner model and progress from IndexedDB, before anything asks for a challenge
 await loadLearning();
-{ const of = await import('./learn/ofuda'); await of.loadOfuda(); const ls = await import('./learning/session'); of.setPaceLearner(ls.getLearner); ls.setEligibility(of.readyKeys, of.waitingKeys, of.notePace); }
+{ const of = await import('./learn/ofuda'); await of.loadOfuda(); const ls = await import('./learning/session'); of.setPaceLearner(ls.getLearner); ls.setEligibility(of.readyKeys, () => of.townNeeds('dotonbori'), of.notePace); }
 window.addEventListener('yomichi-next-set', () => { void import('./ui/instance').then(m => m.getUI().toast('The shrine has a new set of ofuda for you', 3500)); });
 
 // wait briefly for the serif fonts so canvas text renders in them (never blocks more than 1.5 s)

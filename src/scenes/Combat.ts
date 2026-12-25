@@ -3,7 +3,7 @@ import { branchById, type BranchId } from '../combat/branches';
 import { Selection } from '../combat/selection';
 import { Director } from '../combat/director';
 import { ABILITIES, type Challenge } from '../combat/content';
-import { challengeFor, forgeFor, gaeshiRow, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
+import { askOnly, challengeFor, watchAnswers, forgeFor, gaeshiRow, recordAnswer, recordOutcome, defenseFor, recordDefense } from '../learning/session';
 import { grammarForge, contextForge } from '../minigames/grammarForge';
 import { spiritEclipse } from '../minigames/spiritEclipse';
 import { kotodamaGaeshi } from '../minigames/kotodamaGaeshi';
@@ -12,19 +12,31 @@ import { characterSlash, timingDamage } from '../minigames/characterSlash';
 import { echoRicochet } from '../minigames/echoRicochet';
 import type { GenChallenge } from '../learning/generator';
 import { resolveDefense, damageTaken, displayDamage, steerBranch, kanaRound, kanaLabels, type DefenseResult } from '../combat/defense';
+import { CURRICULUM } from '../content/curriculum';
 import { BRANCHES } from '../combat/branches';
 import { ensureTextures, buildBackdrop, buildPlateBackdrop, PLATES, makeInkFlame, makeProtagonist, makeSeal, type Backdrop } from '../world/fx';
 import { settings } from '../core/settings';
 import { segmentHitsCircle, type Pt } from '../input/geometry';
 import { getUI } from '../ui/instance';
 import { ja } from '../ui/ui';
+import { lineOf } from '../world/shopTalk';
+import { say } from '../audio/voice';
+import { beatTown, townInfo, townNow, townPlan } from '../learn/ofuda';
 import { closeMic, loadSpeech, speechSupported } from '../speech/service';
 
 // Combat prototype v1: staged encounter (design hand-off, Expedition 33 reference).
 // Intro → kana one at a time → ATTACK → Japanese challenge → ability → enemy
 // telegraph → kanji one at a time (parry / block / fail) → next exchange.
 
-const PLAYER_MAX = 100, ENEMY_MAX = 600, ENEMY_NAME = '油赤子 <span class="dim">Abura-akago</span>';
+const PLAYER_MAX = 100;
+interface Foe { art: string; max: number; name: string; size: number; card: string; gone: string }
+const ABURA: Foe = { art: 'abura', max: 600, size: 1, name: '油赤子 <span class="dim">Abura-akago</span>', gone: '油赤子{あぶらあかご}',
+  card: '<div class="title" lang="ja">油赤子</div><div class="sub">Abura-akago</div><p>A wandering flame from old Ōmi (Shiga) that steals the light around it.</p>' };
+/** Each town's great spirit: it comes out once everything there is mastered, and asks for all of it. */
+const BOSSES: Record<string, Foe> = {
+  dotonbori: { art: 'ooji', max: 1000, size: 1.55, name: '大提灯お化け <span class="dim">Giant Lantern Ghost</span>', gone: '大提灯{おおぢょうちん}お化{ば}け',
+    card: `<div class="title" lang="ja">${ja('大提灯{おおぢょうちん}お化{ば}け')}</div><div class="sub">The great spirit of Dōtonbori</div><p lang="ja">${ja(lineOf('B1').ja)}</p><p class="dim">${lineOf('B1').en}</p>` },
+};
 type EnemyAttack = 'ember' | 'sweep' | 'false' | 'blackout';
 const ATTACKS: Record<EnemyAttack, { name: string; damage: number; heavy: boolean; decoys: number }> = {
   ember:    { name: 'Ember Dart',    damage: 10, heavy: false, decoys: 2 },
@@ -33,6 +45,7 @@ const ATTACKS: Record<EnemyAttack, { name: string; damage: number; heavy: boolea
   blackout: { name: 'Blackout',      damage: 10, heavy: false, decoys: 2 },
 };
 
+const LAST_HIT = 8;
 interface Target { obj: Phaser.GameObjects.Container; r: number; alive: boolean; onCut: () => void; }
 
 /**
@@ -51,6 +64,13 @@ const HERO_POSES = {
   vocab: { key: 'hero-vocab', url: 'art/hero/vocab.webp', ox: 0.36, oy: 0.98, s: 1.24 },
 } as const;
 type HeroPose = keyof typeof HERO_POSES;
+
+/** "What does this pattern mean?" for a grammar ofuda. */
+function meaningOf(key: string): GenChallenge | null {
+  const g = CURRICULUM.grammar.find(x => `grammar|${x.id}` === key); if (!g) return null;
+  const others = Phaser.Utils.Array.Shuffle(CURRICULUM.grammar.filter(x => x.lv === g.lv && x.fn !== g.fn && x.en !== g.en)).slice(0, 3).map(x => x.en), options = Phaser.Utils.Array.Shuffle([g.en, ...others]);
+  return { kind: 'choice', branch: 'grammar', question: 'What does this pattern mean?', prompt: `${g.pat}\u3000${g.ex}`, options, answer: options.indexOf(g.en), level: `N${g.lv}`, key, sig: 'meaning', mode: 'choice' };
+}
 
 export class CombatScene extends Phaser.Scene {
   private U = 1;
@@ -71,7 +91,10 @@ export class CombatScene extends Phaser.Scene {
   private trail!: Phaser.GameObjects.Graphics;
 
   private playerHp = PLAYER_MAX;
-  private enemyHp = ENEMY_MAX;
+  private foe: Foe = ABURA; private boss = false; private town = 'dotonbori';
+  /** Boss: everything from the town he hasn't heard from you yet in this fight. */
+  private left = new Set<string>();
+  private enemyHp = ABURA.max;
   private light = 4;               // 0..4 lit lanterns: Abura-akago's light theft
   private exposed = 0;             // bonus multiplier from parry / Grammar Break
   private forged = 0;              // Grammar Forge enhancement: bonus on the next offensive ability
@@ -96,13 +119,14 @@ export class CombatScene extends Phaser.Scene {
     this.plate = PLATES[CombatScene.encounters % PLATES.length];
     for (const p of PLATES) if (!this.textures.exists(p.key)) this.load.image(p.key, p.url);
     for (const pose of Object.values(HERO_POSES)) if (!this.textures.exists(pose.key)) this.load.image(pose.key, pose.url);
-    for (const n of ['idle', 'charge', 'lunge']) if (!this.textures.exists(`abura-${n}`)) this.load.image(`abura-${n}`, `art/enemy/abura-${n}.webp`);
+    for (const n of ['idle', 'charge', 'lunge']) { const k = `${this.foe.art}-${n}`; if (!this.textures.exists(k)) this.load.image(k, `art/enemy/${k}.webp`); }
     if (!this.textures.exists('talisman')) this.load.image('talisman', 'art/hero/talisman.webp');
     if (!this.textures.exists('seal-ring')) this.load.image('seal-ring', 'art/ui/seal-ring.webp');
   }
 
-  init() {
-    this.playerHp = PLAYER_MAX; this.enemyHp = ENEMY_MAX; this.light = 4; this.exposed = 0; this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.bound = 0;
+  init(d: { town?: string; boss?: boolean } = {}) {
+    this.town = d.town ?? 'dotonbori'; this.boss = !!d.boss && !!BOSSES[this.town]; this.foe = this.boss ? BOSSES[this.town] : ABURA; this.left.clear();
+    this.playerHp = PLAYER_MAX; this.enemyHp = this.foe.max; this.light = 4; this.exposed = 0; this.forged = 0; this.forgedDef = 0; this.forgedUntil = 0; this.bound = 0;
     this.interruptNextLight = false; this.selection = new Selection(); this.over = false;
     this.targets = []; this.afterimages = []; this.bars = []; this.seqBranch = null;
     this.stats = { turns: 0, excellent: 0, correct: 0, wrong: 0, parry: 0, block: 0, fail: 0, kanaMiss: 0 };
@@ -131,7 +155,7 @@ export class CombatScene extends Phaser.Scene {
       this.player = this.add.container(0, 0, [rim, shadow, img]).setDepth(4);
       this.breathe();
     } else this.player = makeProtagonist(this, this.U);
-    this.enemyArt = this.textures.exists('abura-idle');
+    this.enemyArt = this.textures.exists(`${this.foe.art}-idle`);
     this.enemy = this.enemyArt ? this.makeAbura(false) : makeInkFlame(this, this.U, true);
     this.core = this.enemy.getByName('core') as Phaser.GameObjects.Arc;
     this.dark = this.add.rectangle(0, 0, W * 3, H * 3, 0x000000, 0).setOrigin(0).setDepth(5);
@@ -140,7 +164,8 @@ export class CombatScene extends Phaser.Scene {
 
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); });
+    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); askOnly(null); watchAnswers(null); });
+    if (this.boss) { for (const it of townPlan(this.town)) this.left.add(it.key); askOnly(() => [...this.left]); watchAnswers(ps => { for (const q of ps) if (q.ok) this.left.delete(q.key.split('|').slice(0, 2).join('|')); }); }
     // Speaking Mode: get the speech engine ready in the background (the mic itself opens only for speaking
     // challenges: on iPhone an open mic switches audio to call mode and cuts off the listening audio)
     if (settings.speakingMode && speechSupported()) void loadSpeech().catch(() => undefined);
@@ -153,7 +178,7 @@ export class CombatScene extends Phaser.Scene {
 
     (window as unknown as { yomichi: unknown }).yomichi = { combat: this }; // test hook
     this.ui.hp('player', this.playerHp, PLAYER_MAX, 'You');
-    this.ui.hp('enemy', this.enemyHp, ENEMY_MAX, ENEMY_NAME);
+    this.ui.hp('enemy', this.enemyHp, this.foe.max, this.foe.name);
     this.ui.progress(this.selection.state.counts, null);
     void this.run();
   }
@@ -179,7 +204,7 @@ export class CombatScene extends Phaser.Scene {
   /** Abura-akago from ChatGPT art: warm glow behind, the body image, and an invisible 'core' kept for older effects. */
   private makeAbura(ghost: boolean) {
     const glow = this.add.image(0, 0, 'soft').setTint(0xff6a1a).setBlendMode(Phaser.BlendModes.ADD).setAlpha(ghost ? 0 : 0.35).setName('glow');
-    const body = this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.55).setName('body');
+    const body = this.add.image(0, 0, `${this.foe.art}-idle`).setOrigin(0.5, 0.55).setName('body');
     if (ghost) body.setTint(0x9a8ab0);
     const core = this.add.circle(0, 0, 10, 0xffffff, 0).setName('core');
     const c = this.add.container(0, 0, [glow, body, core]).setDepth(3);
@@ -190,13 +215,13 @@ export class CombatScene extends Phaser.Scene {
   }
   private sizeAbura(c: Phaser.GameObjects.Container) {
     const H = this.scale.height, W = this.scale.width, p = this.positions();
-    const k = ((H > W ? H * 0.3 : H * 0.58) / 1448) / p.eScale;
+    const px = (this.textures.get(`${this.foe.art}-idle`).getSourceImage() as HTMLImageElement).height, k = ((H > W ? H * 0.3 : H * 0.58) / px) / p.eScale * this.foe.size;
     (c.getByName('body') as Phaser.GameObjects.Image).setScale(k);
-    (c.getByName('glow') as Phaser.GameObjects.Image).setScale(k * 1448 / 128 * 0.7);
+    (c.getByName('glow') as Phaser.GameObjects.Image).setScale(k * px / 128 * 0.7);
   }
   private enemyPose(n: 'idle' | 'charge' | 'lunge') {
     if (!this.enemyArt) return;
-    for (const c of [this.enemy, ...this.afterimages]) (c.getByName('body') as Phaser.GameObjects.Image | null)?.setTexture(`abura-${n}`);
+    for (const c of [this.enemy, ...this.afterimages]) (c.getByName('body') as Phaser.GameObjects.Image | null)?.setTexture(`${this.foe.art}-${n}`);
   }
 
   private layout() {
@@ -317,7 +342,7 @@ export class CombatScene extends Phaser.Scene {
       this.stats.turns++;
       if (this.forgedUntil && this.stats.turns > this.forgedUntil) this.clearForge();
       await this.playerTurn();
-      if (this.enemyHp <= 0) { await this.victory(); return; }
+      if (this.enemyHp <= 0) { if (this.boss && !await this.lastLight()) { await this.defeat(); return; } await this.victory(); return; }
       await this.wait(350);
       await this.enemyTurn();
       if (this.bound) this.clearBinding();          // Binding lasts one enemy turn
@@ -333,7 +358,8 @@ export class CombatScene extends Phaser.Scene {
     await this.tween({ targets: this.bars, height: H * 0.1, duration: 350, ease: 'Cubic.easeOut',
       onUpdate: () => { this.bars[0].setSize(this.scale.width, this.bars[0].height); this.bars[1].setSize(this.scale.width, this.bars[1].height).setY(this.scale.height - this.bars[1].height); } });
     void this.tween({ targets: this.enemy, x: p.enemy.x, y: p.enemy.y, duration: 900, ease: 'Back.easeOut' });
-    await this.ui.card(`<div class="title" lang="ja">油赤子</div><div class="sub">Abura-akago</div><p>A wandering flame from old Ōmi (Shiga) that steals the light around it.</p>`, undefined, 1900);
+    if (this.boss) void say(lineOf('B1').ja);
+    await this.ui.card(this.foe.card, undefined, this.boss ? 5200 : 1900);
     await this.tween({ targets: this.bars, height: 0, duration: 300,
       onUpdate: () => { this.bars[0].setSize(this.scale.width, this.bars[0].height); this.bars[1].setSize(this.scale.width, this.bars[1].height).setY(this.scale.height - this.bars[1].height); } });
   }
@@ -717,7 +743,7 @@ export class CombatScene extends Phaser.Scene {
     if (excellent) this.popNumber(E.x, E.y - 100 * U, 'EXCELLENT', '#ffd54a');
     if (this.light < 4) { this.light++; this.applyLight(); note = note ? `${note} · light returns` : 'Light returns'; }
     if (note) this.ui.toast(note);
-    this.ui.hp('enemy', this.enemyHp, ENEMY_MAX);
+    this.ui.hp('enemy', this.enemyHp, this.foe.max);
   }
 
   // ----- enemy turn -----
@@ -760,7 +786,7 @@ export class CombatScene extends Phaser.Scene {
     } else if (kind === 'false') { // afterimages appear
       for (const dx of [-90, 90]) {
         const a = (this.enemyArt ? this.makeAbura(true) : makeInkFlame(this, U, false)).setPosition(this.enemy.x, this.enemy.y).setScale(this.enemy.scaleX).setAlpha(0);
-        this.afterimages.push(a); if (this.enemyArt) (a.getByName('body') as Phaser.GameObjects.Image).setTexture('abura-charge');
+        this.afterimages.push(a); if (this.enemyArt) (a.getByName('body') as Phaser.GameObjects.Image).setTexture(`${this.foe.art}-charge`);
         this.tweens.add({ targets: a, x: this.enemy.x + dx * U, y: this.enemy.y + (Math.random() - 0.5) * 50 * U, alpha: 0.8, duration: 450 });
       }
       await this.wait(500); this.applyLight();
@@ -873,6 +899,31 @@ export class CombatScene extends Phaser.Scene {
     return `<p class="stats">${s.turns} turns · ${s.correct} correct (${s.excellent} excellent) · ${s.wrong} missed<br>${s.parry} parries · ${s.block} blocks · ${s.fail} hits taken · ${s.kanaMiss} kana misses</p>`;
   }
 
+  /** The boss is down to his last flame and wants to hear everything you haven't answered yet, one after another. */
+  private async lastLight(): Promise<boolean> {
+    const queue = Phaser.Utils.Array.Shuffle([...this.left]), total = queue.length; if (!total) return true;
+    this.ui.banner(null); void say(lineOf('B2').ja); this.enemyPose('charge');
+    await this.ui.card(`<div class="title">Last light</div><p lang="ja">${ja(lineOf('B2').ja)}</p><p class="dim">${lineOf('B2').en}</p><p>${total} left to answer. A miss costs you ${LAST_HIT} HP and comes back later.</p>`, 'Go');
+    let done = 0; this.ui.hp('enemy', total, total);      // his bar now counts what is left to answer
+    while (queue.length) {
+      const key = queue.shift()!; askOnly(() => [key]); let c: GenChallenge;
+      try { c = challengeFor(key.startsWith('grammar|') ? 'grammar' : 'vocab'); } catch { c = meaningOf(key)!; }
+      if (c?.key.split('|').slice(0, 2).join('|') !== key) c = meaningOf(key)!;      // a pattern with no fill-in example: ask what it means
+      if (!c) { done++; continue; }
+      const r = await this.ui.challenge(c); recordAnswer(c, r, 'combat');
+      if (r.correct) {
+        done++; this.ui.hp('enemy', total - done, total); this.stats.correct++; this.cameras.main.shake(70, 0.004); const E = this.enemy, s = this.positions().eScale * (1 - 0.45 * done / total);
+        this.tweens.add({ targets: E, scale: s, duration: 220, ease: 'Back.easeOut' }); this.popNumber(E.x, E.y - 50 * this.U, `${total - done}`, '#ffd54a');
+      } else {
+        this.stats.wrong++; queue.push(key); this.playerHp -= LAST_HIT; this.enemyPose('lunge'); this.pose('hit'); this.cameras.main.flash(120, 255, 60, 60); this.cameras.main.shake(140, 0.01); this.ui.hp('player', this.playerHp, PLAYER_MAX);
+        void say(lineOf('B2b').ja); this.ui.toast(`<span lang="ja">${ja(lineOf('B2b').ja)}</span>`, 1400); await this.wait(900); this.pose('idle'); this.enemyPose('charge');
+        if (this.playerHp <= 0) return false;
+      }
+      await this.wait(260);
+    }
+    this.ui.banner(null); return true;
+  }
+
   private async victory() {
     this.over = true;
     this.ui.banner(null);
@@ -880,14 +931,20 @@ export class CombatScene extends Phaser.Scene {
     (this.enemy.getData('emitters') as Phaser.GameObjects.Particles.ParticleEmitter[] | undefined)?.forEach(em => em.stop());
     this.cameras.main.flash(300, 255, 230, 180);
     this.light = 4; this.applyLight();
-    await this.ui.card(`<div class="title">Dispelled</div><div class="sub" lang="ja">${ja('油赤子{あぶらあかご}')}</div><p>The lanterns burn steady again.</p>${this.summary()}`, 'Return to the street');
+    if (this.boss) {
+      if (!settings.playtest) beatTown(this.town); void say(lineOf('B3').ja);
+      await this.ui.card(`<div class="title won">${townInfo(this.town).name} cleared</div><p lang="ja">${ja(lineOf('B3').ja)}</p><p class="dim">${lineOf('B3').en}</p><p>The town glows gold as long as you remember it. When words start to fade, the compass will call you back.</p>${this.summary()}`, 'Return to the street');
+    } else {
+      const T = townNow(this.town), note = settings.playtest ? '' : T.phase === 'boss' ? 'Everything here is mastered. Something big is stirring in town.' : T.phase === 'learning' ? `${T.held} of ${T.total} mastered in ${townInfo(this.town).name}.` : '';
+      await this.ui.card(`<div class="title">Dispelled</div><div class="sub" lang="ja">${ja(this.foe.gone)}</div><p>The lanterns burn steady again.</p>${note ? `<p>${note}</p>` : ''}${this.summary()}`, 'Return to the street');
+    }
     this.scene.start('street', { returning: true, won: true });
   }
 
   private async defeat() {
     this.over = true;
     this.ui.banner(null);
-    await this.ui.card(`<div class="title">Overwhelmed</div><p>The flame slips back into the dark.</p>${this.summary()}`, 'Try again');
+    await this.ui.card(`<div class="title">Overwhelmed</div><p>${this.boss ? 'The great spirit laughs and drifts back over the rooftops.' : 'The flame slips back into the dark.'}</p>${this.summary()}`, 'Try again');
     this.scene.restart();
   }
 

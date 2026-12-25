@@ -5,7 +5,7 @@
 // unfair); an orb that never locks a seal is a physical miss (shoot again), never a Japanese mistake. Every layout is test-shot by a solver first, so every answer is reachable.
 // Placeholder visuals drawn on a canvas; replaceable art noted at the bottom.
 
-import { ja } from '../ui/ui';
+import { ja, jaOptions } from '../ui/ui';
 import { say, stopVoice, unlockAudio, warmReplay } from '../audio/voice';
 
 export interface RicochetChallenge { question: string; audio: string; options: string[]; answer: number; level: string; color: string }
@@ -49,7 +49,7 @@ export function echoRicochet(c: RicochetChallenge): Promise<RicochetResult> {
   root.innerHTML = `
     <div class="er-head"><div class="mg-banner"><span class="er-tag">聴解 Echo Ricochet <span class="lvl">${c.level}</span></span>
       <div class="er-q" lang="ja">${ja(c.question)}</div></div>
-      <div class="er-opts">${c.options.map((o, i) => `<div class="er-opt mg-panel" data-i="${i}"><b class="mg-seal">${LETTERS[i]}</b><span lang="ja">${ja(o)}</span></div>`).join('')}</div>
+      <div class="er-opts">${jaOptions(c.options).map((o, i) => `<div class="er-opt mg-panel" data-i="${i}"><b class="mg-seal">${LETTERS[i]}</b><span lang="ja">${o}</span></div>`).join('')}</div>
       <div class="er-bar"><button class="er-replay">▶ Replay</button><span class="er-msg"></span></div></div>
     <canvas class="er-field"></canvas>`;
   document.body.appendChild(root);

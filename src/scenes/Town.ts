@@ -3,6 +3,9 @@ import { paintedRoom } from '../world/paintedRooms';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { challengerIn, wins } from '../world/challengers';
+import { townNow } from '../learn/ofuda';
+import type { TownState } from '../learn/town';
+import { compassCard, travelMap } from '../ui/journey';
 import { komaTag } from '../world/komaTag';
 import { getUI } from '../ui/instance';
 import { chime, say, stopVoice, unlockAudio } from '../audio/voice';
@@ -128,6 +131,7 @@ export class TownScene extends Phaser.Scene {
         const key = `${k}-${d}-${p}`; if (!this.textures.exists(key)) this.load.image(key, `art/npc/${key}.webp`);
       }
     });
+    if (!this.textures.exists('station')) this.load.image('station', 'art/world/station.webp');
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
     if (!this.textures.exists('keeper-takeda')) this.load.image('keeper-takeda', 'art/npc/keeper-takeda.webp');
@@ -263,8 +267,8 @@ export class TownScene extends Phaser.Scene {
     this.placeLabel = document.createElement('div'); this.placeLabel.className = 'place-label'; document.body.appendChild(this.placeLabel);
     this.stream(true);
     this.place();
-    getUI().banner(this.flameBackAt ? 'The street is quiet again.' : 'A spirit is hiding in something nearby. Follow the compass.');
-    this.makeSense();
+    this.makeStation(); this.makeSense();
+    getUI().banner(this.flameBackAt ? 'The street is quiet again.' : !this.wantsSpirit() ? 'The town glows gold. All is calm.' : this.prog!.phase === 'boss' ? 'The great spirit of this town is out. Follow the compass.' : 'A spirit is hiding in something nearby. Follow the compass.');
     (window as unknown as { yomichi: unknown }).yomichi = { street: this };
   }
 
@@ -616,7 +620,7 @@ export class TownScene extends Phaser.Scene {
     const v = this.cellAt(x, y);
     if (v === C.stairs) return Math.abs(this.stairZ(x, y) - this.playerZ()) < 0.8;
     const cn = this.tf.canal, gd = cn?.grid;
-    if (gd && !this.inPlayArea(x, y)) return false;
+    if (gd && (!this.inPlayArea(x, y) || this.inStation(x, y))) return false;
     if (this.level === 'street') { if (this.bridgeAt(x, y)) return true; return WALKABLE.has(v) && !RIVER.has(v); }
     return v === C.promenade;
   }
@@ -1794,7 +1798,7 @@ export class TownScene extends Phaser.Scene {
     this.stream();
 
     const active = now >= this.flameBackAt;
-    this.updateSense(now, active);
+    this.updateSense(now, active); this.updateStation();
 
     for (const n of this.npcs) {
       if (Math.hypot(n.x - this.pos.x, n.y - this.pos.y) > 55) { this.respawnNpc(n); continue; }
@@ -1923,6 +1927,7 @@ export class TownScene extends Phaser.Scene {
       recordWorkshop(r.evidence);
       if (!r.quit && r.made.length) addOfuda(r.made, this.town, c === 'make');
     }
+    this.refreshTown();
     this.input.enabled = true; this.inWorkshop = false;
   }
 
@@ -1960,9 +1965,43 @@ export class TownScene extends Phaser.Scene {
     const kinds = [...new Set(good.map(h => h.what))], what = kinds[Math.floor(Math.random() * kinds.length)];      // every kind of object is as likely as another
     const pool = good.filter(h => h.what === what); hideout = (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))];
   }
+  /** How far along this town is; looked up again whenever the street opens or a lesson ends. */
+  private prog: TownState | null = null;
+  private refreshTown() {
+    const T = this.prog = townNow(this.town), el = this.sense; if (!el) return;
+    const gold = T.phase === 'cleared' && !T.calling;
+    el.classList.toggle('gold', gold); el.classList.toggle('boss', T.phase === 'boss'); el.style.setProperty('--ring', `${Math.round(T.ring * 360)}deg`);
+    const note = settings.playtest ? 'Playtest mode: progress isn’t saved' : T.phase === 'learning' ? `${T.held} of ${T.total} mastered` : T.phase === 'boss' ? 'The great spirit is here' : T.fading.length ? `Cleared · ${T.fading.length} fading` : T.perfect ? 'Perfected' : 'Cleared';
+    el.querySelector('small')!.textContent = note;
+  }
+  /** In a cleared town nothing hides unless words are fading or you go looking for a fight. */
+  private roused = false;
+  private wantsSpirit() { const T = this.prog; return !T || T.phase !== 'cleared' || T.calling || this.roused; }
+  // ---------- the station: a subway entrance at the south end of the side street ----------
+  private station: { x: number; y: number; x0: number; x1: number; y0: number; y1: number } | null = null; private stationArmed = true;
+  private makeStation() {
+    const gd = this.tf.canal?.grid; if (!gd || !this.textures.exists('station')) return;
+    const x0 = TownScene.AREA.sides[0][0] + 0.4, x1 = x0 + 3.6, y1 = this.canalY(x0) + gd.p1 - 7, y0 = y1 - 3; this.station = { x: x1 + 1, y: (y0 + y1) / 2, x0, x1, y0, y1 };
+    const p = iso(x1, y1, 0), im = this.add.image(p.x, p.y, 'station').setOrigin(0.5495, 0.985).setDepth(depthOf(x1 - 0.6, y1 - 0.3)); im.setScale(6.71 * T / 2 / im.width);
+  }
+  private inStation(x: number, y: number) { const s = this.station; return !!s && x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1; }
+  private updateStation() {
+    const s = this.station; if (!s) return; const { x, y } = this.pos; if (Math.hypot(x - s.x, y - s.y) > 2.6) this.stationArmed = true;
+    if (x < s.x1 + 0.9 && x > s.x1 - 0.2 && y > s.y0 - 0.2 && y < s.y1 + 0.2 && this.stationArmed && this.lastMove.x < 0 && !this.starting && !this.inWorkshop) { this.stationArmed = false; this.joyId = -1; this.joyVec.set(0, 0); void this.openMap(); }
+  }
+  private async openMap() { this.inWorkshop = true; try { await travelMap(this.town); } finally { this.inWorkshop = false; } }
+  private async compassTap() {
+    if (this.starting || this.inWorkshop || !this.prog) return;
+    this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0);
+    const pick = await compassCard(this.town, this.prog, !!hideout || !!this.flameBackAt && this.time.now < this.flameBackAt);
+    this.inWorkshop = false;
+    if (pick === 'map') await this.openMap();
+    if (pick === 'hunt') { this.roused = true; this.flameBackAt = 0; if (!hideout) this.hide(); }
+  }
   private makeSense() {
     const el = this.sense = document.createElement('div'); el.className = 'sense';
-    el.innerHTML = '<div class="dial"><i class="needle"></i><i class="core"></i></div><span></span>'; document.body.appendChild(el);
+    el.innerHTML = '<div class="dial"><i class="needle"></i><i class="core"></i></div><div class="says"><span></span><small></small></div>'; document.body.appendChild(el);
+    el.querySelector('.dial')!.addEventListener('click', () => void this.compassTap()); this.roused = false; this.refreshTown();
     const b = this.senseBtn = document.createElement('button'); b.className = 'sense-btn mg-panel'; document.body.appendChild(b);
     b.addEventListener('click', () => void this.inspect());
     this.events.once('shutdown', () => { el.remove(); b.remove(); this.sense = undefined; this.senseBtn = undefined; });
@@ -1971,11 +2010,18 @@ export class TownScene extends Phaser.Scene {
   }
   private updateSense(now: number, active: boolean) {
     const el = this.sense, btn = this.senseBtn, gl = this.senseGlow; if (!el || !btn || !gl) return;
-    if (active && !hideout) this.hide();
-    if (active && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('Something is stirring again. Follow the compass.'); }
+    const wants = this.wantsSpirit(); if (active && wants && !hideout) this.hide();
+    if (!wants && hideout) hideout = null;
+    if (active && wants && this.flameBackAt && !this.announced) { this.announced = true; getUI().banner('Something is stirring again. Follow the compass.'); }
     const h = active ? hideout : null, busy = this.starting || this.inWorkshop;
     el.classList.toggle('quiet', !h); el.style.visibility = this.starting ? 'hidden' : '';
-    if (!h) { btn.classList.remove('show'); gl.setVisible(false); this.senseSay('Quiet'); return; }
+    if (!h) {
+      btn.classList.remove('show'); gl.setVisible(false);
+      const go = active && !wants && !busy ? this.station : null; el.classList.toggle('quiet', !go);
+      if (!go) { this.senseSay('Quiet'); return; }
+      const g = iso(go.x, go.y, this.floorZ(go.x, go.y)); el.style.setProperty('--a', `${Math.atan2(g.y - this.player.y, g.x - this.player.x) * 180 / Math.PI + 90}deg`); el.style.setProperty('--n', '0.2'); el.style.setProperty('--p', '2.4s');
+      this.senseSay('To the station'); return;
+    }
     const z = this.floorZ(h.x, h.y), d = Math.hypot(h.x - this.pos.x, h.y - this.pos.y), sameLevel = Math.abs(z - this.playerZ()) < 0.8, near = Phaser.Math.Clamp(1 - (d - 3) / 70, 0, 1);
     const q = iso(h.x, h.y, z), ang = Math.atan2(q.y - this.player.y, q.x - this.player.x) * 180 / Math.PI + 90;
     const here = d < 4 && sameLevel, shake = Math.sin(now / 60) * (4 + near * 5);
@@ -1985,7 +2031,7 @@ export class TownScene extends Phaser.Scene {
     const g0 = iso(h.x, h.y, z + h.lift), show = d < 9;
     gl.setVisible(show); if (show) gl.setPosition(g0.x, g0.y).setDepth(depthOf(h.x + 1.2, h.y + 1.2)).setScale(HERO_PX / 48 * (1 + 0.2 * Math.sin(now / 90) + 0.14 * Math.sin(now / 37))).setAlpha(0.5 + 0.5 * (1 - d / 9));
     const can = d < 2.6 && sameLevel && !busy;
-    if (can) btn.textContent = `Look closer at the ${h.what}`;
+    if (can) btn.textContent = this.prog?.phase === 'boss' ? `Face what is in the ${h.what}` : `Look closer at the ${h.what}`;
     if (can && !btn.classList.contains('show')) getUI().banner(null);
     btn.classList.toggle('show', can);
   }
@@ -1997,7 +2043,7 @@ export class TownScene extends Phaser.Scene {
     const h = hideout; if (!h || this.starting || this.inWorkshop) return;
     this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.senseBtn!.classList.remove('show');
     const el = document.createElement('div'); el.className = 'sense-ask'; el.dataset.menu = '1';
-    el.innerHTML = `<div class="mg-panel"><p>Something is hiding in the ${h.what}. A small flame flickers inside, and it knows you’re there.</p><div><button class="mg-panel go">Draw it out and fight</button><button class="mg-panel">Leave it alone</button></div></div>`;
+    el.innerHTML = `<div class="mg-panel"><p>${this.prog?.phase === 'boss' ? `The ${h.what} shakes. The great spirit of this town is inside, and it will ask you everything you learned here.` : `Something is hiding in the ${h.what}. A small flame flickers inside, and it knows you’re there.`}</p><div><button class="mg-panel go">Draw it out and fight</button><button class="mg-panel">Leave it alone</button></div></div>`;
     document.body.appendChild(el);
     const fight = await new Promise<boolean>(r => el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => r(b.classList.contains('go')))));
     el.remove(); this.inWorkshop = false;
@@ -2018,6 +2064,6 @@ export class TownScene extends Phaser.Scene {
     cam.pan(this.flame.x, this.flame.y - 20, 450, 'Sine.easeInOut');
     cam.zoomTo(cam.zoom * 1.8, 650, 'Sine.easeIn');
     this.time.delayedCall(500, () => cam.flash(250, 255, 240, 220));
-    this.time.delayedCall(720, () => this.scene.start('combat'));
+    this.time.delayedCall(720, () => this.scene.start('combat', { town: this.town, boss: this.prog?.phase === 'boss' }));
   }
 }
