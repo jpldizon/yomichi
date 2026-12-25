@@ -157,7 +157,8 @@ export class CombatScene extends Phaser.Scene {
 
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); askOnly(null); watchAnswers(null); });
+    document.body.classList.toggle('boss', this.boss);
+    this.events.once('shutdown', () => { document.body.classList.remove('boss'); this.scale.off('resize', this.layout, this); this.ui.banner(null); closeMic(); askOnly(null); watchAnswers(null); });
     if (this.boss) { for (const it of townPlan(this.town)) this.left.add(it.key); askOnly(() => [...this.left]); watchAnswers(ps => { for (const q of ps) if (q.ok) this.left.delete(q.key.split('|').slice(0, 2).join('|')); }); }
     // Speaking Mode: get the speech engine ready in the background (the mic itself opens only for speaking
     // challenges: on iPhone an open mic switches audio to call mode and cuts off the listening audio)
@@ -189,7 +190,7 @@ export class CombatScene extends Phaser.Scene {
       base.player = portrait ? { x: W * 0.26, y: H * 0.95 } : { x: W * 0.19, y: H * 1.0 };
       base.pScale = (portrait ? H * 0.38 : H * 0.7) / this.heroH;
     }
-    if (this.enemyArt) base.enemy = portrait ? { x: W * 0.68, y: H * 0.5 } : { x: W * 0.68, y: H * 0.5 };
+    if (this.enemyArt) base.enemy = portrait ? { x: W * (this.boss ? 0.62 : 0.68), y: H * 0.5 } : { x: W * 0.72, y: H * (this.boss ? 0.57 : 0.585) };
     return base;
   }
 
@@ -212,7 +213,7 @@ export class CombatScene extends Phaser.Scene {
     const H = this.scale.height, W = this.scale.width, p = this.positions();
     const px = (this.textures.get(`${this.foe.art}-idle`).getSourceImage() as HTMLImageElement).height, k = ((H > W ? H * 0.3 : H * 0.58) / px) / p.eScale * this.foe.size;
     (c.getByName('body') as Phaser.GameObjects.Image).setScale(k);
-    (c.getByName('glow') as Phaser.GameObjects.Image).setScale(k * px / 128 * 0.7);
+    (c.getByName('glow') as Phaser.GameObjects.Image).setScale(k * px / 128 * (this.boss ? 1.15 : 0.7));
   }
   private enemyPose(n: 'idle' | 'charge' | 'lunge') {
     if (!this.enemyArt) return;
@@ -317,14 +318,17 @@ export class CombatScene extends Phaser.Scene {
   private randomSpots(n: number, minDist: number): { x: number; y: number }[] {
     const W = this.scale.width, H = this.scale.height, portrait = H > W;
     const box = portrait ? { x0: W * 0.1, x1: W * 0.9, y0: H * 0.36, y1: H * 0.7 } : { x0: W * 0.34, x1: W * 0.93, y0: H * 0.3, y1: H * 0.8 };
-    // keep clear of the prompt banner (top centre) and the branch diamonds (bottom right)
-    const blocked = (x: number, y: number) => (y < H * (portrait ? 0.24 : 0.46) && Math.abs(x - W / 2) < W * (portrait ? 0.4 : 0.15)) || (x > W * 0.6 && y > H - 90 * this.U);
-    const spots: { x: number; y: number }[] = [];
-    for (let tries = 0; spots.length < n && tries < 400; tries++) {
+    // keep clear of the prompt and the enemy's health bar where they really are on this screen, and of the branch
+    // diamonds (bottom right). The letters drift a little, so the edge of one never slips underneath either.
+    const k = W / window.innerWidth, m = 34 * this.U;
+    const panels = ['#banner', '#ehp'].map(q => document.querySelector(q)?.getBoundingClientRect()).filter((r): r is DOMRect => !!r && r.width > 0);
+    const blocked = (x: number, y: number) => panels.some(r => x > r.left * k - m && x < r.right * k + m && y > r.top * k - m && y < r.bottom * k + m) || (x > W * 0.6 && y > H - 90 * this.U);
+    const spots: { x: number; y: number }[] = [], C = this.chest(), clear = this.heroArt ? Math.min(W, H) * 0.24 : 110 * this.U;
+    for (let tries = 0; spots.length < n && tries < 4000; tries++) {
       const x = box.x0 + Math.random() * (box.x1 - box.x0), y = box.y0 + Math.random() * (box.y1 - box.y0);
-      const C = this.chest();
-      if (Math.hypot(x - C.x, y - C.y) < (this.heroArt ? Math.min(W, H) * 0.24 : 110 * this.U) || blocked(x, y)) continue;
-      if (spots.every(s => Math.hypot(s.x - x, s.y - y) >= minDist)) spots.push({ x, y });
+      if (Math.hypot(x - C.x, y - C.y) < clear || blocked(x, y)) continue;
+      const d = minDist * (1 - 0.5 * tries / 4000);                       // a crowded little screen: sit closer rather than under a panel
+      if (spots.every(q => Math.hypot(q.x - x, q.y - y) >= d)) spots.push({ x, y });
     }
     while (spots.length < n) spots.push({ x: box.x0 + Math.random() * (box.x1 - box.x0), y: box.y0 + Math.random() * (box.y1 - box.y0) });
     return spots;
@@ -353,7 +357,7 @@ export class CombatScene extends Phaser.Scene {
     await this.tween({ targets: this.bars, height: H * 0.1, duration: 350, ease: 'Cubic.easeOut',
       onUpdate: () => { this.bars[0].setSize(this.scale.width, this.bars[0].height); this.bars[1].setSize(this.scale.width, this.bars[1].height).setY(this.scale.height - this.bars[1].height); } });
     void this.tween({ targets: this.enemy, x: p.enemy.x, y: p.enemy.y, duration: 900, ease: 'Back.easeOut' });
-    if (this.boss) void say(this.line('1').ja);
+    if (this.boss) { void say(this.line('1').ja); this.time.delayedCall(640, () => { this.cameras.main.shake(700, 0.012); this.cameras.main.flash(260, (this.foe.glow >> 16) & 255, (this.foe.glow >> 8) & 255, this.foe.glow & 255); }); }
     await this.ui.card(this.foeCard(), undefined, this.boss ? 5200 : 1900);
     await this.tween({ targets: this.bars, height: 0, duration: 300,
       onUpdate: () => { this.bars[0].setSize(this.scale.width, this.bars[0].height); this.bars[1].setSize(this.scale.width, this.bars[1].height).setY(this.scale.height - this.bars[1].height); } });

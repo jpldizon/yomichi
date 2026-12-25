@@ -545,6 +545,13 @@ body:has(.talk) .place-label { visibility: hidden; }
   #php .portrait img { position: absolute; left: 9%; top: 9%; width: 77%; height: 82%; border-radius: 50%; object-fit: cover; background: #120c10; }
   #php .portrait::after { content: ""; position: absolute; inset: 0; background: url(art/ui/portrait-ring.webp) center / 100% 100% no-repeat; }
   #php { padding-left: 62px; }
+  /* a great spirit: its name and health run across the top like a title, and nothing covers it */
+  body.boss #ehp { top: calc(env(safe-area-inset-top) + 4px); left: 50%; right: auto; transform: translateX(-50%); width: min(62vw, 560px); padding: 0 10px; text-align: center; background: none; }
+  body.boss #ehp .name { font-size: 19px; line-height: 1.1; } body.boss #ehp .track { margin-top: -1px; } body.boss #ehp .num { display: none; }
+  body.boss #ehp::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -2px; background: radial-gradient(closest-side, rgba(8,5,8,.86) 45%, transparent); }
+  @media (max-width: 520px) { body.boss #ehp { width: 70vw; } body.boss #ehp .name { font-size: 16px; white-space: nowrap; } body.boss #ehp .name .dim { font-size: 13px; } }
+  body.boss #ehp .name .dim { color: var(--paper); opacity: .9; }
+  @media (orientation: landscape) { body:not([data-mode=street]) #banner { left: 39%; } }
   @media (max-width: 520px) { #banner { padding: 12px 44px 14px; top: calc(env(safe-area-inset-top) + 112px); } }
 </style>
 </head>
