@@ -10,7 +10,7 @@ import { CURRICULUM, type Vocab } from '../content/curriculum';
 import { hasKanji } from '../language/kana';
 import type { PartResult } from '../learning/outcome';
 import { KINDS, LEVELS, N, ROUNDS, newTable, answersFor, reach, dropSpots, canAct, claimable, byId, pieceAt, townAt, landOf, guardOf, doMove, doTake, doClaim, doDrop, settle, endTurn, chooseAct, rivalOdds, claimOdds, type State, type Piece, type Kind, type Seat, type Level, type Town, type Spot } from './warlordsSim';
-import { addWin, wins, type Challenger } from '../world/challengers';
+import { addWin, portraitOf, wins, type Challenger } from '../world/challengers';
 import { UNOWNED, artHtml, artOf, clearWarCache, drawArt, loadWarArt, paintBoard, warArtReady, type ArtName } from './warlordsArt';
 import { ladder, choices, typedOk, gloss, keyOf, sentence, TYPED, type Step } from './warlordsWords';
 
@@ -34,7 +34,7 @@ function intro(root: HTMLElement, h: Challenger, saved: Saved | null): Promise<'
   const extra = [L.reserve.length ? `Starts with ${L.reserve.length} extra pieces.` : '', L.moves > 2 ? `Gets ${L.moves} moves a turn.` : '', tough].filter(Boolean).join(' ');
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'tb-pick';
-    el.innerHTML = `<div class="wr-meet"><img src="art/npc/${h.art}-se-idle.webp" alt=""><div>
+    el.innerHTML = `<div class="wr-meet"><img src="${portraitOf(h)}" alt=""><div>
         <div class="wr-who"><b>${h.name}</b> <span lang="ja">${ja(h.ja)}</span> <em class="${h.level}">${h.tag}</em>${beaten ? `<i>Beaten ${beaten === 1 ? 'once' : `${beaten} times`}</i>` : ''}</div>
         <div class="wr-line mg-panel"><div><span lang="ja">${ja(h.greet.ja)}</span><small>${h.greet.en}</small></div></div>
         <p>${h.plays}${extra ? ` <span class="gold">${extra}</span>` : ''}</p>
@@ -355,7 +355,7 @@ export async function warlords(c: WarInput): Promise<WarOutcome> {
     store(id, null); hud(); const won = s.winner === 0, end = document.createElement('div'); end.className = 'tb-end'; if (won) addWin(id); const say_ = won ? c.host.loses : c.host.wins;
     const why = s.out[0] ? 'Your general was captured.' : won && s.out.slice(1).every(Boolean) ? 'Every rival general has fallen.' : won ? `You hold the most land: ${landOf(s, 0)} tiles.` : landOf(s, s.winner!) === landOf(s, 0) ? `${NAME[s.winner!]} tied you at ${landOf(s, 0)} tiles, and a tie goes to the rival. So close!` : `${NAME[s.winner!]} holds the most land: ${landOf(s, s.winner!)} tiles to your ${landOf(s, 0)}.`;
     const list = s.missed.map(id => VOC.get(id)!).filter(Boolean).slice(0, 12);
-    end.innerHTML = `<div class="tb-etitle ${won ? 'win' : 'loss'}">${won ? 'Victory' : 'Defeat'}</div><div class="wr-line"><img src="art/npc/${c.host.art}-se-idle.webp" alt=""><div><span lang="ja">${ja(say_.ja)}</span><small>${say_.en}</small></div></div><div class="tb-estats mg-panel">${why} Answered ${s.hits} of ${s.tries} right.</div>
+    end.innerHTML = `<div class="tb-etitle ${won ? 'win' : 'loss'}">${won ? 'Victory' : 'Defeat'}</div><div class="wr-line"><img src="${portraitOf(c.host)}" alt=""><div><span lang="ja">${ja(say_.ja)}</span><small>${say_.en}</small></div></div><div class="tb-estats mg-panel">${why} Answered ${s.hits} of ${s.tries} right.</div>
       ${list.length ? `<div class="tb-emiss mg-panel"><b>Words to look at again</b>${list.map(v => `<div><span lang="ja">${esc(v.w)}</span> ${esc(v.r)} · ${esc(gloss(v))}</div>`).join('')}</div>` : ''}<button class="tb-done mg-panel">Continue</button>`;
     root.appendChild(end); end.querySelector('.tb-done')!.addEventListener('click', () => bye(won ? 'win' : 'loss'));
   };
