@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error no node types in the app's config
 import fs from 'node:fs';
 import DRAWN from '../src/content/yokaiArt.json';
 import { bossOf, foesIn, nextFoe } from '../src/content/yokai';
