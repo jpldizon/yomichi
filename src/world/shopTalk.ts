@@ -26,6 +26,9 @@ type R = () => number;
 const pick = <T,>(xs: T[], r: R) => xs[Math.floor(r() * xs.length)];
 const mix = <T,>(xs: T[], r: R) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+/** What a bento and a drink come to (each has recorded voices: tools/build_shop_audio.py). */
+export const PRICES = ['486', '540', '648', '712', '756', '864', '918', '972', '1080', '1188', '1296', '1350'];
+
 /** One visit to the counter: the turns in order, and what you are after (shown on the order card). */
 export function visit(id: TalkId, r: R = Math.random, bowl = 'miso'): { turns: Turn[]; order: string[] } {
   const turns: Turn[] = [], order: string[] = [];
@@ -44,7 +47,7 @@ export function visit(id: TalkId, r: R = Math.random, bowl = 'miso'): { turns: T
     answer('R5', LINES[`R5-${bowl}`]); if (bowl === 'tonkotsu') ask('R6', ['R6']); answer('R7', null); tell(LINES.R7r);
   } else if (id === 'konbini') {
     ask('K1', ['K1', 'K1b']); ask('K2', ['K2', 'K2b']); if (r() < 0.5) ask('K3', ['K3b']); else ask('K3', ['K3'], ['one', 'none']); if (r() < 0.6) ask('K4', ['K4']);
-    const yen = String(480 + Math.floor(r() * 90) * 8), pay = say('K5', 'K5b'); ask('K5', ['K5']); turns[turns.length - 1].say = { ja: pay.ja.replace('{円}', yen), en: pay.en.replace('{円}', yen) }; ask('K6', ['K6']); tell(LINES.K7);
+    const yen = pick(PRICES, r), pay = say('K5', 'K5b'); ask('K5', ['K5']); turns[turns.length - 1].say = { ja: pay.ja.replace('{円}', yen), en: pay.en.replace('{円}', yen) }; ask('K6', ['K6']); tell(LINES.K7);
   } else if (id === 'kushi') {
     ask('T1', ['T1'], ['one']); ask('T2', ['T2']); answer('T3', LINES.T3);
     const it = mix(KUSHI.items, r), n = mix(KUSHI.counters, r), line = (a: number, i: number, b: number, j: number): Reply => ({

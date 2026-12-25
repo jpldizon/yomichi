@@ -25,7 +25,7 @@ const FALLBACK: Record<Dir, Dir[]> = { s: ['s', 'se'], se: ['se', 's'], e: ['e',
 
 /** Who serves you, what the button says, and whose voice they have. */
 const SERVICE: Record<RoomArt, { who: string; act: string; voice: string }> = {
-  ramen: { who: 'Ramen master', act: 'Hand over your ticket', voice: 'vv-aoyama' }, konbini: { who: 'Clerk', act: 'Pay at the register', voice: 'vv-tsumugi' }, kushi: { who: 'Cook', act: 'Order', voice: 'vv-metan' },
+  ramen: { who: 'Ramen master', act: 'Hand over your ticket', voice: 'vv-aoyama' }, konbini: { who: 'Clerk', act: 'Pay at the register', voice: 'vv-kurono' }, kushi: { who: 'Cook', act: 'Order', voice: 'vv-metan' },
   teishoku: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, udon: { who: 'Udon master', act: 'Order', voice: 'vv-kurono' }, sweets: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, boutique: { who: 'Assistant', act: 'Talk to the assistant', voice: 'vv-kurono' },
 };
 

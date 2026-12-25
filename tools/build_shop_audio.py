@@ -1,0 +1,45 @@
+"""Voices for everything said in shops, by the Warlords challengers and by the town's boss, from a local VOICEVOX engine
+(http://127.0.0.1:50021). One fitting voice per person: the six voices the game already credits, with pitch, pace and
+style changed for age and character. Readings are checked against our furigana. Existing clips are kept.
+  python3 tools/build_shop_audio.py [--force]"""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from build_audio import vv, encode, load_manifest, save_manifest, line_key, clip_id, written, reading, hira, PUNCT, OUT, WORK
+H = 'http://127.0.0.1:50021'; T = json.load(open('src/content/shopTalk.json')); L = {k: v['ja'] for k, v in T['lines'].items()}
+styles = {(s['name'], y['name']): y['id'] for s in json.loads(__import__('urllib.request').request.urlopen(H + '/speakers').read()) for y in s['styles']}
+NAME = {'vv-aoyama': '青山龍星', 'vv-tsumugi': '春日部つむぎ', 'vv-kurono': '玄野武宏', 'vv-metan': '四国めたん', 'vv-whitecul': 'WhiteCUL', 'vv-benizakura': '†聖騎士 紅桜†'}
+jobs = []
+def add(sp, ids, pitch=0.0, speed=1.0, into=1.0, style='ノーマル'):
+    for i in ids: jobs.append((sp, L.get(i, i), pitch, speed, into, style))
+def pre(*ps): return [k for k in L if re.fullmatch('(' + '|'.join(ps) + r')(b|r|-\w+)?', k)]
+add('vv-aoyama', ['R1a', 'R1b', *pre('R2', 'R3', 'R4', 'R5', 'R6'), 'R7r'], 0, 1.05)
+prices = re.search(r"PRICES = \[(.*?)\]", open('src/world/shopTalk.ts').read())[1].replace("'", '').replace(' ', '').split(',')
+for sp, p, v in (('vv-kurono', 0.0, 1.12), ('vv-whitecul', -0.05, 1.0)):
+    add(sp, [k for k in pre('K1', 'K2', 'K3', 'K4', 'K6', 'K7')], p, v)
+    add(sp, [L[k].replace('{円}', y) for k in ('K5', 'K5b') for y in prices], p, v)
+add('vv-metan', [*pre('T1', 'T2', 'T3', 'T4', 'T5', 'T6'), 'E1', 'E3'], -0.06, 1.08, 1.15)
+add('vv-kurono', [*pre('U1', 'U2', 'U3', 'U4', 'U5'), 'R7r', 'E2'], -0.05, 0.9)
+add('vv-whitecul', pre('H1', 'H2', 'H3', 'H4', 'H5'), 0, 1.05); add('vv-whitecul', pre('F1', 'F2', 'F3', 'F4'), -0.05, 0.94)
+add('vv-kurono', pre('G1', 'G2', 'G3', 'G4', 'G5', 'G6'), 0.02, 1.0); add('vv-kurono', ['K7'], 0, 1.05)
+for i, sp, p, v in [('P1','vv-aoyama',0,1), ('P2','vv-tsumugi',0,1), ('P3','vv-benizakura',0,1.08), ('P4','vv-kurono',.04,1.1), ('P5','vv-whitecul',-.05,.95), ('P6','vv-aoyama',-.04,1), ('P7','vv-metan',0,1.1), ('P8','vv-benizakura',-.05,.9),
+    ('P9','vv-tsumugi',.02,1.05), ('P10','vv-kurono',0,1.05), ('P11','vv-aoyama',.03,1.08), ('P12','vv-whitecul',.02,1), ('Q1','vv-tsumugi',0,1.1), ('Q2','vv-kurono',.03,1.05), ('Q3','vv-whitecul',-.07,.88), ('Q4','vv-metan',-.03,1.1),
+    ('Q5','vv-whitecul',.03,.95), ('Q6','vv-aoyama',-.05,.92), ('Q7','vv-tsumugi',.04,1.15), ('Q8','vv-benizakura',-.06,.88), ('Q9','vv-kurono',.05,.95), ('Q10','vv-metan',-.02,1), ('Q11','vv-aoyama',0,.98), ('Q12','vv-kurono',0,1.08)]: add(sp, [i], p, v)
+for i in ('B1', 'B2', 'B2b', 'B3'): add('vv-benizakura', [i], -0.1, 1.0, 1.35)
+ch = open('src/world/challengers.ts').read()
+for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95)}.items():
+    block = ch[ch.index(f"id: '{who}'"):]; block = block[:block.index("} },")]
+    add(sp, re.findall(r"(?:greet|loses|wins): \{ ja: '([^']+)'", block), p, v)
+m = load_manifest(); n = 0; odd = []
+for sp, ja, pitch, speed, into, style in jobs:
+    key = line_key(ja); dst = os.path.join(OUT, sp, clip_id(key) + '.m4a')
+    if '--force' in sys.argv or not os.path.exists(dst):
+        sid = styles[(NAME[sp], style)]; q = json.loads(vv(H, '/audio_query', {'text': written(ja), 'speaker': sid}))
+        got = hira(''.join(mo['text'] for ap in q['accent_phrases'] for mo in ap['moras'])); want = hira(PUNCT.sub('', reading(ja)))
+        same = lambda a: re.sub('[ーあうおいえぁぃぅぇぉっ]', '', a.replace('づ', 'ず').replace('ぢ', 'じ').replace('は', 'わ').replace('へ', 'え').replace('を', 'お'))
+        if not re.search(r'\d', ja) and same(got) != same(want):
+            q2 = json.loads(vv(H, '/audio_query', {'text': reading(ja), 'speaker': sid})); odd.append(f'{sp} {written(ja)}\n   read {got}\n   want {want}\n   kana {hira("".join(mo["text"] for ap in q2["accent_phrases"] for mo in ap["moras"]))}')
+            q = q2
+        q.update(pitchScale=pitch, speedScale=speed, intonationScale=into); wav = vv(H, '/synthesis', {'speaker': sid}, json.dumps(q).encode())
+        tmp = os.path.join(WORK, 'tmp.wav'); open(tmp, 'wb').write(wav); encode(tmp, dst); n += 1
+    m['clips'].setdefault(key, {})[sp] = os.path.relpath(dst, OUT)
+save_manifest(m); print(n, 'new clips of', len(jobs)); print('\n'.join(odd))
