@@ -449,8 +449,8 @@ export class CombatScene extends Phaser.Scene {
       await this.wait(900); await this.substituteRecovery(); return;
     }
     if (r.technical === 'unclear' || !r.grade) { this.ui.toast('Couldn’t hear it clearly. No recovery this time (not counted as a mistake)'); await this.wait(700); return; }
-    recordOutcome({ language: { parts: [{ key: c.key, ok: r.grade === 'correct', score: r.grade === 'partial' ? 0.5 : undefined, sig: c.sig }],
-      mode: 'spoken', assisted: false, ms: r.ms, transcript: r.heard } }, 'combat');
+    if (!r.trusted) recordOutcome({ language: { parts: [{ key: c.key, ok: r.grade === 'correct' || (r.assisted && r.grade === 'partial'), score: r.grade === 'partial' ? 0.5 : undefined, sig: c.sig }],
+      mode: 'spoken', assisted: r.assisted, ms: r.ms, transcript: r.heard } }, 'combat');
     if (r.grade === 'wrong') { this.stats.wrong++; this.ui.toast('The restoration fails'); await this.wait(500); return; }
     this.stats.correct++;
     if (r.grade === 'correct' && r.physical >= 0.85) this.stats.excellent++;

@@ -8,7 +8,8 @@
 
 import { absorbs, comboMult, eclipseTune, physicalGrade, type EclipseStats, type Polarity, type SpokenGrade } from './eclipseCore';
 import { openMic, closeMic, micStream, startRecording, gradeHeard, loadSpeech, type Heard } from '../speech/service';
-import { watchEndpoint, stripCloser, stripCloserReading, type EndReason } from '../speech/endpoint';
+import { ja } from '../ui/ui';
+import { primeEar, watchEndpoint, stripCloser, stripCloserReading, type EndReason } from '../speech/endpoint';
 import { ISSUE_TEXT, type SpeechGrade } from '../speech/grade';
 
 export interface EclipseInput { situation: string; accepted: string[]; level: string; color: string }
@@ -16,6 +17,8 @@ export interface EclipseResult {
   technical: null | 'mic' | 'speech' | 'unclear';   // a technical failure: no language evidence at all
   grade: SpokenGrade | null; heard: string; retries: number;
   stats: EclipseStats; physical: number; ms: number; best: boolean;
+  assisted: boolean;                                // the answer was in view when they said it
+  trusted: boolean;                                 // they told us the recognizer got it wrong: count the recovery, record nothing
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
@@ -23,7 +26,6 @@ const SKILL_KEY = 'yomichi.eclipseSkill';
 const loadSkill = () => { try { return Number(localStorage.getItem(SKILL_KEY) ?? 0.25); } catch { return 0.25; } };
 const saveSkill = (v: number) => { try { localStorage.setItem(SKILL_KEY, String(Math.max(0, Math.min(1, v)))); } catch { /* private mode */ } };
 const pbKey = (tier: number) => `yomichi.eclipsePB.t${tier}`;
-const MAX_RETRIES = 2;
 
 interface Orb { pol: Polarity; theta: number; born: number; travel: number; done?: 'absorbed' | 'wrong'; at?: number }
 
@@ -64,12 +66,14 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
     let bursts: { x: number; y: number; t: number; col: string; good: boolean }[] = [];
 
     // ---------- shield rotation: drag anywhere, relative to the shield centre ----------
+    let starting = false;
     let dragAng: number | null = null, pid = -1;
     const angAt = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - H / 2, e.clientX - r.left - W / 2); };
     canvas.addEventListener('pointerdown', e => {
       e.preventDefault(); pid = e.pointerId; canvas.setPointerCapture(pid); dragAng = angAt(e);
-      if (phase === 'ready') void begin();
     });
+    // begin on the tap's end, not its start: phones only switch sound on for a finished tap
+    for (const e of ['touchend', 'click']) field.addEventListener(e, () => { if (phase === 'ready' && !starting) { primeEar(); void begin(); } });
     canvas.addEventListener('pointermove', e => {
       if (e.pointerId !== pid || dragAng === null || phase === 'judge') return;
       const a = angAt(e); let d = a - dragAng;
@@ -94,13 +98,13 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
         const text = fake || c.accepted[0].replace(/\{[^}]*\}/g, '');
         return { heard: { text, reading: text, seconds: 2, ms: 600 }, reason };
       }
-      const rec = await startRecording(16);
+      const rec = await startRecording(46);
       phase = 'play'; lastFrame = performance.now();
       const stream = micStream();
-      const ep = stream ? watchEndpoint(stream, { onLevel: (lv, sp) => { level = lv; speaking = sp; } }) : null;
+      const ep = stream ? watchEndpoint(stream, { noSpeechMs: 40000, maxMs: 45000, onDeaf: () => { status.innerHTML = `Speak now · tap Done when you finish${shown ? `<br>Say: ${model}` : ''}`; }, onLevel: (lv, sp) => { level = lv; speaking = sp; } }) : null;
       stopEndpoint = ep ? ep.stop : null;
       doneBtn.hidden = false;
-      status.innerHTML = 'Speak now · pause or say 「以上です」 to finish';
+      status.innerHTML = `Speak now · pause to finish${shown ? `<br>Say: ${model}` : ''}`;
       const reason: EndReason = ep ? await ep.done : await new Promise<EndReason>(r => { stopEndpoint = () => r('manual'); window.setTimeout(() => r('max'), 12000); });
       stopEndpoint = null; doneBtn.hidden = true; speaking = false;
       phase = 'judge';                                   // freeze the field while recognition runs
@@ -119,7 +123,6 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
       return stripped.similarity >= plain.similarity ? stripped : plain;
     };
 
-    let starting = false;
     const begin = async () => {
       if (starting) return; starting = true;
       center.textContent = '';
@@ -137,23 +140,29 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
         if (fake !== undefined) { phase = 'play'; lastFrame = performance.now(); }
         const r = await listen();
         if (!r) { finish('speech', null, ''); return; }
-        const g = r.reason === 'no-speech' ? null : grade(r.heard);
-        if (!g || g.uncertain) {
-          if (retries >= MAX_RETRIES) { finish('unclear', null, r.heard.text); return; }
-          retries++;
-          status.textContent = r.reason === 'no-speech' ? 'I didn’t hear anything. Say it again.' : 'That wasn’t clear. Say it again.';
-          await wait(1300);
-          continue;                                       // same prompt; the arcade score carries on
+        // whatever the loudness check thought, what was recorded is what counts (JP, 25 Dec: it never heard him)
+        const g = grade(r.heard), heard = r.reason === 'no-speech' && g.uncertain ? '' : stripCloser(r.heard.text);      // a recognizer can make a word out of plain silence
+        if (g.ok) {
+          status.innerHTML = `<b class="good">Clear</b> · heard <span lang="ja">${esc(heard)}</span>`; await wait(1500);
+          finish(null, shown ? 'partial' : 'correct', r.heard.text); return;      // said with the answer in view: worth some recovery, recorded as helped
         }
-        const lang: SpokenGrade = g.ok ? 'correct' : g.similarity >= 0.6 ? 'partial' : 'wrong';
-        const head = lang === 'correct' ? '<b class="good">Clear</b>' : lang === 'partial' ? '<b class="mid">Nearly</b>' : '<b class="bad">Not quite</b>';
-        const why = !g.ok && g.issue ? ` · ${ISSUE_TEXT[g.issue]}` : '';
-        status.innerHTML = `${head} · heard <span lang="ja">${esc(stripCloser(r.heard.text) || '…')}</span>${why}${!g.ok ? `<br>e.g. <span lang="ja">${esc(c.accepted[0].replace(/\{[^}]*\}/g, ''))}</span>` : ''}`;
-        await wait(lang === 'correct' ? 1500 : 2800);
-        finish(null, lang, r.heard.text);
-        return;
+        const near = !g.uncertain && g.similarity >= 0.6; if (heard) shown = true;
+        const why = heard && g.issue && !g.uncertain ? ` · ${ISSUE_TEXT[g.issue]}` : '';
+        status.innerHTML = `${heard ? `${near ? '<b class="mid">Nearly</b> · ' : ''}I heard <span lang="ja">${esc(heard)}</span>${why}` : 'I didn’t catch any words.'}${shown ? `<br>One way to say it: ${model}` : ''}`;
+        for (let a = ''; a !== 'again';) {
+          a = await askNext(heard ? [['again', '🎙 Try again'], ['said', 'I said it right'], ['skip', 'Move on']] : [['again', '🎙 Try again'], ...(shown ? [] : [['show', 'Show me how to say it'] as [string, string]]), ['skip', 'Move on']]);
+          if (a === 'show') { shown = true; status.innerHTML = `Say: ${model}`; }
+          if (a === 'said') { trusted = true; finish(null, 'partial', r.heard.text); return; }
+          if (a === 'skip') { if (heard && !g.uncertain) finish(null, near ? 'partial' : 'wrong', r.heard.text); else finish('unclear', null, r.heard.text); return; }
+        }
+        retries++;
       }
     };
+    let shown = false, trusted = false; const model = `<span lang="ja">${ja(c.accepted[0])}</span>`;
+    const askNext = (opts: [string, string][]) => new Promise<string>(res => {
+      const row = document.createElement('div'); row.className = 'se-next'; row.innerHTML = opts.map(([a, t]) => `<button class="mg-panel" data-a="${a}">${t}</button>`).join('');
+      status.after(row); row.querySelectorAll<HTMLElement>('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.a === 'again') primeEar(); row.remove(); res(b.dataset.a!); }));
+    });
 
     const finish = (technical: EclipseResult['technical'], lang: SpokenGrade | null, heard: string) => {
       if (phase === 'end') return;
@@ -166,7 +175,7 @@ export function spiritEclipse(c: EclipseInput): Promise<EclipseResult> {
       if (best) { try { localStorage.setItem(pbKey(T.tier), String(stats.score)); } catch { /* private */ } }
       root.classList.remove('open');
       window.setTimeout(() => root.remove(), 200);
-      resolve({ technical, grade: lang, heard, retries, stats, physical, ms: performance.now() - t0, best });
+      resolve({ technical, grade: lang, heard, retries, stats, physical, ms: performance.now() - t0, best, assisted: shown, trusted });
     };
 
     // ---------- orbs ----------

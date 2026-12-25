@@ -61,6 +61,7 @@ if (location.search.includes('test')) {
       ctx: (kind: string) => { let c; for (let i = 0; i < 40; i++) { c = ss.challengeFor('grammar') as unknown as { kind: string; typed?: { dict: string; kana: string; written: string; label: string }; question: string; prompt: string; options: string[]; answer: number; level: string }; if ((kind === 'type') === !!c.typed) break; }
         (window as unknown as { lastCtx: unknown }).lastCtx = c; const t = c!.typed;
         return gf.contextForge(t ? { mode: 'type', ...t, level: c!.level, color: '#e0a040' } : { mode: 'pick', question: c!.question, prompt: c!.prompt, options: c!.options, answer: c!.answer, level: c!.level, color: '#e0a040' }); },
+      eclipseSay: (ja: string, en: string) => se.spiritEclipse({ situation: `Say it in Japanese: “${en}”`, accepted: [ja], level: 'N5', color: '#e05a8a' }),      // with the real microphone and recognizer
       eclipse: (heard = '') => { (window as unknown as { eclipseFake: string }).eclipseFake = heard;
         const c = ss.challengeFor('speaking') as unknown as { situation: string; accepted: string[]; level: string };
         return se.spiritEclipse({ situation: c.situation, accepted: c.accepted, level: c.level, color: '#e05a8a' }); },

@@ -20,7 +20,7 @@ import { flickKeyboard } from '../ui/flickKeyboard';
 import { splitChunks } from '../learning/generator';
 import { settings } from '../core/settings';
 import { speechSupported, loadSpeech, openMic, closeMic, startRecording, gradeHeard, micStream } from '../speech/service';
-import { watchEndpoint } from '../speech/endpoint';
+import { watchEndpoint, primeEar } from '../speech/endpoint';
 import type { PartResult } from '../learning/outcome';
 import { nextSession, practiceSession, unsetKeys } from './ofuda';
 import { getLearner } from '../learning/session';
@@ -107,7 +107,7 @@ export function ofudaWorkshop(town = 'dotonbori', mode: 'make' | 'practice' = 'm
     }
     let again = false;                                                   // they already tapped Try again: record straight away
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (!again) await button(attempt ? '🎙 Try again' : '🎙 Recite'); again = false;
+      if (!again) await button(attempt ? '🎙 Try again' : '🎙 Recite'); again = false; primeEar();
       msg.textContent = 'Getting ready…';
       try { await loadSpeech(); } catch { msg.textContent = 'Speech recognition isn’t available right now.'; await button('Continue'); return null; }
       if (!await openMic()) { msg.textContent = 'The microphone isn’t available.'; await button('Continue'); return null; }

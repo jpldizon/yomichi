@@ -4,6 +4,7 @@
 // First use downloads the engine (~130 MB); after that everything works offline.
 
 import { gradeSpeech, type SpeechGrade } from './grade';
+import { tidySpeech } from './endpoint';
 import { toKanaReading } from './reading';
 
 // recognition runs in a worker so the game stays responsive while the engine loads or listens
@@ -120,7 +121,7 @@ export async function startRecording(maxSeconds = 8): Promise<Recording> {
     async stop() {
       await new Promise(r => window.setTimeout(r, 250));      // keep the tail of the last word
       window.clearTimeout(cap); if (rec.state === 'recording') rec.stop();
-      const pcm = await toPcm16k(await done);
+      const pcm = tidySpeech(await toPcm16k(await done));
       const seconds = pcm.length / 16000;
       await loadSpeech();
       const r = await transcribe(pcm);

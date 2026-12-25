@@ -2,6 +2,7 @@
 import { ja } from './ui';
 import { say, stopVoice } from '../audio/voice';
 import { toReading, toWritten } from '../language/furigana';
+import { primeEar, watchEndpoint } from '../speech/endpoint';
 import { settings } from '../core/settings';
 import { addVisit, visitsDone, visit, type Reply, type Step, type TalkId } from '../world/shopTalk';
 
@@ -36,11 +37,11 @@ export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: s
     const mic = box.querySelector<HTMLButtonElement>('.talk-mic'); let stop: (() => void) | null = null, busy = false;
     // one tap: speak, and it goes in by itself when you stop talking (tapping again ends it sooner)
     mic?.addEventListener('click', async () => {
-      if (stop) { stop(); return; } if (busy) return; busy = true;
+      if (stop) { stop(); return; } if (busy) return; busy = true; primeEar();
       const S = speech!, label = (s: string) => { mic.textContent = s; };
       try {
         stopVoice(); label('Getting ready…'); await S.loadSpeech(); if (!await S.openMic()) throw new Error('mic');
-        const rec = await S.startRecording(10), { watchEndpoint } = await import('../speech/endpoint'), ear = S.micStream(); label('■ Listening · tap when done'); mic.classList.add('on');
+        const rec = await S.startRecording(10), ear = S.micStream(); label('■ Listening · tap when done'); mic.classList.add('on');
         const tapped = new Promise<void>(r => { stop = r; }); await Promise.race([left, tapped, ear ? watchEndpoint(ear, { silenceMs: 1000, noSpeechMs: 6000, maxMs: 9000 }).done : wait(4000)]); stop = null;
         mic.classList.remove('on'); label('One moment…'); const h = await rec.stop(); S.closeMic(); if (over || quit) return;
         const fake = (window as unknown as { yomichiHeard?: (a: string) => string }).yomichiHeard; if (fake) h.text = h.reading = fake(toWritten(t.any[0].ja));      // tests
