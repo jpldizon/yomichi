@@ -138,6 +138,12 @@ describe('combat eligibility', () => {
   it('vocabulary only comes from learned words', () => {
     for (let i = 0; i < 20; i++) { const r = g.forGaeshi('meaning'); for (const s of r.spirits.filter(x => x.match)) expect(ready.has(s.w)).toBe(true); }
   });
+  it('every word you banish and spell is one you have learned, in the kanji round too', () => {
+    const own = [...words, '食べ物', '飲み物', '電気', '店員'], h = new Generator(new Learner()), has = new Set(own); h.eligibleWords = () => own.map(w => `vocab|v:${w}`); let kanji = 0;
+    for (let i = 0; i < 60; i++) { const r = h.forGaeshi('kanji', i % 3 === 0); if (r.kind === 'kanji') kanji++; for (const s of r.spirits.filter(x => x.match)) expect(has.has(s.w), s.w).toBe(true); expect(r.spirits.length).toBe(6); }
+    expect(kanji).toBeGreaterThan(10);
+    const fresh = new Generator(new Learner()); for (let i = 0; i < 10; i++) expect(fresh.forGaeshi('kanji').kind).not.toBe('kanji');   // nothing learned yet: ask by meaning
+  });
   it('listening sentences only use learned kanji words', () => {
     const byId = new Map(CUR.sentences.map(s => [s.id, s]));
     for (let i = 0; i < 20; i++) {

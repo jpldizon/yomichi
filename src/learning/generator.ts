@@ -255,14 +255,17 @@ export class Generator {
       return { ...row, level: levelName(lv), spirits: shuffle([...targets.map(t => sp(t, true, '')), ...innocents.slice(0, 6 - targets.length)], this.rand) };
     };
 
+    // You spell every word you banish, so the round about one kanji uses only words you have made ofuda for (JP, 25 Dec: it
+    // asked him to spell a word he had never met). Without two of those sharing a kanji, ask by meaning instead.
+    const ready = new Set((this.eligibleWords?.() ?? []).filter(k => k.startsWith('vocab|')).map(k => k.slice(6)));
     if (kind === 'kanji') {
       for (let attempt = 0; attempt < 12; attempt++) {
         const seed = take(v => hasKanji(v.w) && short(v), 1)[0];
         if (!seed) break;
         const ks = [...seed.w].filter(ch => hasKanji(ch));
         const k = ks[Math.floor(this.rand() * ks.length)];
-        const family = near(seed.lv).filter(x => x.w.includes(k) && x.id !== seed.id);
-        if (family.length < want - 1) continue;
+        const family = VOCAB.filter(x => ready.has(x.id) && x.w.includes(k) && x.id !== seed.id && short(x) && x.r !== seed.r);
+        if (!ready.has(seed.id) || !family.length) continue;
         const targets = [seed, ...shuffle(family, this.rand).filter((x, i, a) => a.findIndex(y => y.r === x.r) === i).slice(0, want - 1)];
         const looks = LOOK[k] ?? [];
         const lookalike = near(seed.lv).filter(x => !x.w.includes(k) && looks.some(l => x.w.includes(l)));
