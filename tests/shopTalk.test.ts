@@ -22,5 +22,5 @@ describe('shop conversations', () => {
     expect(run('konbini', { a: 'card' })).toContain('カードをお願'); expect(run('konbini', { a: 'cash' })).toContain('ちょうど');
   });
   it('every customer has something to say', () => { for (const R of Object.values(PAINTED)) for (const p of R.people) if (!p.rival) { expect(smallTalk(p.id).length, p.id).toBeGreaterThan(0); for (const l of smallTalk(p.id)) expect(l?.ja, p.id).toBeTruthy(); } });
-  it('coming back is greeted as coming back', () => { for (const id of ['standing', 'shogi', 'arcade', 'coffee'] as TalkId[]) { expect(doorLine(id, 0)!.ja).toBeTruthy(); expect(doorLine(id, 1)!.ja).not.toBe(doorLine(id, 0)!.ja); expect(partingLine(id)!.ja).toBeTruthy(); } });
+  it('coming back is greeted as coming back', () => { for (const id of ALL) { expect(doorLine(id, 0)!.ja).toBeTruthy(); expect(doorLine(id, 1)!.ja).not.toBe(doorLine(id, 0)!.ja); for (const s of [true, false]) expect(partingLine(id, s)?.ja, id).toBeTruthy(); } });
 });

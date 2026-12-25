@@ -3,7 +3,10 @@ import { paintedRoom } from '../world/paintedRooms';
 import { ensureTextures } from '../world/fx';
 import { settings } from '../core/settings';
 import { challengerIn, wins } from '../world/challengers';
-import { townNow } from '../learn/ofuda';
+import { toWritten } from '../language/furigana';
+import { lineOf } from '../world/shopTalk';
+import { bossOf, foesIn, nextFoe } from '../content/yokai';
+import { keeperOf, townNow } from '../learn/ofuda';
 import { hasTown, setTown, townHere } from '../core/where';
 import type { TownState } from '../learn/town';
 import { compassCard, travelMap } from '../ui/journey';
@@ -48,6 +51,8 @@ const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
 /** Street objects of a kit's 'obj' row: name -> place in the row. `hide`: what the spirit calls it, and how high he glows. */
 const OBJ: Record<string, { i: number; hide?: string; lift?: number }> = { lamp: { i: 0, hide: 'street lamp', lift: 4 }, capsule: { i: 1, hide: 'capsule machine', lift: 1.4 }, bike: { i: 2, hide: 'delivery bike', lift: 0.8 }, planter: { i: 3, hide: 'flower bench', lift: 0.8 }, shogi: { i: 4, hide: 'shogi table', lift: 0.8 }, cat: { i: 5, hide: 'lucky cat', lift: 2 }, gate: { i: 6 }, cart: { i: 7, hide: 'food cart', lift: 1.4 } };
+/** Shops with someone outside calling to the street, and what they call (content/shopTalk.json). */
+const CALLS: Record<string, string> = { '串カツ 天馬': 'DO1', 'ラーメン 浪花屋': 'DO4' };
 const KITS = ['shin', 'neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances', 'konbini'];
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
@@ -141,12 +146,12 @@ export class TownScene extends Phaser.Scene {
     if (this.town === 'shinsekai') for (const k of ['tower', 'tower-back', 'gate-shinsekai']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
     if (!this.textures.exists('shrine-workshop')) this.load.image('shrine-workshop', 'art/world/shrine-workshop.webp');
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
-    if (!this.textures.exists('keeper-takeda')) this.load.image('keeper-takeda', 'art/npc/keeper-takeda.webp');
+    { const K = keeperOf(this.town); if (!this.textures.exists(K.img)) this.load.image(K.img, K.img); }
     for (const k of ['staff-chef-idle', 'staff-chef-greet', 'staff-chef-welcome', 'staff-clerk-idle', 'staff-clerk-bow', 'staff-clerk-invite']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
     for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2', 'tex-road', 'tex-slabs', 'tex-arcadefloor', 'tex-earth', 'tex-grass2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
     for (const k of KITS) if ((k !== 'shin' || this.town === 'shinsekai') && !this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
-    if (!this.textures.exists('abura-idle')) this.load.image('abura-idle', 'art/enemy/abura-idle.webp');
+    for (const f of [...foesIn(this.town), bossOf(this.town)]) if (f && !this.textures.exists(`${f.art}-idle`)) this.load.image(`${f.art}-idle`, `art/enemy/${f.art}-idle.webp`);
     this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
   }
 
@@ -196,7 +201,7 @@ export class TownScene extends Phaser.Scene {
     this.buildCanal();
 
     const back = lastPos && lastPos.town === this.town ? lastPos : null;
-    this.pos = back ? { x: back.x, y: back.y } : { x: this.tf.spawn[0], y: this.tf.spawn[1] };
+    this.pos = back ? { x: back.x, y: back.y } : this.tf.station ? { x: this.tf.station[2] + 3.2, y: (this.tf.station[1] + this.tf.station[3]) / 2 } : { x: this.tf.spawn[0], y: this.tf.spawn[1] };   // you come out of the station
 
     // protagonist
     const kids: Phaser.GameObjects.GameObject[] = [this.add.ellipse(0, 0, HERO_PX * 0.5, HERO_PX * 0.18, 0x000000, 0.45)];
@@ -213,7 +218,7 @@ export class TownScene extends Phaser.Scene {
     this.flameHome = { x: this.tf.flame[0], y: this.tf.flame[1] }; this.flamePos = { ...this.flameHome };
     const glow = this.add.image(0, -HERO_PX * 0.4, 'soft').setTint(0xff6a1a).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 70).setAlpha(0.5);
     const body = this.textures.exists('abura-idle') ? this.add.image(0, 0, 'abura-idle').setOrigin(0.5, 0.95).setScale(HERO_PX * 0.9 / 1448) : this.add.circle(0, -10, 8, 0xff7a1a);
-    this.flame = this.add.container(0, 0, [glow, body]);
+    this.flame = this.add.container(0, 0, [glow, body]); this.flameBody = body as Phaser.GameObjects.Image;
     this.tweens.add({ targets: glow, alpha: 0.25, yoyo: true, repeat: -1, duration: 380 });
     this.flame.setVisible(false);                                       // unseen until you draw it out of its hiding place
     this.senseGlow = this.add.image(0, 0, 'soft').setTint(0xff7a2a).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
@@ -241,9 +246,10 @@ export class TownScene extends Phaser.Scene {
     this.joyG = this.add.graphics();
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     // the shrine keeper waits outside the shrine and calls you in to practise
-    if (this.tf.shrine && this.textures.exists('keeper-takeda')) {
+    const K = keeperOf(this.town);
+    if (this.tf.shrine && this.textures.exists(K.img)) {
       const sp0 = (this.tf.shrine as { path?: number[] }).path, kx = sp0 ? sp0[0] - 1.0 : this.tf.shrine!.door[0] - 2.4, ky = sp0 ? sp0[3] + 1.0 : this.tf.shrine!.door[1] + 0.6, q = iso(kx, ky);   // beside the gate, on the pavement
-      const im = this.add.image(q.x, q.y, 'keeper-takeda').setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
+      const im = this.add.image(q.x, q.y, K.img).setOrigin(0.5, 0.985).setDepth(depthOf(kx, ky));
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, said: false };
     }
     // shops where someone plays Warlords have a shogi piece over the door
@@ -1109,8 +1115,8 @@ export class TownScene extends Phaser.Scene {
     // konbini glass sliding doors (they open as you walk up) under a lit brand band; staff stand beside the door
     for (const dr of this.dChunks.get(key) ?? []) {
       if (dr.poi.painted) {      // its front already has its own door: just warm light spilling onto the street, so you see it is open
-        const q = iso(dr.x - dr.dx * 0.6, dr.y - dr.dy * 0.6), gl = this.add.image(q.x, q.y, 'soft').setTint(0xffc878).setBlendMode(Phaser.BlendModes.ADD).setDepth(base + 4); gl.setScale(T * 1.9 / gl.width, T * 0.95 / gl.height).setAlpha(0.5);
-        this.tweens.add({ targets: gl, alpha: 0.32, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(gl); continue;
+        const q = iso(dr.x - dr.dx * 0.6, dr.y - dr.dy * 0.6), gl = this.add.image(q.x, q.y, 'soft').setTint(0xffc878).setBlendMode(Phaser.BlendModes.ADD).setDepth(base + 4); gl.setScale(T * 3 / gl.width, T * 1.5 / gl.height).setAlpha(0.75);
+        this.tweens.add({ targets: gl, alpha: 0.42, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(gl, ...this.openSign(dr)); continue;
       }
       const g = this.add.graphics(); extra.push(g);
       const rec = { dr, g, open: 0, staff: undefined as Phaser.GameObjects.Image | undefined, sx: 0, sy: 0, step: -1, until: 0, bubble: undefined as Phaser.GameObjects.Text | undefined };
@@ -1132,6 +1138,8 @@ export class TownScene extends Phaser.Scene {
         extra.push(m); (rec as { m?: Phaser.GameObjects.GameObject }).m = m;
         this.drawKonbiniGlass(rec);
       } else this.drawDoor(rec);
+      // only the places that really send someone out to call you in have staff at the door; the rest have a lit "open" sign
+      const calls = CALLS[dr.poi.n]; if (!calls) { if (dr.type !== 'konbini') extra.push(...this.openSign(dr)); continue; }
       const chef = dr.type === 'noodle' || dr.type === 'teishoku' || dr.type === 'izakaya', idle = chef ? 'staff-chef-idle' : 'staff-clerk-idle';
       if (this.textures.exists(idle)) {
         const ax = -dr.dy, ay = dr.dx;   // along the wall
@@ -1199,6 +1207,19 @@ export class TownScene extends Phaser.Scene {
       this.towerArt = im; im.once('destroy', () => { this.towerArt = undefined; }); extra.push(back, im, glow);
     }
   }
+  /** "Open": a lit box sign on the pavement by a door you can walk into, for shops with nobody calling you in. */
+  private openSign(d: Door): Phaser.GameObjects.GameObject[] {
+    const x = d.x - d.dy * 1.55 - d.dx * 0.35, y = d.y + d.dx * 1.55 - d.dy * 0.35, p = iso(x, y), H = HERO_PX * 0.92, W = H * 0.4, D = W * 0.55, c = this.add.container(p.x, p.y).setDepth(depthOf(x, y)), g = this.add.graphics();
+    const face = (pts: number[][], col: number) => g.fillStyle(col, 1).fillPoints(pts.map(([a, b]) => new Phaser.Math.Vector2(a, b)), true);
+    g.fillStyle(0x000000, 0.35).fillEllipse(0, 0, W * 1.7, W * 0.7);
+    face([[-W / 2, -H - W * 0.1], [W / 2, -H + W * 0.1], [W / 2, -W * 0.02], [-W / 2, -W * 0.22]], 0x2a1c18); face([[W / 2, -H + W * 0.1], [W / 2 + D * 0.6, -H - D * 0.12], [W / 2 + D * 0.6, -D * 0.35], [W / 2, -W * 0.02]], 0x1a1210);
+    face([[-W / 2, -H - W * 0.1], [W / 2, -H + W * 0.1], [W / 2 + D * 0.6, -H - D * 0.12], [-W / 2 + D * 0.6, -H - W * 0.42]], 0x4a3228);
+    face([[-W * 0.42, -H * 0.93 - W * 0.05], [W * 0.42, -H * 0.93 + W * 0.13], [W * 0.42, -H * 0.13 + W * 0.05], [-W * 0.42, -H * 0.13 - W * 0.13]], 0xfff0c4);
+    const t = this.add.text(0, -H * 0.53 + W * 0.02, '営\n業\n中', { fontFamily: '"Shippori Mincho","Noto Serif JP",serif', fontSize: `${Math.round(H * 0.245)}px`, fontStyle: '800', color: '#b3241c', align: 'center', lineSpacing: -H * 0.05, resolution: 3 }).setOrigin(0.5).setRotation(0.02);
+    const gl = this.add.image(0, -H * 0.5, 'soft').setTint(0xffd27a).setBlendMode(Phaser.BlendModes.ADD); gl.setScale(H * 2.1 / gl.width).setAlpha(0.55);
+    this.tweens.add({ targets: gl, alpha: 0.28, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); c.add([gl, g, t]); return [c];
+  }
+  private flameBody?: Phaser.GameObjects.Image; private foe?: string;
   private laneRoof = new Set<Phaser.GameObjects.Graphics>();
   /** In the lane, or just behind it: the roof turns to a faint outline so you see yourself. */
   private fadeLane() { const l = this.tf.lane; if (!l || !this.laneRoof.size) return; const { x, y } = this.pos, inside = x > l[0] - 1 && x < l[2] + 0.6 && y > l[1] - 1 && y < l[3] + 1; for (const g of this.laneRoof) g.setAlpha(g.alpha + ((inside ? 0.1 : 1) - g.alpha) * 0.14); }
@@ -1631,10 +1652,10 @@ export class TownScene extends Phaser.Scene {
         this.greeted.add(id); if (leaving) { left!.key = ''; left!.until = now + 3000; }
         r.step = 0; r.until = now + 1100;
         const q = iso(r.sx, r.sy, 2.3);
-        const line = leaving ? 'ありがとうございました！' : r.dr.type === 'izakaya' ? 'いらっしゃいませー！' : 'いらっしゃいませ！';
+        const said = leaving ? null : lineOf(CALLS[r.dr.poi.n]), line = said ? toWritten(said.ja) : ''; if (!said) { r.step = -1; continue; }      // on the way out you've just heard them inside
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
-        void say(line, { speaker: chef ? 'vv-aoyama' : 'vv-tsumugi', volume: 0.55 }).catch(() => undefined);
+        void say(said.ja, { speaker: r.dr.type === 'izakaya' ? 'vv-benizakura' : 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
@@ -1719,9 +1740,9 @@ export class TownScene extends Phaser.Scene {
       const away = Math.hypot(this.pos.x - se.x, this.pos.y - se.y); if (away > 6) se.said = false;      // once per visit, like the shop staff
       if (away < 4 && !se.said && !this.menuOpen(now)) {
         se.said = true;
-        const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, '練習しましょう！', { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
+        const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, toWritten(keeperOf(this.town).call ?? '練習{れんしゅう}しましょう！'), { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
-        void say('練習しましょう！', { speaker: 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
+        void say(keeperOf(this.town).call ?? '練習しましょう！', { speaker: keeperOf(this.town).voice ?? 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
       }
     }
 
@@ -2146,7 +2167,7 @@ export class TownScene extends Phaser.Scene {
     const h = hideout; if (!h || this.starting || this.inWorkshop) return;
     this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); this.senseBtn!.classList.remove('show');
     const el = document.createElement('div'); el.className = 'sense-ask'; el.dataset.menu = '1';
-    el.innerHTML = `<div class="mg-panel"><p>${this.prog?.phase === 'boss' ? `The ${h.what} shakes. The great spirit of this town is inside, and it will ask you everything you learned here.` : `Something is hiding in the ${h.what}. A small flame flickers inside, and it knows you’re there.`}</p><div><button class="mg-panel go">Draw it out and fight</button><button class="mg-panel">Leave it alone</button></div></div>`;
+    el.innerHTML = `<div class="mg-panel"><p>${this.prog?.phase === 'boss' ? `The ${h.what} shakes. The great spirit of this town is inside, and it will ask you everything you learned here.` : `Something is hiding in the ${h.what}. It glows faintly in there, and it knows you’re here.`}</p><div><button class="mg-panel go">Draw it out and fight</button><button class="mg-panel">Leave it alone</button></div></div>`;
     document.body.appendChild(el);
     const fight = await new Promise<boolean>(r => el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => r(b.classList.contains('go')))));
     el.remove(); this.inWorkshop = false;
@@ -2154,6 +2175,9 @@ export class TownScene extends Phaser.Scene {
     this.starting = true;
     const dx = this.pos.x - h.x, dy = this.pos.y - h.y, L = Math.hypot(dx, dy) || 1;                       // he bursts out on your side of the object
     this.flamePos = { x: h.x + dx / L * 0.7, y: h.y + dy / L * 0.7 }; const q = iso(this.flamePos.x, this.flamePos.y, this.floorZ(h.x, h.y));
+    // whoever it is this time jumps out of the thing it was hiding in
+    const foe = this.prog?.phase === 'boss' ? bossOf(this.town) ?? nextFoe(this.town) : nextFoe(this.town); this.foe = foe.art;
+    if (this.textures.exists(`${foe.art}-idle`)) { const k = HERO_PX * (foe.says ? 1.7 : 1.05); this.flameBody!.setTexture(`${foe.art}-idle`).setOrigin(0.5, 0.95); this.flameBody!.setScale(k / this.flameBody!.height); (this.flame.list[0] as Phaser.GameObjects.Image).setTint(foe.glow); }
     this.flame.setPosition(q.x, q.y).setVisible(true).setScale(0.05); this.senseGlow!.setVisible(false);
     this.tweens.add({ targets: this.flame, scale: 1, duration: 420, ease: 'Back.easeOut' });
     this.time.delayedCall(520, () => { hideout = null; this.startEncounter(); });
@@ -2167,6 +2191,6 @@ export class TownScene extends Phaser.Scene {
     cam.pan(this.flame.x, this.flame.y - 20, 450, 'Sine.easeInOut');
     cam.zoomTo(cam.zoom * 1.8, 650, 'Sine.easeIn');
     this.time.delayedCall(500, () => cam.flash(250, 255, 240, 220));
-    this.time.delayedCall(720, () => this.scene.start('combat', { town: this.town, boss: this.prog?.phase === 'boss' }));
+    this.time.delayedCall(720, () => this.scene.start('combat', { town: this.town, boss: this.prog?.phase === 'boss', foe: this.foe }));
   }
 }

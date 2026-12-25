@@ -1,12 +1,12 @@
 {
  "lines": {
   "R1a": {
-   "ja": "いらっしゃい！食券{しょっけん}、お預{あず}かりします。",
-   "en": "Welcome! I'll take your meal ticket."
+   "ja": "食券{しょっけん}、お預{あず}かりします。",
+   "en": "I'll take your meal ticket."
   },
   "R1b": {
-   "ja": "いらっしゃい！食券{しょっけん}、お願{ねが}いします。",
-   "en": "Welcome! Your meal ticket, please."
+   "ja": "食券{しょっけん}、お願{ねが}いします。",
+   "en": "Your meal ticket, please."
   },
   "R2": {
    "ja": "麺{めん}の硬{かた}さは？",
@@ -53,8 +53,8 @@
    "en": "Thank you! Come again!"
   },
   "K1": {
-   "ja": "いらっしゃいませ。お弁当{べんとう}、温{あたた}めますか？",
-   "en": "Hello. Shall I heat up your bento?"
+   "ja": "お弁当{べんとう}、温{あたた}めますか？",
+   "en": "Shall I heat up your bento?"
   },
   "K1b": {
    "ja": "こちら、温{あたた}めますか？",
@@ -97,8 +97,8 @@
    "en": "Thank you very much. Please come again."
   },
   "T1": {
-   "ja": "いらっしゃい！何名{なんめい}さん？",
-   "en": "Welcome! How many of you?"
+   "ja": "何名{なんめい}さん？",
+   "en": "How many of you?"
   },
   "T2": {
    "ja": "お飲{の}み物{もの}、先{さき}に聞{き}いとこか？",
@@ -121,8 +121,8 @@
    "en": "Thanks! Come again, okay?"
   },
   "U1": {
-   "ja": "いらっしゃい。温{あたた}かいのと冷{つめ}たいの、どっちにしましょ？",
-   "en": "Welcome. Hot or cold, which would you like?"
+   "ja": "温{あたた}かいのと冷{つめ}たいの、どっちにしましょ？",
+   "en": "Hot or cold, which would you like?"
   },
   "U2": {
    "ja": "並{なみ}でええですか？",
@@ -169,8 +169,8 @@
    "en": "Is it all right to put this on one bill?"
   },
   "F1": {
-   "ja": "いらっしゃいませ。店内{てんない}でお召{め}し上{あ}がりですか？",
-   "en": "Welcome. Will you be eating in?"
+   "ja": "店内{てんない}でお召{め}し上{あ}がりですか？",
+   "en": "Will you be eating in?"
   },
   "F2": {
    "ja": "お飲{の}み物{もの}はお抹茶{まっちゃ}とほうじ茶{ちゃ}がございますが、どちらになさいますか？",
@@ -185,8 +185,8 @@
    "en": "How did you like it?"
   },
   "G1": {
-   "ja": "いらっしゃいませ。何{なに}かお探{さが}しですか？",
-   "en": "Welcome. Are you looking for anything in particular?"
+   "ja": "何{なに}かお探{さが}しですか？",
+   "en": "Are you looking for anything in particular?"
   },
   "G2": {
    "ja": "普段{ふだん}のサイズはおいくつですか？",
@@ -987,6 +987,230 @@
   "CP3c": {
    "ja": "ここに来{く}ると、肩{かた}の力{ちから}が抜{ぬ}けるんですよね。",
    "en": "Coming here, I can feel my shoulders relax."
+  },
+  "RE1a": {
+   "ja": "いらっしゃい！食券{しょっけん}、先{さき}に買{こ}うてください。",
+   "en": "Welcome! Please buy a meal ticket first."
+  },
+  "RE1b": {
+   "ja": "おっ、まいど！",
+   "en": "Oh, good to see you again!"
+  },
+  "RE1c": {
+   "ja": "いらっしゃい！今日{きょう}もスープ、ええ出来{でき}や。",
+   "en": "Welcome! The soup's come out well again today."
+  },
+  "RE2": {
+   "ja": "また頼{たの}んますわ！",
+   "en": "Hope to see you again!"
+  },
+  "RE3": {
+   "ja": "まいど！",
+   "en": "Thanks!"
+  },
+  "KE1a": {
+   "ja": "いらっしゃいませー。",
+   "en": "Welcome."
+  },
+  "KE1b": {
+   "ja": "いらっしゃいませ。どうぞご利用{りよう}くださいませ。",
+   "en": "Welcome. Please come on in."
+  },
+  "KE1c": {
+   "ja": "いらっしゃいませ。ただいま、からあげが揚{あ}げたてです。いかがですか？",
+   "en": "Welcome. Our fried chicken is fresh out of the fryer. Would you like some?"
+  },
+  "KE2": {
+   "ja": "ありがとうございましたー。",
+   "en": "Thank you."
+  },
+  "KE3": {
+   "ja": "ありがとうございまーす！",
+   "en": "Thank you!"
+  },
+  "TE1a": {
+   "ja": "いらっしゃい！どうぞ、入{はい}って入{はい}って！",
+   "en": "Welcome! Come in, come in!"
+  },
+  "TE1b": {
+   "ja": "まいど！待{ま}ってたで！",
+   "en": "Hello again! I've been waiting for you!"
+  },
+  "TE1c": {
+   "ja": "あ、いらっしゃい！今日{きょう}もええネタ入{はい}ってるで！",
+   "en": "Oh, welcome! We've got good stuff to fry again today!"
+  },
+  "TE2": {
+   "ja": "また今度{こんど}、食{た}べに来{き}てな！",
+   "en": "Come and eat with us next time!"
+  },
+  "TE3": {
+   "ja": "ほな、気{き}ぃつけてな！",
+   "en": "Take care, then!"
+  },
+  "UE1a": {
+   "ja": "いらっしゃい。お好{す}きなとこへ、どうぞ。",
+   "en": "Welcome. Sit wherever you like."
+  },
+  "UE1b": {
+   "ja": "まいど、おおきに。どうぞ。",
+   "en": "Thank you for coming again. Come on in."
+  },
+  "UE1c": {
+   "ja": "いらっしゃい。ゆっくりしてってください。",
+   "en": "Welcome. Take your time."
+  },
+  "UE2": {
+   "ja": "またいつでも寄{よ}ってくださいな。",
+   "en": "Drop by any time."
+  },
+  "UE3": {
+   "ja": "おおきに。気{き}ぃつけて。",
+   "en": "Thank you. Take care."
+  },
+  "HE1a": {
+   "ja": "いらっしゃいませ。お好{す}きな席{せき}へどうぞ。",
+   "en": "Welcome. Please sit anywhere you like."
+  },
+  "HE1b": {
+   "ja": "あら、いらっしゃい！また来{き}てくれはったんですね。",
+   "en": "Oh, welcome! You came back to see us."
+  },
+  "HE1c": {
+   "ja": "いらっしゃい。今日{きょう}の日替{ひが}わり、おすすめですよ。",
+   "en": "Welcome. I recommend today's special."
+  },
+  "HE2": {
+   "ja": "また食{た}べに来{き}てくださいね。",
+   "en": "Please come and eat with us again."
+  },
+  "HE3": {
+   "ja": "気{き}ぃつけて帰{かえ}ってくださいね。",
+   "en": "Get home safely, won't you?"
+  },
+  "FE1a": {
+   "ja": "ようこそ、いらっしゃいませ。",
+   "en": "Welcome, do come in."
+  },
+  "FE1b": {
+   "ja": "まあ、いつもありがとうございます。",
+   "en": "Oh, thank you for always coming."
+  },
+  "FE1c": {
+   "ja": "いらっしゃいませ。またお顔{かお}が見{み}られて、うれしいです。",
+   "en": "Welcome. I'm so happy to see you again."
+  },
+  "FE2": {
+   "ja": "また、お寄{よ}りくださいませ。",
+   "en": "Please stop by again."
+  },
+  "FE3": {
+   "ja": "どうぞ、お気{き}をつけて。",
+   "en": "Please take care."
+  },
+  "GE1a": {
+   "ja": "いらっしゃいませ。どうぞ、お手{て}に取{と}ってご覧{らん}ください。",
+   "en": "Welcome. Please feel free to pick things up and have a look."
+  },
+  "GE1b": {
+   "ja": "いらっしゃいませ。またお越{こ}しいただき、ありがとうございます。",
+   "en": "Welcome. Thank you for coming back."
+  },
+  "GE1c": {
+   "ja": "いらっしゃいませ。新作{しんさく}が入荷{にゅうか}しております。",
+   "en": "Welcome. Our new pieces have come in."
+  },
+  "GE2": {
+   "ja": "ありがとうございました。またお待{ま}ちしております。",
+   "en": "Thank you. We look forward to seeing you again."
+  },
+  "GE3": {
+   "ja": "お気{き}をつけてお帰{かえ}りくださいませ。",
+   "en": "Please have a safe trip home."
+  },
+  "SE3": {
+   "ja": "ほな、またね！",
+   "en": "See you, then!"
+  },
+  "JE3": {
+   "ja": "今度{こんど}は、もっとゆっくりしていってくださいね。",
+   "en": "Do stay longer next time."
+  },
+  "AE3": {
+   "ja": "お気{き}をつけてー！",
+   "en": "Take care!"
+  },
+  "CE3": {
+   "ja": "お忘{わす}れ物{もの}はございませんか？",
+   "en": "Do you have everything with you?"
+  },
+  "DO1": {
+   "ja": "串{くし}カツ、揚{あ}げたてやでー！食{た}べてってやー！",
+   "en": "Kushikatsu, fresh out of the fryer! Come and have some!"
+  },
+  "DO2": {
+   "ja": "お席{せき}、すぐご案内{あんない}できますよー！いかがですかー！",
+   "en": "We can seat you right away! How about it?"
+  },
+  "DO3": {
+   "ja": "たこ焼{や}き、焼{や}きたてですよー！いかがですかー！",
+   "en": "Takoyaki, fresh off the grill! Would you like some?"
+  },
+  "DO4": {
+   "ja": "いらっしゃい、いらっしゃい！お一人{ひとり}さまも、どうぞー！",
+   "en": "Come in, come in! Table for one is fine too!"
+  },
+  "KN1": {
+   "ja": "はい、いらっしゃい！特等席{とくとうせき}、空{あ}いてるよ。今日{きょう}も楽{たの}しく覚{おぼ}えよか！",
+   "en": "Come in, come in! The best seat in the house is free. Let's have fun learning today, too!"
+  },
+  "KN1b": {
+   "ja": "よう来{き}たねえ！ほな、開演{かいえん}やで。準備{じゅんび}はええ？",
+   "en": "Glad you came! Well then, the show's starting. Are you ready?"
+  },
+  "KN1c": {
+   "ja": "ええとこに来{き}たなあ！一{ひと}つずつ、ゆっくりいこか。",
+   "en": "You've come at just the right time! Let's take it slowly, one at a time."
+  },
+  "KN2": {
+   "ja": "練習{れんしゅう}、していかへん？",
+   "en": "Why not come in and practice?"
+  },
+  "KN2b": {
+   "ja": "ちょっと寄{よ}っていき！もうすぐ始{はじ}まるで！",
+   "en": "Come on in for a bit! We're about to start!"
+  },
+  "DB1": {
+   "ja": "うちには、目{め}ぇが百{ひゃく}もあるんや。この町{まち}の言葉{ことば}、ほんまに知{し}ってるか、見抜{みぬ}いたるで。",
+   "en": "I've got a hundred eyes, you know. I'll see right through you if you don't really know this town's words."
+  },
+  "DB2": {
+   "ja": "ここからが本番{ほんばん}やで！百{ひゃく}の目{め}ぇ、全部{ぜんぶ}で見{み}たるわ！",
+   "en": "Now the real show begins! I'll be watching you with all hundred eyes!"
+  },
+  "DB2b": {
+   "ja": "あかんあかん！ちゃんと見{み}えてるで！",
+   "en": "No, no! I saw that!"
+  },
+  "DB3": {
+   "ja": "ああ、まぶし！うちの負{ま}けや。町{まち}の灯{あか}り、返{かえ}すわ。けど、忘{わす}れたら、すぐ見{み}つけるで。",
+   "en": "Ah, too bright! You win. I'll give the town its light back. But if you forget, I'll spot it right away."
+  },
+  "NB1": {
+   "ja": "ヒョー、ヒョー……。真{ま}っ暗{くら}な夜{よる}は、ええもんやなあ。灯{あか}りが欲{ほ}しいんか？ほな、この町{まち}の言葉{ことば}で呼{よ}んでみ。",
+   "en": "Hyoo, hyoo... A pitch-dark night is a fine thing. Is it the light you want? Then try calling it in this town's words."
+  },
+  "NB2": {
+   "ja": "夜{よる}はまだ長{なが}いでえ。猿{さる}も虎{とら}も蛇{へび}も、みんなで聞{き}いたるわ。",
+   "en": "The night is still long. Monkey, tiger and snake, we'll all be listening."
+  },
+  "NB2b": {
+   "ja": "ヒョッヒョッ、迷{まよ}うたな？闇{やみ}は深{ふか}いでえ。",
+   "en": "Hyo hyo, lost your way? The dark runs deep."
+  },
+  "NB3": {
+   "ja": "ヒョー……。わしの夜{よる}も、ここまでか。町{まち}の灯{あか}り、返{かえ}しといたる。けど、忘{わす}れたら、また川{かわ}を流{なが}れて戻{もど}ってくるで。",
+   "en": "Hyoo... So this is where my night ends. I'll give the town its light back. But forget, and I'll come drifting back along the river."
   }
  },
  "replies": {

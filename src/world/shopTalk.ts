@@ -137,10 +137,10 @@ const SMALLTALK: Record<string, string | string[]> = {
 /** Everything a customer has to say, one line per tap. */
 export const smallTalk = (who: string): Said[] => [SMALLTALK[who] ?? []].flat().map(id => LINES[id]);
 
-/** What you hear as you walk in, and when you leave without ordering. */
-const DOOR: Partial<Record<TalkId, string>> = { standing: 'SE', shogi: 'JE', arcade: 'AE', coffee: 'CE' };
-export function doorLine(id: TalkId, n: number, r: R = Math.random): Said | undefined { const p = DOOR[id]; if (!p) return; return LINES[p + (n === 0 ? '1a' : id === 'coffee' ? (n > 3 ? '1b' : '1c') : pick(['1b', '1c'], r))]; }
-export const partingLine = (id: TalkId): Said | undefined => DOOR[id] ? LINES[`${DOOR[id]}2`] : undefined;
+/** What you hear as you walk in, and as you leave (3: after ordering, 2: without). Each shop talks like that kind of shop in that town. */
+const DOOR: Record<TalkId, string> = { ramen: 'RE', konbini: 'KE', kushi: 'TE', udon: 'UE', teishoku: 'HE', sweets: 'FE', boutique: 'GE', standing: 'SE', shogi: 'JE', arcade: 'AE', coffee: 'CE' };
+export function doorLine(id: TalkId, n: number, r: R = Math.random): Said { return LINES[DOOR[id] + (n === 0 ? '1a' : id === 'coffee' ? (n > 3 ? '1b' : '1c') : pick(['1b', '1c'], r))]; }
+export const partingLine = (id: TalkId, served: boolean): Said => LINES[DOOR[id] + (served ? '3' : '2')];
 
 const KEY = 'yomichi.shopTalk';
 const done = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, number>; } catch { return {}; } };

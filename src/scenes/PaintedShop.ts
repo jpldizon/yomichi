@@ -90,8 +90,8 @@ export class PaintedShopScene extends Phaser.Scene {
     this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
 
     this.nameTag = document.createElement('div'); this.nameTag.className = 'place-label show'; this.nameTag.textContent = this.info.name; document.body.appendChild(this.nameTag);
-    const hi = doorLine(this.R.art, visitsDone(this.R.art)); if (hi) void say(hi.ja, { speaker: SERVICE[this.R.art].voice });
-    getUI().banner(`「${hi ? toWritten(hi.ja) : this.info.greeting}」`); this.time.delayedCall(2600, () => getUI().banner(null));
+    const hi = doorLine(this.R.art, visitsDone(this.R.art)); void say(hi.ja, { speaker: this.voice });
+    getUI().banner(`「${toWritten(hi.ja)}」`); this.time.delayedCall(2600, () => getUI().banner(null));
     this.cameras.main.fadeIn(220, 0, 0, 0); this.place();
     (window as unknown as { yomichi: unknown }).yomichi = { interior: this };
   }
@@ -130,12 +130,13 @@ export class PaintedShopScene extends Phaser.Scene {
     el.innerHTML = `<button class="mg-panel order">${S.act}</button>${c ? `<button class="mg-panel duel">Play Warlords with the ${c.name.toLowerCase()}</button>` : ''}`; document.body.appendChild(el);
     el.querySelector('.order')!.addEventListener('click', () => void this.serve()); el.querySelector('.duel')?.addEventListener('click', () => void this.play());
   }
+  private get voice() { return this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : SERVICE[this.R.art].voice; }
   private async serve() {
     if (this.playing || this.panel) return;
     if (this.R.ticket && !this.bowl) { getUI().toast('Buy a ticket from the machine by the door first', 2600); return; }
     const S = SERVICE[this.R.art]; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.hush(); getUI().banner(null);
     try {
-      const done = await talkPanel(this.R.art, S.who, this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : S.voice, this.bowl ?? undefined);
+      const done = await talkPanel(this.R.art, S.who, this.voice, this.bowl ?? undefined);
       if (done) { this.bowl = null; this.served = true; }
     } finally { this.playing = false; }
   }
@@ -203,7 +204,7 @@ export class PaintedShopScene extends Phaser.Scene {
   private frame(f: string) { const k = `ow-${this.dir}-${f}`; if (this.hero && this.textures.exists(k) && this.hero.texture.key !== k) { this.hero.setTexture(k); this.hero.setScale(this.R.hero / (this.hero.height * 0.985)); } }
   private async play() { if (!this.master || this.playing) return; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.acts?.classList.remove('show'); this.hush(); try { await challengeMatch(this.game, this.master); } finally { this.playing = false; } }
   private leave() {
-    this.leaving = true; getUI().banner(null); const bye = this.served ? undefined : partingLine(this.R.art); if (bye) { void say(bye.ja, { speaker: SERVICE[this.R.art].voice }); getUI().toast(`「${toWritten(bye.ja)}」 ${bye.en}`, 2200); }
+    this.leaving = true; getUI().banner(null); const bye = partingLine(this.R.art, this.served); void say(bye.ja, { speaker: this.voice }); getUI().toast(`「${toWritten(bye.ja)}」 ${bye.en}`, 2400);
     setReturnPos(this.doorOut.x, this.doorOut.y);
     this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true, shop: this.poi }));
   }

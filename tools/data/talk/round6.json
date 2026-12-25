@@ -1,0 +1,56 @@
+{
+ "lines": {
+  "NB1": {
+   "ja": "ヒョー、ヒョー……。真{ま}っ暗{くら}な夜{よる}は、ええもんやなあ。灯{あか}りが欲{ほ}しいんか？ほな、この町{まち}の言葉{ことば}で呼{よ}んでみ。",
+   "en": "Hyoo, hyoo... A pitch-dark night is a fine thing. Is it the light you want? Then try calling it in this town's words."
+  },
+  "NB2": {
+   "ja": "夜{よる}はまだ長{なが}いでえ。猿{さる}も虎{とら}も蛇{へび}も、みんなで聞{き}いたるわ。",
+   "en": "The night is still long. Monkey, tiger and snake, we'll all be listening."
+  },
+  "NB2b": {
+   "ja": "ヒョッヒョッ、迷{まよ}うたな？闇{やみ}は深{ふか}いでえ。",
+   "en": "Hyo hyo, lost your way? The dark runs deep."
+  },
+  "NB3": {
+   "ja": "ヒョー……。わしの夜{よる}も、ここまでか。町{まち}の灯{あか}り、返{かえ}しといたる。けど、忘{わす}れたら、また川{かわ}を流{なが}れて戻{もど}ってくるで。",
+   "en": "Hyoo... So this is where my night ends. I'll give the town its light back. But forget, and I'll come drifting back along the river."
+  }
+ },
+ "bosses": {
+  "dotonbori": {
+   "town": "dotonbori",
+   "name": {
+    "ja": "鵺{ぬえ}",
+    "en": "Night Chimera"
+   },
+   "romaji": "Nue",
+   "sub": "The great spirit of Dōtonbori",
+   "line": "A beast with a monkey's head, a tanuki's body, a tiger's legs and a snake for a tail; shot down in Kyoto, its body is said to have drifted down the river to Osaka, where villagers buried it."
+  },
+  "shinsekai": {
+   "town": "shinsekai",
+   "name": {
+    "ja": "百々目鬼{どどめき}",
+    "en": "Demon of a Hundred Eyes"
+   },
+   "romaji": "Dodomeki",
+   "sub": "The great spirit of Shinsekai",
+   "line": "A demon from Toriyama Sekien's 18th-century picture books: a woman whose long arms are covered in eyes, here glowing gold."
+  }
+ },
+ "yokai": {
+  "kamaitachi": {
+   "ja": "鎌鼬{かまいたち}",
+   "en": "Kamaitachi",
+   "town": "dotonbori",
+   "line": "A weasel with claws like sickles that rides the whirlwind, leaving cuts that are said not to hurt or bleed.",
+   "attacks": {
+    "ember": "Wind Nick",
+    "sweep": "Whirlwind Slash",
+    "false": "False Gust",
+    "blackout": "Blinding Dust"
+   }
+  }
+ }
+}

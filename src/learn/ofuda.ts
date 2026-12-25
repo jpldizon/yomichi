@@ -1,6 +1,7 @@
 // Ofuda: the words the player has made at a shrine. Combat may only use these (when Playtest mode is off).
 // Saved in its own slot. In Playtest mode nothing is saved: ofuda made then last only until the app reloads.
 
+import DRAWN from '../content/yokaiArt.json';
 import { loadSlot, saveSlot } from '../save/db';
 import { settings } from '../core/settings';
 import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
@@ -87,7 +88,9 @@ const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> =
 };
 /** The eight regions; each has its own shrine keeper (names and lines: language review, 23 Dec). */
 export type Region = 'hokkaido' | 'tohoku' | 'kanto' | 'chubu' | 'kansai' | 'chugoku' | 'shikoku' | 'kyushu';
-export const KEEPERS: Record<Region, { name: string; greet: string; en: string; img: string }> = {
+/** `call`: what they call out from the gate; `voice`: whose clips they use. */
+export interface Keeper { name: string; greet: string; en: string; img: string; call?: string; voice?: string }
+export const KEEPERS: Record<Region, Keeper> = {
   hokkaido: { name: '高木{たかぎ}先生{せんせい}', greet: 'こんにちは。今日{きょう}もゆっくり学{まな}びましょう。', en: 'Hello. Let’s take our time learning today.', img: 'art/npc/keeper-hokkaido.webp' },
   tohoku: { name: '今野{こんの}先生{せんせい}', greet: 'おお、よく来{き}たね。さあ、お入{はい}り。', en: 'Oh, you made it! Come on in.', img: 'art/npc/keeper-tohoku.webp' },
   kanto: { name: '森{もり}先生{せんせい}', greet: 'こんにちは！今日{きょう}もがんばりましょう！', en: 'Hello! Let’s do our best again today!', img: 'art/npc/keeper-mori.webp' },
@@ -106,7 +109,12 @@ const REGION_OF: Record<string, Region> = Object.fromEntries(Object.entries({
   shikoku: ['Tokushima', 'Kagawa', 'Ehime', 'Kochi'], kyushu: ['Fukuoka', 'Saga', 'Nagasaki', 'Kumamoto', 'Oita', 'Miyazaki', 'Kagoshima', 'Okinawa'],
 } as Record<Region, string[]>).flatMap(([r, ps]) => ps.map(p => [p, r as Region])));
 /** The keeper at a town's shrine: the one for its prefecture's region. */
-export function keeperOf(town: string) {
+/** Towns with a keeper of their own; the others share their region's. */
+const TOWN_KEEPERS: Record<string, Keeper> = {
+  shinsekai: { name: '辻{つじ}先生{せんせい}', greet: 'はい、いらっしゃい！特等席{とくとうせき}、空{あ}いてるよ。今日{きょう}も楽{たの}しく覚{おぼ}えよか！', en: 'Come in, come in! The best seat in the house is free. Let’s have fun learning today, too!', img: 'art/npc/keeper-tsuji.webp', call: '練習{れんしゅう}、していかへん？', voice: 'vv-metan' },
+};
+export function keeperOf(town: string): Keeper {
+  if (TOWN_KEEPERS[town] && DRAWN.includes(TOWN_KEEPERS[town].img)) return TOWN_KEEPERS[town];
   const pref = JOURNEY.find(j => j.towns.some(t => t.id === town))?.pref ?? 'Osaka';
   return KEEPERS[REGION_OF[pref] ?? 'kansai'];
 }

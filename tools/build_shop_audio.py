@@ -34,6 +34,10 @@ yen = {k: v.replace("'", '').replace(' ', '').split(',') for k, v in re.findall(
 for k, shop, sp, p, v, i in (('S', 'standing', 'vv-tsumugi', -.1, 1.08, 1.2), ('J', '', 'vv-whitecul', -.03, .98, 1.0), ('A', '', 'vv-kurono', .04, 1.12, 1.1), ('C', 'coffee', 'vv-aoyama', -.02, .92, .95)):
     for x in own(k): add(sp, [L[x].replace('{円}', y) for y in yen[shop]] if '{円}' in L[x] else [x], p, v, i)
 for who, sp, p, v in (('SP1', 'vv-benizakura', -.06, .9), ('SP2', 'vv-metan', .02, 1.08), ('SP3', 'vv-aoyama', -.05, 1.05), ('JP1', 'vv-benizakura', -.1, .82), ('JP2', 'vv-kurono', .06, 1.1), ('JP3', 'vv-aoyama', .03, 1.05), ('AP1', 'vv-metan', -.03, 1.05), ('AP2', 'vv-benizakura', .02, 1.0), ('AP3', 'vv-kurono', .03, 1.12), ('CP1', 'vv-whitecul', -.08, .86), ('CP2', 'vv-kurono', -.05, .9), ('CP3', 'vv-tsumugi', -.02, 1.0)): add(sp, [who + x for x in 'abc'], p, v)
+# walking in, leaving and calling out, in Dotonbori; the teacher and the boss of Shinsekai
+for k, sp, p, v, i in (('RE', 'vv-aoyama', 0, 1.05, 1.0), ('TE', 'vv-metan', -.06, 1.08, 1.15), ('UE', 'vv-kurono', -.05, .9, 1.0), ('HE', 'vv-whitecul', 0, 1.05, 1.0), ('FE', 'vv-whitecul', -.05, .94, 1.0), ('GE', 'vv-kurono', .02, 1.0, 1.0), ('KE', 'vv-kurono', 0, 1.12, 1.0), ('KE', 'vv-whitecul', -.05, 1.0, 1.0),
+    ('KN', 'vv-metan', -.02, 1.08, 1.25), ('DB', 'vv-whitecul', -.08, 1.02, 1.5), ('NB', 'vv-benizakura', -.12, .84, 1.4)): add(sp, [x for x in L if re.fullmatch(k + r'\d\w*', x)], p, v, i)
+add('vv-benizakura', ['DO1'], .02, 1.1, 1.3); add('vv-aoyama', ['DO4'], .02, 1.1, 1.25); add('vv-tsumugi', ['DO2', 'DO3'], 0, 1.1, 1.2)
 ch = open('src/world/challengers.ts').read()
 for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95), 'shinsekai-student': ('vv-kurono', .03, 1.12), 'shinsekai-novelist': ('vv-kurono', -.05, .9), 'shinsekai-porter': ('vv-aoyama', -.05, 1.05), 'shinsekai-master': ('vv-benizakura', -.1, .82)}.items():
     block = ch[ch.index(f"id: '{who}'"):]; block = block[:block.index("} },")]
