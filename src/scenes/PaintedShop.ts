@@ -204,7 +204,7 @@ export class PaintedShopScene extends Phaser.Scene {
   private frame(f: string) { const k = `ow-${this.dir}-${f}`; if (this.hero && this.textures.exists(k) && this.hero.texture.key !== k) { this.hero.setTexture(k); this.hero.setScale(this.R.hero / (this.hero.height * 0.985)); } }
   private async play() { if (!this.master || this.playing) return; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.acts?.classList.remove('show'); this.hush(); try { await challengeMatch(this.game, this.master); } finally { this.playing = false; } }
   private leave() {
-    this.leaving = true; getUI().banner(null); const bye = partingLine(this.R.art, this.served); void say(bye.ja, { speaker: this.voice }); getUI().toast(`「${toWritten(bye.ja)}」 ${bye.en}`, 2400);
+    this.leaving = true; getUI().banner(null); const bye = partingLine(this.R.art, this.served); void say(bye.ja, { speaker: this.voice }); getUI().toast(`「${toWritten(bye.ja)}」`, 2400);
     setReturnPos(this.doorOut.x, this.doorOut.y);
     this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('street', { fromShop: true, shop: this.poi }));
   }

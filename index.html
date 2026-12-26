@@ -550,6 +550,7 @@ body:has(.talk) .place-label { visibility: hidden; }
   body.boss #ehp .name { font-size: 19px; line-height: 1.1; } body.boss #ehp .track { margin-top: -1px; } body.boss #ehp .num { display: none; }
   body.boss #ehp::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -2px; background: radial-gradient(closest-side, rgba(8,5,8,.86) 45%, transparent); }
   @media (max-width: 520px) { body.boss #ehp { width: 70vw; } body.boss #ehp .name { font-size: 16px; white-space: nowrap; } body.boss #ehp .name .dim { font-size: 13px; } }
+  body[data-mode=street] #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 104px); }
   body.boss #ehp .name .dim { color: var(--paper); opacity: .9; }
   @media (orientation: landscape) { body:not([data-mode=street]) #banner { left: 39%; } }
   @media (max-width: 520px) { #banner { padding: 12px 44px 14px; top: calc(env(safe-area-inset-top) + 112px); } }

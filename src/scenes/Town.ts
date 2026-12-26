@@ -6,6 +6,7 @@ import { challengerIn, wins } from '../world/challengers';
 import { toWritten } from '../language/furigana';
 import { lineOf } from '../world/shopTalk';
 import { bossOf, foesIn, nextFoe } from '../content/yokai';
+import { doorOnWall } from '../world/doors';
 import { keeperOf, townNow } from '../learn/ofuda';
 import { hasTown, setTown, townHere } from '../core/where';
 import type { TownState } from '../learn/town';
@@ -253,7 +254,7 @@ export class TownScene extends Phaser.Scene {
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, said: false };
     }
     // shops where someone plays Warlords have a shogi piece over the door
-    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const p = d.poi.painted, q = p ? iso(d.x + d.dy * 1.9, d.y - d.dx * 1.9, 3.1) : iso(d.x, d.y, 4.6); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
+    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const p = d.poi.painted, q = p ? iso(d.x + d.dy * 1.9, d.y - d.dx * 1.9, 3.1) : iso(d.x + d.dx * 0.9, d.y + d.dy * 0.9, 2.75); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
     this.input.on('pointerdown', () => unlockAudio());
     const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
     this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
@@ -313,9 +314,10 @@ export class TownScene extends Phaser.Scene {
       if (d.canal?.grid && !(p as { play?: boolean }).play) return;   // in the small Dōtonbori only the chosen street-level shops open
       const [x, y] = p.door, L = Math.hypot(p.x - x, p.y - y) || 1, b = home.has(j) ? this.blds[home.get(j)!] : null;
       const frontage = b ? Math.max(5, Math.min(16, Math.max(b.maxX - b.minX, b.maxY - b.minY))) : 8;
-      const door: Door = { poi: p as ShopPoi, type, x, y, dx: (p.x - x) / L, dy: (p.y - y) / L, frontage, bi: home.get(j) };
+      const w = b && !(p as ShopPoi).painted ? doorOnWall(b.p, [x, y], type === 'konbini' ? 1.8 : 1.2) : { x, y, dx: (p.x - x) / L, dy: (p.y - y) / L };
+      const door: Door = { poi: p as ShopPoi, type, ...w, frontage, bi: home.get(j) };
       this.doors.push(door);
-      const k = `${Math.floor(x / CH)},${Math.floor(y / CH)}`; (this.dChunks.get(k) ?? this.dChunks.set(k, []).get(k)!).push(door);
+      const k = `${Math.floor(w.x / CH)},${Math.floor(w.y / CH)}`; (this.dChunks.get(k) ?? this.dChunks.set(k, []).get(k)!).push(door);
     });
   }
   // ---------- canal set pieces: bridge decks, tourist boats, river-walk furniture ----------
@@ -1099,6 +1101,7 @@ export class TownScene extends Phaser.Scene {
       const kit = v === C.arcade && this.cache.json.get('kit-arcade') ? 'arcade' : this.kitAt(x, y), props = this.kitList(kit, 'prop'); if (kit === 'avenue' || !props.length || hash(x * 3571 + y * 17) > 0.09) continue;
       // only against a wall the camera can see: the building is north (wall faces +y) or west (wall faces +x) of the cell
       const wallN = this.cellAt(x, y - 1) === C.building;
+      if (this.doors.some(d => Math.hypot(d.x - x - 0.5, d.y - y - 0.5) < 4)) continue;   // nothing parked in front of a shop you can enter
       if (!wallN) continue;   // painted props face down-left: they only sit flat against walls running along x (a side wall would leave them sideways, half in the wall)
       if (this.cellAt(x, y + 1) === C.building || this.cellAt(x + 1, y) === C.building) continue;   // a narrow gap: no room
       const k = Math.floor(hash(x * 131 + y * 7) * props.length), r = props[k], key = `prop-${k}`, tex = this.textures.get(`kit-${kit}`);
