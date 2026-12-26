@@ -32,7 +32,7 @@ def poses(name):
         cv2.imwrite(f'public/art/enemy/{name}-{p}.webp', cv2.warpAffine(np.dstack([c, al]), M, (W, h)), [cv2.IMWRITE_WEBP_QUALITY, 92])
     print(name, 'canvas', W, h, 'body', H)
 drawn = ['abura']
-for n in ('nue', 'dodomeki', 'kappa', 'kamaitachi', 'tanuki', 'nekomata'):
+for n in ('nue', 'dodomeki', 'kappa', 'kamaitachi', 'tanuki', 'nekomata', 'ningyo', 'nurikabe', 'yamawaro'):
     if os.path.exists(f'{A}/v5_{n}.png'): poses(n); drawn.append(n)
 for n in ('tsuji',):
     if os.path.exists(f'{A}/v5_{n}.png'):

@@ -59,6 +59,7 @@ PEOPLE = {
 KEEP = {'denim': [(524, 67)]}      # shut-in white that belongs to the person (her teeth), in the 1024-wide grid; all other such pockets are gaps
 exec(open('tools/cut_shops_people.py').read())      # the five shops of 25 December
 exec(open('tools/cut_shops_shinsekai.py').read())      # and Shinsekai's four
+exec(open('tools/cut_shops_nakasu.py').read())      # and Nakasu's six
 os.makedirs(O, exist_ok=True); meta = {}
 for room, R in ROOMS.items():
     im = cv2.resize(cv2.imread(R['src']), (1672, 941), interpolation=cv2.INTER_LANCZOS4); cv2.imwrite(f'{O}/{room}.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 86]); meta[room] = {'things': {}, 'people': {}}
