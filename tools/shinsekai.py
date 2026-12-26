@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shinsekai (public/towns/shinsekai.json): Ebisuchō Station, the main street to Tsūtenkaku, the street south of the tower and
+"""Superseded by shinsekai_fan.py, which starts from this layout (kept in tools/data/towns/shinsekai_grid.json). Shinsekai (public/towns/shinsekai.json): Ebisuchō Station, the main street to Tsūtenkaku, the street south of the tower and
 Janjan Yokochō, in their real order (street names © OpenStreetMap contributors), with distances shortened so the walk is
 small. Around them the whole district is filled with streets and buildings you can see but not walk into.
   python3 tools/shinsekai.py          World units are metres, x east, y south, like osm_town.py."""

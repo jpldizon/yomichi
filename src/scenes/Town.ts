@@ -38,7 +38,7 @@ interface TownFile {
   station?: [number, number, number, number];
   // towns laid out by their own tool (tools/shinsekai.py): where you may walk, which facade kit, and the things in the street
   /** a river across the front of the town: its two banks (y) and the bridge over it (x) */ river?: { y0: number; y1: number; bridge: [number, number] };
-  play?: [number, number, number, number][]; kit?: string; objects?: [string, number, number, number, number][]; strings?: [number, number, number][]; lane?: [number, number, number, number]; tower?: [number, number]; spawn: [number, number]; flame: [number, number];
+  play?: [number, number, number, number][]; kit?: string; objects?: [string, number, number, number, number][]; strings?: number[][]; lane?: [number, number, number, number]; tower?: [number, number]; spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
     grid?: { rw: number; rwS?: number; p1: number; p2: number; st: number; db: number; ew: number; cross: [number, number, string][]; stalls?: number[][]; lamps?: number[][]; furn?: number[][] } };
@@ -1187,9 +1187,9 @@ export class TownScene extends Phaser.Scene {
       if (k === 'lamp' || k === 'cart') { const gl = this.add.image(p.x, p.y - (k === 'lamp' ? 4 : 1.6) * T / 2, 'soft').setTint(0xffc46a).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / (k === 'lamp' ? 34 : 46)).setAlpha(0.32).setDepth(depthOf(x, y) + 1); extra.push(gl); }
     }
     // paper lanterns strung across the street, red and cream by turns, swaying a little
-    for (const [xa, y, xb] of this.tf.strings ?? []) {
+    for (const [xa, y, xb, yb = y, zb = 5.6] of this.tf.strings ?? []) {      // (a slanted street's lanterns end at another y)
       if (!inC(xa, y)) continue;
-      const z = (t: number) => 5.6 - 1.1 * 4 * t * (1 - t), at = (t: number) => iso(xa + (xb - xa) * t, y, z(t)), g = this.add.graphics().setDepth(depthOf((xa + xb) / 2 + 6, y + 6)); g.lineStyle(1.5, 0x1a1418, 0.9).beginPath();
+      const z = (t: number) => 5.6 + (zb - 5.6) * t - (zb < 5 ? 0.6 : 1.1) * 4 * t * (1 - t), at = (t: number) => iso(xa + (xb - xa) * t, y + (yb - y) * t, z(t)), g = this.add.graphics().setDepth(depthOf((xa + xb) / 2 + 6, (y + yb) / 2 + 6)); g.lineStyle(1.5, 0x1a1418, 0.9).beginPath();
       for (let i = 0; i <= 16; i++) { const p = at(i / 16); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); } g.strokePath();
       for (let i = 1; i < 10; i++) { const p = at(i / 10), red = i % 2, cy = p.y + 12; g.fillStyle(red ? 0xff6a4a : 0xffd890, 0.16).fillCircle(p.x, cy, 17); g.fillStyle(red ? 0xd8392c : 0xf6e2b8, 1).fillEllipse(p.x, cy, 15, 19); g.fillStyle(red ? 0xff8a5a : 0xfff6dc, 0.75).fillEllipse(p.x, cy, 8, 13); g.fillStyle(0x2a1c1a, 1).fillRect(p.x - 4, cy - 11, 8, 2.5).fillRect(p.x - 4, cy + 8.5, 8, 2.5); }
       this.tweens.add({ targets: g, y: 1.6, duration: 1700 + hash(y * 3 + xa) * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(g);
@@ -1567,11 +1567,12 @@ export class TownScene extends Phaser.Scene {
       for (const [x, y, z, u, v] of [[ax, ay, z1, r.u0, v0], [bx, by, z1, r.u1, v0], [bx, by, z0, r.u1, r.v1], [ax, ay, z0, r.u0, r.v1]] as const) { const p = iso(x, y, z); V.push(p.x, p.y, u, v); }
       I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
     };
-    const TB = this.tf.buildings[b.i] as { f?: string; s?: number }, tall = !!TOWN_KIT[name], wide = (r: UV) => { const q = r as UV & { w?: number; h?: number }; return (q.w ?? 6) / (q.h ?? 3.4); };
+    const TB = this.tf.buildings[b.i] as { f?: string; s?: number; w?: [number, number] }, tall = !!TOWN_KIT[name], wide = (r: UV) => { const q = r as UV & { w?: number; h?: number }; return (q.w ?? 6) / (q.h ?? 3.4); };
     const STORY = 3.4, shopish = b.k === 'shop' || b.k === 'food';
     // the longest visible face is the street front; the others are side walls, often blank in Japan
     let front = 0; faces.forEach((f, i) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L > Math.hypot(faces[front].b[0] - faces[front].a[0], faces[front].b[1] - faces[front].a[1])) front = i; });
     if (TB.f) front = Math.max(0, faces.findIndex(f => TB.f === 'e' ? Math.abs(f.a[0] - f.b[0]) < 0.1 : Math.abs(f.a[1] - f.b[1]) < 0.1));
+    if (TB.w) { const w = TB.w, off = (f: { a: [number, number]; b: [number, number] }) => Math.hypot((f.a[0] + f.b[0]) / 2 - w[0], (f.a[1] + f.b[1]) / 2 - w[1]); front = faces.reduce((m, f, i) => off(f) < off(faces[m]) ? i : m, 0); }      // a slanted street says which wall is its front
     const blankSides = tall || hash(seed + 77) < 0.6;
     faces.forEach((f, fi) => {
       const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 0.8) return;
@@ -2100,7 +2101,7 @@ export class TownScene extends Phaser.Scene {
     let inside: boolean, away: boolean;
     if (sp) {   // anywhere across the gate path, a couple of steps in past the torii
       const onPath = this.pos.x >= sp[0] - 0.2 && this.pos.x <= sp[2] + 0.2;
-      inside = onPath && this.pos.y < sp[3] - 1.4; away = !onPath || this.pos.y > sp[3] - 0.3;
+      inside = onPath && this.pos.y < sp[3] - 1.4 && this.pos.y > sp[1] - 1; away = !onPath || this.pos.y > sp[3] - 0.3;
     } else {
       const d = Math.hypot(this.pos.x - this.shrineDoor.x, this.pos.y - this.shrineDoor.y); inside = d < 0.9; away = d > 2.5;
     }
