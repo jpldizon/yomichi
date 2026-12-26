@@ -33,6 +33,8 @@ const PANELS: { bar: [Pt, Pt, Pt, Pt]; scr: [Pt, Pt, Pt, Pt] }[] = [{ bar: [[414
 const GLASS: Pt[][] = [[[224, 232], [364, 268], [364, 328], [224, 292]], [[628, 302], [832, 352], [832, 440], [632, 386]], [[1106, 432], [1322, 486], [1324, 564], [1108, 508]], [[440, 236], [486, 246], [486, 358], [440, 346]], [[514, 254], [556, 264], [556, 376], [514, 364]], [[912, 352], [956, 363], [956, 476], [912, 464]], [[990, 372], [1034, 383], [1034, 494], [990, 482]], [[1402, 476], [1450, 488], [1450, 600], [1402, 588]], [[1482, 495], [1528, 507], [1528, 618], [1482, 606]]];
 const SEATS: Pt[] = [[222, 430], [318, 456], [626, 534], [744, 564], [1106, 652], [1204, 678], [1298, 702]];
 const SIT = ['sleeper', 'mother2', 'headphones', 'lilac2', 'towel'], STAND = ['beige', 'gakuran', 'backpacker', 'grandpa2'];
+/** How far down the carriage picture its doorways begin. */
+const DOOR_TOP = 0.292;
 const SP = 330, RIDE = 24, STOP = 9;
 type Dir = 's' | 'se' | 'e' | 'ne' | 'n';
 const OCT: { d: Dir; flip: boolean }[] = [{ d: 'e', flip: false }, { d: 'se', flip: false }, { d: 's', flip: false }, { d: 'se', flip: true }, { d: 'e', flip: true }, { d: 'ne', flip: true }, { d: 'n', flip: false }, { d: 'ne', flip: false }];
@@ -126,10 +128,18 @@ export class RailScene extends Phaser.Scene {
     this.add.image(0, 0, 'rail-platform-front').setOrigin(0).setDepth(-2); 
     for (let k = -1; k < 3; k++) this.cars.push(this.add.mesh2d(0, 0, 'rail-trainside', [0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1], [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(-4).setVisible(false));
   }
+  /** The spot in the carriage's own painting that you see through an open door at (x, y): one view for the whole doorway. */
+  private carriage(x: number, y: number, cx: number): Pt { const k = 1.333, tx = 745 + (x - cx) * k; return [tx / 1774, (600 + (tx - 745) * 0.25 + (y - this.sill(x)) * k) / 887]; }
   private drawTrain() {
     const W = RailScene.CW, H = W * 591 / 1774, sg = this.dir ? 1 : -1, off = sg * this.slide * 3600, on = Math.abs(this.slide) < 0.999;
     this.cars.forEach((m, k) => { m.setVisible(on); if (!on) return; const x0 = 847 - 0.219 * W + (k - 1) * W + off, x1 = x0 + W, y = (x: number, v: number) => this.sill(x) - (0.71 - v) * H; m.vertices = ([x0, y(x0, 1), 0, 1, x1, y(x1, 1), 1, 1, x1, y(x1, 0), 1, 0, x0, y(x0, 0), 0, 0]); });
-    this.inner.forEach(q => q.destroy()); this.inner = []; if (on && this.open > 0.02 && Math.abs(this.slide) < 0.001) for (const u of [0.219, 0.511]) { const cx = 847 + (u - 0.219) * W, w = 0.046 * W * this.open, y = (x: number, v: number) => this.sill(x) - (0.71 - v) * H; { const c = [[cx - w, 0.7], [cx + w, 0.7], [cx + w, 0.225], [cx - w, 0.225]], t = [[640, 556], [800, 596], [800, 318], [640, 278]]; this.inner.push(this.add.mesh2d(0, 0, 'rail-train', c.flatMap(([x, v], n) => [x, y(x, v), t[n][0] / 1774, t[n][1] / 887]), [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(-3.4)); } }
+    this.inner.forEach(q => q.destroy()); this.inner = [];
+    if (on && this.open > 0.02 && Math.abs(this.slide) < 0.001) for (const u of [0.219, 0.511]) {
+      const cx = 847 + (u - 0.219) * W, w = 0.046, y = (x: number, v: number) => this.sill(x) - (0.71 - v) * H, X = (k: number) => cx + k * W;
+      const lay = (key: string, a: number, b: number, uv: (x: number, y: number, k: number, v: number) => Pt, z: number) => this.inner.push(this.add.mesh2d(0, 0, key, ([[a, 0.7], [b, 0.7], [b, DOOR_TOP], [a, DOOR_TOP]] as Pt[]).flatMap(([k, v]) => { const px = X(k), py = y(px, v); return [px, py, ...uv(px, py, k, v)]; }), [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(z));
+      lay('rail-train', -w, w, (px, py) => this.carriage(px, py, cx), -3.5);                    // what is inside stays where it is
+      const s = w * this.open; if (s < w * 0.98) { lay('rail-trainside', -w, -s, (_x, _y, k, v) => [u + k + s, v], -3.4); lay('rail-trainside', s, w, (_x, _y, k, v) => [u + k - s, v], -3.4); }      // each half slides aside
+    }
     this.slideDoors('rail-platform', GATES.map(d => d.q), 1672, 941, 1);
   }
   /** Sliding doors on a painting: what is behind them, then each half pulled aside. */
@@ -139,7 +149,7 @@ export class RailScene extends Phaser.Scene {
     for (const [tl, tr, br, bl] of qs) {
       const P = (u: number, v: number) => mix(mix(tl, tr, u), mix(bl, br, u), v), fill = (u0: number, u1: number, v0: number, v1: number, c: number) => g.fillStyle(c, 1).fillPoints([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].map(p => new Phaser.Math.Vector2(p[0], p[1])), true);
       const look = (k: string, w: number, h: number, q: [Pt, Pt, Pt, Pt], v0: number, v1: number, tint: number) => { const c = [P(0, v1), P(1, v1), P(1, v0), P(0, v0)], t = [q[3], q[2], q[1], q[0]]; this.leaves.push(this.add.mesh2d(0, 0, k, c.flatMap((p, n) => [p[0], p[1], t[n][0] / w, t[n][1] / h]), [0, 1, 2, 0, 0, 2, 3, 0], true).setTint(tint).setDepth(depth + 0.05)); };
-      if (this.place === 'train') { fill(0, 1, 0.7, 1, 0xc9b094); look('rail-platform', 1672, 941, [[292, 86], [408, 112], [408, 352], [292, 352]], 0, 0.8, 0xf6ead8); look('rail-platform', 1672, 941, [[590, 420], [760, 466], [745, 505], [575, 455]], 0.8, 1, 0xffffff); } else look('rail-train', 1774, 887, [[640, 440], [800, 480], [800, 612], [640, 572]], 0, 1, 0xfff2e0);
+      if (this.place === 'train') { fill(0, 1, 0.7, 1, 0xc9b094); look('rail-platform', 1672, 941, [[292, 86], [408, 112], [408, 352], [292, 352]], 0, 0.8, 0xf6ead8); look('rail-platform', 1672, 941, [[590, 420], [760, 466], [745, 505], [575, 455]], 0.8, 1, 0xffffff); } else { const mid = (tl[0] + tr[0]) / 2, cx = [847, 847 + 0.292 * RailScene.CW].reduce((a, b) => Math.abs(a - mid) < Math.abs(b - mid) ? a : b), c = [bl, br, tr, tl]; this.leaves.push(this.add.mesh2d(0, 0, 'rail-train', c.flatMap(([x, y]) => [x, y, ...this.carriage(x, y, cx)]), [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depth + 0.05)); }
       for (const [a, b] of [[0, 0.5], [1, 0.5]] as [number, number][]) { const e = a + (b - a) * (1 - this.open * 0.9), c = [P(a, 1), P(e, 1), P(e, 0), P(a, 0)], uv = [P(b - (e - a), 1), P(b, 1), P(b, 0), P(b - (e - a), 0)]; this.leaves.push(this.add.mesh2d(0, 0, key, c.flatMap((p, i) => [p[0], p[1], uv[i][0] / W, uv[i][1] / H]), [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depth + 0.1)); }
     }
   }
