@@ -44,3 +44,6 @@ describe('to Fukuoka and back', () => {
     enterShin('xo'); expect(leaveShin('xf').ok).toBe(true); expect(purseNow().shin).toBeNull();
   });
 });
+import { ROOMS as RR, OUT as GO, IN as GI } from '../src/world/railRooms';
+import { inside as within } from '../src/world/paintedRooms';
+describe('the gates', () => { it('always leave you on open floor with room to walk', () => { const H = RR.hall, ok = (x: number, y: number) => within(H.floor, x, y) && !H.blocks.some(b => within(b, x, y)); for (const [x, y] of [...GO, ...GI]) for (const [a, b] of [[0, 0], [14, 0], [-14, 0], [0, 9], [0, -9]]) expect(ok(x + a, y + b), `${x},${y}`).toBe(true); }); });

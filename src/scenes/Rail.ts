@@ -8,22 +8,11 @@ import { enter, enterShin, leave, leaveShin, purseNow, type Gate } from '../worl
 import { shinMachine, ticketButton } from '../ui/shinPanels';
 import { adjustMachine, gateOk, gateScreen, J, phoneApp, phoneButton, R, speak, staffWindow, stopBar, ticketMachine, type RailKey } from '../ui/railPanels';
 import { inside, lineAt, type Pt } from '../world/paintedRooms';
+import { IN, OUT, ROOMS, type Place, type Room } from '../world/railRooms';
 import { forgetPos } from './Town';
 
 // The railway underground: the ticket hall, the platform and the train itself. One painting each serves every station;
 // the game writes the names on the signs. You walk all of it, and nobody tells you which way to go.
-type Place = 'hall' | 'platform' | 'train';
-interface Room { w: number; h: number; /** the size the zoom goes by, when the room is longer than one view */ fit?: Pt; hero: number; zoom: number; floor: Pt[]; blocks: Pt[][]; things: [string, Pt[]][]; light: number }
-const ROOMS: Record<Place, Room> = {
-  hall: { w: 3475, h: 1158, fit: [1774, 887], hero: 158, zoom: 1.22, light: 0xffeed8, floor: [[70, 424], [140, 402], [325, 348], [378, 372], [632, 424], [707, 440], [768, 452], [937, 476], [1147, 530], [1196, 520], [1196, 545], [1272, 562], [1345, 580], [1412, 590], [1462, 608], [1490, 606], [1690, 658], [1870, 712], [1900, 715], [1957, 728], [2020, 742], [2048, 734], [2240, 782], [2250, 806], [2432, 852], [2472, 828], [2675, 896], [2738, 910], [2768, 902], [2823, 924], [2850, 918], [3078, 974], [3290, 1030], [3353, 1042], [3416, 1050], [3047, 1116], [2500, 1012], [1715, 846], [1085, 702], [70, 434]],
-    blocks: [[[768, 440], [920, 440], [920, 486], [1040, 560], [1196, 630], [1196, 724], [1036, 724], [806, 530], [768, 490]]],
-    things: [['gate0', [[812, 522], [838, 533], [915, 508]]], ['gate1', [[866, 567], [892, 579], [976, 550]]], ['gate2', [[920, 611], [946, 623], [1031, 594]]], ['gate3', [[972, 652], [1000, 665], [1089, 638]]], ['gate4', [[1039, 700], [1086, 715], [1184, 709]]]] },
-  platform: { w: 1672, h: 941, hero: 162, zoom: 1.2, light: 0xffecd2, floor: [[46, 448], [62, 404], [272, 366], [384, 360], [392, 440], [462, 466], [560, 476], [572, 424], [690, 452], [976, 540], [972, 640], [1062, 660], [1136, 618], [1140, 598], [1590, 726], [1632, 740], [1210, 908]],
-    blocks: [[[186, 470], [214, 452], [382, 492], [382, 520], [342, 540], [200, 494]], [[684, 652], [722, 628], [926, 680], [926, 706], [888, 738], [700, 680]]],
-    things: [['bench1', [[200, 480], [340, 526], [376, 498]]], ['bench2', [[706, 668], [885, 726], [920, 692]]], ['machines', [[393, 430], [462, 454], [560, 464]]], ['pillar', [[978, 630], [1044, 646], [1128, 612]]]] },
-  train: { w: 1774, h: 887, hero: 216, zoom: 1.02, light: 0xffeedc, floor: [[74, 438], [166, 416], [360, 462], [404, 462], [416, 452], [570, 492], [576, 512], [830, 574], [882, 572], [894, 574], [1040, 614], [1050, 630], [1330, 698], [1384, 694], [1540, 736], [1584, 748], [1590, 796], [1476, 836], [1100, 730], [700, 624], [320, 524], [90, 462]],
-    blocks: [], things: [['bench0', [[26, 482], [314, 556]]], ['bench1', [[362, 570], [696, 660]]], ['bench2', [[758, 674], [1094, 764]]], ['bench3', [[1168, 782], [1492, 868]]], ['pole0', [[330, 554], [358, 556]]], ['pole1', [[667, 648], [695, 650]]], ['pole2', [[823, 579], [851, 581]]], ['pole3', [[1152, 774], [1180, 776]]]] },
-};
 const cut = CUTS as unknown as Record<string, Pt>;
 /** Where each lane between the gates starts (street side) and ends (platform side). */
 const LANES: [Pt, Pt][] = [0, 1, 2].map(i => [[822 + i * 54, 560 + i * 45], [982 + i * 54, 508 + i * 45]] as [Pt, Pt]);
@@ -214,7 +203,7 @@ export class RailScene extends Phaser.Scene {
     this.going = true; dest = undefined; this.show([]); forgetPos(); this.cameras.main.fadeOut(260, 0, 0, 0); this.time.delayedCall(280, () => this.scene.start('street', { town }));
   }
   protected through(res: Gate, lane: number, out: boolean) {
-    if (res.ok) { this.beep(true); if (res.paid !== undefined || res.left !== undefined) gateOk(res.paid, res.left); const [a, b] = LANES[lane]; this.path = out ? [b, a, [a[0] - 40, a[1] + 8]] : [a, b, [b[0] + 60, b[1] + 26]]; this.then = () => { this.inGates = !out; }; return; }
+    if (res.ok) { this.beep(true); if (res.paid !== undefined || res.left !== undefined) gateOk(res.paid, res.left); const [a, b] = LANES[lane]; this.path = out ? [b, a, OUT[lane]] : [a, b, IN[lane]]; this.then = () => { this.inGates = !out; }; return; }
     this.beep(false); const k = ({ short: 'G_SHORT', empty: 'G_EMPTY', noticket: 'G_NOTICKET', ticketshort: 'G_TICKETSHORT', wrongstation: 'G_NOTICKET' } as Record<string, RailKey>)[res.why]; gateScreen(J(k), true); this.time.delayedCall(420, () => void speak(k, 'vv-metan'));
   }
   protected beep(ok: boolean) { try { const c = (this.sound as unknown as { context?: AudioContext }).context; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'square'; o.frequency.setValueAtTime(ok ? 1950 : 880, t); if (!ok) o.frequency.setValueAtTime(660, t + 0.16); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0006, t + (ok ? 0.13 : 0.4)); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.45); } catch { /* no sound */ } }
@@ -251,13 +240,17 @@ export class RailScene extends Phaser.Scene {
     const dt = Math.min(0.05, ms / 1000); let v = this.joyVec.clone(), mag = Math.min(1, v.length());
     if (this.place === 'train' && !this.going) this.ride(dt); if (this.place === 'platform') this.waitTrain(dt);
     if (this.path.length) { const [x, y] = this.path[0]; v = new Phaser.Math.Vector2(x - this.pos.x, (y - this.pos.y) / 0.62); mag = 0.8; if (Math.hypot(x - this.pos.x, y - this.pos.y) < 7) { this.path.shift(); if (!this.path.length) { this.then?.(); this.then = undefined; } } }
+    if (!this.path.length && !this.stands(this.pos.x, this.pos.y)) this.unstick();
     if (mag > 0.12 && !this.busy && !this.going) {
-      const w = v.clone().normalize(), s = SP * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35), dx = w.x * s, dy = w.y * s * 0.62, ok = (a: number, b: number) => this.path.length > 0 || inside(this.R.floor, this.pos.x + a, this.pos.y + b) && !this.R.blocks.some(q => inside(q, this.pos.x + a, this.pos.y + b));
-      const c = [[dx, dy], ...[0.5, -0.5, 1, -1].map(a => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)])].find(([a, b]) => ok(a, b)); if (c) { this.pos.x += c[0]; this.pos.y += c[1]; }
+      const w = v.clone().normalize(), s = SP * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35), dx = w.x * s, dy = w.y * s * 0.62, ok = (a: number, b: number) => this.path.length > 0 || this.stands(this.pos.x + a, this.pos.y + b);
+      const c = [[dx, dy], ...[0.5, -0.5, 1, -1, 1.35, -1.35].map(a => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)])].find(([a, b]) => ok(a, b)); if (c) { this.pos.x += c[0]; this.pos.y += c[1]; }
       const o = OCT[((Math.round(Math.atan2(w.y, w.x) / (Math.PI / 4)) % 8) + 8) % 8]; this.face = BACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se'; this.hero?.setFlipX(o.flip); this.walkT += dt * (6 + 5 * mag); this.frame(`walk${1 + (Math.floor(this.walkT) % 4)}`);
     } else { this.walkT = 0; this.frame('idle'); }
     this.put(); this.look();
     this.joyG.clear(); if (this.joyId >= 0) { const m = 70 * this.U; this.joyG.lineStyle(3, 0xffffff, 0.35).strokeCircle(this.joyBase.x, this.joyBase.y, m).fillStyle(0xffffff, 0.55).fillCircle(this.joyBase.x + this.joyVec.x * m, this.joyBase.y + this.joyVec.y * m, 26 * this.U); }
   }
+  private stands(x: number, y: number) { return inside(this.R.floor, x, y) && !this.R.blocks.some(q => inside(q, x, y)); }
+  /** Somehow off the floor: straight back to the nearest spot you can stand on, so you can never be stuck. */
+  private unstick() { for (let r = 4; r < 400; r += 4) for (let k = 0; k < 24; k++) { const x = this.pos.x + r * Math.cos(k * Math.PI / 12), y = this.pos.y + r * 0.62 * Math.sin(k * Math.PI / 12); if (this.stands(x, y)) { this.pos = { x, y }; return; } } }
   protected frame(f: string) { const k = `ow-${this.face}-${f}`; if (this.hero && this.textures.exists(k) && this.hero.texture.key !== k) { this.hero.setTexture(k); this.hero.setScale(this.R.hero / (this.hero.height * 0.985)); } }
 }

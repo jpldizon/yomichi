@@ -86,6 +86,8 @@ B = keep + new
 # ---- the station: at the south end of the main street, its own lot, flush with the shops
 a, b = (next(q for q in B if q.get('f') == 'e' and abs(q['p'][0][1] - y) < .1 and q['p'][1][0] == 254) for y in (392.2, 398.2)); Y1 = b['p'][2][1]; S0 = round(Y1 - 3.2, 1); X0 = b['p'][0][0]
 a['p'] = [[X0, 392.2], [254, 392.2], [254, S0], [X0, S0]]; b['p'] = [[X0, S0], [250.6, S0], [250.6, Y1], [X0, Y1]]; b.pop('f'); b['k'] = 'house'; b['h'] = 13.6; station = [250.6, S0, 254, Y1]
+# its glass side is on show, so the corner beside it is open pavement and the building there stands back
+c = next(q for q in B if q.get('f') == 'e' and abs(q['p'][0][1] - Y1) < .1 and q['p'][1][0] == 254); YC = c['p'][2][1]; B.remove(c); b['p'] = [[X0, S0], [249.6, S0], [249.6, YC], [X0, YC]]; b['k'] = 'other'; b['h'] = c['h']
 # ---- where you can walk
 walk = g.copy(); ends = unary_union([streets, box(254, 276, 266, 290), L_.union(affinity.translate(L_, 0, -1)).intersection(box(150, 160, 400, 172)), box(150, 160, 400, 170)]); slant = [LineString([(x + d[0] * a + n[0] * v, y + d[1] * a + n[1] * v) for a in (lo, 100)]) for x, y, d, n, lo in ((240, 247, Ld, Ln, -30), (277.5, 247, Rd, Rn, -18)) for v in (-HW, HW)]
 for y in range(170, 280):
@@ -93,7 +95,7 @@ for y in range(170, 280):
         c = box(x, y, x + 1, y + 1)
         if region.contains(c) or PLAZA.contains(c): walk[y, x] = 'D' if c.difference(ends).area < .02 and all(s.distance(c) > .12 or (y >= 247 and c.intersection(PLAZA).area > .9) or (CY0 <= y < CY1 and wL(y) - 4 < x < eR(y) + 4) for s in slant) else 'H'
 solidcells = lambda x, y, r: [(yy, xx) for yy in range(int(y - r), int(y + r) + 1) for xx in range(int(x - r), int(x + r) + 1) if abs(xx + .5 - x) <= r + .3 and abs(yy + .5 - y) <= r + .3]
-walk[403 - 3:404, 250:254] = 'D'
+walk[400:408, 250:254] = 'D'
 obj = [o for o in T['objects'] if not (o[0] == 'planter' and o[1:3] in ([246.5, 254], [273.5, 250])) and not (o[0] == 'cart' and o[1] == 273.5) and not (o[0] == 'lamp' and o[2] in (182, 400)) and not (o[0] == 'bike' and o[1] == 249)]
 RAD = {'lamp': .35, 'planter': 1.1, 'cat': 1.3, 'capsule': .7, 'bike': .5, 'shogi': .9, 'cart': 1.1}
 def beside(k, w, street, along, side, off):
@@ -110,7 +112,7 @@ for o in obj:
 for dx, dy in FEET:
     for yy, xx in solidcells(260 + dx, 262 + dy, 1.3): walk[yy, xx] = 'H'
 for yy, xx in solidcells(255.2, 400, .35): walk[yy, xx] = 'D'
-play = [[254, 186, 266, 406], *T['play'][1:], [round(wL(189) + 1, 1), CY0, round(eR(189) - 1, 1), CY1]]
+play = [[254, 186, 266, 406], [250, 403.7, 254, 406], *T['play'][1:], [round(wL(189) + 1, 1), CY0, round(eR(189) - 1, 1), CY1]]
 for y in range(CY0, 274):                             # the slanted streets, a metre at a time
     for S in (L_, Rr):
         q = S.intersection(box(0, y, W, y + 1))

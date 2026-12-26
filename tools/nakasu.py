@@ -126,6 +126,9 @@ def shop(n, en, x, y, s):
 NAMES = json.load(open('tools/data/towns/nakasu_names.json'))
 shop(*NAMES['hakata'], 195, 172, 0); shop(*NAMES['dolls'], 172, 175, 1); shop(*NAMES['motsunabe'], 232, 145, 3); shop(*NAMES['nightramen'], 195, 132, 4); shop(*NAMES['market'], 262, 211, 0)
 pois.append({'n': NAMES['yatai'][0], 'en': NAMES['yatai'][1], 'k': 'food', 'x': CHIYO, 'y': 222, 'door': [CHIYO + .4, 226.2], 'play': True, 'painted': True})
+# the station's glass side is on show: the shop beside it stands back behind a little open pavement
+sx0, sy0, sx1, sy1 = station; c = next(q for q in B if q.get('f') == 'e' and abs(q['p'][0][1] - sy1) < .1 and q['p'][1][0] == sx1); assert 'n' not in c; BK = round(sx0 - 1, 1); yc = c['p'][2][1]
+c['p'] = [[c['p'][0][0], sy1], [BK, sy1], [BK, yc], [c['p'][0][0], yc]]; fill(int(BK) + 1, round(sy1), sx1, int(yc), 'walk'); play.append([BK + .3, sy1, sx1 + .5, yc]); print('beside the station', c['p'])
 g[:2, :] = g[-2:, :] = CODE['out']; g[:, :2] = g[:, -2:] = CODE['out']
 labels = [{'n': n, 'x': x, 'y': y} for n, x, y in ((NAMES['main'], 206, 134), (NAMES['cross'], 226, 154), (NAMES['arcade'], 172, 182.5), (NAMES['river'], 206, 222), (NAMES['bridge'], 206, 244))]
 rle = lambda r: re.sub(r'(.)\1*', lambda m: m[1] + (str(len(m[0])) if len(m[0]) > 1 else ''), ''.join(chr(65 + int(v)) for v in r))
