@@ -10,6 +10,7 @@ import { releaseLostFingers, reliableTaps } from './ui/tap';
 import { TownScene } from './scenes/Town';
 import { InteriorScene } from './scenes/Interior';
 import { PaintedShopScene } from './scenes/PaintedShop';
+import { RailScene } from './scenes/Rail';
 import { CombatScene } from './scenes/Combat';
 import { unlockSpeechOnFirstTap } from './ui/ui';
 import { loadLearning } from './learning/session';
@@ -40,7 +41,7 @@ const game = new Phaser.Game({
   height: s.h,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 4 },
-  scene: [TownScene, CombatScene, InteriorScene, PaintedShopScene],
+  scene: [TownScene, CombatScene, InteriorScene, PaintedShopScene, RailScene],
 });
 
 releaseLostFingers(() => game.input?.pointers ?? [], p => game.scene.getScenes(true).forEach(sc => sc.input.emit('pointerup', p)));   // so a joystick held by it lets go too
@@ -85,7 +86,7 @@ window.visualViewport?.addEventListener('resize', onResize);
 
 reliableTaps();
 // keep iOS from scrolling, zooming or showing callouts during play
-document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card, .wr-box, .tb-pick, .tb-end')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (!(e.target as HTMLElement).closest('#settings, #challenge, #card, .wr-box, .tb-pick, .tb-end, .rail-page')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 // offline play: the service worker precaches the whole game (production builds only)

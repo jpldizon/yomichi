@@ -1,0 +1,394 @@
+{
+ "ARR_S": {
+  "ja": "なかもず行{ゆ}きが到着{とうちゃく}します。危険{きけん}ですので、ホーム柵{さく}から身{み}を乗{の}り出{だ}したり、物{もの}を立{た}てかけたりしないでください。",
+  "en": "The train for Nakamozu is arriving. For your safety, please do not lean over the platform fence or prop anything against it."
+ },
+ "ARR_N": {
+  "ja": "新大阪{しんおおさか}行{ゆ}きが到着{とうちゃく}します。危険{きけん}ですので、ホーム柵{さく}から身{み}を乗{の}り出{だ}したり、物{もの}を立{た}てかけたりしないでください。",
+  "en": "The train for Shin-Osaka is arriving. For your safety, please do not lean over the platform fence or prop anything against it."
+ },
+ "DEP": {
+  "ja": "扉{とびら}が閉{し}まります。",
+  "en": "The doors are closing."
+ },
+ "NEXT_so": {
+  "ja": "次{つぎ}は、新大阪{しんおおさか}です。新幹線{しんかんせん}、JR線{せん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Shin-Osaka. Change here for the Shinkansen and JR lines."
+ },
+ "NEXT_nn": {
+  "ja": "次{つぎ}は、西中島南方{にしなかじまみなみがた}です。阪急線{はんきゅうせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Nishinakajima-Minamigata. Change here for the Hankyu Line."
+ },
+ "NEXT_nk": {
+  "ja": "次{つぎ}は、中津{なかつ}です。",
+  "en": "The next stop is Nakatsu."
+ },
+ "NEXT_um": {
+  "ja": "次{つぎ}は、梅田{うめだ}です。谷町線{たにまちせん}、四{よ}つ橋線{ばしせん}、JR線{せん}、阪急線{はんきゅうせん}、阪神線{はんしんせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Umeda. Change here for the Tanimachi, Yotsubashi, JR, Hankyu and Hanshin lines."
+ },
+ "NEXT_yo": {
+  "ja": "次{つぎ}は、淀屋橋{よどやばし}です。京阪線{けいはんせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Yodoyabashi. Change here for the Keihan Line."
+ },
+ "NEXT_hm": {
+  "ja": "次{つぎ}は、本町{ほんまち}です。中央線{ちゅうおうせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Hommachi. Change here for the Chuo Line."
+ },
+ "NEXT_ss": {
+  "ja": "次{つぎ}は、心斎橋{しんさいばし}です。長堀鶴見緑地線{ながほりつるみりょくちせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Shinsaibashi. Change here for the Nagahori Tsurumi-ryokuchi Line."
+ },
+ "NEXT_nb": {
+  "ja": "次{つぎ}は、なんばです。千日前線{せんにちまえせん}、近鉄線{きんてつせん}、南海線{なんかいせん}、阪神線{はんしんせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Namba. Change here for the Sennichimae, Kintetsu, Nankai and Hanshin lines."
+ },
+ "NEXT_dk": {
+  "ja": "次{つぎ}は、大国町{だいこくちょう}です。四{よ}つ橋線{ばしせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Daikokucho. Change here for the Yotsubashi Line."
+ },
+ "NEXT_dz": {
+  "ja": "次{つぎ}は、動物園前{どうぶつえんまえ}です。堺筋線{さかいすじせん}、JR線{せん}、阪堺線{はんかいせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Dobutsuen-mae. Change here for the Sakaisuji, JR and Hankai lines."
+ },
+ "NEXT_tn": {
+  "ja": "次{つぎ}は、天王寺{てんのうじ}です。谷町線{たにまちせん}、いまざとライナー、JR線{せん}、近鉄線{きんてつせん}、上町線{うえまちせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Tennoji. Change here for the Tanimachi Line, Imazato Liner bus, and the JR, Kintetsu and Uemachi lines."
+ },
+ "NEXT_sw": {
+  "ja": "次{つぎ}は、昭和町{しょうわちょう}です。",
+  "en": "The next stop is Showacho."
+ },
+ "NEXT_nt": {
+  "ja": "次{つぎ}は、西田辺{にしたなべ}です。",
+  "en": "The next stop is Nishitanabe."
+ },
+ "NEXT_ng": {
+  "ja": "次{つぎ}は、長居{ながい}です。いまざとライナー、JR線{せん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Nagai. Change here for the Imazato Liner bus and the JR Line."
+ },
+ "NEXT_ab": {
+  "ja": "次{つぎ}は、あびこです。",
+  "en": "The next stop is Abiko."
+ },
+ "NEXT_kt": {
+  "ja": "次{つぎ}は、北花田{きたはなだ}です。",
+  "en": "The next stop is Kitahanada."
+ },
+ "NEXT_sk": {
+  "ja": "次{つぎ}は、新金岡{しんかなおか}です。",
+  "en": "The next stop is Shinkanaoka."
+ },
+ "NEXT_nm": {
+  "ja": "次{つぎ}は、なかもずです。南海線{なんかいせん}、泉北線{せんぼくせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Nakamozu. Change here for the Nankai and Semboku lines."
+ },
+ "NOW_so": {
+  "ja": "新大阪{しんおおさか}、新大阪{しんおおさか}。",
+  "en": "Shin-Osaka, Shin-Osaka."
+ },
+ "NOW_nn": {
+  "ja": "西中島南方{にしなかじまみなみがた}、西中島南方{にしなかじまみなみがた}。",
+  "en": "Nishinakajima-Minamigata, Nishinakajima-Minamigata."
+ },
+ "NOW_nk": {
+  "ja": "中津{なかつ}、中津{なかつ}。",
+  "en": "Nakatsu, Nakatsu."
+ },
+ "NOW_um": {
+  "ja": "梅田{うめだ}、梅田{うめだ}。",
+  "en": "Umeda, Umeda."
+ },
+ "NOW_yo": {
+  "ja": "淀屋橋{よどやばし}、淀屋橋{よどやばし}。",
+  "en": "Yodoyabashi, Yodoyabashi."
+ },
+ "NOW_hm": {
+  "ja": "本町{ほんまち}、本町{ほんまち}。",
+  "en": "Hommachi, Hommachi."
+ },
+ "NOW_ss": {
+  "ja": "心斎橋{しんさいばし}、心斎橋{しんさいばし}。",
+  "en": "Shinsaibashi, Shinsaibashi."
+ },
+ "NOW_nb": {
+  "ja": "なんば、なんば。",
+  "en": "Namba, Namba."
+ },
+ "NOW_dk": {
+  "ja": "大国町{だいこくちょう}、大国町{だいこくちょう}。",
+  "en": "Daikokucho, Daikokucho."
+ },
+ "NOW_dz": {
+  "ja": "動物園前{どうぶつえんまえ}、動物園前{どうぶつえんまえ}。",
+  "en": "Dobutsuen-mae, Dobutsuen-mae."
+ },
+ "NOW_tn": {
+  "ja": "天王寺{てんのうじ}、天王寺{てんのうじ}。",
+  "en": "Tennoji, Tennoji."
+ },
+ "NOW_sw": {
+  "ja": "昭和町{しょうわちょう}、昭和町{しょうわちょう}。",
+  "en": "Showacho, Showacho."
+ },
+ "NOW_nt": {
+  "ja": "西田辺{にしたなべ}、西田辺{にしたなべ}。",
+  "en": "Nishitanabe, Nishitanabe."
+ },
+ "NOW_ng": {
+  "ja": "長居{ながい}、長居{ながい}。",
+  "en": "Nagai, Nagai."
+ },
+ "NOW_ab": {
+  "ja": "あびこ、あびこ。",
+  "en": "Abiko, Abiko."
+ },
+ "NOW_kt": {
+  "ja": "北花田{きたはなだ}、北花田{きたはなだ}。",
+  "en": "Kitahanada, Kitahanada."
+ },
+ "NOW_sk": {
+  "ja": "新金岡{しんかなおか}、新金岡{しんかなおか}。",
+  "en": "Shinkanaoka, Shinkanaoka."
+ },
+ "NOW_nm": {
+  "ja": "なかもず、なかもず。",
+  "en": "Nakamozu, Nakamozu."
+ },
+ "END": {
+  "ja": "終点{しゅうてん}です。どなたさまもお降{お}りください。お忘{わす}れ物{もの}のないよう、ご注意{ちゅうい}ください。本日{ほんじつ}も大阪{おおさか}メトロをご利用{りよう}いただきまして、ありがとうございました。",
+  "en": "This is the last stop. Would all passengers please leave the train. Please make sure you have all your belongings. Thank you for riding Osaka Metro today."
+ },
+ "MANNER": {
+  "ja": "車内{しゃない}では、携帯電話{けいたいでんわ}はマナーモードに設定{せってい}の上{うえ}、通話{つうわ}はご遠慮{えんりょ}ください。",
+  "en": "On the train, please set your phone to silent mode and refrain from making calls."
+ },
+ "G_SHORT": {
+  "ja": "残額{ざんがく}が不足{ふそく}しています。のりこし精算機{せいさんき}で精算{せいさん}してください。",
+  "en": "The balance is too low. Please pay at the fare adjustment machine."
+ },
+ "G_EMPTY": {
+  "ja": "残額{ざんがく}がありません。チャージしてください。",
+  "en": "There is no balance on the card. Please charge it."
+ },
+ "G_NOTICKET": {
+  "ja": "きっぷを入{い}れるか、ICカードをタッチしてください。",
+  "en": "Please insert a ticket or touch your IC card."
+ },
+ "G_SAME": {
+  "ja": "この駅{えき}で入場{にゅうじょう}したカードです。係員{かかりいん}にお申{もう}し出{で}ください。",
+  "en": "This card was used to enter at this station. Please speak to the staff."
+ },
+ "G_TICKETSHORT": {
+  "ja": "乗{の}り越{こ}しです。精算{せいさん}してください。",
+  "en": "You have gone past the fare you paid. Please pay the difference."
+ },
+ "M_TICKET": {
+  "ja": "きっぷ",
+  "en": "Ticket"
+ },
+ "M_BUYIC": {
+  "ja": "ICOCA購入{こうにゅう}",
+  "en": "Buy an ICOCA"
+ },
+ "M_CHARGE": {
+  "ja": "チャージ",
+  "en": "Charge"
+ },
+ "M_AMOUNT": {
+  "ja": "金額{きんがく}を選{えら}んでください",
+  "en": "Please choose an amount"
+ },
+ "M_BALANCE": {
+  "ja": "残額確認{ざんがくかくにん}",
+  "en": "Check balance"
+ },
+ "M_TAKE": {
+  "ja": "きっぷをお取{と}りください",
+  "en": "Please take your ticket"
+ },
+ "M_TAKECARD": {
+  "ja": "カードをお取{と}りください",
+  "en": "Please take your card"
+ },
+ "M_DONE_CHARGE": {
+  "ja": "チャージしました",
+  "en": "Charged"
+ },
+ "M_BACK": {
+  "ja": "もどる",
+  "en": "Back"
+ },
+ "A_TITLE": {
+  "ja": "のりこし精算機{せいさんき}",
+  "en": "Fare Adjustment Machine"
+ },
+ "A_INSERT": {
+  "ja": "きっぷまたはカードを入{い}れてください",
+  "en": "Please insert your ticket or card"
+ },
+ "A_SHORT": {
+  "ja": "不足額{ふそくがく}",
+  "en": "Amount short"
+ },
+ "A_PAY": {
+  "ja": "不足額{ふそくがく}を入{い}れてください",
+  "en": "Please insert the amount short"
+ },
+ "A_OK": {
+  "ja": "精算{せいさん}の必要{ひつよう}はありません。そのまま改札機{かいさつき}をお通{とお}りください。",
+  "en": "There is nothing to pay. Please go straight through the gate."
+ },
+ "A_TAKE": {
+  "ja": "精算券{せいさんけん}をお取{と}りください",
+  "en": "Please take your fare adjustment ticket"
+ },
+ "S_HI": {
+  "ja": "はい、どうされました？",
+  "en": "Yes, how can I help you?"
+ },
+ "S_Q1": {
+  "ja": "すみません、動物園前{どうぶつえんまえ}へは、どちらのホームですか？",
+  "en": "Excuse me, which platform is it for Dobutsuen-mae?"
+ },
+ "S_A1_nb": {
+  "ja": "動物園前{どうぶつえんまえ}でしたら、なかもず方面{ほうめん}のホームですね。二{ふた}つ目{め}の駅{えき}ですよ。",
+  "en": "For Dobutsuen-mae, it's the platform for Nakamozu. It's the second stop."
+ },
+ "S_Q2": {
+  "ja": "すみません、入{はい}る駅{えき}を間違{まちが}えました。外{そと}に出{で}たいんですが。",
+  "en": "Excuse me, I came in at the wrong station. I'd like to go back out."
+ },
+ "S_A2": {
+  "ja": "わかりました。カードをお預{あず}かりしますね。……はい、入場{にゅうじょう}を取{と}り消{け}しました。こちらからどうぞ。",
+  "en": "All right. Let me take your card. ...There, I've cancelled the entry. This way, please."
+ },
+ "S_A2t": {
+  "ja": "わかりました。きっぷをお預{あず}かりしますね。……はい、入場{にゅうじょう}を取{と}り消{け}しました。こちらからどうぞ。",
+  "en": "All right. Let me take your ticket. ...There, I've cancelled the entry. This way, please."
+ },
+ "S_Q3": {
+  "ja": "すみません、カードの残額{ざんがく}が足{た}りないんですが、どうしたらいいですか？",
+  "en": "Excuse me, my card doesn't have enough on it. What should I do?"
+ },
+ "S_A3": {
+  "ja": "あちらの黄色{きいろ}い、のりこし精算機{せいさんき}をお使{つか}いください。カードを入{い}れたら、足{た}りない分{ぶん}が出{で}ますんで。",
+  "en": "Please use the yellow fare adjustment machine over there. Put your card in and it'll show how much you're short."
+ },
+ "S_BYE": {
+  "ja": "お気{き}をつけて。",
+  "en": "Take care."
+ },
+ "SIGN_GATE": {
+  "ja": "御堂筋線{みどうすじせん}のりば",
+  "en": "Midosuji Line"
+ },
+ "SIGN_S": {
+  "ja": "天王寺{てんのうじ}・なかもず方面{ほうめん}",
+  "en": "For Tennoji and Nakamozu"
+ },
+ "SIGN_N": {
+  "ja": "梅田{うめだ}・新大阪{しんおおさか}方面{ほうめん}",
+  "en": "For Umeda and Shin-Osaka"
+ },
+ "SIGN_TICKETS": {
+  "ja": "きっぷうりば",
+  "en": "Tickets"
+ },
+ "SIGN_ADJUST": {
+  "ja": "のりこし精算{せいさん}",
+  "en": "Fare Adjustment"
+ },
+ "SIGN_EXIT": {
+  "ja": "出口{でぐち}",
+  "en": "Exit"
+ },
+ "SIGN_CLOSED": {
+  "ja": "閉鎖中{へいさちゅう}",
+  "en": "Closed"
+ },
+ "READ_so": {
+  "ja": "新大阪{しんおおさか}",
+  "en": "Shin-Osaka"
+ },
+ "READ_nn": {
+  "ja": "西中島南方{にしなかじまみなみがた}",
+  "en": "Nishinakajima-Minamigata"
+ },
+ "READ_nk": {
+  "ja": "中津{なかつ}",
+  "en": "Nakatsu"
+ },
+ "READ_um": {
+  "ja": "梅田{うめだ}",
+  "en": "Umeda"
+ },
+ "READ_yo": {
+  "ja": "淀屋橋{よどやばし}",
+  "en": "Yodoyabashi"
+ },
+ "READ_hm": {
+  "ja": "本町{ほんまち}",
+  "en": "Hommachi"
+ },
+ "READ_ss": {
+  "ja": "心斎橋{しんさいばし}",
+  "en": "Shinsaibashi"
+ },
+ "READ_nb": {
+  "ja": "なんば",
+  "en": "Namba"
+ },
+ "READ_dk": {
+  "ja": "大国町{だいこくちょう}",
+  "en": "Daikokucho"
+ },
+ "READ_dz": {
+  "ja": "動物園前{どうぶつえんまえ}",
+  "en": "Dobutsuen-mae"
+ },
+ "READ_tn": {
+  "ja": "天王寺{てんのうじ}",
+  "en": "Tennoji"
+ },
+ "READ_sw": {
+  "ja": "昭和町{しょうわちょう}",
+  "en": "Showacho"
+ },
+ "READ_nt": {
+  "ja": "西田辺{にしたなべ}",
+  "en": "Nishitanabe"
+ },
+ "READ_ng": {
+  "ja": "長居{ながい}",
+  "en": "Nagai"
+ },
+ "READ_ab": {
+  "ja": "あびこ",
+  "en": "Abiko"
+ },
+ "READ_kt": {
+  "ja": "北花田{きたはなだ}",
+  "en": "Kitahanada"
+ },
+ "READ_sk": {
+  "ja": "新金岡{しんかなおか}",
+  "en": "Shinkanaoka"
+ },
+ "READ_nm": {
+  "ja": "なかもず",
+  "en": "Nakamozu"
+ },
+ "NEXT_um_N": {
+  "ja": "次{つぎ}は、梅田{うめだ}です。谷町線{たにまちせん}、JR線{せん}、阪急線{はんきゅうせん}、阪神線{はんしんせん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Umeda. Change here for the Tanimachi, JR, Hankyu and Hanshin lines."
+ },
+ "S_A1_S": {
+  "ja": "それでしたら、天王寺{てんのうじ}・なかもず方面{ほうめん}のホームですね。",
+  "en": "For that, it's the Tennoji and Nakamozu platform."
+ },
+ "S_A1_N": {
+  "ja": "それでしたら、梅田{うめだ}・新大阪{しんおおさか}方面{ほうめん}のホームですね。",
+  "en": "For that, it's the Umeda and Shin-Osaka platform."
+ }
+}

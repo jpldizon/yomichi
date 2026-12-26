@@ -7,6 +7,9 @@ import { toWritten } from '../language/furigana';
 import { lineOf } from '../world/shopTalk';
 import { bossOf, foesIn, nextFoe } from '../content/yokai';
 import { doorOnWall } from '../world/doors';
+import { TOWN_STATION, type Route } from '../world/rail';
+import { purseNow, setPurse } from '../world/purse';
+import { phoneApp, phoneButton } from '../ui/railPanels';
 import { keeperOf, townNow } from '../learn/ofuda';
 import { hasTown, setTown, townHere } from '../core/where';
 import type { TownState } from '../learn/town';
@@ -100,6 +103,8 @@ interface Hideout { town: string; x: number; y: number; what: string; low: boole
 let hideout: Hideout | null = null;
 let lastPos: { town: string; x: number; y: number } | null = null;
 /** Coming back out of a shop: stand on the street at its door. */
+/** Come up at the station next time, not where you last stood. */
+export function forgetPos() { lastPos = null; }
 export function setReturnPos(x: number, y: number, town = townHere()) { lastPos = { town, x, y }; }
 interface Door { poi: ShopPoi; type: ShopType; x: number; y: number; dx: number; dy: number; frontage: number; bi?: number }
 const DOOR_COLOR: Record<ShopType, number> = { konbini: 0xbfe8ff, noodle: 0xd83a2a, teishoku: 0x2a4a8a, izakaya: 0xe86a2a, boutique: 0xe8d8b0, sweets: 0x7aa86a };
@@ -2134,8 +2139,15 @@ export class TownScene extends Phaser.Scene {
   private inStation(x: number, y: number) { const s = this.station; return !!s && x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1; }
   private updateStation() {
     const s = this.station; if (!s) return; const { x, y } = this.pos; if (Math.hypot(x - s.x, y - s.y) > 2.6) this.stationArmed = true;
-    if (x < s.x1 + 0.9 && x > s.x1 - 0.2 && y > s.y0 - 0.5 && y < s.y1 + 0.5 && this.stationArmed && this.lastMove.x < 0 && !this.starting && !this.inWorkshop) { this.stationArmed = false; this.joyId = -1; this.joyVec.set(0, 0); void this.openMap(); }
+    if (x < s.x1 + 0.9 && x > s.x1 - 0.2 && y > s.y0 - 0.5 && y < s.y1 + 0.5 && this.stationArmed && this.lastMove.x < 0 && !this.starting && !this.inWorkshop) { this.stationArmed = false; this.joyId = -1; this.joyVec.set(0, 0); this.underground(); }
   }
+  /** Down the stairs into the town's own station. */
+  private underground() {
+    const st = TOWN_STATION[this.town]?.st; if (!st) { void this.openMap(); return; }
+    this.starting = true; getUI().banner(null); this.cameras.main.fadeOut(260, 0, 0, 0); this.time.delayedCall(280, () => this.scene.start('rail', { st, dest: this.trip }));
+  }
+  private trip?: Route;
+  private async phone() { if (this.starting || this.inWorkshop) return; this.inWorkshop = true; this.joyId = -1; this.joyVec.set(0, 0); try { this.trip = await phoneApp(this.town) ?? this.trip; } finally { this.inWorkshop = false; } }
   private async openMap(first = false) {
     this.inWorkshop = true; let go = '';
     try { const a = await travelMap(this.town, first); if (first) setTown(this.town); if (a.startsWith('go:')) go = a.slice(3); } finally { this.inWorkshop = false; }
@@ -2153,6 +2165,8 @@ export class TownScene extends Phaser.Scene {
     const el = this.sense = document.createElement('div'); el.className = 'sense';
     el.innerHTML = '<div class="dial"><i class="needle"></i><i class="core"></i></div><div class="says"><span></span><small></small></div>'; document.body.appendChild(el);
     el.querySelector('.dial')!.addEventListener('click', () => void this.compassTap()); this.roused = false; this.refreshTown();
+    if (purseNow().inside) setPurse({ inside: null });      // the game was closed underground: start clean
+    this.trip = undefined; const ph = phoneButton(() => void this.phone()); this.events.once('shutdown', () => ph.remove());
     const b = this.senseBtn = document.createElement('button'); b.className = 'sense-btn mg-panel'; document.body.appendChild(b);
     b.addEventListener('click', () => void this.inspect());
     this.events.once('shutdown', () => { el.remove(); b.remove(); this.sense = undefined; this.senseBtn = undefined; });
