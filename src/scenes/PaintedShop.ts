@@ -194,7 +194,7 @@ export class PaintedShopScene extends Phaser.Scene {
     const { x, y } = this.pos, e = this.R.exit, de = fromDoor(this.R, x, y);
     if (mag <= 0.12 || de > e.r * 2.2) this.exitArmed = true;            // still holding the stick from outside: don't bounce back out
     if (!this.leaving && this.exitArmed && de < e.r && (this.R.open ? moved.x > 0 : moved.x * 0.355 + moved.y * 0.935 < -0.05)) this.leave();
-    this.wayOut?.classList.toggle('show', !this.leaving && !this.playing && !this.panel && (!!this.R.open || de < e.r * 1.6) && !document.querySelector('.talk'));
+    this.wayOut?.classList.toggle('show', !this.leaving && !this.playing && !this.panel && !!this.R.open && !document.querySelector('.talk'));
     const t = this.R.ticket; if (t) { const d = Math.hypot(x - t.x, (y - t.y) * 1.5); if (d > t.r * 1.7) this.ticketArmed = true; if (d < t.r && this.ticketArmed && !this.panel && !this.leaving && (!(this.served || this.bowl) || mag <= 0.12)) {   // on your way out it only opens if you stop at it
        this.ticketArmed = false; this.joyId = -1; this.joyVec.set(0, 0); this.panel = ticketPanel(this.info.menu ?? [], bowl => { this.panel?.remove(); this.panel = undefined; if (bowl) { this.bowl = bowl; getUI().toast(`Ticket: <span lang="ja">${ja(BOWLS.find(b => b.id === bowl)!.ja)}</span>. Take it to the counter`, 2600); } }); } }
     if (this.acts) {

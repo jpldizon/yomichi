@@ -22,7 +22,6 @@ unlockSpeechOnFirstTap();
 // while the canvas fills the CSS viewport.
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const size = () => { const g = document.getElementById('game'); return { w: Math.round(Math.max(window.innerWidth, g?.clientWidth ?? 0) * dpr), h: Math.round(Math.max(window.innerHeight, g?.clientHeight ?? 0) * dpr) }; };
-const s = size();
 
 // learner model and progress from IndexedDB, before anything asks for a challenge
 await loadLearning();
@@ -34,6 +33,7 @@ await Promise.race([document.fonts?.load('700 32px "Shippori Mincho"').catch(() 
 
 // the game's own sounds wake up again after the phone switches back from listening
 onRouteBack(() => { const c = (game.sound as unknown as { context?: AudioContext }).context; if (c && c.state !== 'running') void c.resume().catch(() => undefined); });
+const s = size();   // measured now, not before loading: the window may have grown since the page opened
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -53,7 +53,7 @@ const onResize = () => {
   pending = requestAnimationFrame(() => {
     const n = size();
     game.scale.resize(n.w, n.h);
-    game.scale.setZoom(1 / dpr);
+    game.scale.setZoom(1 / dpr); game.scale.refresh();
   });
 };
 setTextInput(new FlickTextInput(new NativeTextInput()));   // kana answers use the flick keyboard
@@ -83,7 +83,8 @@ if (location.search.includes('test')) {
   });
 }
 window.addEventListener('resize', onResize);
-setInterval(() => { const n = size(); if (Math.abs(n.w - game.scale.width) > 1 || Math.abs(n.h - game.scale.height) > 1) onResize(); }, 700);   // iPads sometimes change size without saying so
+for (const e of ['orientationchange', 'pageshow', 'focus']) window.addEventListener(e, onResize);
+setInterval(() => { const n = size(), c = game.scale.canvasBounds; if (Math.abs(n.w - game.scale.width) > 1 || Math.abs(n.h - game.scale.height) > 1 || Math.abs(c.width * dpr - n.w) > 2 || Math.abs(c.height * dpr - n.h) > 2) onResize(); }, 500);   // iPads sometimes change size without saying so
 window.visualViewport?.addEventListener('resize', onResize);
 
 reliableTaps();
