@@ -177,7 +177,7 @@ const HAKATA: PaintedRoom = {
   things: [thing('hakata', 'counter', [[636, 535], [1580, 668]], 520), thing('hakata', 'table1', [[470, 768], [548, 806], [650, 798], [762, 780]], 790), thing('hakata', 'table2', [[916, 835], [1003, 877], [1112, 868], [1222, 848]], 860)],
   start: [420, 672], exit: { x: 300, y: 642, r: 60 },
   people: [{ id: 'courier2', hours: always, spots: [{ x: 1389, y: 558, depth: 668 }], rival: { near: { x: 1390, y: 730, r: 95 } } }, { id: 'yamakasa', hours: [[11, 14], [18, 24]], spots: [{ x: 975, y: 505, depth: 607 }] }, { id: 'obaa', hours: [[10, 15], [17, 20]], spots: [{ x: 724, y: 470, depth: 570 }] }], seats: [],
-  staff: { who: 'cook', spot: { x: 1175, y: 566, depth: 500 } }, counter: { x: 1165, y: 712, r: 125 }, ticket: { x: 500, y: 582, r: 58 }, steam: [[855, 292], [1010, 312]],
+  staff: { who: 'cook2', spot: { x: 1175, y: 566, depth: 500 } }, counter: { x: 1165, y: 712, r: 125 }, ticket: { x: 500, y: 582, r: 58 }, steam: [[855, 292], [1010, 312]],
 };
 const MARKET: PaintedRoom = {
   art: 'market', crowd: 'ramen', light: 0xf4e6d4, hero: 236, size: 0.4,
@@ -185,7 +185,7 @@ const MARKET: PaintedRoom = {
   blocks: [[[640, 575], [700, 520], [1255, 578], [1260, 640], [1140, 682], [1080, 696], [860, 645]], [[398, 768], [440, 732], [520, 690], [1100, 740], [1100, 788], [945, 842], [855, 854], [640, 812]]],
   things: [thing('market', 'counter', [[945, 545], [1575, 612]], 540), thing('market', 'table1', [[680, 575], [1075, 682], [1130, 670], [1240, 632]], 662), thing('market', 'table2', [[418, 762], [850, 842], [945, 828], [1082, 772]], 820)],
   start: [380, 640], exit: { x: 262, y: 646, r: 60 },
-  people: [{ id: 'seri', hours: always, spots: [{ x: 620, y: 712, depth: 825 }], rival: { near: { x: 560, y: 838, r: 95 } } }, { id: 'crane', hours: [[4, 11], [19, 24]], spots: [{ x: 960, y: 592, depth: 668 }] }], seats: [],
+  people: [{ id: 'seri', hours: always, spots: [{ x: 620, y: 712, depth: 825 }], rival: { near: { x: 480, y: 660, r: 95 } } }, { id: 'crane', hours: [[4, 11], [19, 24]], spots: [{ x: 960, y: 592, depth: 668 }] }], seats: [],
   staff: { who: 'hamakichi', spot: { x: 1235, y: 575, depth: 500 } }, counter: { x: 1300, y: 690, r: 130 }, steam: [[1355, 285], [1410, 292]],
 };
 const NIGHTRAMEN: PaintedRoom = {
@@ -202,7 +202,7 @@ const DOLLS: PaintedRoom = {
   blocks: [[[348, 772], [555, 652], [640, 606], [1036, 648], [1232, 690], [1232, 722], [1008, 902], [352, 798]]],
   things: [thing('dolls', 'counter', [[1128, 640], [1548, 690]], 600)],
   start: [420, 650], exit: { x: 305, y: 652, r: 58 },
-  people: [{ id: 'collector', hours: always, spots: [{ x: 850, y: 588, depth: 588 }], rival: { near: { x: 720, y: 580, r: 90 } } }, { id: 'master2', fixed: true, hours: always, spots: [{ x: 1052, y: 712, depth: 700 }] }, { id: 'brazil', fixed: true, hours: always, spots: [{ x: 724, y: 796, depth: 796 }] }], seats: [],
+  people: [{ id: 'collector', hours: always, spots: [{ x: 1430, y: 778, depth: 778 }], rival: { near: { x: 1330, y: 810, r: 95 } } }, { id: 'master2', fixed: true, hours: always, spots: [{ x: 1052, y: 712, depth: 700 }] }, { id: 'brazil', fixed: true, hours: always, spots: [{ x: 724, y: 796, depth: 796 }] }], seats: [],
   staff: { who: 'apprentice', spot: { x: 1385, y: 610, depth: 560 } }, counter: { x: 1330, y: 740, r: 115 }, steam: [],
 };
 const MOTSUNABE: PaintedRoom = {

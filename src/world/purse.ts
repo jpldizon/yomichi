@@ -2,7 +2,9 @@
 // The card takes the fare when you leave, as in real life, so it's up to you to check you have enough.
 import { fare, station } from './rail';
 
-export interface Purse { ic: number | null; ticket: { from: string; yen: number } | null; /** past the gates: how and where you went in */ inside: { by: 'ic' | 'ticket'; from: string } | null; /** null: money doesn't run out yet (there is no way to earn it) */ cash: number | null }
+/** A reserved Shinkansen seat: fare ticket and express ticket together. */
+export interface ShinTicket { from: string; to: string; no: number; dep: string; arr: string; car: number; row: number; seat: 'D' | 'E'; used?: boolean; bento?: string }
+export interface Purse { shin?: ShinTicket | null; ic: number | null; ticket: { from: string; yen: number } | null; /** past the gates: how and where you went in */ inside: { by: 'ic' | 'ticket'; from: string } | null; /** null: money doesn't run out yet (there is no way to earn it) */ cash: number | null }
 const KEY = 'yomichi.purse';
 const fresh = (): Purse => ({ ic: null, ticket: null, inside: null, cash: null });
 let purse: Purse = (() => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Purse> }; } catch { return fresh(); } })();
@@ -40,3 +42,7 @@ export function settle(st: string): boolean { const n = shortfall(st); if (!n ||
 /** The staff let you back out where you came in: the card's entry is cancelled, or the ticket is given back. */
 export function cancelEntry(st: string): boolean { if (purse.inside?.from !== st) return false; setPurse({ inside: null }); return true; }
 export const cameFrom = () => purse.inside ? station(purse.inside.from) : null;
+
+/** The Shinkansen gates: they want the right tickets, give them back on the way in and keep them on the way out. */
+export function enterShin(st: string): Gate { const t = purse.shin; if (!t) return { ok: false, why: 'noticket' }; if (t.from !== st && !(t.used && t.to === st)) return { ok: false, why: 'wrongstation' }; setPurse({ shin: { ...t, used: true } }); return { ok: true }; }
+export function leaveShin(st: string): Gate { const t = purse.shin; if (!t) return { ok: true }; setPurse({ shin: t.from === st ? { ...t, used: false } : null }); return { ok: true }; }

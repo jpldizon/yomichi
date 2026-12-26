@@ -48,7 +48,7 @@ export class PaintedShopScene extends Phaser.Scene {
   init(d: { poi: ShopPoi; frontage: number; doorOut: { x: number; y: number } }) {
     this.poi = d.poi; this.doorOut = d.doorOut; this.R = paintedRoom(d.poi)!; this.art = paintingOf(this.R, hourNow()); this.info = generateRoom(d.poi, d.frontage);
     this.leaving = this.exitArmed = this.playing = this.served = false; this.ticketArmed = true; this.joyId = -1; this.joyVec.set(0, 0); this.still = []; this.standing = []; this.images = []; this.sitting = []; this.folk = []; this.bubble = undefined; this.tap = null; this.bowl = null;
-    this.master = challengerIn(townHere(), d.poi.n); this.who = crowdNow(this.R.crowd, this.R.people, hourNow(), new Date(), shopSeed(d.poi));
+    this.master = challengerIn(townHere(), d.poi.n); this.who = crowdNow(this.R.crowd, this.R.people, hourNow(), new Date(), shopSeed(d.poi)); for (const p of this.R.people) if (p.fixed && !this.who.includes(p.id)) this.who.push(p.id);
   }
   preload() {
     const load = (k: string, dir = 'shops') => { if (!this.textures.exists(k)) this.load.image(k, `art/${dir}/${k}.webp`); };

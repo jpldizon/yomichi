@@ -39,3 +39,33 @@ pax = load('people', 1672, 941, '/tmp/art/pax.jpg', (96, 672)); c, a = cut(pax);
 for j, name in zip(big, ('ekiin', 'beige', 'backpacker', 'gakuran', 'grandpa2', 'sleeper', 'mother2', 'headphones', 'lilac2', 'towel')):
     x, y, w, h = st[j][:4]; al = np.where(cv2.dilate((lab == j).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, a, 0); save(f'p-{name}', np.dstack([c, al])[max(0, y-3):y+h+3, max(0, x-3):x+w+3], 92); print(name, w, h)
 import json; json.dump(at, open('src/world/railCuts.json', 'w'))
+# Fukuoka's subway: the same rooms in that city's colours (orange bands in the station, a blue-green train)
+def tint(name, hue, sat=1.0, val=1.0):
+    im = cv2.imread(f'{O}/{name}.webp', cv2.IMREAD_UNCHANGED); h = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2HSV).astype(np.float32); red = ((h[..., 0] < 9) | (h[..., 0] > 168)) & (h[..., 1] > 95)
+    w = cv2.GaussianBlur(red.astype(np.float32), (0, 0), 1.1)[..., None]; n = h.copy(); n[..., 0] = hue; n[..., 1] = np.clip(n[..., 1] * sat, 0, 255); n[..., 2] = np.clip(n[..., 2] * val, 0, 255)
+    o = (im[..., :3] * (1 - w) + cv2.cvtColor(n.astype(np.uint8), cv2.COLOR_HSV2BGR) * w).astype(np.uint8); save(f'f-{name}', np.dstack([o, im[..., 3]]) if im.shape[2] == 4 else o)
+import glob
+for f in sorted(glob.glob(f'{O}/*.webp')):
+    n = os.path.basename(f)[:-5]
+    if n.startswith(('hall', 'platform')): tint(n, 14, .95, 1.12)
+    if n.startswith('train'): tint(n, 96, .8, 1.0)
+# the Shinkansen: platform, car with open windows, and the seats you can stand behind
+sp = cv2.resize(cv2.imread(f'{A}/fuk_shinkansen_platform.png'), (1672, 941), interpolation=cv2.INTER_AREA); 
+# the painted door beside the first queue sits behind a post: move it over the gate that opens, and a window into its old place
+orig = sp.copy(); blue = lambda x: next((y for y in range(230, 560) if orig[y, int(x)][0] > 1.7 * orig[y, int(x)][2] and orig[y, int(x)][0] > 70), None)
+def fit(a, b): p = [(x, blue(x)) for x in range(a, b)]; p = [q for q in p if q[1]]; k = np.polyfit(*zip(*p), 1); p = [q for q in p if abs(np.polyval(k, q[0]) - q[1]) < 4]; return np.polyfit(*zip(*p), 1)
+line, near = fit(606, 700), fit(1280, 1360)
+def body(x0, x1, src, low=0):
+    for x in range(x0, x1):
+        sx = src(x); top = 222 + int((x - 560) * .24) if x < 626 else 246 + int((x - 626) * .247); gate = 314 + (x - 578) * .3 if x < 598 else 324 + (x - 598) * .245
+        if x < 586: gate = 297 + (x - 560) * .27
+        ys = np.arange(top + low, int(gate)); y = ys + (np.polyval(near if sx > 1200 else line, sx) - np.polyval(line, x)); col = orig[:, int(sx)].astype(np.float32); i = np.floor(y).astype(int); f = (y - i)[:, None]; sp[ys, x] = (col[i] * (1 - f) + col[i + 1] * f).astype(np.uint8)
+body(562, 626, lambda x: 604 + abs((x % 36) - 18)); body(574, 600, lambda x: x + 94, 14); body(622, 667, lambda x: x + 680); orig = None
+save('splat', sp)
+for k, q in {'kiosk': [(888,508),(1002,474),(1166,522),(1158,570),(1156,752),(1060,796),(896,742),(896,664),(912,652),(912,572),(890,562)], 'machine': [(370,320),(398,312),(474,332),(474,490),(452,498),(370,478)],
+             'bench1': [(182,452),(190,436),(212,432),(218,410),(362,450),(364,494),(340,500),(340,536),(322,534),(322,506),(268,492),(266,512),(252,510),(250,488),(214,476),(212,494),(198,492),(196,470)], 'bench2': [(612,596),(622,578),(642,574),(650,550),(818,596),(820,644),(796,652),(796,688),(778,686),(776,660),(714,644),(714,662),(700,660),(698,640),(648,626),(646,642),(630,640),(628,618)]}.items(): at[f'splat-{k}'] = poly(sp, q, f'splat-{k}')
+sc = cv2.resize(cv2.imread(f'{A}/fuk_shinkansen_car.png'), (1774, 887), interpolation=cv2.INTER_AREA); q = sc.astype(int); hole = ((q[..., 2] > 120) & (q[..., 0] > 120) & (q[..., 1] < .55 * np.minimum(q[..., 0], q[..., 2]))).astype(np.uint8); hole = cv2.dilate(cv2.morphologyEx(hole, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), np.ones((5, 5), np.uint8))
+fixed = cv2.inpaint(sc, hole, 3, cv2.INPAINT_TELEA); al = cv2.GaussianBlur(255 - hole * 255, (0, 0), .8); save('scar', np.dstack([np.where(hole[..., None] > 0, fixed // 3, fixed).astype(np.uint8), al]), 92)
+FR = [[(114,436),(124,432),(186,452),(262,462),(272,506),(328,520),(330,530),(336,544),(330,572),(270,556),(116,512)]]
+for i, (dx, dy) in enumerate([(0, 0), (240, 63), (506, 130), (762, 192), (1024, 253)]): at[f'scar-front{i}'] = poly(sc, [(x + dx, y + dy) for x, y in FR[0]], f'scar-front{i}')
+json.dump(at, open('src/world/railCuts.json', 'w'))

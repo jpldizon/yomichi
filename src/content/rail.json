@@ -874,5 +874,189 @@
  "READ2_fukuokakuko": {
   "ja": "福岡空港{ふくおかくうこう}",
   "en": "Fukuokakuko (Airport)"
+ },
+ "READ_xo": {
+  "ja": "新大阪{しんおおさか}",
+  "en": "Shin-Osaka"
+ },
+ "READ_xk": {
+  "ja": "新神戸{しんこうべ}",
+  "en": "Shin-Kobe"
+ },
+ "READ_xy": {
+  "ja": "岡山{おかやま}",
+  "en": "Okayama"
+ },
+ "READ_xh": {
+  "ja": "広島{ひろしま}",
+  "en": "Hiroshima"
+ },
+ "READ_xr": {
+  "ja": "小倉{こくら}",
+  "en": "Kokura"
+ },
+ "READ_xf": {
+  "ja": "博多{はかた}",
+  "en": "Hakata"
+ },
+ "READ_k1": {
+  "ja": "姪浜{めいのはま}",
+  "en": "Meinohama"
+ },
+ "NEXT_k1": {
+  "ja": "次{つぎ}は姪浜{めいのはま}、姪浜{めいのはま}です。",
+  "en": "The next stop is Meinohama, Meinohama."
+ },
+ "NOW_k1": {
+  "ja": "姪浜{めいのはま}、姪浜{めいのはま}。",
+  "en": "Meinohama, Meinohama."
+ },
+ "READ_k2": {
+  "ja": "室見{むろみ}",
+  "en": "Muromi"
+ },
+ "NEXT_k2": {
+  "ja": "次{つぎ}は室見{むろみ}、室見{むろみ}です。",
+  "en": "The next stop is Muromi, Muromi."
+ },
+ "NOW_k2": {
+  "ja": "室見{むろみ}、室見{むろみ}。",
+  "en": "Muromi, Muromi."
+ },
+ "READ_k3": {
+  "ja": "藤崎{ふじさき}",
+  "en": "Fujisaki"
+ },
+ "NEXT_k3": {
+  "ja": "次{つぎ}は藤崎{ふじさき}、藤崎{ふじさき}です。",
+  "en": "The next stop is Fujisaki, Fujisaki."
+ },
+ "NOW_k3": {
+  "ja": "藤崎{ふじさき}、藤崎{ふじさき}。",
+  "en": "Fujisaki, Fujisaki."
+ },
+ "READ_k4": {
+  "ja": "西新{にしじん}",
+  "en": "Nishijin"
+ },
+ "NEXT_k4": {
+  "ja": "次{つぎ}は西新{にしじん}、西新{にしじん}です。",
+  "en": "The next stop is Nishijin, Nishijin."
+ },
+ "NOW_k4": {
+  "ja": "西新{にしじん}、西新{にしじん}。",
+  "en": "Nishijin, Nishijin."
+ },
+ "READ_k5": {
+  "ja": "唐人町{とうじんまち}",
+  "en": "Tojinmachi"
+ },
+ "NEXT_k5": {
+  "ja": "次{つぎ}は唐人町{とうじんまち}、唐人町{とうじんまち}です。",
+  "en": "The next stop is Tojinmachi, Tojinmachi."
+ },
+ "NOW_k5": {
+  "ja": "唐人町{とうじんまち}、唐人町{とうじんまち}。",
+  "en": "Tojinmachi, Tojinmachi."
+ },
+ "READ_k6": {
+  "ja": "大濠公園{おおほりこうえん}",
+  "en": "Ohorikoen"
+ },
+ "NEXT_k6": {
+  "ja": "次{つぎ}は大濠公園{おおほりこうえん}、大濠公園{おおほりこうえん}です。",
+  "en": "The next stop is Ohorikoen, Ohorikoen."
+ },
+ "NOW_k6": {
+  "ja": "大濠公園{おおほりこうえん}、大濠公園{おおほりこうえん}。",
+  "en": "Ohorikoen, Ohorikoen."
+ },
+ "READ_k7": {
+  "ja": "赤坂{あかさか}",
+  "en": "Akasaka"
+ },
+ "NEXT_k7": {
+  "ja": "次{つぎ}は赤坂{あかさか}、赤坂{あかさか}です。",
+  "en": "The next stop is Akasaka, Akasaka."
+ },
+ "NOW_k7": {
+  "ja": "赤坂{あかさか}、赤坂{あかさか}。",
+  "en": "Akasaka, Akasaka."
+ },
+ "READ_k8": {
+  "ja": "天神{てんじん}",
+  "en": "Tenjin"
+ },
+ "NEXT_k8": {
+  "ja": "次{つぎ}は天神{てんじん}、天神{てんじん}です。",
+  "en": "The next stop is Tenjin, Tenjin."
+ },
+ "NOW_k8": {
+  "ja": "天神{てんじん}、天神{てんじん}。",
+  "en": "Tenjin, Tenjin."
+ },
+ "READ_k9": {
+  "ja": "中洲川端{なかすかわばた}",
+  "en": "Nakasu-Kawabata"
+ },
+ "NEXT_k9": {
+  "ja": "次{つぎ}は中洲川端{なかすかわばた}、中洲川端{なかすかわばた}です。貝塚{かいづか}方面{ほうめん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Nakasu-Kawabata, Nakasu-Kawabata. Change here for Kaizuka."
+ },
+ "NOW_k9": {
+  "ja": "中洲川端{なかすかわばた}、中洲川端{なかすかわばた}。",
+  "en": "Nakasu-Kawabata, Nakasu-Kawabata."
+ },
+ "READ_k10": {
+  "ja": "祇園{ぎおん}",
+  "en": "Gion"
+ },
+ "NEXT_k10": {
+  "ja": "次{つぎ}は祇園{ぎおん}、祇園{ぎおん}、博多旧市街口{はかたきゅうしがいぐち}です。",
+  "en": "The next stop is Gion, Gion, Hakata Old Town Exit."
+ },
+ "NOW_k10": {
+  "ja": "祇園{ぎおん}、祇園{ぎおん}、博多旧市街口{はかたきゅうしがいぐち}。",
+  "en": "Gion, Gion, Hakata Old Town Exit."
+ },
+ "READ_k11": {
+  "ja": "博多{はかた}",
+  "en": "Hakata"
+ },
+ "NEXT_k11": {
+  "ja": "次{つぎ}は博多{はかた}、博多{はかた}です。地下鉄{ちかてつ}七隈線{ななくません}・新幹線{しんかんせん}・JR各線{かくせん}をご利用{りよう}の方{かた}は、次{つぎ}でお乗{の}り換{か}えです。",
+  "en": "The next stop is Hakata, Hakata. Change at the next stop for the Nanakuma subway line, the Shinkansen and JR lines."
+ },
+ "NOW_k11": {
+  "ja": "博多{はかた}、博多{はかた}。",
+  "en": "Hakata, Hakata."
+ },
+ "READ_k12": {
+  "ja": "東比恵{ひがしひえ}",
+  "en": "Higashi-Hie"
+ },
+ "NEXT_k12": {
+  "ja": "次{つぎ}は東比恵{ひがしひえ}、東比恵{ひがしひえ}です。",
+  "en": "The next stop is Higashi-Hie, Higashi-Hie."
+ },
+ "NOW_k12": {
+  "ja": "東比恵{ひがしひえ}、東比恵{ひがしひえ}。",
+  "en": "Higashi-Hie, Higashi-Hie."
+ },
+ "READ_k13": {
+  "ja": "福岡空港{ふくおかくうこう}",
+  "en": "Fukuokakuko (Airport)"
+ },
+ "NEXT_k13": {
+  "ja": "次{つぎ}は福岡空港{ふくおかくうこう}、福岡空港{ふくおかくうこう}です。",
+  "en": "The next stop is Fukuokakuko (Airport), Fukuokakuko (Airport)."
+ },
+ "NOW_k13": {
+  "ja": "福岡空港{ふくおかくうこう}、福岡空港{ふくおかくうこう}。",
+  "en": "Fukuokakuko (Airport), Fukuokakuko (Airport)."
+ },
+ "FK_END": {
+  "ja": "終点{しゅうてん}です。どなたさまもお降{お}りください。お忘{わす}れ物{もの}のないよう、ご注意{ちゅうい}ください。",
+  "en": "This is the last stop. Would all passengers please leave the train. Please make sure you have all your belongings."
  }
 }

@@ -17,7 +17,7 @@ room5('nightramen', 'night_ramen',
   counter=[(497,420),(520,400),(640,400),(668,378),(708,378),(735,398),(738,420),(1020,455),(1022,432),(1058,432),(1087,455),(1087,480),(1255,500),(1385,445),(1412,416),(1448,418),(1515,410),(1620,440),(1618,630),(1260,772),(565,625),(560,500),(500,440)])
 def group5(name, src, **who): PEOPLE[name] = {'src': f'{A}/fuk_{src}.png', 'fine': .85, 'who': {k: (v[0], v[1], None, *([f'{A}/fuk_{v[2]}.png'] if len(v) > 2 else [])) for k, v in who.items()}}
 group5('yatai', 'yatai_people', chiyo=((8,36,276,642), None), otsukare=((290,134,496,650), (352,440)), ryoshi=((500,100,790,650), (690,452)), mama=((796,100,1012,645), (950,492)))
-group5('hakata', 'ramen_people', cook=((6,18,250,662), None), yamakasa=((232,128,514,668), (440,470)), courier2=((530,124,796,660), (700,478)), obaa=((790,178,1018,660), (955,494)))
+group5('hakata', 'ramen_people', cook2=((6,18,250,662), None), yamakasa=((232,128,514,668), (440,470)), courier2=((530,124,796,660), (700,478)), obaa=((790,178,1018,660), (955,494)))
 group5('market', 'ramen_guests', hamakichi=((110,2,480,682), None, 'cooks'), seri=((0,80,252,660), (190,452)), crane=((230,98,520,664), (455,496)))
 group5('nightramen', 'ramen_guests', tsukishiro=((575,0,928,682), None, 'cooks'), diva=((494,78,788,668), (690,560)), critic=((764,122,1024,668), (965,524)))
 group5('dolls', 'dolls_people', master2=((8,220,282,662), None), apprentice=((212,8,440,678), None), brazil=((410,168,806,682), None), collector=((764,14,1010,670), None))

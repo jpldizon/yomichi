@@ -3,7 +3,7 @@
 import RAIL from '../content/rail.json';
 import { ja } from './ui';
 import { say } from '../audio/voice';
-import { at, faresFrom, fare, lineOf, LINES, routes, station, townAt, TOWN_STATION, type Line, type Route } from '../world/rail';
+import { at, faresFrom, fare, leg, lineOf, LINES, routes, station, townAt, TOWN_STATION, TRANSFERS, type Line, type Route } from '../world/rail';
 import { buyCard, buyTicket, cancelEntry, CARD_PRICE, charge, CHARGES, purseNow, settle, shortfall } from '../world/purse';
 
 export type RailKey = keyof typeof RAIL;
@@ -100,11 +100,11 @@ export async function phoneApp(town: string | null, now?: { st: string; dir: 0 |
       if (screen === 'map') a = await page(el, `${head('路線図')}${LINES.map(l => `<h4 style="color:${l.color}">${l.ja}</h4><div class="ek-line" style="--l:${l.color}">${l.stops.map(q => { const t = townAt(q.id); return `<div class="${t ? 'town' : ''}"><i></i><b>${q.ja}</b><small>${t ? townName(t) : ''}　${q.no}</small></div>`; }).join('')}</div>`).join('')}${tabs('map')}`);
       if (screen === 'list') {
         const rs = routes(from, to).sort((p, q) => sort === 1 ? p.fare - q.fare : p.total - q.total);
-        a = await page(el, `${head(`${townName(from)} → ${townName(to)}`, true)}<div class="ek-sort">${['早い順', '安い順', '乗換が少ない順'].map((t, i) => `<button data-a="s${i}" class="${i === sort ? 'on' : ''}">${t}</button>`).join('')}</div>${rs.map((r, i) => `<button class="ek-r" data-a="r${i}" style="--l:${r.line.color}"><span class="top">${i ? '' : '<em>早</em>'}<b>${r.total}分</b>${yen(r.fare)}<small>乗換0回</small></span><span class="leg"><b>${station(r.from).ja}</b><u>${r.line.ja}</u><small>${r.line.dirs[r.dir].app}</small><b>${station(r.to).ja}</b></span></button>`).join('')}`);
+        a = await page(el, `${head(`${townName(from)} → ${townName(to)}`, true)}<div class="ek-sort">${['早い順', '安い順', '乗換が少ない順'].map((t, i) => `<button data-a="s${i}" class="${i === sort ? 'on' : ''}">${t}</button>`).join('')}</div>${rs.map((r, i) => `<button class="ek-r" data-a="r${i}" style="--l:${r.line.color}"><span class="top">${i ? '' : '<em>早</em>'}<b>${r.total}分</b>${yen(r.fare)}<small>乗換${(r.legs?.length ?? 1) - 1}回</small></span>${(r.legs ?? [r]).map(g => `<span class="leg" style="--l:${g.line.color}"><b>${station(g.from).ja}</b><u>${g.line.ja}</u><small>${g.line.dirs[g.dir].app}</small><b>${station(g.to).ja}</b></span>`).join('')}</button>`).join('')}`);
       }
       if (screen === 'route' && picked) {
-        const r = picked, wrong = now && at(r.line, now.st) >= 0 && now.st !== r.to && (at(r.line, r.to) > at(r.line, now.st) ? 0 : 1) !== now.dir;
-        a = await page(el, `${head('経路', true)}${wrong ? '<div class="ek-warn">反対方向に進んでいます<button data-a="re">再検索</button></div>' : ''}<p class="ek-w">${townName(townAt(r.from) ?? from)}　徒歩${TOWN_STATION[townAt(r.from) ?? from].walk}分</p><h4 style="color:${r.line.color}">${r.line.ja}　${r.line.dirs[r.dir].app}</h4><div class="ek-line" style="--l:${r.line.color}">${r.stops.map((q, i) => `<div class="${i === 0 || i === r.stops.length - 1 ? 'town' : ''}"><i></i><b>${q.ja}</b><small>${(now?.st ?? (town ? TOWN_STATION[town].st : '')) === q.id ? '現在地' : ''}</small></div>`).join('')}</div><p class="ek-w">${townName(townAt(r.to)!)}　徒歩${TOWN_STATION[townAt(r.to)!].walk}分</p><div class="ek-sum"><b>${r.stops.length - 1}駅</b><b>${r.ride}分</b><b>${yen(r.fare)}</b></div>`);
+        const legs = picked.legs ?? [picked], here = now?.st ?? (town ? TOWN_STATION[town].st : ''), r = legs.find(g => at(g.line, here) >= 0) ?? legs[0], A = townAt(legs[0].from) ?? from, B = townAt(legs[legs.length - 1].to)!, wrong = now && at(r.line, now.st) >= 0 && now.st !== r.to && (at(r.line, r.to) > at(r.line, now.st) ? 0 : 1) !== now.dir;
+        a = await page(el, `${head('経路', true)}${wrong ? '<div class="ek-warn">反対方向に進んでいます<button data-a="re">再検索</button></div>' : ''}<p class="ek-w">${townName(A)}　徒歩${TOWN_STATION[A].walk}分</p>${legs.map((g, n) => `${n ? `<p class="ek-w">乗換　徒歩${TRANSFERS.find(t => t.includes(g.from) && t.includes(legs[n - 1].to))?.[2] ?? 5}分</p>` : ''}<h4 style="color:${g.line.color}">${g.line.ja}　${g.line.dirs[g.dir].app}</h4><div class="ek-line" style="--l:${g.line.color}">${g.stops.map((q, i) => `<div class="${i === 0 || i === g.stops.length - 1 ? 'town' : ''}"><i></i><b>${q.ja}</b><small>${here === q.id ? '現在地' : ''}</small></div>`).join('')}</div>`).join('')}<p class="ek-w">${townName(B)}　徒歩${TOWN_STATION[B].walk}分</p><div class="ek-sum"><b>乗換${legs.length - 1}回</b><b>${picked.ride}分</b><b>${yen(picked.fare)}</b></div>`);
       }
       if (a === 'x') return picked;
       if (a === 'back') screen = screen === 'route' ? 'list' : 'find';
@@ -114,7 +114,7 @@ export async function phoneApp(town: string | null, now?: { st: string; dir: 0 |
       if (/^h\d/.test(a)) { [from, to] = history[+a.slice(1)]; screen = 'list'; }
       if (/^s\d/.test(a)) sort = +a.slice(1);
       if (/^r\d/.test(a)) { picked = routes(from, to).sort((p, q) => sort === 1 ? p.fare - q.fare : p.total - q.total)[+a.slice(1)]; screen = 'route'; }
-      if (a === 're' && now && picked) { const r = picked, i = at(r.line, now.st), j = at(r.line, r.to), stops = i < j ? r.line.stops.slice(i, j + 1) : r.line.stops.slice(j, i + 1).reverse(); picked = { ...r, dir: i < j ? 0 : 1, stops, ride: stops.reduce((n, _q, k) => n + (k ? r.line.stops[Math.max(at(r.line, stops[k].id), at(r.line, stops[k - 1].id))].min : 0), 0) }; now = { ...now, dir: picked.dir }; }
+      if (a === 're' && now && picked) { const st = now.st, legs = (picked.legs ?? [picked]).map(g => at(g.line, st) >= 0 && st !== g.to ? leg(st, g.to) : g); picked = { ...picked, dir: legs[0].dir, legs, ride: legs.reduce((n, g) => n + g.ride, 0), fare: picked.fare }; now = { ...now, dir: legs.find(g => at(g.line, st) >= 0)?.dir ?? now.dir }; }
     }
   } finally { el.remove(); }
 }

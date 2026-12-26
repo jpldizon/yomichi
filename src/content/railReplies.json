@@ -1,0 +1,130 @@
+{
+ "SC_1": [
+  {
+   "ja": "はい、どうぞ。",
+   "en": "Yes, here you are.",
+   "means": "here"
+  },
+  {
+   "ja": "少{すこ}し待{ま}ってください。……はい、これです。",
+   "en": "One moment, please. ...Here it is.",
+   "means": "moment"
+  }
+ ],
+ "SH_1": [
+  {
+   "ja": "幕{まく}の内{うち}弁当{べんとう}をください。",
+   "en": "The makunouchi bento, please.",
+   "means": "makunouchi"
+  },
+  {
+   "ja": "牛{ぎゅう}すき焼{や}き弁当{べんとう}をください。",
+   "en": "The beef sukiyaki bento, please.",
+   "means": "sukiyaki"
+  },
+  {
+   "ja": "押{お}し寿司{ずし}をください。",
+   "en": "The pressed sushi, please.",
+   "means": "sushi"
+  },
+  {
+   "ja": "おすすめは何{なん}ですか？",
+   "en": "What do you recommend?",
+   "means": "recommend"
+  }
+ ],
+ "SH_2": [
+  {
+   "ja": "はい、大丈夫{だいじょうぶ}です。",
+   "en": "Yes, that's fine.",
+   "means": "one"
+  },
+  {
+   "ja": "二膳{にぜん}お願{ねが}いします。",
+   "en": "Two pairs, please.",
+   "means": "two"
+  }
+ ],
+ "SH_3": [
+  {
+   "ja": "温{あたた}かいお茶{ちゃ}をお願{ねが}いします。",
+   "en": "A hot tea, please.",
+   "means": "hot"
+  },
+  {
+   "ja": "冷{つめ}たいお茶{ちゃ}をお願{ねが}いします。",
+   "en": "A cold tea, please.",
+   "means": "cold"
+  },
+  {
+   "ja": "いえ、大丈夫{だいじょうぶ}です。",
+   "en": "No, I'm fine.",
+   "means": "no"
+  }
+ ],
+ "SH_4": [
+  {
+   "ja": "現金{げんきん}で。",
+   "en": "Cash.",
+   "means": "cash"
+  },
+  {
+   "ja": "カードで。",
+   "en": "By card.",
+   "means": "card"
+  },
+  {
+   "ja": "ICOCAで。",
+   "en": "With my ICOCA.",
+   "means": "ic"
+  }
+ ],
+ "SS_0p": [
+  {
+   "ja": "すみません、ここ、私{わたし}の席{せき}だと思{おも}うんですが。",
+   "en": "Excuse me, I think this is my seat.",
+   "means": "myseat"
+  },
+  {
+   "ja": "すみません、席{せき}の番号{ばんごう}を確認{かくにん}してもらえますか？",
+   "en": "Excuse me, could you check your seat number?",
+   "means": "check"
+  }
+ ],
+ "SS_1": [
+  {
+   "ja": "いえ、大丈夫{だいじょうぶ}です。",
+   "en": "No, that's all right.",
+   "means": "ok"
+  },
+  {
+   "ja": "いえいえ、ゆっくりで大丈夫{だいじょうぶ}ですよ。",
+   "en": "Not at all, please take your time.",
+   "means": "slow"
+  }
+ ],
+ "SR_1": [
+  {
+   "ja": "はい、どうぞ。",
+   "en": "Yes, go ahead.",
+   "means": "yes"
+  },
+  {
+   "ja": "すみません、食{た}べ終{お}わるまで待{ま}ってもらえますか？",
+   "en": "Sorry, could you wait until I finish eating?",
+   "means": "wait"
+  }
+ ],
+ "SR_2p": [
+  {
+   "ja": "すみません、席{せき}を倒{たお}してもいいですか？",
+   "en": "Excuse me, do you mind if I recline my seat?",
+   "means": "ask"
+  },
+  {
+   "ja": "すみません、少{すこ}し倒{たお}してもよろしいですか？",
+   "en": "Excuse me, may I recline a little?",
+   "means": "ask2"
+  }
+ ]
+}
