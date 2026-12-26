@@ -18,7 +18,7 @@ export function buyCard(): boolean { if (purse.ic !== null || !pay(CARD_PRICE)) 
 export function charge(yen: number): boolean { if (purse.ic === null || purse.ic + yen > CARD_MAX || !pay(yen)) return false; setPurse({ ic: purse.ic + yen }); return true; }
 export function buyTicket(from: string, yen: number): boolean { if (!pay(yen)) return false; setPurse({ ticket: { from, yen } }); return true; }
 
-export type Gate = { ok: true; paid?: number; left?: number } | { ok: false; why: 'empty' | 'noticket' | 'short' | 'ticketshort' | 'same' | 'wrongstation' };
+export type Gate = { ok: true; paid?: number; left?: number } | { ok: false; why: 'empty' | 'noticket' | 'short' | 'ticketshort' | 'wrongstation' };
 /** In through the gate. In Osaka a card with any money on it lets you in, even when it won't get you out. */
 export function enter(st: string, by: 'ic' | 'ticket'): Gate {
   if (by === 'ic') { if (purse.ic === null) return { ok: false, why: 'noticket' }; if (purse.ic <= 0) return { ok: false, why: 'empty' }; setPurse({ inside: { by, from: st } }); return { ok: true, left: purse.ic }; }
@@ -28,7 +28,7 @@ export function enter(st: string, by: 'ic' | 'ticket'): Gate {
 /** Out through the gate, with whatever you went in with. */
 export function leave(st: string): Gate {
   const i = purse.inside; if (!i) return { ok: true };
-  if (i.from === st) return { ok: false, why: 'same' };
+  if (i.from === st) { setPurse({ inside: null }); return { ok: true, left: i.by === 'ic' ? purse.ic! : undefined }; }      // changed your mind: back out for nothing, and a ticket is still good
   const f = fare(i.from, st);
   if (i.by === 'ic') { if ((purse.ic ?? 0) < f) return { ok: false, why: 'short' }; setPurse({ ic: purse.ic! - f, inside: null }); return { ok: true, paid: f, left: purse.ic! }; }
   if ((purse.ticket?.yen ?? 0) < f) return { ok: false, why: 'ticketshort' };

@@ -205,7 +205,7 @@ export class RailScene extends Phaser.Scene {
   }
   private through(res: Gate, lane: number, out: boolean) {
     if (res.ok) { this.beep(true); gateOk(res.paid, res.left); const [a, b] = LANES[lane]; this.path = out ? [b, a, [a[0] - 40, a[1] + 8]] : [a, b, [b[0] + 60, b[1] + 26]]; this.then = () => { this.inGates = !out; }; return; }
-    this.beep(false); const k = ({ short: 'G_SHORT', empty: 'G_EMPTY', noticket: 'G_NOTICKET', same: 'G_SAME', ticketshort: 'G_TICKETSHORT', wrongstation: 'G_NOTICKET' } as Record<string, RailKey>)[res.why]; gateScreen(J(k), true); this.time.delayedCall(420, () => void speak(k, 'vv-metan'));
+    this.beep(false); const k = ({ short: 'G_SHORT', empty: 'G_EMPTY', noticket: 'G_NOTICKET', ticketshort: 'G_TICKETSHORT', wrongstation: 'G_NOTICKET' } as Record<string, RailKey>)[res.why]; gateScreen(J(k), true); this.time.delayedCall(420, () => void speak(k, 'vv-metan'));
   }
   private beep(ok: boolean) { try { const c = (this.sound as unknown as { context?: AudioContext }).context; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'square'; o.frequency.setValueAtTime(ok ? 1950 : 880, t); if (!ok) o.frequency.setValueAtTime(660, t + 0.16); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0006, t + (ok ? 0.13 : 0.4)); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.45); } catch { /* no sound */ } }
   private look() {
