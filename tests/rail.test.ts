@@ -26,6 +26,6 @@ describe('getting through the gates', () => {
     setPurse({ ic: 0 }); expect(enter('nb', 'ic')).toEqual({ ok: false, why: 'empty' });
   });
   it('asks for the difference on a cheap ticket', () => { buyTicket('nb', 190); enter('nb', 'ticket'); expect(leave('um')).toEqual({ ok: false, why: 'ticketshort' }); expect(settle('um')).toBe(true); expect(leave('um').ok).toBe(true); expect(purseNow().ticket).toBeNull(); });
-  it('needs the staff to let you out where you came in', () => { buyCard(); enter('nb', 'ic'); expect(leave('nb')).toEqual({ ok: false, why: 'same' }); expect(cancelEntry('dz')).toBe(false); expect(cancelEntry('nb')).toBe(true); expect(purseNow()).toMatchObject({ ic: 1500, inside: null }); });
+it('lets you back out where you came in, for nothing', () => { buyCard(); enter('nb', 'ic'); expect(leave('nb')).toEqual({ ok: true, left: 1500 }); expect(purseNow()).toMatchObject({ ic: 1500, inside: null }); buyTicket('nb', 190); enter('nb', 'ticket'); expect(leave('nb').ok).toBe(true); expect(purseNow().ticket).toEqual({ from: 'nb', yen: 190 }); enter('nb', 'ic'); expect(cancelEntry('dz')).toBe(false); expect(cancelEntry('nb')).toBe(true); });
   it('stops you when cash runs out, once cash counts', () => { setPurse({ cash: 100 }); expect(buyTicket('nb', 190)).toBe(false); expect(buyCard()).toBe(false); expect(purseNow().cash).toBe(100); });
 });

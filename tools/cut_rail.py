@@ -13,8 +13,9 @@ def poly(im, pts, name, holes=()):
     for h in holes: cv2.fillPoly(m, [np.int32(h)], 0, cv2.LINE_AA)
     x, y, w, h = cv2.boundingRect(m); save(name, np.dstack([im, m])[y:y+h, x:x+w]); return [x, y]
 at = {}
-hall = load('hall', 1774, 887, '/tmp/art/hall.jpg', (128, 640)); save('hall', hall)
-G = [((773, 440), (873, 442), (872, 522), (800, 548), (772, 536)), ((824, 487), (931, 488), (931, 566), (850, 598), (823, 588)), ((876, 535), (987, 534), (986, 618), (903, 650), (875, 640)), ((927, 588), (1044, 586), (1044, 668), (955, 700), (926, 692)), ((995, 645), (1108, 643), (1140, 672), (1140, 752), (1045, 760), (995, 748))]
+BIG = f'{A}/v7_hall_large.png'      # v7_hall.png enlarged with tools/sharpen.py to 3475 wide, so it is as fine as the other rooms
+hall = cv2.imread(BIG if os.path.exists(BIG) else '/tmp/art/longhall_sr.png'); os.path.exists(BIG) or print('PREVIEW hall'); save('hall', hall)
+G = [((812, 446), (868, 432), (916, 440), (915, 508), (838, 535), (812, 523)), ((866, 490), (922, 474), (978, 484), (976, 551), (892, 581), (866, 568)), ((920, 532), (976, 516), (1033, 526), (1031, 595), (946, 625), (920, 613)), ((972, 578), (1032, 562), (1090, 572), (1089, 639), (1000, 667), (972, 653)), ((1039, 630), (1100, 612), (1152, 622), (1184, 640), (1184, 711), (1086, 717), (1039, 701))]
 for i, g in enumerate(G): at[f'hall-gate{i}'] = poly(hall, g, f'hall-gate{i}')
 plat = load('platform', 1672, 941, '/tmp/art/plat.jpg', (96, 672))
 save('platform', plat)

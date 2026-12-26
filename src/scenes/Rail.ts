@@ -12,11 +12,11 @@ import { forgetPos } from './Town';
 // The railway underground: the ticket hall, the platform and the train itself. One painting each serves every station;
 // the game writes the names on the signs. You walk all of it, and nobody tells you which way to go.
 type Place = 'hall' | 'platform' | 'train';
-interface Room { w: number; h: number; hero: number; zoom: number; floor: Pt[]; blocks: Pt[][]; things: [string, Pt[]][]; light: number }
+interface Room { w: number; h: number; /** the size the zoom goes by, when the room is longer than one view */ fit?: Pt; hero: number; zoom: number; floor: Pt[]; blocks: Pt[][]; things: [string, Pt[]][]; light: number }
 const ROOMS: Record<Place, Room> = {
-  hall: { w: 1774, h: 887, hero: 158, zoom: 1.22, light: 0xffeed8, floor: [[60, 436], [130, 410], [318, 352], [366, 378], [604, 430], [676, 456], [735, 478], [890, 510], [1080, 544], [1186, 564], [1254, 592], [1350, 612], [1504, 650], [1648, 694], [1716, 706], [1340, 846], [1010, 742]],
-    blocks: [[[728, 440], [880, 440], [880, 500], [1000, 575], [1150, 672], [1150, 765], [990, 765], [768, 545], [728, 490]]],
-    things: [['gate0', [[772, 536], [800, 548], [872, 522]]], ['gate1', [[823, 588], [850, 598], [931, 566]]], ['gate2', [[875, 640], [903, 650], [986, 618]]], ['gate3', [[926, 692], [955, 700], [1044, 668]]], ['gate4', [[995, 748], [1045, 760], [1140, 752]]]] },
+  hall: { w: 3475, h: 1158, fit: [1774, 887], hero: 158, zoom: 1.22, light: 0xffeed8, floor: [[70, 424], [140, 402], [325, 348], [378, 372], [632, 424], [707, 440], [768, 452], [937, 476], [1147, 530], [1196, 520], [1196, 545], [1272, 562], [1345, 580], [1412, 590], [1462, 608], [1490, 606], [1690, 658], [1870, 712], [1900, 715], [1957, 728], [2020, 742], [2048, 734], [2240, 782], [2250, 806], [2432, 852], [2472, 828], [2675, 896], [2738, 910], [2768, 902], [2823, 924], [2850, 918], [3078, 974], [3290, 1030], [3353, 1042], [3416, 1050], [3047, 1116], [2500, 1012], [1715, 846], [1085, 702], [70, 434]],
+    blocks: [[[768, 440], [920, 440], [920, 486], [1040, 560], [1196, 630], [1196, 724], [1036, 724], [806, 530], [768, 490]]],
+    things: [['gate0', [[812, 522], [838, 533], [915, 508]]], ['gate1', [[866, 567], [892, 579], [976, 550]]], ['gate2', [[920, 611], [946, 623], [1031, 594]]], ['gate3', [[972, 652], [1000, 665], [1089, 638]]], ['gate4', [[1039, 700], [1086, 715], [1184, 709]]]] },
   platform: { w: 1672, h: 941, hero: 162, zoom: 1.2, light: 0xffecd2, floor: [[46, 448], [62, 404], [272, 366], [384, 360], [392, 440], [462, 466], [560, 476], [572, 424], [690, 452], [976, 540], [972, 640], [1062, 660], [1136, 618], [1140, 598], [1590, 726], [1632, 740], [1210, 908]],
     blocks: [[[186, 470], [214, 452], [382, 492], [382, 520], [342, 540], [200, 494]], [[684, 652], [722, 628], [926, 680], [926, 706], [888, 738], [700, 680]]],
     things: [['bench1', [[200, 480], [340, 526], [376, 498]]], ['bench2', [[706, 668], [885, 726], [920, 692]]], ['machines', [[393, 430], [462, 454], [560, 464]]], ['pillar', [[978, 630], [1044, 646], [1128, 612]]]] },
@@ -25,7 +25,9 @@ const ROOMS: Record<Place, Room> = {
 };
 const cut = CUTS as unknown as Record<string, Pt>;
 /** Where each lane between the gates starts (street side) and ends (platform side). */
-const LANES: [Pt, Pt][] = [0, 1, 2].map(i => [[782 + i * 52, 576 + i * 51], [934 + i * 54, 520 + i * 50]] as [Pt, Pt]);
+const LANES: [Pt, Pt][] = [0, 1, 2].map(i => [[822 + i * 54, 560 + i * 45], [982 + i * 54, 508 + i * 45]] as [Pt, Pt]);
+/** The two ways down, each with its own stairs and escalator: where you step onto them, and where you come back up. */
+const DOWN: { steps: Pt[]; near: Pt; up: Pt }[] = [{ steps: [[1590, 640], [1782, 694]], near: [1690, 716], up: [1700, 742] }, { steps: [[2962, 954], [3186, 1012]], near: [3070, 1024], up: [3060, 1036] }];
 /** The platform doors that open: their glass panels, and where you stand to get on. */
 const GATES: { q: [Pt, Pt, Pt, Pt]; at: Pt }[] = [{ q: [[790, 352], [905, 385], [905, 486], [790, 452]], at: [826, 506] }, { q: [[1202, 466], [1332, 505], [1332, 612], [1202, 575]], at: [1236, 640] }];
 const DOORS: { q: [Pt, Pt, Pt, Pt]; at: Pt }[] = [{ q: [[420, 210], [578, 250], [570, 487], [415, 447]], at: [492, 482] }, { q: [[897, 325], [1055, 368], [1042, 612], [893, 570]], at: [964, 606] }, { q: [[1390, 455], [1546, 495], [1540, 735], [1384, 690]], at: [1458, 726] }];
@@ -52,7 +54,7 @@ export class RailScene extends Phaser.Scene {
   init(d: { place?: Place; st: string; dir?: 0 | 1; inGates?: boolean; at?: Pt; dest?: Route; came?: boolean }) {
     this.place = d.place ?? 'hall'; this.st = d.st; this.dir = d.dir ?? 0; this.line = lineOf(d.st); this.R = ROOMS[this.place]; this.inGates = !!d.inGates; if (d.dest) dest = d.dest;
     this.busy = this.going = this.fast = this.stoodBack = false; this.path = []; this.then = undefined; this.joyId = -1; this.joyVec.set(0, 0); this.actKey = this.reading = ''; this.board = undefined; this.dom = []; this.things = []; this.leaves = []; this.cars = []; this.inner = []; this.people = []; this.signs = []; this.said.clear(); this.open = 0; this.speed = 0; this.far = 0;
-    const start: Record<Place, Pt> = { hall: this.inGates ? [1440, 690] : [262, 420], platform: [250, 410], train: [720, 590] }; const s = d.at ?? start[this.place]; this.pos = { x: s[0], y: s[1] };
+    const start: Record<Place, Pt> = { hall: this.inGates ? [1240, 640] : [270, 416], platform: [250, 410], train: [720, 590] }; const s = d.at ?? start[this.place]; this.pos = { x: s[0], y: s[1] };
     this.phase = this.place === 'train' ? 'open' : d.came ? 'open' : 'wait'; this.t = this.place === 'train' ? STOP - 4 : d.came ? STOP - 4.5 : 0; this.slide = d.came ? 0 : 1; this.open = this.phase === 'open' ? 1 : 0;
   }
   preload() {
@@ -83,7 +85,7 @@ export class RailScene extends Phaser.Scene {
     const up = (p: Phaser.Input.Pointer) => { if (p.id === this.joyId) { this.joyId = -1; this.joyVec.set(0, 0); } }; this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
     getUI().banner(null); this.cameras.main.fadeIn(260, 0, 0, 0); this.put(); (window as unknown as { yomichi: unknown }).yomichi = { rail: this };
   }
-  private layout() { const W = this.scale.width, H = this.scale.height, c = this.cameras.main; c.setZoom(Math.max(W / this.R.w, H / this.R.h) * this.R.zoom).setBounds(0, this.place === 'train' ? -330 : 0, this.R.w, this.R.h + (this.place === 'train' ? 330 : 0)); this.uiCam.setSize(W, H); this.put(); }
+  private layout() { const W = this.scale.width, H = this.scale.height, c = this.cameras.main; c.setZoom(Math.max(W / (this.R.fit?.[0] ?? this.R.w), H / (this.R.fit?.[1] ?? this.R.h)) * this.R.zoom).setBounds(0, this.place === 'train' ? -330 : 0, this.R.w, this.R.h + (this.place === 'train' ? 330 : 0)); this.uiCam.setSize(W, H); this.put(); }
   private put() { if (!this.player) return; const { x, y } = this.pos; let lo = -Infinity, hi = Infinity; for (const s of this.things) if (x > s.base[0][0] - 34 && x < s.base[s.base.length - 1][0] + 34) { if (y > lineAt(s.base, x)) lo = Math.max(lo, s.depth); else hi = Math.min(hi, s.depth); }
     this.player.setPosition(x, y).setDepth(lo < hi ? Math.min(hi - 0.5, Math.max(lo + 0.5, y)) : lo + 0.5); this.cameras.main.centerOn(x, y - this.R.hero * (this.place === 'train' ? 1.12 : 0.5)); }
 
@@ -97,10 +99,10 @@ export class RailScene extends Phaser.Scene {
     const S = station(this.st), L = this.line, i = idx(L, this.st), txt = (g: CanvasRenderingContext2D, t: string, x: number, y: number, px: number, al: CanvasTextAlign = 'center', col = '#1b1b22', max?: number) => { g.font = `700 ${px}px ${F}`; g.textAlign = al; g.fillStyle = col; g.fillText(t, x, y, max); };
     const ring = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => { g.strokeStyle = L.color; g.lineWidth = r * 0.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }, plain = (k: RailKey) => R(k).ja.replace(/\{[^}]*\}/g, '');
     if (this.place === 'hall') {
-      this.write([[752, 237], [935, 290], [935, 319], [752, 274]], 'rs-gate', 720, 128, g => { ring(g, 70, 66, 30); txt(g, plain('SIGN_GATE'), 390, 68, 78, 'center', '#1b1b22', 540); });
-      this.write([[1456, 415], [1620, 464], [1620, 493], [1456, 450]], `rs-dirs-${L.id}`, 720, 140, g => { txt(g, `↙ ${plain('SIGN_S')}`, 20, 38, 50, 'left', '#1b1b22', 680); txt(g, `${plain('SIGN_N')} ↘`, 700, 102, 50, 'right', '#1b1b22', 680); });
-      this.write([[370, 126], [622, 197], [622, 283], [370, 215]], `rs-map-${this.st}`, 1200, 410, g => { g.fillStyle = L.color; g.fillRect(36, 122, 1128, 34); txt(g, plain('SIGN_TICKETS'), 600, 52, 54); L.stops.forEach((q, k) => { const x = 66 + k * 63, me = q.id === this.st; g.beginPath(); g.arc(x, 139, me ? 20 : 11, 0, 7); g.fillStyle = me ? '#ffc24a' : '#fff'; g.fill(); const f = me ? '' : `${priceOf(this.st, q.id)}`; if (f) txt(g, f, x, 190, 30, 'center', '#c01820'); [...q.ja].forEach((c, n) => txt(g, c, x, 226 + n * 34, 30)); }); });
-      this.write([[1127, 402], [1182, 416], [1180, 430], [1125, 418]], 'rs-adj', 400, 100, () => undefined);
+      this.write([[783, 239], [983, 290], [983, 321], [783, 270]], 'rs-gate', 720, 128, g => { ring(g, 70, 66, 30); txt(g, plain('SIGN_GATE'), 390, 68, 78, 'center', '#1b1b22', 540); });
+      ([[[1588, 424], [1818, 479], [1818, 505], [1588, 451]], [[2955, 726], [3200, 783], [3200, 812], [2955, 756]]] as [Pt, Pt, Pt, Pt][]).forEach((q, k) => this.write(q, `rs-down-${k}-${L.id}`, 900, 118, g => { ring(g, 60, 60, 28); txt(g, L.dirs[k].sign, 495, 62, 78, 'center', '#1b1b22', 760); }));
+      this.write([[383, 130], [658, 200], [658, 278], [383, 216]], `rs-map-${this.st}`, 1200, 410, g => { g.fillStyle = L.color; g.fillRect(36, 122, 1128, 34); txt(g, plain('SIGN_TICKETS'), 600, 52, 54); L.stops.forEach((q, k) => { const x = 66 + k * 63, me = q.id === this.st; g.beginPath(); g.arc(x, 139, me ? 20 : 11, 0, 7); g.fillStyle = me ? '#ffc24a' : '#fff'; g.fill(); const f = me ? '' : `${priceOf(this.st, q.id)}`; if (f) txt(g, f, x, 190, 30, 'center', '#c01820'); [...q.ja].forEach((c, n) => txt(g, c, x, 226 + n * 34, 30)); }); });
+      ([[[2204, 570], [2270, 585], [2270, 673], [2204, 658]], [[2496, 637], [2564, 652], [2564, 744], [2496, 729]]] as [Pt, Pt, Pt, Pt][]).forEach(q => this.write(q, `rs-poster-${this.st}`, 330, 440, g => { txt(g, L.ja, 165, 34, 38); g.fillStyle = L.color; g.fillRect(58, 62, 14, 364); L.stops.forEach((q2, k) => { const y = 70 + k * 20.6, me = q2.id === this.st; g.beginPath(); g.arc(65, y, me ? 9 : 5, 0, 7); g.fillStyle = me ? '#ffc24a' : '#fff'; g.fill(); txt(g, q2.ja, 92, y + 1, me ? 22 : 18, 'left'); }); }));
     }
     if (this.place === 'platform') {
       const D = L.dirs[this.dir], nx = nextStop(L, this.st, this.dir), pv = L.stops[i + (this.dir ? 1 : -1)];
@@ -110,7 +112,7 @@ export class RailScene extends Phaser.Scene {
   }
   private makePeople() {
     const pick = (a: string[], n: number) => Phaser.Utils.Array.Shuffle([...a]).slice(0, n);
-    if (this.place === 'hall') { const im = this.add.image(1006, 520, 'rail-p-ekiin').setOrigin(0.5, 1).setTint(0xffe6c8); im.setScale(176 / im.height).setCrop(0, 0, im.width, im.height * 0.52).setDepth(1); this.people.push({ im, seat: -1, who: 'ekiin' }); }
+    if (this.place === 'hall') { const im = this.add.image(1036, 506, 'rail-p-ekiin').setOrigin(0.5, 1).setTint(0xffe6c8); im.setScale(176 / im.height).setCrop(0, 0, im.width, im.height * 0.52).setDepth(1); this.people.push({ im, seat: -1, who: 'ekiin' }); }
     if (this.place === 'platform') pick(STAND, 2 + (new Date().getHours() % 12 > 6 ? 1 : 0)).forEach((w, k) => { const p = ([[640, 560], [1060, 742], [1420, 780]] as Pt[])[k]; this.add.ellipse(p[0], p[1], 72, 22, 0x1a1420, 0.28).setDepth(p[1] - 0.5); const im = this.add.image(p[0], p[1], `rail-p-${w}`).setOrigin(0.5, 0.985).setFlipX(k !== 1).setTint(this.R.light).setDepth(p[1]); im.setScale(160 / im.height * (w === 'backpacker' ? 1.08 : w === 'grandpa2' ? 0.95 : 1)); this.people.push({ im, seat: -1, who: w }); this.things.push({ depth: p[1], base: [[p[0] - 30, p[1]], [p[0] + 30, p[1]]] }); });
     if (this.place === 'train') { const s = Phaser.Utils.Array.Shuffle(SEATS.map((_, k) => k)); pick(SIT, 3).forEach((w, k) => this.sit(w, s[k])); }
     for (const p of this.people) { const k = p.im.scaleY; this.tweens.add({ targets: p.im, scaleY: k * 1.01, duration: 1500 + p.who.length * 90, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
@@ -205,20 +207,19 @@ export class RailScene extends Phaser.Scene {
   }
   private through(res: Gate, lane: number, out: boolean) {
     if (res.ok) { this.beep(true); gateOk(res.paid, res.left); const [a, b] = LANES[lane]; this.path = out ? [b, a, [a[0] - 40, a[1] + 8]] : [a, b, [b[0] + 60, b[1] + 26]]; this.then = () => { this.inGates = !out; }; return; }
-    this.beep(false); const k = ({ short: 'G_SHORT', empty: 'G_EMPTY', noticket: 'G_NOTICKET', same: 'G_SAME', ticketshort: 'G_TICKETSHORT', wrongstation: 'G_NOTICKET' } as Record<string, RailKey>)[res.why]; gateScreen(J(k), true); this.time.delayedCall(420, () => void speak(k, 'vv-metan'));
+    this.beep(false); const k = ({ short: 'G_SHORT', empty: 'G_EMPTY', noticket: 'G_NOTICKET', ticketshort: 'G_TICKETSHORT', wrongstation: 'G_NOTICKET' } as Record<string, RailKey>)[res.why]; gateScreen(J(k), true); this.time.delayedCall(420, () => void speak(k, 'vv-metan'));
   }
   private beep(ok: boolean) { try { const c = (this.sound as unknown as { context?: AudioContext }).context; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'square'; o.frequency.setValueAtTime(ok ? 1950 : 880, t); if (!ok) o.frequency.setValueAtTime(660, t + 0.16); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0006, t + (ok ? 0.13 : 0.4)); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.45); } catch { /* no sound */ } }
   private look() {
     if (this.busy || this.going || this.path.length) return; const P = purseNow(), acts: [string, string, () => void][] = [], mv = this.joyVec;
     if (this.place === 'hall') {
       if (!this.inGates) {
-        if (this.by([482, 430], 120)) acts.push(['machine', J('SIGN_TICKETS'), () => void this.hold(() => ticketMachine(this.st))]);
-        if (this.by([205, 392], 62) && mv.x < -0.1) { this.street(); return; }
+        if (this.by([512, 430], 125)) acts.push(['machine', J('SIGN_TICKETS'), () => void this.hold(() => ticketMachine(this.st))]);
+        if (this.by([215, 390], 62) && mv.x < -0.1) { this.street(); return; }
       } else {
-        if (this.by([1140, 590], 96)) acts.push(['adjust', J('SIGN_ADJUST'), () => void this.hold(() => adjustMachine(this.st))]);
-        if (this.by([1000, 562], 96) && !acts.length) acts.push(['staff', 'Talk to the station staff', () => void this.hold(async () => { const out = await staffWindow(this.st, this.st === 'dz' ? null : dirTo(this.line, this.st, 'dz')); if (out) { this.path = [LANES[0][1], LANES[0][0], [740, 584]]; this.then = () => { this.inGates = false; void say(R('S_BYE').ja, { speaker: 'vv-benizakura' }); }; } })]);
-        if (this.by([1432, 640], 60) && mv.y < 0.2 && mv.length() > 0.1) { this.go({ place: 'platform', st: this.st, dir: 0, inGates: true }); return; }
-        if (this.by([1576, 684], 60) && mv.y < 0.2 && mv.length() > 0.1) { this.go({ place: 'platform', st: this.st, dir: 1, inGates: true }); return; }
+        if (this.by([1232, 578], 96)) acts.push(['adjust', J('SIGN_ADJUST'), () => void this.hold(() => adjustMachine(this.st))]);
+        if (this.by([1066, 548], 96) && !acts.length) acts.push(['staff', 'Talk to the station staff', () => void this.hold(async () => { const out = await staffWindow(this.st, this.st === 'dz' ? null : dirTo(this.line, this.st, 'dz')); if (out) { this.path = [LANES[0][1], LANES[0][0], [780, 568]]; this.then = () => { this.inGates = false; void say(R('S_BYE').ja, { speaker: 'vv-benizakura' }); }; } })]);
+        const k = DOWN.findIndex(d => d.steps.some(p => this.by(p, 74))); if (k >= 0 && mv.y < 0.1 && mv.length() > 0.1) { this.go({ place: 'platform', st: this.st, dir: k, inGates: true }); return; }
       }
       const ln = LANES.map((l, i) => ({ i, p: l[this.inGates ? 1 : 0] })).filter(l => this.by(l.p, 92)).sort((a, b) => Math.abs(this.pos.y - a.p[1]) - Math.abs(this.pos.y - b.p[1]))[0];
       if (ln ) {
@@ -227,12 +228,12 @@ export class RailScene extends Phaser.Scene {
       }
     }
     if (this.place === 'platform') {
-      if (this.by([170, 380], 66) && mv.y < 0.1 && mv.length() > 0.1) { this.go({ place: 'hall', st: this.st, inGates: true, at: this.dir ? [1540, 716] : [1410, 680] }); return; }
+      if (this.by([170, 380], 66) && mv.y < 0.1 && mv.length() > 0.1) { this.go({ place: 'hall', st: this.st, inGates: true, at: DOWN[this.dir].up }); return; }
       if (this.phase === 'open' && this.open > 0.8 && this.t < STOP + 3) { const d = GATES.findIndex(q => this.by(q.at, 58)); if (d < 0 || mv.length() < 0.1) this.stoodBack = true; else if (this.stoodBack && mv.y < 0) { this.go({ place: 'train', st: this.st, dir: this.dir, inGates: true, at: DOORS[d].at }); return; } } else this.stoodBack = true;
     }
     if (this.place === 'train' && this.phase === 'open' && this.open > 0.8) { const d = DOORS.findIndex(q => this.by(q.at, 62)); if (d < 0 || mv.length() < 0.1) this.stoodBack = true; else if (this.stoodBack && mv.y < 0) { this.go({ place: 'platform', st: this.st, dir: this.dir, inGates: true, came: true, at: GATES[d % 2].at }); return; } }
     this.show(acts);
-    const near = this.place === 'hall' && this.inGates ? (this.by([1432, 660], 128) && this.pos.x < 1512 ? 'SIGN_S' : this.by([1580, 700], 128) ? 'SIGN_N' : '') : this.place === 'platform' && this.by([770, 520], 220) ? (this.dir ? 'SIGN_N' : 'SIGN_S') : '';
+    const near = this.place === 'hall' && this.inGates ? (this.by(DOWN[0].near, 260) ? 'SIGN_S' : this.by(DOWN[1].near, 260) ? 'SIGN_N' : '') : this.place === 'platform' && this.by([770, 520], 220) ? (this.dir ? 'SIGN_N' : 'SIGN_S') : '';
     if (near !== this.reading) { this.reading = near; this.board?.remove(); this.board = undefined; if (near) { const e = this.board = document.createElement('div'); e.className = 'near-sign'; e.style.setProperty('--l', this.line.color); e.innerHTML = `<i></i><b>${J(near as RailKey)}</b>`; document.body.appendChild(e); this.dom.push(e); } }
   }
   private reading = ''; private board?: HTMLDivElement;
