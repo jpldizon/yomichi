@@ -55,6 +55,8 @@ const OBJ: Record<string, { i: number; hide?: string; lift?: number }> = { lamp:
 /** Shops with someone outside calling to the street, and what they call (content/shopTalk.json). */
 const CALLS: Record<string, string> = { '串カツ 天馬': 'DO1', 'ラーメン 浪花屋': 'DO4' };
 const KITS = ['shin', 'neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances', 'konbini'];
+/** Hanging signs stay above this height (metres), clear of doors and of people walking by. */
+const SIGN_LOW = 2.9;
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
 const KIT_ZONES: Record<string, { kit: string; x: number; y: number; r: number; maxX?: number }[]> = {
   dotonbori: [{ kit: 'trendy', x: 455, y: 200, r: 270, maxX: 668 }],
@@ -254,7 +256,7 @@ export class TownScene extends Phaser.Scene {
       im.setScale(HERO_PX * 1.0 / im.height); this.sensei = { im, x: kx, y: ky, said: false };
     }
     // shops where someone plays Warlords have a shogi piece over the door
-    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const p = d.poi.painted, q = p ? iso(d.x + d.dy * 1.9, d.y - d.dx * 1.9, 3.1) : iso(d.x + d.dx * 0.9, d.y + d.dy * 0.9, 2.75); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
+    for (const d of this.doors) { const ch = challengerIn(this.town, d.poi.n); if (ch) { const p = d.poi.painted, q = p ? iso(d.x + d.dy * 2.6, d.y - d.dx * 2.6, 3.1) : iso(d.x + d.dx * 0.9, d.y + d.dy * 0.9, 2.75); komaTag(this, q.x, q.y, HERO_PX * 0.62, !!wins()[ch.id]).setDepth(8.9e8); } }
     this.input.on('pointerdown', () => unlockAudio());
     const unlockOnce = () => unlockAudio(); window.addEventListener('touchstart', unlockOnce, { passive: true }); window.addEventListener('pointerdown', unlockOnce);
     this.events.once('shutdown', () => { window.removeEventListener('touchstart', unlockOnce); window.removeEventListener('pointerdown', unlockOnce); });
@@ -1317,13 +1319,35 @@ export class TownScene extends Phaser.Scene {
     inside.forEach((p, j) => {
       if (!front || p.n.length > 12) return;
       const t = (j + 0.5) / (inside.length + 0.5), x = front.a[0] + (front.b[0] - front.a[0]) * t, y = front.a[1] + (front.b[1] - front.a[1]) * t;
-      const q = iso(x + 0.2, y + 0.2, Math.min(H - 1, 7));
       const col = ['#ff5a7a', '#ffd34a', '#5ad8ff', '#ff8a3a', '#9a7aff'][hash(seed + j) * 5 | 0];
-      const txt = this.add.text(q.x, q.y, [...p.n].join('\n'), { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.34)}px`, color: '#fff', backgroundColor: '#140e18', padding: { x: 4, y: 4 }, align: 'center', lineSpacing: -2 })
+      const txt = this.add.text(0, 0, [...p.n].join('\n'), { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.34)}px`, color: '#fff', backgroundColor: '#140e18', padding: { x: 4, y: 4 }, align: 'center', lineSpacing: -2 })
         .setOrigin(0.5, 0).setStroke(col, 3).setShadow(0, 0, col, 12, true, true);
-      txt.setDepth(depthOf(b.cx, b.cy) + 1);
+      // it hangs on the wall between the top of the doors and the roof: a long name on a lower building is lettered
+      // smaller, and where there is no room at all the name goes on a board over the door instead
+      const tall = txt.height / (T / 2), room = H - 0.3 - SIGN_LOW, k = Math.min(1, room / tall);
+      if (k < 0.72) { txt.destroy(); b.signs!.push(this.nameBoard(b, p as ShopPoi, H, col, front, t)); return; }
+      const q = iso(x + 0.2, y + 0.2, Math.min(H - 0.3, Math.max(7, SIGN_LOW + tall * k)));
+      txt.setPosition(q.x, q.y).setScale(k).setDepth(depthOf(b.cx, b.cy) + 1);
       b.signs!.push(txt);
     });
+  }
+  /** A lit name board laid flat on the wall of a low shop, over its door if it has one you can use. */
+  private nameBoard(b: Bld, p: ShopPoi, H: number, col: string, front: { a: [number, number]; b: [number, number] }, t: number): Phaser.GameObjects.GameObject {
+    const key = `board-${p.n}-${col}`, n = [...p.n].length, ch = 64, cw = n * ch + 40, cv = 92;
+    if (!this.textures.exists(key)) {
+      const c = document.createElement('canvas'); c.width = cw; c.height = cv; const g = c.getContext('2d')!;
+      g.fillStyle = '#140e18'; g.fillRect(0, 0, cw, cv); g.strokeStyle = '#4a3228'; g.lineWidth = 6; g.strokeRect(3, 3, cw - 6, cv - 6);
+      g.font = `700 ${ch - 8}px "Noto Serif JP", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 14; g.lineWidth = 5; g.strokeStyle = col;
+      [...p.n].forEach((q, i) => { const x = 20 + ch * (i + 0.5); g.strokeText(q, x, cv / 2 + 2); g.fillStyle = '#fff'; g.fillText(q, x, cv / 2 + 2); });
+      this.textures.addCanvas(key, c);
+    }
+    const d = this.doors.find(q => q.poi === p && !q.poi.painted), L = Math.hypot(front.b[0] - front.a[0], front.b[1] - front.a[1]) || 1;
+    let ux = (front.b[0] - front.a[0]) / L, uy = (front.b[1] - front.a[1]) / L, cx = front.a[0] + ux * L * t, cy = front.a[1] + uy * L * t;
+    if (d) { ux = -d.dy; uy = d.dx; cx = d.x + d.dx * 0.96; cy = d.y + d.dy * 0.96; }
+    if (ux - uy < 0) { ux = -ux; uy = -uy; }                              // so the name reads left to right on screen
+    const z1 = Math.min(H - 0.08, 3.5), h = Math.min(0.72, z1 - 2.6), w = Math.min(h * cw / cv, L - 0.6) / 2, V: number[] = [];
+    for (const [s, z, u, v] of [[-w, z1 - h, 0, 1], [w, z1 - h, 1, 1], [w, z1, 1, 0], [-w, z1, 0, 0]]) { const q = iso(cx + ux * s, cy + uy * s, z); V.push(q.x, q.y, u, v); }
+    return this.add.mesh2d(0, 0, key, V, [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depthOf(b.cx, b.cy) + 1);
   }
   /**
    * Tenant signs (袖看板): on mixed-tenant buildings, a stack of lit sign boxes sticks out from one end of the street
