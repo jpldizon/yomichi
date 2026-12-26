@@ -1212,7 +1212,7 @@ export class TownScene extends Phaser.Scene {
     }
     const tw = this.tf.tower;
     if (tw && inC(tw[0], tw[1]) && this.textures.exists('tower')) {
-      const p = iso(tw[0], tw[1]), back = this.add.image(p.x, p.y, 'tower-back').setOrigin(0.4993, 0.9672).setDepth(depthOf(tw[0] - 2.6, tw[1] - 2.6)), im = this.add.image(p.x, p.y, 'tower').setOrigin(0.4993, 0.9672).setDepth(depthOf(tw[0] + 0.5, tw[1] + 0.5));
+      const p = iso(tw[0], tw[1]), back = this.add.image(p.x, p.y, 'tower-back').setOrigin(0.5021, 0.9664).setDepth(depthOf(tw[0] - 2.6, tw[1] - 2.6)), im = this.add.image(p.x, p.y, 'tower').setOrigin(0.5021, 0.9664).setDepth(depthOf(tw[0] + 0.5, tw[1] + 0.5));
       const glow = this.add.image(p.x, p.y - 1240, 'soft').setTint(0xffc878).setBlendMode(Phaser.BlendModes.ADD).setScale(5.2, 3).setAlpha(0.3).setDepth(im.depth + 1); this.tweens.add({ targets: glow, alpha: 0.18, duration: 2300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       this.towerArt = im; im.once('destroy', () => { this.towerArt = undefined; }); extra.push(back, im, glow);
     }

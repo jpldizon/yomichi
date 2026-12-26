@@ -30,12 +30,13 @@ for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '動物園前駅'}.
     cv2.imwrite(f'public/art/world/station-{town}.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 90])
     print('station front corner', round(((1024-480)*s - x) / out.shape[1], 4), round((664*s - y) / out.shape[0], 4), 'metres per width', round(out.shape[1] / s / 285 * 3, 2))
 # ---- Tsūtenkaku: the two far legs on their own picture, so you can walk in between
-im = cv2.imread('tools/data/kits/v4_shin_tower.png'); c, a = cut(im, 40)
-back = np.zeros(a.shape, np.uint8); Q = [(412, 1172), (426, 1172), (430, 1300), (438, 1388), (390, 1406), (383, 1365), (366, 1345), (386, 1290)]
+im = cv2.imread('tools/data/kits/v5_shin_tower.png'); c, a = cut(im, 40)
+pap = ((im.min(2) > 205) & (im.max(2).astype(int) - im.min(2) < 16)).astype(np.uint8); a[cv2.dilate(pap, np.ones((3, 3), np.uint8)) > 0] = 0      # paper between the railings and girders
+back = np.zeros(a.shape, np.uint8); Q = [(414, 1240), (440, 1240), (440, 1440), (378, 1452), (368, 1402), (366, 1372), (372, 1322), (386, 1284)]
 for q in (Q, [(1023 - x, y) for x, y in Q]): cv2.fillPoly(back, [np.int32(q)], 1)
 x, y, w, h = cv2.boundingRect((a > 8).astype(np.uint8))
 for n, m in (('', a * (1 - back)), ('-back', a * back)): cv2.imwrite(f'public/art/world/tower{n}.webp', np.dstack([c, m])[y:y+h, x:x+w], [cv2.IMWRITE_WEBP_QUALITY, 92])
-print('tower origin', round((511.5 - x) / w, 4), round((1460 - y) / h, 4))
+print('tower origin', round((511.5 - x) / w, 4), round((1479 - y) / h, 4))
 # ---- boss
 im = cv2.imread(first(f'{A}/v3_boss.png', '/tmp/concepts/boss.jpg')); s = im.shape[1] / 1024
 CX = {'idle': (0, 249, 115, 282), 'charge': (249, 598, 405, 307), 'lunge': (580, 1024, 780, 327)}      # box, then the middle of the lantern
@@ -47,10 +48,10 @@ for n, (x0, x1, mx, my) in CX.items():
 
 # ---- the lane gate (Shinsekai): the arch and posts only; what was painted inside is cut away, so the real lane shows through
 from PIL import Image, ImageDraw, ImageFont
-im = cv2.imread('tools/data/kits/v4_shin_street.png')[530:995, 700:1100]; bg = im.min(2) > 243
+im = cv2.imread('tools/data/kits/v5_shin_street.png')[530:995, 700:1100]; bg = im.min(2) > 243
 _, lab = cv2.connectedComponents(bg.astype(np.uint8), connectivity=4); edge = set(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]) - {0}
 al = np.where(np.isin(lab, list(edge)), 0, 255).astype(np.uint8); al = cv2.erode(al, np.ones((3, 3), np.uint8)); al = cv2.GaussianBlur(al, (3, 3), 0)
 al[194:350, 64:342] = 0; al[340:, 79:328] = 0
 ys, xs = np.where(al > 40); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-g = Image.fromarray(np.dstack([im[:, :, ::-1], al])); d = ImageDraw.Draw(g); f = ImageFont.truetype(sys.argv[1].replace('Sans', 'Serif') if len(sys.argv) > 1 else '', 21)
+g = Image.fromarray(np.dstack([im[:, :, ::-1], al])); d = ImageDraw.Draw(g); f = ImageFont.truetype(sys.argv[1].replace('Sans', 'Serif') if len(sys.argv) > 1 else '', 18)
 d.text((201, 108), 'ジャンジャン横丁', font=f, fill=(163, 39, 29, 255), anchor='mm'); g.crop(box).save('public/art/world/gate-shinsekai.webp', quality=94); print('gate', g.crop(box).size)
