@@ -40,14 +40,16 @@ for j, name in zip(big, ('ekiin', 'beige', 'backpacker', 'gakuran', 'grandpa2', 
     x, y, w, h = st[j][:4]; al = np.where(cv2.dilate((lab == j).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, a, 0); save(f'p-{name}', np.dstack([c, al])[max(0, y-3):y+h+3, max(0, x-3):x+w+3], 92); print(name, w, h)
 import json; json.dump(at, open('src/world/railCuts.json', 'w'))
 # Fukuoka's subway: the same rooms in that city's colours (orange bands in the station, a blue-green train)
-def tint(name, hue, sat=1.0, val=1.0):
-    im = cv2.imread(f'{O}/{name}.webp', cv2.IMREAD_UNCHANGED); h = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2HSV).astype(np.float32); red = ((h[..., 0] < 9) | (h[..., 0] > 168)) & (h[..., 1] > 95)
+def tint(name, hue, sat=1.0, val=1.0, wide=False):
+    im = cv2.imread(f'{O}/{name}.webp', cv2.IMREAD_UNCHANGED); h = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2HSV).astype(np.float32); core = (((h[..., 0] < 6) | (h[..., 0] > 172)) & (h[..., 1] > 135) & (h[..., 2] > 45)).astype(np.uint8); core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); k, lab, st, _ = cv2.connectedComponentsWithStats(core); core = np.isin(lab, [j for j in range(1, k) if st[j][4] > 220]).astype(np.uint8)
+    red = (cv2.dilate(core, np.ones((9, 9), np.uint8)) > 0) & ((h[..., 0] < 10) | (h[..., 0] > 165)) & (h[..., 1] > 95)
+    if wide: red = ((h[..., 0] < 9) | (h[..., 0] > 168)) & (h[..., 1] > 95)
     w = cv2.GaussianBlur(red.astype(np.float32), (0, 0), 1.1)[..., None]; n = h.copy(); n[..., 0] = hue; n[..., 1] = np.clip(n[..., 1] * sat, 0, 255); n[..., 2] = np.clip(n[..., 2] * val, 0, 255)
     o = (im[..., :3] * (1 - w) + cv2.cvtColor(n.astype(np.uint8), cv2.COLOR_HSV2BGR) * w).astype(np.uint8); save(f'f-{name}', np.dstack([o, im[..., 3]]) if im.shape[2] == 4 else o)
 import glob
 for f in sorted(glob.glob(f'{O}/*.webp')):
     n = os.path.basename(f)[:-5]
-    if n.startswith(('hall', 'platform')): tint(n, 14, .95, 1.12)
+    if n.startswith(('hall', 'platform')): tint(n, 14, .95, 1.12, True)
     if n.startswith('train'): tint(n, 96, .8, 1.0)
 # the Shinkansen: platform, car with open windows, and the seats you can stand behind
 sp = cv2.resize(cv2.imread(f'{A}/fuk_shinkansen_platform.png'), (1672, 941), interpolation=cv2.INTER_AREA); 
