@@ -15,9 +15,17 @@ Read before starting any town. (Rules added 26 Dec 2026 are for towns built afte
 - Greetings and goodbyes fit the place and the kind of shop. Goodbyes are Japanese only. Open shops have a lit 営業中 sign.
 - Spirits are real creatures, never object-shaped. The boss looks the most impressive.
 
+## Words
+- Every town's words are already chosen and locked in src/content/townWords.json. Never remake or edit that file.
+
 ## Art
+- In the end every town gets its own new art. For now big, famous towns do; smaller ones share a region's building set as a placeholder, with their own landmark, shops and people. Layout, words and conversations don't wait for art.
 - New art is drawn by ChatGPT with the approved Dōtonbori pictures attached; JP approves it before anything goes live.
 - All Japanese goes through the language review.
 
 ## Before saying it is done
 - Bots: every street walked, every shop entered and left, every gate, station both ways, shrine, challengers, people not in walls. Screenshots of the whole walkable area.
+
+## Decided, still to build
+- Money: every Warlords win and every spirit beaten pays; small shop jobs helping customers in Japanese. Cash only starts to matter once that works.
+- Flights where trains don't go (Okinawa), done like the Shinkansen: check-in, gate, window seat.

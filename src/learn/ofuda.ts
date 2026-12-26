@@ -4,6 +4,7 @@
 import DRAWN from '../content/yokaiArt.json';
 import { loadSlot, saveSlot } from '../save/db';
 import { settings } from '../core/settings';
+import LOCKED from '../content/townWords.json';
 import { CURRICULUM, type Vocab, type GrammarPoint } from '../content/curriculum';
 
 import { pace, type Batch, type Pace } from './pacing';
@@ -73,13 +74,10 @@ export async function resetOfuda() { state = { v: 1, made: {}, sessions: {} }; a
 
 // ---------- town curricula ----------
 const VOCAB = CURRICULUM.vocab;
-const byWord = new Map(VOCAB.map(v => [v.w, v]));
-const hasKanji = (s: string) => /[\u3400-\u9fff]/.test(s);
 
 export type LearnItem = { kind: 'word'; v: Vocab; key: string } | { kind: 'scroll'; g: GrammarPoint; key: string };
 const word = (v: Vocab): LearnItem => ({ kind: 'word', v, key: `vocab|${v.id}` });
 // grammar in level order (N5 first), then curriculum order within a level
-const GRAMMAR_ORDER = [5, 4, 3, 2, 1].flatMap(lv => CURRICULUM.grammar.filter(g => Number(g.lv) === lv && g.exPlain.includes(g.target)));
 
 /** Dōtonbori opens with a hand-picked session (eating and drinking); later sessions are built from N5. */
 const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
@@ -122,64 +120,22 @@ export function keeperOf(town: string): Keeper {
 }
 export const townInfo = (town: string) => TOWNS[town] ?? TOWNS.dotonbori;
 
-// ---------- the journey: all ofuda shared equally by Japan's 47 prefectures ----------
-// Every prefecture gets an equal slice of every level. Inside a prefecture its towns come in three tiers of about
-// the same size: easy (mostly N5/N4), medium (mostly N3), hard (mostly N2) — each still mixing every level.
-// Towns of the same tier split that tier's set evenly, so every shrine has its own fixed set.
+// ---------- the journey: every word and scroll has its town, for good ----------
+// content/townWords.json gives each of the 160 planned towns its own fixed set (26 Dec 2026): about 40 each, every level from N5 to
+// N1 in every town, easy towns leaning to N5/N4, hard ones to N2/N1. It was made once and is never made again, so building a new
+// town can't change what an old one teaches. A town joins JOURNEY when it is built.
 export type Tier = 'easy' | 'medium' | 'hard';
-/** Prefectures in travel order, each with its towns (towns are added as they are built). */
+/** Prefectures in travel order, each with the towns built so far. */
 export const JOURNEY: { pref: string; towns: { id: string; tier: Tier }[] }[] = [
   { pref: 'Osaka', towns: [{ id: 'dotonbori', tier: 'easy' }, { id: 'shinsekai', tier: 'medium' }] },
   { pref: 'Fukuoka', towns: [{ id: 'nakasu', tier: 'easy' }] },
 ];
-const N_PREF = 47;
-const TIERS: Tier[] = ['easy', 'medium', 'hard'];
-/** Share of each level's words that goes to each tier (easy, medium, hard): with our level sizes the tiers come out equal. */
-const TIER_MIX: Record<number, [number, number, number]> = { 5: [0.8, 0.13, 0.07], 4: [0.64, 0.29, 0.07], 3: [0.26, 0.51, 0.23], 2: [0.12, 0.26, 0.62], 1: [0.05, 0.2, 0.75] };
-let wordOrder: Vocab[] | null = null;
-/** The whole curriculum in teaching order: lowest level first, kanji families together, a town's opening words first. */
-function teachingOrder(): Vocab[] {
-  if (wordOrder) return wordOrder;
-  const used = new Set<string>(), known = new Set<string>(), out: Vocab[] = [];
-  const take = (v: Vocab) => { out.push(v); used.add(v.id); [...v.w].filter(hasKanji).forEach(k => known.add(k)); };
-  for (const t of JOURNEY.flatMap(p => p.towns)) for (const w of TOWNS[t.id]?.first ?? []) { const v = byWord.get(w); if (v && !used.has(v.id)) take(v); }
-  for (const lv of [5, 4, 3, 2, 1]) {
-    // greedy: a word that shares a kanji you have comes first, then the one with the fewest new kanji
-    const left = new Set(VOCAB.filter(v => v.lv === lv && !used.has(v.id)));
-    while (left.size) {
-      let best: Vocab | null = null, bs = Infinity;
-      for (const v of left) {
-        const ks = [...v.w].filter(hasKanji);
-        const sc = (ks.some(k => known.has(k)) ? -3 : 0) + ks.filter(k => !known.has(k)).length + (v.bl ? -1 : 0);
-        if (sc < bs) { bs = sc; best = v; if (sc <= -4) break; }
-      }
-      take(best!); left.delete(best!);
-    }
-  }
-  return (wordOrder = out);
-}
-const share = <T,>(xs: T[], i: number, n: number) => xs.slice(Math.round(xs.length * i / n), Math.round(xs.length * (i + 1) / n));
-/** Split one prefecture's slice of a level between the tiers by TIER_MIX (in teaching order: easy gets the earliest). */
-function tierSlice<T>(xs: T[], lv: number, tier: Tier): T[] {
-  const mix = TIER_MIX[lv] ?? TIER_MIX[2], t = TIERS.indexOf(tier);
-  const from = mix.slice(0, t).reduce((a, b) => a + b, 0), to = from + mix[t];
-  return xs.slice(Math.round(xs.length * from), Math.round(xs.length * to));
-}
-/** The items of one prefecture's tier: every level's prefecture slice, then that tier's part of it. */
-function tierItems(p: number, tier: Tier): LearnItem[] {
-  const order = teachingOrder(), out: LearnItem[] = [];
-  for (const lv of [5, 4, 3, 2, 1]) out.push(...tierSlice(share(order.filter(v => v.lv === lv), p, N_PREF), lv, tier).map(word));
-  for (const lv of [5, 4, 3, 2, 1]) out.push(...tierSlice(share(GRAMMAR_ORDER.filter(g => Number(g.lv) === lv), p, N_PREF), lv, tier)
-    .map(g => ({ kind: 'scroll' as const, g, key: `grammar|${g.id}` })));
-  return out;
-}
+const TOWN_WORDS = LOCKED as Record<string, string[]>;
+let itemByKey: Map<string, LearnItem> | null = null;
 /** A shrine's fixed set, in teaching order (easier first). */
 export function townPlan(town: string): LearnItem[] {
-  const p = Math.max(0, JOURNEY.findIndex(j => j.towns.some(t => t.id === town)));
-  const me = JOURNEY[p]?.towns.find(t => t.id === town) ?? { id: town, tier: 'easy' as Tier };
-  const same = (JOURNEY[p]?.towns ?? [me]).filter(t => t.tier === me.tier), i = Math.max(0, same.findIndex(t => t.id === town));
-  const all = tierItems(p, me.tier);
-  return [...share(all.filter(x => x.kind === 'word'), i, same.length), ...share(all.filter(x => x.kind === 'scroll'), i, same.length)];
+  itemByKey ??= new Map<string, LearnItem>([...VOCAB.map(v => [`vocab|${v.id}`, word(v)] as [string, LearnItem]), ...CURRICULUM.grammar.map(g => [`grammar|${g.id}`, { kind: 'scroll', g, key: `grammar|${g.id}` }] as [string, LearnItem])]);
+  return (TOWN_WORDS[town] ?? TOWN_WORDS.dotonbori).flatMap(k => itemByKey!.get(k) ?? []);
 }
 export type OfudaStatus = 'set' | 'drying' | 'none';
 export const statusOf = (key: string): OfudaStatus => state.made[key] ? (state.made[key].set ? 'set' : 'drying') : 'none';

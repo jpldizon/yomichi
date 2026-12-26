@@ -1775,6 +1775,28 @@
    "pref": "Tokyo"
   },
   {
+   "id": "akihabara",
+   "name": "Akihabara",
+   "ja": "秋葉原",
+   "tier": "medium",
+   "kind": "neon entertainment",
+   "why": "Tokyo's electronics and anime district (JP has been there): Chūō-dōri's towers of signs, Radio Kaikan, tiny parts stalls under the tracks and Kanda Myōjin up the hill.",
+   "center": [
+    35.699,
+    139.7715
+   ],
+   "bbox": [
+    35.6955,
+    139.7665,
+    35.7035,
+    139.7755
+   ],
+   "landmarks": [],
+   "note": "landmark coordinates to be taken from OpenStreetMap when built",
+   "region": "kanto",
+   "pref": "Tokyo"
+  },
+  {
    "id": "yanaka",
    "name": "Nezu & Yanaka Shitamachi",
    "ja": "根津・谷中",
@@ -6182,10 +6204,10 @@
    "pref": "Fukuoka"
   },
   {
-   "id": "nakasu_hakata",
+   "id": "nakasu",
    "name": "Nakasu & Hakata",
    "ja": "中洲・博多",
-   "tier": "hard",
+   "tier": "easy",
    "kind": "neon entertainment district",
    "why": "Riverside yatai stalls and tonkotsu ramen in Nakasu, Kushida Shrine, the Kawabata arcade and Canal City",
    "center": [
