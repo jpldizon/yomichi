@@ -5,7 +5,7 @@ import { toReading, toWritten } from '../language/furigana';
 import { primeEar, watchEndpoint } from '../speech/endpoint';
 import { hourNow } from '../core/clock';
 import { settings } from '../core/settings';
-import { addVisit, visitsDone, visit, type Reply, type Step, type TalkId } from '../world/shopTalk';
+import { addVisit, visitsDone, visit, saidBy, type Reply, type Step, type TalkId } from '../world/shopTalk';
 
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 const esc = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
@@ -25,11 +25,11 @@ export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: s
     if (!t.say) { line.innerHTML = '<i>You speak first this time.</i>'; return; }
     const s = t.say, draw = (hidden: boolean) => {
       line.innerHTML = `<button class="talk-play" aria-label="Hear it again">▶</button><div>${hidden ? '<button class="talk-peek">Listen first · show the words</button>' : `<p lang="ja">${ja(s.ja)}</p><button class="talk-en">English</button>`}</div>`;
-      line.querySelector('.talk-play')!.addEventListener('click', () => void say(s.ja, { speaker: voice }));
+      line.querySelector('.talk-play')!.addEventListener('click', () => void say(s.ja, { speaker: saidBy(s) ?? voice }));
       line.querySelector('.talk-peek')?.addEventListener('click', () => draw(false));
       line.querySelector('.talk-en')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).outerHTML = `<small>${esc(s.en)}</small>`; });
     };
-    draw(listenFirst && t.replies.length > 1); void say(s.ja, { speaker: voice });
+    draw(listenFirst && t.replies.length > 1); void say(s.ja, { speaker: saidBy(s) ?? voice });
   };
   const choose = (t: Step) => new Promise<Reply>(res => {
     let over = false; const give = (r: Reply) => { if (!over) { over = true; res(r); } };
@@ -53,11 +53,20 @@ export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: s
       busy = false;
     });
   });
+  /** The order slip: a pencil circle around one choice in each row. */
+  const slip = (f: NonNullable<Step['form']>) => new Promise<string>(res => {
+    const got: string[] = f.rows.map(() => ''); line.innerHTML = ''; msg.textContent = '';
+    box.innerHTML = `<div class="slip"><h4 lang="ja">${ja(f.title.ja)}</h4><p lang="ja">${ja(f.note.ja)}</p>${f.rows.map((w, i) => `<div class="slip-row" lang="ja"><b>${ja(w.label.ja)}</b><div>${w.opts.map(o => `<button data-r="${i}" data-m="${o.means}">${ja(o.ja)}</button>`).join('')}</div></div>`).join('')}<button class="slip-ok" disabled lang="ja">${ja('できました')}</button></div>`;
+    box.querySelectorAll<HTMLButtonElement>('.slip-row button').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.r); got[i] = b.dataset.m!; b.parentElement!.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); (box.querySelector('.slip-ok') as HTMLButtonElement).disabled = got.some(g => !g); }));
+    box.querySelector('.slip-ok')!.addEventListener('click', () => { box.innerHTML = ''; res(got.join('|')); });
+  });
   const tapOn = (label: string) => { box.innerHTML = `<button class="talk-r mg-panel">${label}</button>`; return Promise.race([left, new Promise<'ok'>(r => box.firstElementChild!.addEventListener('click', () => r('ok')))]); };
   try {
     let st = talk.next();
     while (!st.done && !quit) {
-      const t = st.value; show(t);
+      const t = st.value;
+      if (t.form) { const got = await Promise.race([left, slip(t.form)]); if (got === 'quit') break; const add = t.order?.(got); if (add) card.insertAdjacentHTML('beforeend', `<span>${esc(add)}</span>`); st = talk.next(got); continue; }
+      show(t);
       if (!t.replies.length) { if (await tapOn('Continue') === 'quit') break; st = talk.next(''); continue; }
       const r = await Promise.race([left, choose(t)]); if (r === 'quit') break;
       // straight on: your line and what it meant stay in view for a moment, and a tap skips the wait

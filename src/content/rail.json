@@ -390,5 +390,489 @@
  "S_A1_N": {
   "ja": "それでしたら、梅田{うめだ}・新大阪{しんおおさか}方面{ほうめん}のホームですね。",
   "en": "For that, it's the Umeda and Shin-Osaka platform."
+ },
+ "SM_START": {
+  "ja": "新幹線{しんかんせん}",
+  "en": "Shinkansen"
+ },
+ "SM_DEST": {
+  "ja": "行{い}き先{さき}の駅{えき}を選{えら}んでください",
+  "en": "Please choose your destination station"
+ },
+ "SM_DATE": {
+  "ja": "乗車日{じょうしゃび}を選{えら}んでください",
+  "en": "Please choose your travel date"
+ },
+ "SM_TODAY": {
+  "ja": "本日{ほんじつ}",
+  "en": "Today"
+ },
+ "SM_TRAIN": {
+  "ja": "列車{れっしゃ}を選{えら}んでください",
+  "en": "Please choose a train"
+ },
+ "SM_NOZOMI": {
+  "ja": "のぞみ",
+  "en": "Nozomi"
+ },
+ "SM_MIZUHO": {
+  "ja": "みずほ",
+  "en": "Mizuho"
+ },
+ "SM_SAKURA": {
+  "ja": "さくら",
+  "en": "Sakura"
+ },
+ "SM_TYPE": {
+  "ja": "座席{ざせき}の種類{しゅるい}を選{えら}んでください",
+  "en": "Please choose a seat type"
+ },
+ "SM_RES": {
+  "ja": "指定席{していせき}",
+  "en": "Reserved seat"
+ },
+ "SM_NONRES": {
+  "ja": "自由席{じゆうせき}",
+  "en": "Non-reserved seat"
+ },
+ "SM_FULL": {
+  "ja": "満席{まんせき}",
+  "en": "Full"
+ },
+ "SM_FARE": {
+  "ja": "乗車券{じょうしゃけん}も買{か}う",
+  "en": "Buy the basic fare ticket, too"
+ },
+ "SM_COUNT": {
+  "ja": "人数{にんずう}を選{えら}んでください",
+  "en": "Please choose the number of people"
+ },
+ "SM_SEAT": {
+  "ja": "座席{ざせき}の位置{いち}を選{えら}んでください",
+  "en": "Please choose a seat position"
+ },
+ "SM_WINDOW": {
+  "ja": "窓側{まどがわ}",
+  "en": "Window"
+ },
+ "SM_AISLE": {
+  "ja": "通路側{つうろがわ}",
+  "en": "Aisle"
+ },
+ "SM_MAP": {
+  "ja": "座席表{ざせきひょう}から選{えら}ぶ",
+  "en": "Choose from the seat map"
+ },
+ "SM_SEATNO": {
+  "ja": "{号}号車{ごうしゃ}　{番}番{ばん}　{席}席{せき}",
+  "en": "Car {号}, Row {番}, Seat {席}"
+ },
+ "SM_CONFIRM": {
+  "ja": "この内容{ないよう}でよろしいですか？",
+  "en": "Is this correct?"
+ },
+ "SM_OK": {
+  "ja": "確認{かくにん}",
+  "en": "Confirm"
+ },
+ "SM_TOTAL": {
+  "ja": "合計{ごうけい}金額{きんがく}",
+  "en": "Total"
+ },
+ "SM_PAY": {
+  "ja": "お金{かね}またはクレジットカードを入{い}れてください",
+  "en": "Please insert money or a credit card"
+ },
+ "SM_PIN": {
+  "ja": "暗証番号{あんしょうばんごう}を入力{にゅうりょく}してください",
+  "en": "Please enter your PIN"
+ },
+ "SM_RECEIPT": {
+  "ja": "領収書{りょうしゅうしょ}を発行{はっこう}しますか？",
+  "en": "Would you like a receipt?"
+ },
+ "SM_YES": {
+  "ja": "はい",
+  "en": "Yes"
+ },
+ "SM_NO": {
+  "ja": "いいえ",
+  "en": "No"
+ },
+ "SM_WAIT": {
+  "ja": "発券中{はっけんちゅう}です。しばらくお待{ま}ちください",
+  "en": "Printing your tickets. Please wait"
+ },
+ "SM_TAKE": {
+  "ja": "きっぷと領収書{りょうしゅうしょ}をお取{と}りください",
+  "en": "Please take your tickets and receipt"
+ },
+ "SM_TAKETIX": {
+  "ja": "きっぷをお取{と}りください",
+  "en": "Please take your tickets"
+ },
+ "SM_TIX_FARE": {
+  "ja": "乗車券{じょうしゃけん}",
+  "en": "Basic fare ticket"
+ },
+ "SM_TIX_EXP": {
+  "ja": "新幹線{しんかんせん}特急券{とっきゅうけん}",
+  "en": "Shinkansen express ticket"
+ },
+ "SM_BACK": {
+  "ja": "戻{もど}る",
+  "en": "Back"
+ },
+ "SM_CANCEL": {
+  "ja": "取消{とりけし}",
+  "en": "Cancel"
+ },
+ "SG_IN": {
+  "ja": "乗車券{じょうしゃけん}と特急券{とっきゅうけん}を、重{かさ}ねて入{い}れてください。",
+  "en": "Please insert your fare ticket and express ticket together."
+ },
+ "SG_TAKE": {
+  "ja": "きっぷをお取{と}りください。",
+  "en": "Please take your tickets."
+ },
+ "SG_ONE": {
+  "ja": "きっぷが足{た}りません。乗車券{じょうしゃけん}と特急券{とっきゅうけん}を、一緒{いっしょ}に入{い}れてください。",
+  "en": "A ticket is missing. Please insert your fare ticket and express ticket together."
+ },
+ "SG_OUT": {
+  "ja": "きっぷを全部{ぜんぶ}入{い}れてください。",
+  "en": "Please insert all of your tickets."
+ },
+ "SP_ARR": {
+  "ja": "まもなく、のぞみ号{ごう}、博多{はかた}行{ゆ}きが到着{とうちゃく}します。黄色{きいろ}い点字{てんじ}ブロックの内側{うちがわ}までお下{さ}がりください。",
+  "en": "The Nozomi for Hakata will arrive shortly. Please stand back behind the yellow tactile blocks."
+ },
+ "SP_NOW": {
+  "ja": "のぞみ号{ごう}、博多{はかた}行{ゆ}きです。",
+  "en": "This is the Nozomi for Hakata."
+ },
+ "SP_DOOR": {
+  "ja": "ドアが閉{し}まります。ご注意{ちゅうい}ください。",
+  "en": "The doors are closing. Please take care."
+ },
+ "SP_DEP": {
+  "ja": "のぞみ号{ごう}、博多{はかた}行{ゆ}き、まもなく発車{はっしゃ}いたします。",
+  "en": "The Nozomi for Hakata will depart shortly."
+ },
+ "SB_TRAIN": {
+  "ja": "列車名{れっしゃめい}",
+  "en": "Train"
+ },
+ "SB_TIME": {
+  "ja": "時刻{じこく}",
+  "en": "Time"
+ },
+ "SB_TO": {
+  "ja": "行先{ゆきさき}",
+  "en": "Destination"
+ },
+ "SB_TRACK": {
+  "ja": "のりば",
+  "en": "Track"
+ },
+ "SB_STOPS": {
+  "ja": "停車駅{ていしゃえき}",
+  "en": "Stops"
+ },
+ "SB_HAKATA": {
+  "ja": "博多{はかた}",
+  "en": "Hakata"
+ },
+ "SB_SIGN": {
+  "ja": "山陽{さんよう}・九州{きゅうしゅう}方面{ほうめん}",
+  "en": "For Sanyo and Kyushu"
+ },
+ "SO_WELCOME": {
+  "ja": "今日{きょう}も、新幹線{しんかんせん}をご利用{りよう}くださいまして、ありがとうございます。この電車{でんしゃ}は、のぞみ号{ごう}、博多{はかた}ゆきです。途中{とちゅう}の停車駅{ていしゃえき}は、新神戸{しんこうべ}、岡山{おかやま}、広島{ひろしま}、小倉{こくら}です。",
+  "en": "Thank you for traveling on the Shinkansen today. This is the Nozomi for Hakata. We will be stopping at Shin-Kobe, Okayama, Hiroshima and Kokura."
+ },
+ "SO_ARR_kobe": {
+  "ja": "まもなく、新神戸{しんこうべ}です。",
+  "en": "We will soon arrive at Shin-Kobe."
+ },
+ "SO_ARR_okayama": {
+  "ja": "まもなく、岡山{おかやま}です。",
+  "en": "We will soon arrive at Okayama."
+ },
+ "SO_ARR_hiroshima": {
+  "ja": "まもなく、広島{ひろしま}です。",
+  "en": "We will soon arrive at Hiroshima."
+ },
+ "SO_ARR_kokura": {
+  "ja": "まもなく、小倉{こくら}です。",
+  "en": "We will soon arrive at Kokura."
+ },
+ "SO_NEXT_kobe": {
+  "ja": "次{つぎ}は、新神戸{しんこうべ}です。",
+  "en": "The next stop is Shin-Kobe."
+ },
+ "SO_NEXT_okayama": {
+  "ja": "新神戸{しんこうべ}を出{で}ますと、次{つぎ}は岡山{おかやま}に停{と}まります。",
+  "en": "After Shin-Kobe, the next stop is Okayama."
+ },
+ "SO_NEXT_hiroshima": {
+  "ja": "岡山{おかやま}を出{で}ますと、次{つぎ}は広島{ひろしま}に停{と}まります。",
+  "en": "After Okayama, the next stop is Hiroshima."
+ },
+ "SO_NEXT_kokura": {
+  "ja": "広島{ひろしま}を出{で}ますと、次{つぎ}は小倉{こくら}に停{と}まります。",
+  "en": "After Hiroshima, the next stop is Kokura."
+ },
+ "SO_NEXT_hakata": {
+  "ja": "小倉{こくら}を出{で}ますと、次{つぎ}は終点{しゅうてん}、博多{はかた}です。",
+  "en": "After Kokura, the next stop is Hakata, the last stop."
+ },
+ "SO_END": {
+  "ja": "まもなく、終点{しゅうてん}、博多{はかた}です。鹿児島線{かごしません}、長崎線{ながさきせん}、篠栗線{ささぐりせん}はお乗{の}り換{か}えです。地下鉄線{ちかてつせん}をご利用{りよう}の方{かた}は、改札口{かいさつぐち}を出{で}て、地下{ちか}ホームへおいでください。",
+  "en": "We will soon arrive at Hakata, the last stop. Change here for the Kagoshima, Nagasaki and Sasaguri lines. If you are taking the subway, please go out through the ticket gates to the underground platforms."
+ },
+ "SO_TIDY": {
+  "ja": "お降{お}りの際{さい}は、座席{ざせき}の背{せ}もたれを元{もと}の位置{いち}にお戻{もど}しください。お忘{わす}れ物{もの}のないよう、ご注意{ちゅうい}ください。",
+  "en": "When you leave, please return your seat to its original position. Please make sure you have all your belongings."
+ },
+ "FK_NEXT_hakata": {
+  "ja": "次{つぎ}は博多{はかた}、博多{はかた}です。地下鉄{ちかてつ}七隈線{ななくません}・新幹線{しんかんせん}・JR各線{かくせん}をご利用{りよう}の方{かた}は、次{つぎ}でお乗{の}り換{か}えです。",
+  "en": "The next stop is Hakata, Hakata. Change at the next stop for the Nanakuma subway line, the Shinkansen and JR lines."
+ },
+ "FK_NEXT_gion": {
+  "ja": "次{つぎ}は祇園{ぎおん}、祇園{ぎおん}、博多旧市街口{はかたきゅうしがいぐち}です。",
+  "en": "The next stop is Gion, Gion, Hakata Old Town Exit."
+ },
+ "FK_NEXT_nakasu": {
+  "ja": "次{つぎ}は中洲川端{なかすかわばた}、中洲川端{なかすかわばた}です。貝塚{かいづか}方面{ほうめん}はお乗{の}り換{か}えです。",
+  "en": "The next stop is Nakasu-Kawabata, Nakasu-Kawabata. Change here for Kaizuka."
+ },
+ "FK_NOW_hakata": {
+  "ja": "博多{はかた}、博多{はかた}。",
+  "en": "Hakata, Hakata."
+ },
+ "FK_NOW_gion": {
+  "ja": "祇園{ぎおん}、祇園{ぎおん}、博多旧市街口{はかたきゅうしがいぐち}。",
+  "en": "Gion, Gion, Hakata Old Town Exit."
+ },
+ "FK_NOW_nakasu": {
+  "ja": "中洲川端{なかすかわばた}、中洲川端{なかすかわばた}。",
+  "en": "Nakasu-Kawabata, Nakasu-Kawabata."
+ },
+ "FK_DEST_M": {
+  "ja": "この電車{でんしゃ}は、姪浜{めいのはま}ゆきです。",
+  "en": "This train is bound for Meinohama."
+ },
+ "FK_DEST_A": {
+  "ja": "この電車{でんしゃ}は、福岡空港{ふくおかくうこう}ゆきです。",
+  "en": "This train is bound for Fukuoka Airport."
+ },
+ "FK_ARR_M": {
+  "ja": "まもなく、姪浜{めいのはま}行{ゆ}きがまいります。",
+  "en": "The train for Meinohama will arrive shortly."
+ },
+ "FK_ARR_A": {
+  "ja": "まもなく、福岡空港{ふくおかくうこう}行{ゆ}きがまいります。",
+  "en": "The train for Fukuoka Airport will arrive shortly."
+ },
+ "FK_DOOR": {
+  "ja": "ドアが閉{し}まります。ご注意{ちゅうい}ください。",
+  "en": "The doors are closing. Please take care."
+ },
+ "FK_SIGN_GATE": {
+  "ja": "地下鉄{ちかてつ}空港線{くうこうせん}",
+  "en": "Subway Airport Line"
+ },
+ "FK_SIGN_M": {
+  "ja": "天神{てんじん}・姪浜{めいのはま}方面{ほうめん}",
+  "en": "For Tenjin and Meinohama"
+ },
+ "FK_SIGN_A": {
+  "ja": "福岡空港{ふくおかくうこう}方面{ほうめん}",
+  "en": "For Fukuoka Airport"
+ },
+ "FK_SIGN_EXIT": {
+  "ja": "出口{でぐち}",
+  "en": "Exit"
+ },
+ "READ2_shinosaka": {
+  "ja": "新大阪{しんおおさか}",
+  "en": "Shin-Osaka"
+ },
+ "READ2_kobe": {
+  "ja": "新神戸{しんこうべ}",
+  "en": "Shin-Kobe"
+ },
+ "READ2_okayama": {
+  "ja": "岡山{おかやま}",
+  "en": "Okayama"
+ },
+ "READ2_hiroshima": {
+  "ja": "広島{ひろしま}",
+  "en": "Hiroshima"
+ },
+ "READ2_kokura": {
+  "ja": "小倉{こくら}",
+  "en": "Kokura"
+ },
+ "READ2_hakata": {
+  "ja": "博多{はかた}",
+  "en": "Hakata"
+ },
+ "READ2_gion": {
+  "ja": "祇園{ぎおん}",
+  "en": "Gion"
+ },
+ "READ2_nakasu": {
+  "ja": "中洲川端{なかすかわばた}",
+  "en": "Nakasu-Kawabata"
+ },
+ "SC_1": {
+  "ja": "失礼{しつれい}いたします。きっぷを拝見{はいけん}します。",
+  "en": "Excuse me. May I see your ticket?"
+ },
+ "SC_2": {
+  "ja": "ありがとうございます。博多{はかた}までですね。",
+  "en": "Thank you. You're going to Hakata, I see."
+ },
+ "SH_1": {
+  "ja": "いらっしゃいませ。どちらのお弁当{べんとう}になさいますか？",
+  "en": "Welcome. Which bento would you like?"
+ },
+ "SH_1r": {
+  "ja": "こちらの牛{ぎゅう}すき焼{や}き弁当{べんとう}が人気{にんき}ですよ。",
+  "en": "This beef sukiyaki bento is popular."
+ },
+ "SH_2": {
+  "ja": "お箸{はし}は、一膳{いちぜん}でよろしいですか？",
+  "en": "Is one pair of chopsticks all right?"
+ },
+ "SH_3": {
+  "ja": "お飲{の}み物{もの}は、ご一緒{いっしょ}にいかがですか？",
+  "en": "Would you like a drink with that?"
+ },
+ "SH_4": {
+  "ja": "お会計{かいけい}、{円}円{えん}です。",
+  "en": "That's {円} yen."
+ },
+ "SH_5": {
+  "ja": "ありがとうございました。行{い}ってらっしゃいませ。",
+  "en": "Thank you very much. Have a good trip."
+ },
+ "SS_1": {
+  "ja": "えっ？あ、本当{ほんとう}だ。すみません、一列{いちれつ}間違{まちが}えてました。すぐ移{うつ}ります。",
+  "en": "Huh? Oh, you're right. Sorry, I was one row off. I'll move right away."
+ },
+ "SS_2": {
+  "ja": "ありがとうございます。失礼{しつれい}しました。",
+  "en": "Thank you. Sorry about that."
+ },
+ "SR_1": {
+  "ja": "すみません、席{せき}を倒{たお}してもいいですか？",
+  "en": "Excuse me, do you mind if I recline my seat?"
+ },
+ "SR_1y": {
+  "ja": "ありがとうございます。",
+  "en": "Thank you."
+ },
+ "SR_1n": {
+  "ja": "あ、わかりました。ごゆっくり。",
+  "en": "Oh, all right. Take your time."
+ },
+ "SR_2": {
+  "ja": "はい、どうぞ。",
+  "en": "Yes, go ahead."
+ },
+ "SP_ARR_E": {
+  "ja": "まもなく、のぞみ号{ごう}、東京{とうきょう}行{ゆ}きが到着{とうちゃく}します。黄色{きいろ}い点字{てんじ}ブロックの内側{うちがわ}までお下{さ}がりください。",
+  "en": "The Nozomi for Tokyo will arrive shortly. Please stand back behind the yellow tactile blocks."
+ },
+ "SP_NOW_E": {
+  "ja": "のぞみ号{ごう}、東京{とうきょう}行{ゆ}きです。",
+  "en": "This is the Nozomi for Tokyo."
+ },
+ "SP_DEP_E": {
+  "ja": "のぞみ号{ごう}、東京{とうきょう}行{ゆ}き、まもなく発車{はっしゃ}いたします。",
+  "en": "The Nozomi for Tokyo will depart shortly."
+ },
+ "SB_SIGN_E": {
+  "ja": "広島{ひろしま}・新大阪{しんおおさか}方面{ほうめん}",
+  "en": "For Hiroshima and Shin-Osaka"
+ },
+ "SO_WELCOME_E": {
+  "ja": "今日{きょう}も、新幹線{しんかんせん}をご利用{りよう}くださいまして、ありがとうございます。この電車{でんしゃ}は、のぞみ号{ごう}、東京{とうきょう}ゆきです。途中{とちゅう}の停車駅{ていしゃえき}は、小倉{こくら}、広島{ひろしま}、岡山{おかやま}、新神戸{しんこうべ}、新大阪{しんおおさか}、京都{きょうと}、名古屋{なごや}、新横浜{しんよこはま}、品川{しながわ}です。",
+  "en": "Thank you for traveling on the Shinkansen today. This is the Nozomi for Tokyo. We will be stopping at Kokura, Hiroshima, Okayama, Shin-Kobe, Shin-Osaka, Kyoto, Nagoya, Shin-Yokohama and Shinagawa."
+ },
+ "SO_NEXT_E_kokura": {
+  "ja": "次{つぎ}は、小倉{こくら}です。",
+  "en": "The next stop is Kokura."
+ },
+ "SO_NEXT_E_hiroshima": {
+  "ja": "小倉{こくら}を出{で}ますと、次{つぎ}は広島{ひろしま}に停{と}まります。",
+  "en": "After Kokura, the next stop is Hiroshima."
+ },
+ "SO_NEXT_E_okayama": {
+  "ja": "広島{ひろしま}を出{で}ますと、次{つぎ}は岡山{おかやま}に停{と}まります。",
+  "en": "After Hiroshima, the next stop is Okayama."
+ },
+ "SO_NEXT_E_kobe": {
+  "ja": "岡山{おかやま}を出{で}ますと、次{つぎ}は新神戸{しんこうべ}に停{と}まります。",
+  "en": "After Okayama, the next stop is Shin-Kobe."
+ },
+ "SO_NEXT_E_osaka": {
+  "ja": "新神戸{しんこうべ}を出{で}ますと、次{つぎ}は新大阪{しんおおさか}に停{と}まります。",
+  "en": "After Shin-Kobe, the next stop is Shin-Osaka."
+ },
+ "SO_ARR_osaka": {
+  "ja": "まもなく、新大阪{しんおおさか}です。JR京都線{きょうとせん}、JR神戸線{こうべせん}、おおさか東線{ひがしせん}、地下鉄線{ちかてつせん}はお乗{の}り換{か}えです。",
+  "en": "We will soon arrive at Shin-Osaka. Change here for the JR Kyoto, JR Kobe and Osaka Higashi lines and the subway."
+ },
+ "SIGN_TO_SHIN": {
+  "ja": "新幹線{しんかんせん}のりば",
+  "en": "Shinkansen"
+ },
+ "SIGN_TO_SUBWAY": {
+  "ja": "地下鉄{ちかてつ}のりば",
+  "en": "Subway"
+ },
+ "READ2_meinohama": {
+  "ja": "姪浜{めいのはま}",
+  "en": "Meinohama"
+ },
+ "READ2_muromi": {
+  "ja": "室見{むろみ}",
+  "en": "Muromi"
+ },
+ "READ2_fujisaki": {
+  "ja": "藤崎{ふじさき}",
+  "en": "Fujisaki"
+ },
+ "READ2_nishijin": {
+  "ja": "西新{にしじん}",
+  "en": "Nishijin"
+ },
+ "READ2_tojinmachi": {
+  "ja": "唐人町{とうじんまち}",
+  "en": "Tojinmachi"
+ },
+ "READ2_ohorikoen": {
+  "ja": "大濠公園{おおほりこうえん}",
+  "en": "Ohorikoen"
+ },
+ "READ2_akasaka": {
+  "ja": "赤坂{あかさか}",
+  "en": "Akasaka"
+ },
+ "READ2_tenjin": {
+  "ja": "天神{てんじん}",
+  "en": "Tenjin"
+ },
+ "READ2_higashihie": {
+  "ja": "東比恵{ひがしひえ}",
+  "en": "Higashi-Hie"
+ },
+ "READ2_fukuokakuko": {
+  "ja": "福岡空港{ふくおかくうこう}",
+  "en": "Fukuokakuko (Airport)"
  }
 }

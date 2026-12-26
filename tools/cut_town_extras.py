@@ -19,7 +19,7 @@ def crop(c, a): x, y, w, h = cv2.boundingRect((a > 8).astype(np.uint8)); return 
 
 # ---- stations: outlines measured in a 1024-wide grid; each town's own name on the sign
 font = ImageFont.truetype(sys.argv[1], 200)
-for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '動物園前駅'}.items():
+for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '動物園前駅', 'nakasu': '中洲川端駅'}.items():
     im = cv2.imread(first(f'{A}/v3_station.png', '/tmp/concepts/station.jpg')); s = im.shape[1] / 1024; im = cv2.flip(im, 1); W = im.shape[1]
     t = Image.new('L', (260, len(name) * 215 + 40), 0); d = ImageDraw.Draw(t)
     for i, ch in enumerate(name): d.text((130, 20 + i * 215 + 100), ch, font=font, fill=255, anchor='mm')
@@ -55,3 +55,11 @@ al[194:350, 64:342] = 0; al[340:, 79:328] = 0
 ys, xs = np.where(al > 40); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
 g = Image.fromarray(np.dstack([im[:, :, ::-1], al])); d = ImageDraw.Draw(g); f = ImageFont.truetype(sys.argv[1].replace('Sans', 'Serif') if len(sys.argv) > 1 else '', 18)
 d.text((201, 108), 'ジャンジャン横丁', font=f, fill=(163, 39, 29, 255), anchor='mm'); g.crop(box).save('public/art/world/gate-shinsekai.webp', quality=94); print('gate', g.crop(box).size)
+# ---- and Nakasu's: the arcade gate, with the arcade's name on its arch
+im = cv2.imread('tools/data/kits/v5_fuk_street.png')[474:1024, 400:820]; bg = im.min(2) > 238
+_, lab = cv2.connectedComponents(bg.astype(np.uint8), connectivity=4); edge = set(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]) - {0}
+al = np.where(np.isin(lab, list(edge)), 0, 255).astype(np.uint8); k, l2, st, _ = cv2.connectedComponentsWithStats(al); al[l2 != 1 + int(np.argmax(st[1:, 4]))] = 0; al = cv2.GaussianBlur(cv2.erode(al, np.ones((3, 3), np.uint8)), (3, 3), 0)
+ys, xs = np.where(al > 40); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1); g = Image.fromarray(np.dstack([im[:, :, ::-1], al])).crop(box); a = np.array(g); hole = np.full(a.shape[:2], 255, np.uint8)
+cv2.fillPoly(hole, [np.int32([(53, 510), (53, 424), (46, 420), (46, 182), (52, 173), (80, 166), (90, 158), (120, 139), (160, 125), (190, 121), (220, 125), (260, 139), (292, 158), (302, 167), (330, 177), (336, 184), (334, 420), (327, 426), (327, 510)])], 0, cv2.LINE_AA); a[..., 3] = np.minimum(a[..., 3], hole); g = Image.fromarray(a)
+d = ImageDraw.Draw(g); f = ImageFont.truetype(sys.argv[1].replace('Sans', 'Serif') if len(sys.argv) > 1 else '', 27)
+d.rounded_rectangle((93, 68, 287, 106), 5, fill=(46, 30, 32, 255)); d.rounded_rectangle((97, 72, 283, 102), 3, fill=(226, 205, 168, 255)); d.text((190, 86), '川端通商店街', font=f, fill=(120, 34, 30, 255), anchor='mm'); g.save('public/art/world/gate-nakasu.webp', quality=94); print('nakasu gate', g.size)

@@ -30,6 +30,8 @@ const SERVICE: Record<RoomArt, { who: string; act: string; voice: string }> = {
   ramen: { who: 'Ramen master', act: 'Hand over your ticket', voice: 'vv-aoyama' }, konbini: { who: 'Clerk', act: 'Pay at the register', voice: 'vv-kurono' }, kushi: { who: 'Cook', act: 'Order', voice: 'vv-metan' },
   teishoku: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, udon: { who: 'Udon master', act: 'Order', voice: 'vv-kurono' }, sweets: { who: 'Owner', act: 'Order', voice: 'vv-whitecul' }, boutique: { who: 'Assistant', act: 'Talk to the assistant', voice: 'vv-kurono' },
   standing: { who: 'Owner', act: 'Order', voice: 'vv-tsumugi' }, shogi: { who: 'Keeper', act: 'Talk to the keeper', voice: 'vv-whitecul' }, arcade: { who: 'Clerk', act: 'Talk to the clerk', voice: 'vv-kurono' }, coffee: { who: 'Master', act: 'Order', voice: 'vv-aoyama' },
+  yatai: { who: 'Chiyo', act: 'Take a seat', voice: 'vv-tsumugi' }, hakata: { who: 'Cook', act: 'Hand over your ticket', voice: 'vv-metan' }, market: { who: 'Hamakichi', act: 'Order', voice: 'vv-benizakura' },
+  nightramen: { who: 'Tsukishiro', act: 'Take a seat', voice: 'vv-kurono' }, dolls: { who: 'Apprentice', act: 'Talk to the apprentice', voice: 'vv-metan' }, motsunabe: { who: 'Hostess', act: 'Talk to the hostess', voice: 'vv-whitecul' },
 };
 
 export class PaintedShopScene extends Phaser.Scene {

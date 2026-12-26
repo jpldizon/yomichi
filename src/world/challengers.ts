@@ -40,6 +40,20 @@ export const CHALLENGERS: Record<string, Challenger[]> = {
       plays: 'Almost never leaves a piece undefended, and punishes you when you do.',
       greet: { ja: 'ゆっくりでええ。隙{すき}ができるまで、わしは何時間{なんじかん}でも待{ま}つで。', en: 'Take your time. I’ll wait for hours until you leave an opening.' }, loses: { ja: 'ほう……。長生{ながい}きはするもんやなあ。', en: 'Well, well... It pays to live a long life.' }, wins: { ja: '悔{くや}しいか？その気持{きも}ちが、あんたを強{つよ}うするんや。', en: 'Frustrating, isn’t it? That feeling is what will make you strong.' } },
   ],
+  nakasu: [
+    { id: 'nakasu-courier', name: 'Scooter courier', ja: '配達員{はいたついん}', shop: '博多ラーメン あかり', level: 'easy', tag: 'Easy', style: 'reckless', art: '', portrait: 'art/shops/hakata-courier2.webp',
+      plays: 'Rushes in by the shortest route and leaves pieces undefended.',
+      greet: { ja: '配達{はいたつ}の合間{あいま}に一局{いっきょく}、どう？すぐ終{お}わるけん！', en: 'How about a game between deliveries? It won’t take long!' }, loses: { ja: 'うわ、飛{と}ばしすぎた！もう一回{いっかい}！', en: 'Whoa, I went too fast! One more!' }, wins: { ja: 'よっしゃ！最短{さいたん}ルートで勝{か}ったばい！', en: 'Yes! I won by the shortest route!' } },
+    { id: 'nakasu-collector', name: 'Antique collector', ja: '骨董{こっとう}の収集家{しゅうしゅうか}', shop: '博多人形 いずみ工房', level: 'medium', tag: 'Medium', style: 'careful', art: '', portrait: 'art/shops/dolls-collector.webp',
+      plays: 'Treats every piece like a treasure: takes towns quietly and never risks one without a reason.',
+      greet: { ja: '一局{いっきょく}、お手合{てあ}わせ願{ねが}えますかな。', en: 'Might I ask you for a game?' }, loses: { ja: 'これは、お見事{みごと}。良{よ}いものを見{み}せていただきました。', en: 'Splendidly done. You have shown me something fine.' }, wins: { ja: '失礼{しつれい}ながら、目利{めき}きには少々{しょうしょう}自信{じしん}がございましてな。', en: 'If I may say so, I do have some confidence in my eye.' } },
+    { id: 'nakasu-auctioneer', name: 'Auction woman', ja: '競{せ}り人{にん}', shop: '港食堂 はまきち', level: 'medhard', tag: 'Medium-hard', style: 'brawler', art: '', portrait: 'art/shops/market-seri.webp',
+      plays: 'Outbids everyone: goes after whoever is winning and throws captured pieces straight back in.',
+      greet: { ja: 'さあ、いくらから始{はじ}める？あんたの駒{こま}、全部{ぜんぶ}競{せ}り落{お}とすばい！', en: 'So, where shall we start the bidding? I’ll win every one of your pieces!' }, loses: { ja: '参{まい}った！高{たか}い買{か}い物{もの}になったねえ！', en: 'You got me! That turned out to be an expensive purchase!' }, wins: { ja: 'はい、落札{らくさつ}！この町{まち}、もろうたばい！', en: 'Sold! This town is mine!' } },
+    { id: 'nakasu-hostess', name: 'Retired hostess', ja: '元{もと}ホステスさん', shop: '屋台 ちよ', level: 'hard', tag: 'Hard', style: 'hunter', art: '', portrait: 'art/shops/yatai-mama.webp',
+      plays: 'Smiles, gives nothing away, and quietly closes in on your general.',
+      greet: { ja: 'ゆっくりなさいな。夜{よる}は長{なが}いのよ。', en: 'Take your time. The night is long.' }, loses: { ja: 'まあ……。久{ひさ}しぶりに、どきどきしたわ。', en: 'My... My heart hasn’t raced like that in a long time.' }, wins: { ja: 'ふふ。相手{あいて}が笑{わら}っているときほど、気{き}をつけなきゃだめよ。', en: 'Heh. The more your opponent smiles, the more careful you need to be.' } },
+  ],
 };
 export const portraitOf = (c: Challenger) => c.portrait ?? `art/npc/${c.art}-se-idle.webp`;
 export const challengerIn = (town: string, shop: string) => CHALLENGERS[town]?.find(c => c.shop === shop);

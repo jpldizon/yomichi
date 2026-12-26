@@ -1,0 +1,1986 @@
+{
+ "lines": {
+  "YTE1a": {
+   "ja": "いらっしゃい！入{はい}って入{はい}って！",
+   "en": "Welcome! Come in, come in!"
+  },
+  "YTE1b": {
+   "ja": "あら、また来{き}てくれたと！うれしかー！",
+   "en": "Oh, you came back! I'm so happy!"
+  },
+  "YTE1c": {
+   "ja": "いらっしゃい！待{ま}っとったよ！",
+   "en": "Welcome! I've been waiting for you!"
+  },
+  "YTE2": {
+   "ja": "また今度{こんど}、寄{よ}ってね！",
+   "en": "Drop by another time!"
+  },
+  "YTE3": {
+   "ja": "おやすみー！",
+   "en": "Good night!"
+  },
+  "YT1": {
+   "ja": "そこ、空{あ}いとうよ！みなさん、ちょっと詰{つ}めてもらえる？ごめんねー！",
+   "en": "There's a space there! Everyone, could you squeeze up a little? Sorry!"
+  },
+  "YT1b": {
+   "ja": "ちょうど一人分{ひとりぶん}、空{あ}いとうよ。こっちこっち！",
+   "en": "There's just enough room for one. Over here!"
+  },
+  "YT2": {
+   "ja": "飲{の}み物{もの}、なんにする？",
+   "en": "What'll you have to drink?"
+  },
+  "YT2b": {
+   "ja": "先{さき}に飲{の}み物{もの}、聞{き}いとこうか。",
+   "en": "Let me get your drink order first."
+  },
+  "YT2r": {
+   "ja": "はい、お待{ま}たせ！",
+   "en": "Here you go!"
+  },
+  "YT2h": {
+   "ja": "はい、お茶{ちゃ}ね。熱{あつ}かけん、気{き}をつけてね。",
+   "en": "Here's your tea. It's hot, so be careful."
+  },
+  "YT3": {
+   "ja": "食{た}べるもんは？おでんと焼{や}きラーメンと、明太玉子焼{めんたいたまごや}きが人気{にんき}よ。",
+   "en": "And to eat? The oden, the fried ramen and the mentaiko omelette are popular."
+  },
+  "YT3b": {
+   "ja": "今日{きょう}はなに食{た}べる？おでん、よう味{あじ}が染{し}みとうよ。",
+   "en": "What'll you eat today? The oden has soaked up plenty of flavor."
+  },
+  "YT3r": {
+   "ja": "やっぱり焼{や}きラーメンやね！香{こう}ばしかよ。どうする？",
+   "en": "It has to be the fried ramen! It smells wonderful. What'll it be?"
+  },
+  "YT4": {
+   "ja": "おでん、どれにする？指{ゆび}さすだけでよかよ。",
+   "en": "Which oden would you like? You can just point."
+  },
+  "YT4k": {
+   "ja": "大根{だいこん}と餃子巻{ぎょうざま}きやね。餃子巻{ぎょうざま}きは、福岡{ふくおか}のおでんの定番{ていばん}よ！",
+   "en": "Daikon and gyoza-maki, right. Gyoza-maki is a standard in Fukuoka oden!"
+  },
+  "YT5": {
+   "ja": "ところで、どこから来{き}たと？",
+   "en": "By the way, where are you from?"
+  },
+  "YT5a": {
+   "ja": "まあ、遠{とお}いところから、よう来{き}んしゃったね！",
+   "en": "My, you've come such a long way!"
+  },
+  "YT5j": {
+   "ja": "あら、そうね！福岡{ふくおか}、楽{たの}しんでいってね。",
+   "en": "Oh, is that so! Enjoy your time in Fukuoka."
+  },
+  "YT5b": {
+   "ja": "福岡{ふくおか}には、もう慣{な}れた？",
+   "en": "Are you used to Fukuoka yet?"
+  },
+  "YT5c": {
+   "ja": "よかよか！困{こま}ったことがあったら、なんでも聞{き}いてね。",
+   "en": "That's just fine! If you ever have any trouble, ask me anything."
+  },
+  "YT6o": {
+   "ja": "はい、おでんお待{ま}たせ！からしは、そこにあるけんね。",
+   "en": "Here's your oden! The mustard is right there."
+  },
+  "YT6y": {
+   "ja": "はい、焼{や}きラーメン！熱{あつ}かうちに食{た}べてね。",
+   "en": "Here's your fried ramen! Eat it while it's hot."
+  },
+  "YT6m": {
+   "ja": "はい、明太玉子焼{めんたいたまごや}き！中{なか}がとろっとしとうよ。",
+   "en": "Here's your mentaiko omelette! It's soft and creamy inside."
+  },
+  "YT7": {
+   "ja": "どう？ほかに、なんか食{た}べる？",
+   "en": "How is it? Would you like anything else?"
+  },
+  "YT7b": {
+   "ja": "まだ入{はい}る？もう一品{ひとしな}、どうね？",
+   "en": "Still got room? How about one more dish?"
+  },
+  "YT7y": {
+   "ja": "はーい、焼{や}き鳥{とり}二本{にほん}ね！ちょっと待{ま}っとってね。",
+   "en": "Okay, two yakitori! Just wait a moment."
+  },
+  "YT8": {
+   "ja": "ごめんね、次{つぎ}のお客{きゃく}さんが待{ま}っとんしゃるけん、そろそろよかかいな？",
+   "en": "Sorry, the next customers are waiting, so would you mind finishing up soon?"
+  },
+  "YT9": {
+   "ja": "はい、{円}円{えん}ね！",
+   "en": "That's {円} yen!"
+  },
+  "YT9b": {
+   "ja": "えっとね、{円}円{えん}になります！",
+   "en": "Let's see, that comes to {円} yen!"
+  },
+  "YT9c": {
+   "ja": "ごめんね、うちは現金{げんきん}だけなんよ。",
+   "en": "Sorry, we only take cash."
+  },
+  "YT9t": {
+   "ja": "はい、ちょうどね！",
+   "en": "Right, that's the exact amount!"
+  },
+  "YT10": {
+   "ja": "ありがとうね！気{き}をつけて帰{かえ}りいね！",
+   "en": "Thank you! Get home safely!"
+  },
+  "YT10b": {
+   "ja": "ありがとう！また食{た}べに来{き}てね！",
+   "en": "Thank you! Come and eat here again!"
+  },
+  "YP1a": {
+   "ja": "今日{きょう}も残業{ざんぎょう}やった。もう、くたくた。",
+   "en": "I had to work late again today. I'm worn out."
+  },
+  "YP1b": {
+   "ja": "明日{あした}も朝{あさ}から会議{かいぎ}なんよね。でも、あと一皿{ひとさら}だけ。",
+   "en": "I have meetings from the morning tomorrow, too. But just one more plate."
+  },
+  "YP1c": {
+   "ja": "ここのおでん食{た}べたら、仕事{しごと}のこと、全部{ぜんぶ}忘{わす}れるっちゃんね。",
+   "en": "When I eat the oden here, I forget all about work."
+  },
+  "YP2a": {
+   "ja": "今朝{けさ}は、よかイカが揚{あ}がったばい。",
+   "en": "We landed some good squid this morning."
+  },
+  "YP2b": {
+   "ja": "海{うみ}が荒{あ}れとう日{ひ}は、ここでのんびりするとが一番{いちばん}たい。",
+   "en": "On days when the sea is rough, nothing beats taking it easy here."
+  },
+  "YP2c": {
+   "ja": "魚{さかな}のことなら、なんでん聞{き}きんしゃい。",
+   "en": "If it's about fish, ask me anything."
+  },
+  "YP3a": {
+   "ja": "昔{むかし}はね、この川沿{かわぞ}いも、もっとにぎやかだったのよ。",
+   "en": "In the old days, this riverside was even livelier, you know."
+  },
+  "YP3b": {
+   "ja": "お喋{しゃべ}りはね、聞{き}き上手{じょうず}がいちばんもてるのよ。",
+   "en": "In conversation, you know, it's the good listeners who are most popular."
+  },
+  "YP3c": {
+   "ja": "あなた、いいお顔{かお}してるわね。きっと、いいことがあるわよ。",
+   "en": "You have a lovely face. I'm sure something good will happen to you."
+  },
+  "HRE1a": {
+   "ja": "いらっしゃいませ。先{さき}に食券{しょっけん}をお願{ねが}いします。",
+   "en": "Welcome. Please buy a meal ticket first."
+  },
+  "HRE1b": {
+   "ja": "いらっしゃいませ。いつもどうも。",
+   "en": "Welcome. Thanks for coming, as always."
+  },
+  "HRE1c": {
+   "ja": "いらっしゃいませ。空{あ}いてる席{せき}へどうぞ。",
+   "en": "Welcome. Please take any free seat."
+  },
+  "HRE2": {
+   "ja": "またどうぞ。",
+   "en": "Please come again."
+  },
+  "HRE3": {
+   "ja": "お気{き}をつけて。",
+   "en": "Take care."
+  },
+  "HR1": {
+   "ja": "食券{しょっけん}、お預{あず}かりします。",
+   "en": "I'll take your ticket."
+  },
+  "HR1b": {
+   "ja": "食券{しょっけん}、もらいますね。",
+   "en": "Let me have your ticket."
+  },
+  "HR2": {
+   "ja": "麺{めん}のかたさは？",
+   "en": "How firm do you want your noodles?"
+  },
+  "HR2b": {
+   "ja": "かたさ、どうしましょう？",
+   "en": "How would you like the noodles?"
+  },
+  "HR2r": {
+   "ja": "はい。すぐできます。",
+   "en": "Okay. It won't take long."
+  },
+  "HR3": {
+   "ja": "お待{ま}たせしました。ラーメンです。",
+   "en": "Thank you for waiting. Here's your ramen."
+  },
+  "HR3b": {
+   "ja": "はい、ラーメン。熱{あつ}いので、気{き}をつけて。",
+   "en": "Here, your ramen. It's hot, so be careful."
+  },
+  "HR4": {
+   "ja": "替{か}え玉{だま}するなら、スープは残{のこ}しといてください。",
+   "en": "If you're getting extra noodles, please leave some soup."
+  },
+  "HR6": {
+   "ja": "はい、替{か}え玉{だま}。かたさは？",
+   "en": "Okay, extra noodles. How firm?"
+  },
+  "HR6m": {
+   "ja": "百五十円{ひゃくごじゅうえん}です。",
+   "en": "That's 150 yen."
+  },
+  "HR6b": {
+   "ja": "はい、八百五十円{はっぴゃくごじゅうえん}のお返{かえ}しです。",
+   "en": "Sure, here's 850 yen change."
+  },
+  "HR6r": {
+   "ja": "替{か}え玉{だま}、入{い}れますね。",
+   "en": "I'll put your extra noodles in."
+  },
+  "HR7": {
+   "ja": "味{あじ}、薄{うす}くなってませんか？",
+   "en": "Has the flavor gotten weak?"
+  },
+  "HR7t": {
+   "ja": "そこの元{もと}ダレ、どうぞ。濃{こ}いけん、少{すこ}しずつで。",
+   "en": "Please use the sauce there. It's strong, so just a little at a time."
+  },
+  "HR7o": {
+   "ja": "よかった。ごゆっくり。",
+   "en": "Good. Take your time."
+  },
+  "HR9": {
+   "ja": "ありがとうございました。",
+   "en": "Thank you very much."
+  },
+  "HR9b": {
+   "ja": "ありがとうございます。またお待{ま}ちしてます。",
+   "en": "Thank you. We'll look forward to seeing you again."
+  },
+  "HP1a": {
+   "ja": "山笠{やまかさ}があるけん、博多{はかた}たい！",
+   "en": "It's because there's the Yamakasa that this is Hakata!"
+  },
+  "HP1b": {
+   "ja": "七月{しちがつ}になったら、血{ち}が騒{さわ}ぐとよ。",
+   "en": "When July comes, my blood gets pumping."
+  },
+  "HP1c": {
+   "ja": "オイサ！オイサ！……あ、すまん。つい声{こえ}が出{で}た。",
+   "en": "Oisa! Oisa! ...Oh, sorry. It just came out."
+  },
+  "HP2a": {
+   "ja": "あと三件{さんけん}配{くば}ったら、今日{きょう}は終{お}わり！",
+   "en": "Three more deliveries and I'm done for the day!"
+  },
+  "HP2b": {
+   "ja": "雨{あめ}の日{ひ}の配達{はいたつ}、ばりきついっちゃん。",
+   "en": "Deliveries on rainy days are really tough."
+  },
+  "HP2c": {
+   "ja": "めっちゃ腹{はら}減{へ}っとうけん、替{か}え玉{だま}二回{にかい}はいける。",
+   "en": "I'm starving, so I can manage two extra servings of noodles."
+  },
+  "HP3a": {
+   "ja": "わたしゃ八十{はちじゅう}ばってん、替{か}え玉{だま}もするとよ。",
+   "en": "I'm eighty, but I still get extra noodles."
+  },
+  "HP3b": {
+   "ja": "若{わか}か人{ひと}は、もっと食{た}べんしゃい！",
+   "en": "You young people should eat more!"
+  },
+  "HP3c": {
+   "ja": "あの子{こ}はね、無口{むくち}ばってん、腕{うで}はよかよ。",
+   "en": "She doesn't say much, but she knows her job."
+  },
+  "MCE1a": {
+   "ja": "……おう。好{す}きなとこ、座{すわ}り。",
+   "en": "...Hey. Sit anywhere you like."
+  },
+  "MCE1b": {
+   "ja": "おう、来{き}たか。",
+   "en": "Hey, you're here."
+  },
+  "MCE1c": {
+   "ja": "おう。まあ、座{すわ}り。",
+   "en": "Hey. Go on, sit down."
+  },
+  "MCE2": {
+   "ja": "……また来{き}い。",
+   "en": "...Come again."
+  },
+  "MCE3": {
+   "ja": "気{き}ぃつけてな。",
+   "en": "Take care."
+  },
+  "MC1a": {
+   "ja": "おう、一{ひと}つな。",
+   "en": "Right, one."
+  },
+  "MC1f": {
+   "ja": "カタな。",
+   "en": "Firm, got it."
+  },
+  "MC1m": {
+   "ja": "肉{にく}な。",
+   "en": "Extra pork, got it."
+  },
+  "MC1n": {
+   "ja": "ネギな。",
+   "en": "Green onions, got it."
+  },
+  "MC2": {
+   "ja": "茶{ちゃ}は、そこ。自分{じぶん}でな。",
+   "en": "Tea's there. Help yourself."
+  },
+  "MC2b": {
+   "ja": "茶{ちゃ}は、わかるな？",
+   "en": "You know where the tea is, right?"
+  },
+  "MC2w": {
+   "ja": "水{みず}は、その横{よこ}たい。",
+   "en": "Water's next to it."
+  },
+  "MC3": {
+   "ja": "ほい。",
+   "en": "Here."
+  },
+  "MC3b": {
+   "ja": "ほい、お待{ま}ち。",
+   "en": "Here you go."
+  },
+  "MC4q": {
+   "ja": "かたさは？",
+   "en": "How firm?"
+  },
+  "MC4r": {
+   "ja": "ほい、替玉{かえだま}。",
+   "en": "Here, extra noodles."
+  },
+  "MC5": {
+   "ja": "足{た}りたか？",
+   "en": "Was that enough?"
+  },
+  "MC5b": {
+   "ja": "腹{はら}、太{ふと}うなったか？",
+   "en": "Full now?"
+  },
+  "MC5r": {
+   "ja": "……そうな。そりゃ、よかった。",
+   "en": "...That so. Glad to hear it."
+  },
+  "MC6": {
+   "ja": "なん食{た}べた？",
+   "en": "What did you have?"
+  },
+  "MC6x": {
+   "ja": "食{た}べたもん、言{い}うて。",
+   "en": "Tell me what you ate."
+  },
+  "MC7": {
+   "ja": "{円}円{えん}。",
+   "en": "{円} yen."
+  },
+  "MC7b": {
+   "ja": "ほい、{円}円{えん}な。",
+   "en": "Right, {円} yen."
+  },
+  "MC7t": {
+   "ja": "おう、ちょうどな。",
+   "en": "Right, exact amount."
+  },
+  "MC7k": {
+   "ja": "よかよ。ほい、釣{つ}り。",
+   "en": "That's fine. Here, your change."
+  },
+  "MC8": {
+   "ja": "おう。また来{き}い。",
+   "en": "Yeah. Come again."
+  },
+  "MC8b": {
+   "ja": "おう。ありがとな。",
+   "en": "Yeah. Thanks."
+  },
+  "MP1a": {
+   "ja": "今日{きょう}のサバは、ぴっかぴかばい！",
+   "en": "Today's mackerel is shiny and fresh!"
+  },
+  "MP1b": {
+   "ja": "声{こえ}が大{おお}きか？セリで鍛{きた}えた声{こえ}やけんね！",
+   "en": "My voice is loud? I trained it at the auctions!"
+  },
+  "MP1c": {
+   "ja": "明日{あした}も三時{さんじ}起{お}きやけん、今{いま}のうちに食{た}べとかんとね！",
+   "en": "I'm up at three again tomorrow, so I've got to eat while I can!"
+  },
+  "MP2a": {
+   "ja": "夜勤明{やきんあ}けのラーメンは、体{からだ}に染{し}みるねえ。",
+   "en": "Ramen after a night shift really hits the spot."
+  },
+  "MP2b": {
+   "ja": "クレーンの上{うえ}から見{み}る朝日{あさひ}は、最高{さいこう}ばい。",
+   "en": "The sunrise from the top of the crane is the best."
+  },
+  "MP2c": {
+   "ja": "高{たか}かところは平気{へいき}ばってん、早起{はやお}きは苦手{にがて}たい。",
+   "en": "Heights don't bother me, but I'm no good at getting up early."
+  },
+  "NRE1a": {
+   "ja": "ようこそ、夜麺{よるめん}つきしろへ。",
+   "en": "Welcome to Night Noodles Tsukishiro."
+  },
+  "NRE1b": {
+   "ja": "またお会{あ}いできましたね。月{つき}も喜{よろこ}んでいます。",
+   "en": "We meet again. Even the moon is pleased."
+  },
+  "NRE1c": {
+   "ja": "いらっしゃいませ。今夜{こんや}の主役{しゅやく}は、あなたです。",
+   "en": "Welcome. Tonight, the star of the show is you."
+  },
+  "NRE2": {
+   "ja": "この席{せき}は、いつでもあなたを待{ま}っています。",
+   "en": "This seat will always be waiting for you."
+  },
+  "NRE3": {
+   "ja": "おやすみなさい。よい夢{ゆめ}を。",
+   "en": "Good night. Sweet dreams."
+  },
+  "NR1": {
+   "ja": "まずは、こちらの用紙{ようし}にご記入{きにゅう}ください。鉛筆{えんぴつ}をどうぞ。",
+   "en": "First, please fill in this form. Here's a pencil."
+  },
+  "NR1b": {
+   "ja": "今宵{こよい}は、どんな一杯{いっぱい}にいたしましょう。用紙{ようし}と鉛筆{えんぴつ}をどうぞ。",
+   "en": "What kind of bowl shall we make tonight? Here are your form and pencil."
+  },
+  "NR1h": {
+   "ja": "お好{す}きなところに丸{まる}をつけるだけ。迷{まよ}ったら、「ふつう」が一番{いちばん}美{うつく}しい。",
+   "en": "Just circle what you like. If in doubt, \"regular\" is the most beautiful."
+  },
+  "NRF": {
+   "ja": "今宵{こよい}の一杯{いっぱい}　ご注文票{ちゅうもんひょう}",
+   "en": "Tonight's Bowl: Order Form"
+  },
+  "NRF1": {
+   "ja": "味{あじ}の濃{こ}さ",
+   "en": "Flavor strength"
+  },
+  "NRF2": {
+   "ja": "こってり度{ど}",
+   "en": "Richness"
+  },
+  "NRF3": {
+   "ja": "にんにく",
+   "en": "Garlic"
+  },
+  "NRF4": {
+   "ja": "ねぎ",
+   "en": "Green onions"
+  },
+  "NRF5": {
+   "ja": "麺{めん}のかたさ",
+   "en": "Noodle firmness"
+  },
+  "NRF0": {
+   "ja": "お好{す}きなものに、一{ひと}つずつ丸{まる}をつけてください。",
+   "en": "Please circle one choice in each row."
+  },
+  "NR2": {
+   "ja": "では、読{よ}み上{あ}げます。",
+   "en": "Now, allow me to read it aloud."
+  },
+  "NR2t": {
+   "ja": "味{あじ}は{味}、こってり度{ど}は{脂}、にんにくは{蒜}、ねぎは{葱}、麺{めん}は{麺}。",
+   "en": "Flavor: {味}. Richness: {脂}. Garlic: {蒜}. Green onions: {葱}. Noodles: {麺}."
+  },
+  "NR3": {
+   "ja": "ああ、詩{し}のようなご注文{ちゅうもん}です。こちらでよろしいですか？",
+   "en": "Ah, your order is like a poem. Is this correct?"
+  },
+  "NR3b": {
+   "ja": "なんと美{うつく}しい組{く}み合{あ}わせ。まちがいございませんか？",
+   "en": "What a beautiful combination. Is everything correct?"
+  },
+  "NR3g": {
+   "ja": "かしこまりました。にんにくは、夜{よる}の闇{やみ}に消{き}えました。",
+   "en": "Certainly. The garlic has vanished into the darkness of the night."
+  },
+  "NR3k": {
+   "ja": "かしこまりました。麺{めん}はカタに。あなたの決意{けつい}のように。",
+   "en": "Certainly. Firm noodles, then. Like your resolve."
+  },
+  "NR4": {
+   "ja": "さあ、湯気{ゆげ}の幕{まく}が上{あ}がります。今宵{こよい}の一杯{いっぱい}でございます。",
+   "en": "And now, the curtain of steam rises. Here is tonight's bowl."
+  },
+  "NR4b": {
+   "ja": "お待{ま}たせいたしました。スープは夜{よる}、麺{めん}は月{つき}の光{ひかり}。どうぞ。",
+   "en": "Thank you for waiting. The soup is the night, the noodles are moonlight. Please."
+  },
+  "NR5": {
+   "ja": "お味{あじ}は、いかがですか？",
+   "en": "How does it taste?"
+  },
+  "NR5b": {
+   "ja": "今宵{こよい}の一杯{いっぱい}、お気{き}に召{め}しましたか？",
+   "en": "Is tonight's bowl to your liking?"
+  },
+  "NR5y": {
+   "ja": "光栄{こうえい}です。その笑顔{えがお}が、最高{さいこう}の調味料{ちょうみりょう}。",
+   "en": "I'm honored. That smile is the finest seasoning."
+  },
+  "NR5s": {
+   "ja": "では、スープを少{すこ}し足{た}しましょう。夜{よる}は、まだ長{なが}いですから。",
+   "en": "Then let me add a little soup. The night is still long, after all."
+  },
+  "NR6": {
+   "ja": "{円}円{えん}、頂戴{ちょうだい}いたします。",
+   "en": "That will be {円} yen."
+  },
+  "NR6c": {
+   "ja": "もちろんです。こちらに、そっとかざしてください。",
+   "en": "Of course. Please hold it here, ever so gently."
+  },
+  "NR6m": {
+   "ja": "ちょうど頂戴{ちょうだい}いたします。",
+   "en": "Thank you, that is the exact amount."
+  },
+  "NR6t": {
+   "ja": "ありがとうございます。確{たし}かに頂戴{ちょうだい}いたしました。",
+   "en": "Thank you. Your payment has gone through."
+  },
+  "NR7": {
+   "ja": "またいつか、月{つき}の明{あか}るい夜{よる}に。",
+   "en": "Until another moonlit night."
+  },
+  "NR7b": {
+   "ja": "今宵{こよい}のご縁{えん}に、感謝{かんしゃ}いたします。",
+   "en": "I am grateful that we met tonight."
+  },
+  "NP1a": {
+   "ja": "あら、いらっしゃい。ここのラーメン、ショーの後{あと}にぴったりなのよ。",
+   "en": "Oh, hello there. The ramen here is perfect after a show."
+  },
+  "NP1b": {
+   "ja": "今日{きょう}のステージも、お客{きゃく}さまが最高{さいこう}だったわ。",
+   "en": "The audience was wonderful at today's show, too."
+  },
+  "NP1c": {
+   "ja": "メイクは二時間{にじかん}、ラーメンは十分{じゅっぷん}。それがわたしの夜{よる}なの。",
+   "en": "Two hours for makeup, ten minutes for ramen. That's my night."
+  },
+  "NP2a": {
+   "ja": "スープの温度{おんど}は……七十八度{ななじゅうはちど}。理想的{りそうてき}ですね。",
+   "en": "The soup temperature is... seventy-eight degrees. Ideal."
+  },
+  "NP2b": {
+   "ja": "麺{めん}の太{ふと}さは、一点三{いってんさん}ミリと見{み}ました。",
+   "en": "I judge the noodles to be 1.3 millimeters thick."
+  },
+  "NP2c": {
+   "ja": "今年{ことし}、これで三百十二杯目{さんびゃくじゅうにはいめ}です。",
+   "en": "This is my 312th bowl this year."
+  },
+  "HDE1a": {
+   "ja": "いらっしゃいませ！どうぞ、ゆっくり見{み}ていってください。",
+   "en": "Welcome! Please take your time looking around."
+  },
+  "HDE1b": {
+   "ja": "あ、こんばんは！また来{き}てくれたんですね。",
+   "en": "Oh, good evening! You came back to see us."
+  },
+  "HDE1c": {
+   "ja": "いらっしゃいませ！今日{きょう}も、先生{せんせい}は奥{おく}で絵付{えつ}け中{ちゅう}です。",
+   "en": "Welcome! The master is painting in the back again today."
+  },
+  "HDE2": {
+   "ja": "また見{み}に来{き}てくださいね！",
+   "en": "Please come and look again!"
+  },
+  "HDE3": {
+   "ja": "足元{あしもと}、お気{き}をつけて！",
+   "en": "Watch your step!"
+  },
+  "HD1": {
+   "ja": "今日{きょう}は、お人形{にんぎょう}をご覧{らん}になりますか？絵付{えつ}け体験{たいけん}もできますよ。",
+   "en": "Would you like to look at the dolls today? You can also try painting one."
+  },
+  "HD1b": {
+   "ja": "今日{きょう}はどうされますか？絵付{えつ}け体験{たいけん}、今{いま}ちょうど空{あ}いてますよ。",
+   "en": "What would you like to do today? We have a space for doll painting right now."
+  },
+  "HD1t": {
+   "ja": "だいたい一時間{いちじかん}です。その日{ひ}に持{も}って帰{かえ}れますよ。どうされますか？",
+   "en": "It takes about an hour. You can take it home the same day. What would you like to do?"
+  },
+  "HD1l": {
+   "ja": "もちろんです！ごゆっくりどうぞ。",
+   "en": "Of course! Please take your time."
+  },
+  "HD1m": {
+   "ja": "手{て}に取{と}っても、よかですよ。やさしゅう持{も}ってくださいね。",
+   "en": "You're welcome to pick them up. Please hold them gently."
+  },
+  "HD1q": {
+   "ja": "気{き}になるお人形{にんぎょう}、ありましたか？",
+   "en": "Did any of the dolls catch your eye?"
+  },
+  "HD1p": {
+   "ja": "一万二千円{いちまんにせんえん}です。一{ひと}つ一{ひと}つ、先生{せんせい}が手{て}で描{か}いてるんですよ。",
+   "en": "It's 12,000 yen. The master paints each one by hand."
+  },
+  "HD1z": {
+   "ja": "はい！またいつでも見{み}に来{き}てください。",
+   "en": "Of course! Please come and look any time."
+  },
+  "HD2": {
+   "ja": "どのお人形{にんぎょう}にしますか？力士{りきし}と、舞妓{まいこ}さんと、黒田武士{くろだぶし}があります。",
+   "en": "Which doll would you like? We have a sumo wrestler, a maiko and a Kuroda samurai."
+  },
+  "HD2b": {
+   "ja": "今日{きょう}は、どれに色{いろ}を塗{ぬ}ってみますか？",
+   "en": "Which one would you like to paint today?"
+  },
+  "HD2e": {
+   "ja": "だるまさんが簡単{かんたん}ですよ。丸{まる}くて塗{ぬ}りやすいんです。どれにしますか？",
+   "en": "The daruma is easy. It's round, so it's easy to paint. Which would you like?"
+  },
+  "HD3": {
+   "ja": "では、こちらにお掛{か}けください。エプロンもどうぞ。",
+   "en": "Then please have a seat here. Here's an apron, too."
+  },
+  "HD4": {
+   "ja": "まず、広{ひろ}いところから塗{ぬ}りましょう。薄{うす}い色{いろ}が先{さき}ですよ。",
+   "en": "Let's paint the large areas first. Start with the light colors."
+  },
+  "HD4b": {
+   "ja": "はい、その太{ふと}い筆{ふで}です。細{ほそ}い筆{ふで}は、顔{かお}に使{つか}います。",
+   "en": "Yes, that thick brush. The thin one is for the face."
+  },
+  "HD5": {
+   "ja": "何色{なにいろ}から始{はじ}めますか？",
+   "en": "Which color will you start with?"
+  },
+  "HD5r": {
+   "ja": "いいですね！絵{え}の具{ぐ}は、少{すこ}しずつつけてください。",
+   "en": "Nice! Please use just a little paint at a time."
+  },
+  "HD6": {
+   "ja": "目{め}は、最後{さいご}に入{い}れるとですよ。息{いき}を止{と}めて、そうっと。",
+   "en": "You paint the eyes last. Hold your breath, and gently now."
+  },
+  "HD6s": {
+   "ja": "震{ふる}えても、よかですよ。それも味{あじ}になりますけん。",
+   "en": "It's all right if it shakes. That gives it character, too."
+  },
+  "HD7": {
+   "ja": "ほう、よか顔{かお}になりましたなあ。",
+   "en": "Oh, it has a fine face now."
+  },
+  "HD7b": {
+   "ja": "わあ、いい表情{ひょうじょう}ですね！",
+   "en": "Wow, what a nice expression!"
+  },
+  "HD8": {
+   "ja": "乾{かわ}くまで、十分{じゅっぷん}ほどお待{ま}ちください。",
+   "en": "Please wait about ten minutes for it to dry."
+  },
+  "HD8l": {
+   "ja": "もちろんです。あちらに、先生{せんせい}の作品{さくひん}もありますよ。",
+   "en": "Of course. The master's work is over there, too."
+  },
+  "HD9": {
+   "ja": "今日{きょう}お持{も}ち帰{かえ}りになりますか？それとも、お送{おく}りしましょうか？",
+   "en": "Will you take it home today? Or shall we send it to you?"
+  },
+  "HD9w": {
+   "ja": "はい。割{わ}れないように、箱{はこ}に入{い}れますね。",
+   "en": "Okay. I'll put it in a box so it won't break."
+  },
+  "HD9a": {
+   "ja": "はい、送{おく}れますよ。割{わ}れないように、しっかり包{つつ}みますね。",
+   "en": "Yes, we can. I'll wrap it well so it won't break."
+  },
+  "HD9s": {
+   "ja": "では、こちらにお名前{なまえ}とご住所{じゅうしょ}をお願{ねが}いします。",
+   "en": "Then please write your name and address here."
+  },
+  "HD10": {
+   "ja": "全部{ぜんぶ}で、{円}円{えん}になります。",
+   "en": "That comes to {円} yen in all."
+  },
+  "HD10b": {
+   "ja": "では、一万二千円{いちまんにせんえん}、お願{ねが}いします。",
+   "en": "Then that's 12,000 yen, please."
+  },
+  "HD10c": {
+   "ja": "はい、使{つか}えますよ。こちらに差{さ}し込{こ}んでください。",
+   "en": "Yes, you can. Please insert it here."
+  },
+  "HD10t": {
+   "ja": "はい、ちょうどいただきます。",
+   "en": "Thank you, that's the exact amount."
+  },
+  "HD11": {
+   "ja": "ありがとうございました！またぜひ来{き}てください。",
+   "en": "Thank you very much! Please do come again."
+  },
+  "HD11b": {
+   "ja": "ありがとうございました！お人形{にんぎょう}、かわいがってあげてくださいね。",
+   "en": "Thank you very much! Please take good care of your doll."
+  },
+  "DP1a": {
+   "ja": "わたしはブラジルから来{き}ました。人形{にんぎょう}が大好{だいす}きです！",
+   "en": "I'm from Brazil. I love dolls!"
+  },
+  "DP1b": {
+   "ja": "この人形{にんぎょう}は、とてもきれいですね。写真{しゃしん}を撮{と}りたいです。",
+   "en": "This doll is very beautiful. I want to take a photo."
+  },
+  "DP1c": {
+   "ja": "日本語{にほんご}は難{むずか}しいです。でも、楽{たの}しいです！",
+   "en": "Japanese is difficult. But it's fun!"
+  },
+  "DP2a": {
+   "ja": "こちらの作{さく}は、実{じつ}に品格{ひんかく}がございますな。",
+   "en": "This piece truly has dignity."
+  },
+  "DP2b": {
+   "ja": "先代{せんだい}の作品{さくひん}も、いくつか所蔵{しょぞう}しております。",
+   "en": "I also have several works by the previous master in my collection."
+  },
+  "DP2c": {
+   "ja": "良{よ}い人形{にんぎょう}は、見{み}る者{もの}の心{こころ}を映{うつ}すと申{もう}します。",
+   "en": "It is said that a good doll reflects the heart of the one who looks at it."
+  },
+  "MNE1a": {
+   "ja": "いらっしゃいませ。ようこそ、おいでくださいました。",
+   "en": "Good evening. Thank you for coming."
+  },
+  "MNE1b": {
+   "ja": "まあ、また来{き}てくださったとですね。うれしかです。",
+   "en": "Oh, you came back to see us. I'm so happy."
+  },
+  "MNE1c": {
+   "ja": "いらっしゃいませ。いつもありがとうございます。",
+   "en": "Good evening. Thank you for always coming."
+  },
+  "MNE2": {
+   "ja": "また、おいでくださいね。",
+   "en": "Do come again."
+  },
+  "MNE3": {
+   "ja": "おやすみなさいませ。",
+   "en": "Good night."
+  },
+  "MN1": {
+   "ja": "ご予約{よやく}は、されてますか？",
+   "en": "Do you have a reservation?"
+  },
+  "MN1b": {
+   "ja": "今日{きょう}は、ご予約{よやく}いただいとりますか？",
+   "en": "Have you made a reservation for today?"
+  },
+  "MN1y": {
+   "ja": "お待{ま}ちしとりました。何名{なんめい}さまでしょうか？",
+   "en": "We've been expecting you. How many are in your party?"
+  },
+  "MN1n": {
+   "ja": "大丈夫{だいじょうぶ}ですよ。何名{なんめい}さまですか？",
+   "en": "That's all right. How many are in your party?"
+  },
+  "MN3": {
+   "ja": "こちらで靴{くつ}を脱{ぬ}いで、下駄箱{げたばこ}へどうぞ。",
+   "en": "Please take off your shoes here and put them on the shoe shelf."
+  },
+  "MN3k": {
+   "ja": "はい、空{あ}いとるところにどうぞ。札{ふだ}をお持{も}ちくださいね。",
+   "en": "Yes, anywhere that's free. Please take the tag with you."
+  },
+  "MN4": {
+   "ja": "お飲{の}み物{もの}は、何{なに}になさいますか？",
+   "en": "What would you like to drink?"
+  },
+  "MN5": {
+   "ja": "スープは、醤油{しょうゆ}と味噌{みそ}と塩{しお}がございます。どれになさいますか？",
+   "en": "For the soup, we have soy sauce, miso and salt. Which would you like?"
+  },
+  "MN5b": {
+   "ja": "お味{あじ}は、どれになさいますか？",
+   "en": "Which flavor would you like?"
+  },
+  "MN5r": {
+   "ja": "一番{いちばん}人気{にんき}は、醤油{しょうゆ}ですよ。どれになさいますか？",
+   "en": "Soy sauce is the most popular. Which would you like?"
+  },
+  "MN6": {
+   "ja": "もつ鍋{なべ}は、二人前{ににんまえ}からになりますけど、よろしいですか？",
+   "en": "Motsunabe starts from two portions. Is that all right?"
+  },
+  "MN6d": {
+   "ja": "では、二人前{ににんまえ}お持{も}ちしますね。",
+   "en": "Then I'll bring you two portions."
+  },
+  "MN6t": {
+   "ja": "では、三人前{さんにんまえ}お持{も}ちしますね。",
+   "en": "Then I'll bring you three portions."
+  },
+  "MN6h": {
+   "ja": "お野菜{やさい}が煮{に}えて小{ちい}さくなりますけん、お一人{ひとり}で食{た}べられる方{かた}も多{おお}いですよ。どうされますか？",
+   "en": "The vegetables shrink as they cook, so many people do finish it alone. What would you like to do?"
+  },
+  "MN6s": {
+   "ja": "そうですねえ……。カウンター席{せき}でしたら、一人前{いちにんまえ}でご用意{ようい}しますよ。",
+   "en": "Let me see... If you sit at the counter, I'll prepare one portion for you."
+  },
+  "MN7": {
+   "ja": "火{ひ}をつけますね。にらがしんなりしたら、食{た}べごろです。",
+   "en": "I'll light the burner. It's ready to eat when the garlic chives go soft."
+  },
+  "MN7w": {
+   "ja": "五分{ごふん}くらいです。ぐつぐつしてきたら、もうすぐですよ。",
+   "en": "About five minutes. Once it starts bubbling, it's nearly there."
+  },
+  "MN8": {
+   "ja": "そろそろ、よかですよ。どうぞ、召{め}し上{あ}がってください。",
+   "en": "It's just about ready. Please go ahead and eat."
+  },
+  "MN8b": {
+   "ja": "はい、食{た}べごろですよ。熱{あつ}いですけん、気{き}をつけてくださいね。",
+   "en": "There, it's ready to eat. It's hot, so please be careful."
+  },
+  "MN9": {
+   "ja": "シメは、ちゃんぽん麺{めん}と雑炊{ぞうすい}、どちらになさいますか？",
+   "en": "To finish, would you like champon noodles or rice porridge?"
+  },
+  "MN9b": {
+   "ja": "シメは、どうされますか？ちゃんぽん麺{めん}か、雑炊{ぞうすい}がございます。",
+   "en": "What would you like to finish with? We have champon noodles or rice porridge."
+  },
+  "MN9c": {
+   "ja": "はい。スープを吸{す}って、おいしくなりますよ。",
+   "en": "Certainly. They soak up the soup and turn delicious."
+  },
+  "MN9z": {
+   "ja": "はい。卵{たまご}で、ふんわり仕上{しあ}げますね。",
+   "en": "Certainly. I'll finish it with egg so it's nice and fluffy."
+  },
+  "MN9n": {
+   "ja": "たくさん食{た}べていただいて、うれしいです。",
+   "en": "I'm so glad you ate plenty."
+  },
+  "MN10": {
+   "ja": "ありがとうございます。{円}円{えん}でございます。",
+   "en": "Thank you. That will be {円} yen."
+  },
+  "MN10c": {
+   "ja": "はい、大丈夫{だいじょうぶ}ですよ。暗証番号{あんしょうばんごう}をお願{ねが}いいたします。",
+   "en": "Yes, that's fine. Please enter your PIN."
+  },
+  "MN10t": {
+   "ja": "ちょうど頂戴{ちょうだい}いたします。",
+   "en": "Thank you, that's the exact amount."
+  },
+  "MN11": {
+   "ja": "ありがとうございました。足元{あしもと}に、気{き}をつけてくださいね。",
+   "en": "Thank you very much. Please watch your step."
+  },
+  "MN11b": {
+   "ja": "ありがとうございました。また食{た}べにいらしてくださいね。",
+   "en": "Thank you very much. Please come and eat with us again."
+  },
+  "LP1a": {
+   "ja": "これで五人前目{ごにんまえめ}です。……すみません、まだ食{た}べます。",
+   "en": "This is my fifth portion. ...Sorry, I'm still eating."
+  },
+  "LP1b": {
+   "ja": "稽古{けいこ}のあとの鍋{なべ}は、格別{かくべつ}です。",
+   "en": "Hot pot after training is something special."
+  },
+  "LP1c": {
+   "ja": "ちゃんこも好{す}きですが、もつ鍋{なべ}も大好{だいす}きなんです。",
+   "en": "I like chanko, but I love motsunabe, too."
+  },
+  "LP2a": {
+   "ja": "夜{よる}はこれからだよ。あとで店{みせ}に聴{き}きにおいで。",
+   "en": "The night's just getting started. Come and listen at the club later."
+  },
+  "LP2b": {
+   "ja": "ジャズも鍋{なべ}も、待{ま}つ時間{じかん}が大事{だいじ}なんだ。",
+   "en": "With jazz and with hot pot, it's the waiting that counts."
+  },
+  "LP2c": {
+   "ja": "いい音{おと}ってのは、静{しず}けさから生{う}まれるんだよ。",
+   "en": "A good sound is born out of silence."
+  },
+  "LP3a": {
+   "ja": "いやあ、今日{きょう}はよか日{ひ}ばい！契約{けいやく}が取{と}れたとよ！",
+   "en": "Ah, what a great day! I landed the contract!"
+  },
+  "LP3b": {
+   "ja": "酔{よ}っとらんよ！……ちょっとだけ、酔{よ}っとうかな。",
+   "en": "I'm not drunk! ...Well, maybe just a little."
+  },
+  "LP3c": {
+   "ja": "シメは雑炊{ぞうすい}！これは譲{ゆず}れんばい！",
+   "en": "You finish with rice porridge! I won't budge on that!"
+  }
+ },
+ "replies": {
+  "YT1": [
+   {
+    "ja": "すみません、失礼{しつれい}します。",
+    "en": "Excuse me, thank you.",
+    "means": "excuse"
+   },
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   }
+  ],
+  "YT2": [
+   {
+    "ja": "ウーロン茶{ちゃ}をお願{ねが}いします。",
+    "en": "An oolong tea, please.",
+    "means": "oolong"
+   },
+   {
+    "ja": "コーラをお願{ねが}いします。",
+    "en": "A cola, please.",
+    "means": "cola"
+   },
+   {
+    "ja": "オレンジジュースをお願{ねが}いします。",
+    "en": "An orange juice, please.",
+    "means": "orange"
+   },
+   {
+    "ja": "温{あたた}かいお茶{ちゃ}をお願{ねが}いします。",
+    "en": "A hot tea, please.",
+    "means": "hottea"
+   }
+  ],
+  "YT3": [
+   {
+    "ja": "おでんをお願{ねが}いします。",
+    "en": "Oden, please.",
+    "means": "oden"
+   },
+   {
+    "ja": "焼{や}きラーメンをお願{ねが}いします。",
+    "en": "The fried ramen, please.",
+    "means": "yakiramen"
+   },
+   {
+    "ja": "明太玉子焼{めんたいたまごや}きをお願{ねが}いします。",
+    "en": "The mentaiko omelette, please.",
+    "means": "mentai"
+   },
+   {
+    "ja": "おすすめは何{なん}ですか？",
+    "en": "What do you recommend?",
+    "means": "recommend"
+   }
+  ],
+  "YT4": [
+   {
+    "ja": "これとこれをください。",
+    "en": "This one and this one, please.",
+    "means": "point"
+   },
+   {
+    "ja": "大根{だいこん}と卵{たまご}をください。",
+    "en": "Daikon and egg, please.",
+    "means": "daikon"
+   },
+   {
+    "ja": "牛{ぎゅう}すじと厚揚{あつあ}げをください。",
+    "en": "Beef tendon and thick fried tofu, please.",
+    "means": "suji"
+   }
+  ],
+  "YT5": [
+   {
+    "ja": "アメリカから来{き}ました。",
+    "en": "I'm from America.",
+    "means": "abroad"
+   },
+   {
+    "ja": "オーストラリアから来{き}ました。",
+    "en": "I'm from Australia.",
+    "means": "abroad2"
+   },
+   {
+    "ja": "大阪{おおさか}から新幹線{しんかんせん}で来{き}ました。",
+    "en": "I came from Osaka by Shinkansen.",
+    "means": "osaka"
+   },
+   {
+    "ja": "東京{とうきょう}から来{き}ました。",
+    "en": "I'm from Tokyo.",
+    "means": "tokyo"
+   }
+  ],
+  "YT5b": [
+   {
+    "ja": "はい、だいぶ慣{な}れました。",
+    "en": "Yes, I'm pretty much used to it.",
+    "means": "yes"
+   },
+   {
+    "ja": "まだ道{みち}に迷{まよ}います。",
+    "en": "I still get lost.",
+    "means": "lost"
+   },
+   {
+    "ja": "はい。食{た}べ物{もの}がおいしくて、毎日{まいにち}楽{たの}しいです。",
+    "en": "Yes. The food is delicious, and every day is fun.",
+    "means": "fun"
+   }
+  ],
+  "YT6": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "eat"
+   },
+   {
+    "ja": "おいしそうですね！",
+    "en": "That looks delicious!",
+    "means": "looks"
+   }
+  ],
+  "YT7": [
+   {
+    "ja": "おいしいです！焼{や}き鳥{とり}を二本{にほん}ください。",
+    "en": "It's delicious! Two yakitori, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "おいしいです。でも、もうお腹{なか}いっぱいです。",
+    "en": "It's delicious. But I'm full now.",
+    "means": "full"
+   },
+   {
+    "ja": "もう大丈夫{だいじょうぶ}です。ありがとうございます。",
+    "en": "I'm fine now, thank you.",
+    "means": "no"
+   }
+  ],
+  "YT8": [
+   {
+    "ja": "はい、もう出{で}ます。",
+    "en": "Yes, I'm just leaving.",
+    "means": "leave"
+   },
+   {
+    "ja": "あ、すみません。長居{ながい}しました。",
+    "en": "Oh, sorry. I stayed too long.",
+    "means": "sorry"
+   }
+  ],
+  "YT9p": [
+   {
+    "ja": "お会計{かいけい}お願{ねが}いします。",
+    "en": "The bill, please.",
+    "means": "bill"
+   },
+   {
+    "ja": "すみません、お会計{かいけい}いいですか？",
+    "en": "Excuse me, could I have the bill?",
+    "means": "bill2"
+   }
+  ],
+  "YT9": [
+   {
+    "ja": "はい、これでお願{ねが}いします。",
+    "en": "Here you are.",
+    "means": "cash"
+   },
+   {
+    "ja": "カードは使{つか}えますか？",
+    "en": "Can I use a card?",
+    "means": "card"
+   }
+  ],
+  "YT9c": [
+   {
+    "ja": "わかりました。じゃあ、現金{げんきん}で。",
+    "en": "All right. Cash, then.",
+    "means": "cash"
+   }
+  ],
+  "YT10p": [
+   {
+    "ja": "ごちそうさまでした。おいしかったです。",
+    "en": "Thank you for the meal. It was delicious.",
+    "means": "thanks"
+   },
+   {
+    "ja": "ごちそうさまでした。また来{き}ます。",
+    "en": "Thank you for the meal. I'll come again.",
+    "means": "again"
+   }
+  ],
+  "HR2": [
+   {
+    "ja": "バリカタでお願{ねが}いします。",
+    "en": "Extra firm, please.",
+    "means": "barikata"
+   },
+   {
+    "ja": "カタでお願{ねが}いします。",
+    "en": "Firm, please.",
+    "means": "kata"
+   },
+   {
+    "ja": "ふつうでお願{ねが}いします。",
+    "en": "Regular, please.",
+    "means": "futsu"
+   },
+   {
+    "ja": "やわでお願{ねが}いします。",
+    "en": "Soft, please.",
+    "means": "yawa"
+   },
+   {
+    "ja": "ハリガネでお願{ねが}いします。",
+    "en": "Wire-hard, please.",
+    "means": "harigane"
+   }
+  ],
+  "HR3": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "eat"
+   },
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   }
+  ],
+  "HR5p": [
+   {
+    "ja": "すみません、替{か}え玉{だま}お願{ねが}いします。",
+    "en": "Excuse me, extra noodles, please.",
+    "means": "kaedama"
+   },
+   {
+    "ja": "ごちそうさまでした。",
+    "en": "Thank you for the meal.",
+    "means": "done"
+   }
+  ],
+  "HR6": [
+   {
+    "ja": "さっきと同{おな}じでお願{ねが}いします。",
+    "en": "The same as before, please.",
+    "means": "same"
+   },
+   {
+    "ja": "バリカタで。",
+    "en": "Extra firm.",
+    "means": "barikata"
+   },
+   {
+    "ja": "カタで。",
+    "en": "Firm.",
+    "means": "kata"
+   },
+   {
+    "ja": "ふつうで。",
+    "en": "Regular.",
+    "means": "futsu"
+   }
+  ],
+  "HR6m": [
+   {
+    "ja": "はい、百五十円{ひゃくごじゅうえん}です。",
+    "en": "Here's 150 yen.",
+    "means": "exact"
+   },
+   {
+    "ja": "千円札{せんえんさつ}でもいいですか？",
+    "en": "Is a 1,000-yen bill okay?",
+    "means": "bill"
+   }
+  ],
+  "HR7": [
+   {
+    "ja": "少{すこ}し薄{うす}いです。",
+    "en": "It's a little weak.",
+    "means": "thin"
+   },
+   {
+    "ja": "いえ、ちょうどいいです。",
+    "en": "No, it's just right.",
+    "means": "fine"
+   }
+  ],
+  "HR8p": [
+   {
+    "ja": "ごちそうさまでした。",
+    "en": "Thank you for the meal.",
+    "means": "thanks"
+   },
+   {
+    "ja": "おいしかったです。ごちそうさまでした。",
+    "en": "That was delicious. Thank you for the meal.",
+    "means": "good"
+   }
+  ],
+  "MC1p": [
+   {
+    "ja": "ラーメン一{ひと}つ、お願{ねが}いします！",
+    "en": "One ramen, please!",
+    "means": "ramen"
+   },
+   {
+    "ja": "ラーメン一{ひと}つ、麺{めん}カタで！",
+    "en": "One ramen, firm noodles!",
+    "means": "firm"
+   },
+   {
+    "ja": "ラーメン一{ひと}つ、肉入{にくい}りで！",
+    "en": "One ramen with extra pork!",
+    "means": "meat"
+   },
+   {
+    "ja": "ラーメン一{ひと}つ、ネギ多{おお}めで！",
+    "en": "One ramen, extra green onions!",
+    "means": "negi"
+   }
+  ],
+  "MC2": [
+   {
+    "ja": "はい、ありがとうございます。",
+    "en": "Okay, thank you.",
+    "means": "ok"
+   },
+   {
+    "ja": "お水{みず}もありますか？",
+    "en": "Is there water, too?",
+    "means": "water"
+   }
+  ],
+  "MC3": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "eat"
+   },
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   }
+  ],
+  "MC4p": [
+   {
+    "ja": "替玉{かえだま}お願{ねが}いします！",
+    "en": "Extra noodles, please!",
+    "means": "kaedama"
+   },
+   {
+    "ja": "替玉{かえだま}、カタで！",
+    "en": "Extra noodles, firm!",
+    "means": "kaedamaf"
+   },
+   {
+    "ja": "ごちそうさまでした！",
+    "en": "Thank you for the meal!",
+    "means": "done"
+   }
+  ],
+  "MC4q": [
+   {
+    "ja": "ふつうで。",
+    "en": "Regular.",
+    "means": "futsu"
+   },
+   {
+    "ja": "カタで。",
+    "en": "Firm.",
+    "means": "kata"
+   }
+  ],
+  "MC5": [
+   {
+    "ja": "はい、お腹{なか}いっぱいです。",
+    "en": "Yes, I'm full.",
+    "means": "full"
+   },
+   {
+    "ja": "はい、とてもおいしかったです。",
+    "en": "Yes, it was delicious.",
+    "means": "good"
+   }
+  ],
+  "MC6p": [
+   {
+    "ja": "お会計{かいけい}お願{ねが}いします。",
+    "en": "The bill, please.",
+    "means": "bill"
+   },
+   {
+    "ja": "すみません、いくらですか？",
+    "en": "Excuse me, how much is it?",
+    "means": "bill2"
+   }
+  ],
+  "MC6": [
+   {
+    "ja": "ラーメン一{ひと}つです。",
+    "en": "One ramen.",
+    "means": "ramen"
+   },
+   {
+    "ja": "ラーメン一{ひと}つと、替玉{かえだま}です。",
+    "en": "One ramen and extra noodles.",
+    "means": "ramenk"
+   },
+   {
+    "ja": "肉入{にくい}りラーメン一{ひと}つです。",
+    "en": "One ramen with extra pork.",
+    "means": "meat"
+   },
+   {
+    "ja": "肉入{にくい}りラーメン一{ひと}つと、替玉{かえだま}です。",
+    "en": "One ramen with extra pork, and extra noodles.",
+    "means": "meatk"
+   },
+   {
+    "ja": "すみません、もう一度{いちど}お願{ねが}いします。",
+    "en": "Sorry, could you say that again?",
+    "means": "again"
+   }
+  ],
+  "MC7": [
+   {
+    "ja": "はい、これでお願{ねが}いします。",
+    "en": "Here you are.",
+    "means": "exact"
+   },
+   {
+    "ja": "一万円札{いちまんえんさつ}でも大丈夫{だいじょうぶ}ですか？",
+    "en": "Is a 10,000-yen bill okay?",
+    "means": "big"
+   }
+  ],
+  "MC8p": [
+   {
+    "ja": "また来{き}ます。",
+    "en": "I'll come again.",
+    "means": "again"
+   },
+   {
+    "ja": "ありがとうございました。",
+    "en": "Thank you very much.",
+    "means": "thanks"
+   }
+  ],
+  "NR1": [
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   },
+   {
+    "ja": "どうやって書{か}けばいいですか？",
+    "en": "How should I fill it in?",
+    "means": "how"
+   }
+  ],
+  "NRF1": [
+   {
+    "ja": "うすめ",
+    "en": "light",
+    "means": "light"
+   },
+   {
+    "ja": "ふつう",
+    "en": "regular",
+    "means": "normal"
+   },
+   {
+    "ja": "濃{こ}いめ",
+    "en": "strong",
+    "means": "strong"
+   }
+  ],
+  "NRF2": [
+   {
+    "ja": "あっさり",
+    "en": "light",
+    "means": "light"
+   },
+   {
+    "ja": "ふつう",
+    "en": "regular",
+    "means": "normal"
+   },
+   {
+    "ja": "こってり",
+    "en": "rich",
+    "means": "rich"
+   },
+   {
+    "ja": "超{ちょう}こってり",
+    "en": "extra rich",
+    "means": "extra"
+   }
+  ],
+  "NRF3": [
+   {
+    "ja": "なし",
+    "en": "none",
+    "means": "none"
+   },
+   {
+    "ja": "少{すこ}し",
+    "en": "a little",
+    "means": "little"
+   },
+   {
+    "ja": "ふつう",
+    "en": "regular",
+    "means": "normal"
+   },
+   {
+    "ja": "多{おお}め",
+    "en": "extra",
+    "means": "extra"
+   }
+  ],
+  "NRF4": [
+   {
+    "ja": "なし",
+    "en": "none",
+    "means": "none"
+   },
+   {
+    "ja": "ふつう",
+    "en": "regular",
+    "means": "normal"
+   },
+   {
+    "ja": "多{おお}め",
+    "en": "extra",
+    "means": "extra"
+   }
+  ],
+  "NRF5": [
+   {
+    "ja": "バリカタ",
+    "en": "extra firm",
+    "means": "barikata"
+   },
+   {
+    "ja": "カタ",
+    "en": "firm",
+    "means": "kata"
+   },
+   {
+    "ja": "ふつう",
+    "en": "regular",
+    "means": "futsu"
+   },
+   {
+    "ja": "やわ",
+    "en": "soft",
+    "means": "yawa"
+   }
+  ],
+  "NR2p": [
+   {
+    "ja": "はい、書{か}けました。",
+    "en": "Okay, I've filled it in.",
+    "means": "done"
+   },
+   {
+    "ja": "これでお願{ねが}いします。",
+    "en": "This is my order, please.",
+    "means": "please"
+   }
+  ],
+  "NR3": [
+   {
+    "ja": "はい、お願{ねが}いします。",
+    "en": "Yes, please.",
+    "means": "yes"
+   },
+   {
+    "ja": "すみません、やっぱりにんにくは抜{ぬ}いてください。",
+    "en": "Sorry, please leave out the garlic after all.",
+    "means": "nogarlic"
+   },
+   {
+    "ja": "すみません、麺{めん}をカタに変{か}えてもらえますか？",
+    "en": "Sorry, could you change the noodles to firm?",
+    "means": "kata"
+   }
+  ],
+  "NR4": [
+   {
+    "ja": "わあ、きれいですね。",
+    "en": "Wow, it's beautiful.",
+    "means": "wow"
+   },
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "eat"
+   }
+  ],
+  "NR5": [
+   {
+    "ja": "はい、とてもおいしいです。",
+    "en": "Yes, it's delicious.",
+    "means": "good"
+   },
+   {
+    "ja": "はい。香{かお}りがとてもいいですね。",
+    "en": "Yes. It smells wonderful.",
+    "means": "smell"
+   },
+   {
+    "ja": "おいしいですが、少{すこ}し味{あじ}が濃{こ}いです。",
+    "en": "It's good, but the flavor is a little strong.",
+    "means": "strong"
+   }
+  ],
+  "NR6p": [
+   {
+    "ja": "お会計{かいけい}お願{ねが}いします。",
+    "en": "The bill, please.",
+    "means": "bill"
+   },
+   {
+    "ja": "すみません、お会計{かいけい}いいですか？",
+    "en": "Excuse me, could I have the bill?",
+    "means": "bill2"
+   }
+  ],
+  "NR6": [
+   {
+    "ja": "はい、これでお願{ねが}いします。",
+    "en": "Here you are.",
+    "means": "cash"
+   },
+   {
+    "ja": "カードは使{つか}えますか？",
+    "en": "Can I use a card?",
+    "means": "card"
+   }
+  ],
+  "NR6c": [
+   {
+    "ja": "はい。",
+    "en": "Okay.",
+    "means": "ok"
+   }
+  ],
+  "NR7p": [
+   {
+    "ja": "ごちそうさまでした。",
+    "en": "Thank you for the meal.",
+    "means": "thanks"
+   },
+   {
+    "ja": "ごちそうさまでした。すてきなお店{みせ}ですね。",
+    "en": "Thank you for the meal. This is a lovely place.",
+    "means": "nice"
+   }
+  ],
+  "HD1": [
+   {
+    "ja": "見{み}るだけでもいいですか？",
+    "en": "Is it all right if I just look?",
+    "means": "look"
+   },
+   {
+    "ja": "絵付{えつ}け体験{たいけん}をしたいです。",
+    "en": "I'd like to try painting a doll.",
+    "means": "paint"
+   },
+   {
+    "ja": "絵付{えつ}け体験{たいけん}は、どのくらい時間{じかん}がかかりますか？",
+    "en": "How long does doll painting take?",
+    "means": "howlong"
+   }
+  ],
+  "HD1q": [
+   {
+    "ja": "この舞妓{まいこ}さんは、いくらですか？",
+    "en": "How much is this maiko?",
+    "means": "price"
+   },
+   {
+    "ja": "どれもきれいですね。今日{きょう}は見{み}るだけにします。",
+    "en": "They're all beautiful. I'll just look today.",
+    "means": "none"
+   }
+  ],
+  "HD1p": [
+   {
+    "ja": "じゃあ、これをください。",
+    "en": "Then I'll take this one, please.",
+    "means": "buy"
+   },
+   {
+    "ja": "そうですか。ちょっと考{かんが}えます。",
+    "en": "I see. I'll think about it.",
+    "means": "think"
+   }
+  ],
+  "HD2": [
+   {
+    "ja": "力士{りきし}にします。",
+    "en": "I'll take the sumo wrestler.",
+    "means": "rikishi"
+   },
+   {
+    "ja": "舞妓{まいこ}さんにします。",
+    "en": "I'll take the maiko.",
+    "means": "maiko"
+   },
+   {
+    "ja": "黒田武士{くろだぶし}にします。",
+    "en": "I'll take the Kuroda samurai.",
+    "means": "kuroda"
+   },
+   {
+    "ja": "だるまさんにします。",
+    "en": "I'll take the daruma.",
+    "means": "daruma"
+   },
+   {
+    "ja": "一番{いちばん}簡単{かんたん}なのは、どれですか？",
+    "en": "Which one is the easiest?",
+    "means": "easy"
+   }
+  ],
+  "HD3": [
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   },
+   {
+    "ja": "はい、よろしくお願{ねが}いします。",
+    "en": "Okay. I look forward to it.",
+    "means": "please"
+   }
+  ],
+  "HD4": [
+   {
+    "ja": "はい、わかりました。",
+    "en": "Okay, got it.",
+    "means": "ok"
+   },
+   {
+    "ja": "この筆{ふで}でいいですか？",
+    "en": "Is this brush okay?",
+    "means": "brush"
+   }
+  ],
+  "HD5": [
+   {
+    "ja": "赤{あか}から始{はじ}めます。",
+    "en": "I'll start with red.",
+    "means": "red"
+   },
+   {
+    "ja": "青{あお}から始{はじ}めます。",
+    "en": "I'll start with blue.",
+    "means": "blue"
+   },
+   {
+    "ja": "黄色{きいろ}から始{はじ}めます。",
+    "en": "I'll start with yellow.",
+    "means": "yellow"
+   },
+   {
+    "ja": "白{しろ}から始{はじ}めます。",
+    "en": "I'll start with white.",
+    "means": "white"
+   }
+  ],
+  "HD6": [
+   {
+    "ja": "はい、やってみます。",
+    "en": "Okay, I'll try.",
+    "means": "try"
+   },
+   {
+    "ja": "手{て}が震{ふる}えます。",
+    "en": "My hand is shaking.",
+    "means": "shake"
+   }
+  ],
+  "HD7": [
+   {
+    "ja": "ありがとうございます。",
+    "en": "Thank you.",
+    "means": "thanks"
+   },
+   {
+    "ja": "教{おし}えていただいたおかげです。",
+    "en": "It's thanks to your teaching.",
+    "means": "help"
+   }
+  ],
+  "HD8": [
+   {
+    "ja": "はい、わかりました。",
+    "en": "Okay, got it.",
+    "means": "ok"
+   },
+   {
+    "ja": "待{ま}っている間{あいだ}、お店{みせ}を見{み}てもいいですか？",
+    "en": "Can I look around the shop while I wait?",
+    "means": "look"
+   }
+  ],
+  "HD9": [
+   {
+    "ja": "持{も}って帰{かえ}ります。",
+    "en": "I'll take it with me.",
+    "means": "take"
+   },
+   {
+    "ja": "家{いえ}に送{おく}ってもらえますか？",
+    "en": "Could you send it to my home?",
+    "means": "post"
+   },
+   {
+    "ja": "海外{かいがい}にも送{おく}れますか？",
+    "en": "Can you send it overseas, too?",
+    "means": "abroad"
+   }
+  ],
+  "HD10": [
+   {
+    "ja": "現金{げんきん}でお願{ねが}いします。",
+    "en": "Cash, please.",
+    "means": "cash"
+   },
+   {
+    "ja": "カードは使{つか}えますか？",
+    "en": "Can I use a card?",
+    "means": "card"
+   }
+  ],
+  "HD10c": [
+   {
+    "ja": "はい。",
+    "en": "Okay.",
+    "means": "ok"
+   }
+  ],
+  "HD11p": [
+   {
+    "ja": "とても楽{たの}しかったです。",
+    "en": "It was a lot of fun.",
+    "means": "fun"
+   },
+   {
+    "ja": "ありがとうございました。大切{たいせつ}にします。",
+    "en": "Thank you very much. I'll treasure it.",
+    "means": "care"
+   }
+  ],
+  "MN1": [
+   {
+    "ja": "はい、七時{しちじ}に予約{よやく}しています。",
+    "en": "Yes, I have a reservation for seven.",
+    "means": "yes"
+   },
+   {
+    "ja": "いえ、予約{よやく}していないんですが、大丈夫{だいじょうぶ}ですか？",
+    "en": "No, I don't have a reservation. Is that all right?",
+    "means": "no"
+   }
+  ],
+  "MN2": [
+   {
+    "ja": "一人{ひとり}です。",
+    "en": "Just me.",
+    "means": "one"
+   },
+   {
+    "ja": "二人{ふたり}です。もう一人{ひとり}は、あとから来{き}ます。",
+    "en": "Two of us. The other person is coming later.",
+    "means": "two"
+   },
+   {
+    "ja": "三人{さんにん}です。あとの二人{ふたり}は、もうすぐ来{き}ます。",
+    "en": "Three of us. The other two will be here soon.",
+    "means": "three"
+   }
+  ],
+  "MN3": [
+   {
+    "ja": "はい、わかりました。",
+    "en": "Okay, got it.",
+    "means": "ok"
+   },
+   {
+    "ja": "靴{くつ}は、ここに入{い}れればいいですか？",
+    "en": "Should I put my shoes in here?",
+    "means": "where"
+   }
+  ],
+  "MN4": [
+   {
+    "ja": "ウーロン茶{ちゃ}をお願{ねが}いします。",
+    "en": "An oolong tea, please.",
+    "means": "oolong"
+   },
+   {
+    "ja": "ジンジャーエールをお願{ねが}いします。",
+    "en": "A ginger ale, please.",
+    "means": "ginger"
+   },
+   {
+    "ja": "オレンジジュースをお願{ねが}いします。",
+    "en": "An orange juice, please.",
+    "means": "orange"
+   },
+   {
+    "ja": "温{あたた}かいお茶{ちゃ}をお願{ねが}いします。",
+    "en": "A hot tea, please.",
+    "means": "hottea"
+   }
+  ],
+  "MN5": [
+   {
+    "ja": "醤油{しょうゆ}でお願{ねが}いします。",
+    "en": "Soy sauce, please.",
+    "means": "shoyu"
+   },
+   {
+    "ja": "味噌{みそ}でお願{ねが}いします。",
+    "en": "Miso, please.",
+    "means": "miso"
+   },
+   {
+    "ja": "塩{しお}でお願{ねが}いします。",
+    "en": "Salt, please.",
+    "means": "shio"
+   },
+   {
+    "ja": "人気{にんき}なのは、どれですか？",
+    "en": "Which one is popular?",
+    "means": "recommend"
+   }
+  ],
+  "MN6": [
+   {
+    "ja": "はい、二人前{ににんまえ}お願{ねが}いします。",
+    "en": "Yes, two portions, please.",
+    "means": "two"
+   },
+   {
+    "ja": "一人{ひとり}でも、食{た}べきれますか？",
+    "en": "Can one person finish it?",
+    "means": "alone"
+   },
+   {
+    "ja": "一人前{いちにんまえ}だけ、お願{ねが}いできますか？",
+    "en": "Could I have just one portion?",
+    "means": "half"
+   }
+  ],
+  "MN7": [
+   {
+    "ja": "はい、わかりました。",
+    "en": "Okay, got it.",
+    "means": "ok"
+   },
+   {
+    "ja": "どのくらいかかりますか？",
+    "en": "How long will it take?",
+    "means": "long"
+   }
+  ],
+  "MN8": [
+   {
+    "ja": "いただきます。",
+    "en": "Thank you, I'll dig in.",
+    "means": "eat"
+   },
+   {
+    "ja": "いい匂{にお}いですね。いただきます。",
+    "en": "It smells wonderful. I'll dig in.",
+    "means": "smell"
+   }
+  ],
+  "MN9": [
+   {
+    "ja": "ちゃんぽん麺{めん}でお願{ねが}いします。",
+    "en": "Champon noodles, please.",
+    "means": "champon"
+   },
+   {
+    "ja": "雑炊{ぞうすい}でお願{ねが}いします。",
+    "en": "Rice porridge, please.",
+    "means": "zosui"
+   },
+   {
+    "ja": "もうお腹{なか}いっぱいです。",
+    "en": "I'm full now.",
+    "means": "full"
+   }
+  ],
+  "MN10p": [
+   {
+    "ja": "お会計{かいけい}お願{ねが}いします。",
+    "en": "The bill, please.",
+    "means": "bill"
+   },
+   {
+    "ja": "すみません、お会計{かいけい}いいですか？",
+    "en": "Excuse me, could I have the bill?",
+    "means": "bill2"
+   }
+  ],
+  "MN10": [
+   {
+    "ja": "現金{げんきん}でお願{ねが}いします。",
+    "en": "Cash, please.",
+    "means": "cash"
+   },
+   {
+    "ja": "カードでも大丈夫{だいじょうぶ}ですか？",
+    "en": "Is a card okay?",
+    "means": "card"
+   }
+  ],
+  "MN10c": [
+   {
+    "ja": "はい。",
+    "en": "Okay.",
+    "means": "ok"
+   }
+  ],
+  "MN11p": [
+   {
+    "ja": "ごちそうさまでした。とてもおいしかったです。",
+    "en": "Thank you for the meal. It was delicious.",
+    "means": "good"
+   },
+   {
+    "ja": "ごちそうさまでした。体{からだ}が温{あたた}まりました。",
+    "en": "Thank you for the meal. It warmed me right up.",
+    "means": "warm"
+   }
+  ]
+ }
+}

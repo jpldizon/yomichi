@@ -85,6 +85,7 @@ const GRAMMAR_ORDER = [5, 4, 3, 2, 1].flatMap(lv => CURRICULUM.grammar.filter(g 
 const TOWNS: Record<string, { name: string; shrine: string; first: string[] }> = {
   dotonbori: { name: 'Dōtonbori', shrine: '難波八阪神社 Namba Yasaka Shrine', first: ['食べる', '飲む', '水', '肉', '店', 'お茶'] },
   shinsekai: { name: 'Shinsekai', shrine: '今宮戎神社 Imamiya Ebisu Shrine', first: [] },
+  nakasu: { name: 'Nakasu & Hakata', shrine: '櫛田神社 Kushida Shrine', first: [] },
 };
 /** The eight regions; each has its own shrine keeper (names and lines: language review, 23 Dec). */
 export type Region = 'hokkaido' | 'tohoku' | 'kanto' | 'chubu' | 'kansai' | 'chugoku' | 'shikoku' | 'kyushu';
@@ -112,9 +113,10 @@ const REGION_OF: Record<string, Region> = Object.fromEntries(Object.entries({
 /** Towns with a keeper of their own; the others share their region's. */
 const TOWN_KEEPERS: Record<string, Keeper> = {
   shinsekai: { name: '辻{つじ}先生{せんせい}', greet: 'はい、いらっしゃい！特等席{とくとうせき}、空{あ}いてるよ。今日{きょう}も楽{たの}しく覚{おぼ}えよか！', en: 'Come in, come in! The best seat in the house is free. Let’s have fun learning today, too!', img: 'art/npc/keeper-tsuji.webp', call: '練習{れんしゅう}、していかへん？', voice: 'vv-metan' },
+  nakasu: { name: '田中{たなか}先生{せんせい}', greet: 'おう、元気{げんき}しとったか！今日{きょう}もしっかりやるばい！', en: 'Hey, how’ve you been? Let’s give it our all today!', img: 'art/npc/keeper-kyushu.webp', call: 'おーい、練習{れんしゅう}していかんね！', voice: 'vv-aoyama' },
 };
 export function keeperOf(town: string): Keeper {
-  if (TOWN_KEEPERS[town] && DRAWN.includes(TOWN_KEEPERS[town].img)) return TOWN_KEEPERS[town];
+  if (TOWN_KEEPERS[town] && (DRAWN.includes(TOWN_KEEPERS[town].img) || Object.values(KEEPERS).some(k => k.img === TOWN_KEEPERS[town].img))) return TOWN_KEEPERS[town];
   const pref = JOURNEY.find(j => j.towns.some(t => t.id === town))?.pref ?? 'Osaka';
   return KEEPERS[REGION_OF[pref] ?? 'kansai'];
 }
@@ -128,6 +130,7 @@ export type Tier = 'easy' | 'medium' | 'hard';
 /** Prefectures in travel order, each with its towns (towns are added as they are built). */
 export const JOURNEY: { pref: string; towns: { id: string; tier: Tier }[] }[] = [
   { pref: 'Osaka', towns: [{ id: 'dotonbori', tier: 'easy' }, { id: 'shinsekai', tier: 'medium' }] },
+  { pref: 'Fukuoka', towns: [{ id: 'nakasu', tier: 'easy' }] },
 ];
 const N_PREF = 47;
 const TIERS: Tier[] = ['easy', 'medium', 'hard'];

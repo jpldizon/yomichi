@@ -1,0 +1,96 @@
+{
+ "rail": {
+  "SP_ARR_E": {
+   "ja": "まもなく、のぞみ号{ごう}、東京{とうきょう}行{ゆ}きが到着{とうちゃく}します。黄色{きいろ}い点字{てんじ}ブロックの内側{うちがわ}までお下{さ}がりください。",
+   "en": "The Nozomi for Tokyo will arrive shortly. Please stand back behind the yellow tactile blocks."
+  },
+  "SP_NOW_E": {
+   "ja": "のぞみ号{ごう}、東京{とうきょう}行{ゆ}きです。",
+   "en": "This is the Nozomi for Tokyo."
+  },
+  "SP_DEP_E": {
+   "ja": "のぞみ号{ごう}、東京{とうきょう}行{ゆ}き、まもなく発車{はっしゃ}いたします。",
+   "en": "The Nozomi for Tokyo will depart shortly."
+  },
+  "SB_SIGN_E": {
+   "ja": "広島{ひろしま}・新大阪{しんおおさか}方面{ほうめん}",
+   "en": "For Hiroshima and Shin-Osaka"
+  },
+  "SO_WELCOME_E": {
+   "ja": "今日{きょう}も、新幹線{しんかんせん}をご利用{りよう}くださいまして、ありがとうございます。この電車{でんしゃ}は、のぞみ号{ごう}、東京{とうきょう}ゆきです。途中{とちゅう}の停車駅{ていしゃえき}は、小倉{こくら}、広島{ひろしま}、岡山{おかやま}、新神戸{しんこうべ}、新大阪{しんおおさか}、京都{きょうと}、名古屋{なごや}、新横浜{しんよこはま}、品川{しながわ}です。",
+   "en": "Thank you for traveling on the Shinkansen today. This is the Nozomi for Tokyo. We will be stopping at Kokura, Hiroshima, Okayama, Shin-Kobe, Shin-Osaka, Kyoto, Nagoya, Shin-Yokohama and Shinagawa."
+  },
+  "SO_NEXT_E_kokura": {
+   "ja": "次{つぎ}は、小倉{こくら}です。",
+   "en": "The next stop is Kokura."
+  },
+  "SO_NEXT_E_hiroshima": {
+   "ja": "小倉{こくら}を出{で}ますと、次{つぎ}は広島{ひろしま}に停{と}まります。",
+   "en": "After Kokura, the next stop is Hiroshima."
+  },
+  "SO_NEXT_E_okayama": {
+   "ja": "広島{ひろしま}を出{で}ますと、次{つぎ}は岡山{おかやま}に停{と}まります。",
+   "en": "After Hiroshima, the next stop is Okayama."
+  },
+  "SO_NEXT_E_kobe": {
+   "ja": "岡山{おかやま}を出{で}ますと、次{つぎ}は新神戸{しんこうべ}に停{と}まります。",
+   "en": "After Okayama, the next stop is Shin-Kobe."
+  },
+  "SO_NEXT_E_osaka": {
+   "ja": "新神戸{しんこうべ}を出{で}ますと、次{つぎ}は新大阪{しんおおさか}に停{と}まります。",
+   "en": "After Shin-Kobe, the next stop is Shin-Osaka."
+  },
+  "SO_ARR_osaka": {
+   "ja": "まもなく、新大阪{しんおおさか}です。JR京都線{きょうとせん}、JR神戸線{こうべせん}、おおさか東線{ひがしせん}、地下鉄線{ちかてつせん}はお乗{の}り換{か}えです。",
+   "en": "We will soon arrive at Shin-Osaka. Change here for the JR Kyoto, JR Kobe and Osaka Higashi lines and the subway."
+  },
+  "SIGN_TO_SHIN": {
+   "ja": "新幹線{しんかんせん}のりば",
+   "en": "Shinkansen"
+  },
+  "SIGN_TO_SUBWAY": {
+   "ja": "地下鉄{ちかてつ}のりば",
+   "en": "Subway"
+  },
+  "READ2_meinohama": {
+   "ja": "姪浜{めいのはま}",
+   "en": "Meinohama"
+  },
+  "READ2_muromi": {
+   "ja": "室見{むろみ}",
+   "en": "Muromi"
+  },
+  "READ2_fujisaki": {
+   "ja": "藤崎{ふじさき}",
+   "en": "Fujisaki"
+  },
+  "READ2_nishijin": {
+   "ja": "西新{にしじん}",
+   "en": "Nishijin"
+  },
+  "READ2_tojinmachi": {
+   "ja": "唐人町{とうじんまち}",
+   "en": "Tojinmachi"
+  },
+  "READ2_ohorikoen": {
+   "ja": "大濠公園{おおほりこうえん}",
+   "en": "Ohorikoen"
+  },
+  "READ2_akasaka": {
+   "ja": "赤坂{あかさか}",
+   "en": "Akasaka"
+  },
+  "READ2_tenjin": {
+   "ja": "天神{てんじん}",
+   "en": "Tenjin"
+  },
+  "READ2_higashihie": {
+   "ja": "東比恵{ひがしひえ}",
+   "en": "Higashi-Hie"
+  },
+  "READ2_fukuokakuko": {
+   "ja": "福岡空港{ふくおかくうこう}",
+   "en": "Fukuokakuko (Airport)"
+  }
+ }
+}

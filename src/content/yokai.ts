@@ -15,6 +15,10 @@ const FOES: Record<string, Foe> = {
     attacks: { ember: 'Quick Claw', sweep: 'Twin-Tail Sweep', false: 'Phantom Cat', blackout: 'Midnight Prowl' } },
   kamaitachi: { art: 'kamaitachi', max: 520, size: 1, glow: 0x9ad8b0, town: 'dotonbori', ja: '鎌鼬{かまいたち}', en: 'Kamaitachi', line: 'A weasel with claws like sickles that rides the whirlwind, leaving cuts that are said not to hurt or bleed.',
     attacks: { ember: 'Wind Nick', sweep: 'Whirlwind Slash', false: 'False Gust', blackout: 'Blinding Dust' } },
+  nurikabe: { art: 'nurikabe', max: 680, size: 1, glow: 0xffc878, town: 'nakasu', ja: '塗壁{ぬりかべ}', en: 'Nurikabe', line: 'A three-eyed white beast in an old Edo-period scroll, sharing its name with the unseen wall that blocks travelers at night in stories recorded in Fukuoka.',
+    attacks: { ember: 'Wall Bump', sweep: 'Falling Wall', false: 'False Path', blackout: 'Night Blockade' } },
+  yamawaro: { art: 'yamawaro', max: 560, size: 1, glow: 0xa8e060, town: 'nakasu', ja: '山童{やまわろ}', en: 'Yamawaro', line: 'A one-eyed mountain spirit of Kyushu that loves sumo and helps woodcutters in return for rice balls.',
+    attacks: { ember: 'Acorn Toss', sweep: 'Mountain Sumo Throw', false: 'Phantom Falling Tree', blackout: 'Deep-Forest Dark' } },
 };
 const OLD: Foe = { art: 'ooji', max: 1000, size: 1.55, glow: 0xff6a1a, ja: '大提灯{おおぢょうちん}お化{ば}け', en: 'Giant Lantern Ghost', line: '', sub: 'The great spirit of Dōtonbori', says: 'B', attacks: FLAME };
 /** Each town's great spirit: it comes out once everything there is mastered, and asks for all of it. */
@@ -23,6 +27,8 @@ const BOSSES: Record<string, Foe> = {
     attacks: { ember: 'Lightning Claw', sweep: 'Thunder Pounce', false: 'Three-Faced Feint', blackout: 'Black Cloud' } },
   shinsekai: { art: 'dodomeki', max: 1000, size: 1.5, glow: 0xffc040, ja: '百々目鬼{どどめき}', en: 'Dodomeki, the hundred eyes', sub: 'The great spirit of Shinsekai', says: 'DB', line: 'A demon from Toriyama Sekien’s 18th-century picture books: a woman whose long arms are covered in eyes, here glowing gold.',
     attacks: { ember: 'Piercing Glare', sweep: 'Long-Armed Sweep', false: 'Wandering Gaze', blackout: 'All Eyes Shut' } },
+  nakasu: { art: 'ningyo', max: 1000, size: 1.55, glow: 0x5af0c0, ja: '人魚{にんぎょ}', en: 'Ningyo, the mermaid of Hakata', sub: 'The great spirit of Hakata', says: 'MB', line: 'A mermaid said to have been caught in a net at Hakata in 1222, about 147 meters long by one account, and buried with honor at Ryuguji temple.',
+    attacks: { ember: 'Pearl Drop', sweep: 'Tidal Tail', false: 'Mirage Song', blackout: 'Deep-Sea Dark' } },
 };
 const drawn = (f: Foe | undefined) => !!f && DRAWN.includes(f.art);
 export const bossOf = (town: string): Foe | undefined => drawn(BOSSES[town]) ? BOSSES[town] : town === 'dotonbori' ? OLD : undefined;

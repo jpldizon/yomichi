@@ -37,6 +37,7 @@ interface TownFile {
   labels: { n: string; x: number; y: number }[];
   station?: [number, number, number, number];
   // towns laid out by their own tool (tools/shinsekai.py): where you may walk, which facade kit, and the things in the street
+  /** a river across the front of the town: its two banks (y) and the bridge over it (x) */ river?: { y0: number; y1: number; bridge: [number, number] };
   play?: [number, number, number, number][]; kit?: string; objects?: [string, number, number, number, number][]; strings?: [number, number, number][]; lane?: [number, number, number, number]; tower?: [number, number]; spawn: [number, number]; flame: [number, number];
   shrine: { x: number; y: number; door: [number, number]; name: string; en: string; building: number } | null;
   canal?: { x0: number; x1: number; y460: number; slope: number; water: number; walk: number;
@@ -54,10 +55,14 @@ const GROUND: Record<number, number> = { 0: 0x0e0b12, 1: 0x34303a, 2: 0x26242c, 
 
 /** Facade kits available (art/facade/kit-<name>.webp + .json), best first. */
 /** Street objects of a kit's 'obj' row: name -> place in the row. `hide`: what the spirit calls it, and how high he glows. */
-const OBJ: Record<string, { i: number; hide?: string; lift?: number }> = { lamp: { i: 0, hide: 'street lamp', lift: 4 }, capsule: { i: 1, hide: 'capsule machine', lift: 1.4 }, bike: { i: 2, hide: 'delivery bike', lift: 0.8 }, planter: { i: 3, hide: 'flower bench', lift: 0.8 }, shogi: { i: 4, hide: 'shogi table', lift: 0.8 }, cat: { i: 5, hide: 'lucky cat', lift: 2 }, gate: { i: 6 }, cart: { i: 7, hide: 'food cart', lift: 1.4 } };
+type Obj = { i: number; hide?: string; lift?: number };
+const OBJ_NAKASU: Record<string, Obj> = { yatai: { i: 0, hide: 'food stall', lift: 1.6 }, yatai2: { i: 1, hide: 'food stall', lift: 1.6 }, willow: { i: 3, hide: 'willow tree', lift: 2.6 }, float: { i: 4, hide: 'festival float', lift: 3 }, lamp: { i: 6, hide: 'street lamp', lift: 4 }, scooter: { i: 7, hide: 'delivery scooter', lift: 0.8 } };
+const OBJ_SHIN: Record<string, Obj> = { lamp: { i: 0, hide: 'street lamp', lift: 4 }, capsule: { i: 1, hide: 'capsule machine', lift: 1.4 }, bike: { i: 2, hide: 'delivery bike', lift: 0.8 }, planter: { i: 3, hide: 'flower bench', lift: 0.8 }, shogi: { i: 4, hide: 'shogi table', lift: 0.8 }, cat: { i: 5, hide: 'lucky cat', lift: 2 }, gate: { i: 6 }, cart: { i: 7, hide: 'food cart', lift: 1.4 } };
 /** Shops with someone outside calling to the street, and what they call (content/shopTalk.json). */
 const CALLS: Record<string, string> = { '串カツ 天馬': 'DO1', 'ラーメン 浪花屋': 'DO4' };
-const KITS = ['shin', 'neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances', 'konbini'];
+/** Kits that belong to one town only. */
+const TOWN_KIT: Record<string, string> = { shin: 'shinsekai', fuk: 'nakasu' };
+const KITS = ['shin', 'fuk', 'neon', 'trendy', 'arcade', 'avenue', 'test', 'boats', 'stalls', 'furniture', 'cars', 'entrances', 'konbini'];
 /** Hanging signs stay above this height (metres), clear of doors and of people walking by. */
 const SIGN_LOW = 2.9;
 /** Which facade kit a spot uses: Amerikamura (west of Midōsuji, north of the canal) is the trendy kit, the rest neon. */
@@ -75,7 +80,7 @@ const MOODS: Record<string, { accent: number }> = {
   shikoku: { accent: 0x20d0b0 },    // pilgrim-sea turquoise
   kyushu: { accent: 0xff6a18 },     // volcanic ember
 };
-const MOOD_OF: Record<string, string> = { dotonbori: 'kansai', shinsekai: 'kansai' };
+const MOOD_OF: Record<string, string> = { dotonbori: 'kansai', shinsekai: 'kansai', nakasu: 'kansai' };
 type UV = { u0: number; v0: number; u1: number; v1: number };
 
 const OW_FRAMES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4'] as const;
@@ -156,8 +161,9 @@ export class TownScene extends Phaser.Scene {
     if (!this.textures.exists('lamp-post')) this.load.image('lamp-post', 'art/world/lamp-post.webp');
     { const K = keeperOf(this.town); if (!this.textures.exists(K.img)) this.load.image(K.img, K.img); }
     for (const k of ['staff-chef-idle', 'staff-chef-greet', 'staff-chef-welcome', 'staff-clerk-idle', 'staff-clerk-bow', 'staff-clerk-invite']) if (!this.textures.exists(k)) this.load.image(k, `art/world/${k}.webp`);
+    if (this.town === 'nakasu' && !this.textures.exists('gate-nakasu')) this.load.image('gate-nakasu', 'art/world/gate-nakasu.webp');
     for (const t of ['tex-paving', 'tex-water', 'tex-cobble', 'tex-granite', 'tex-planks', 'tex-bankwall', 'tex-bridgeside', 'tex-water2', 'tex-road', 'tex-slabs', 'tex-arcadefloor', 'tex-earth', 'tex-grass2']) if (!this.textures.exists(t)) this.load.image(t, `art/world/${t}.webp?v=${__BUILD__}`);
-    for (const k of KITS) if ((k !== 'shin' || this.town === 'shinsekai') && !this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
+    for (const k of KITS) if ((!TOWN_KIT[k] || TOWN_KIT[k] === this.town) && !this.textures.exists(`kit-${k}`)) { this.load.image(`kit-${k}`, `art/facade/kit-${k}.webp?v=${__BUILD__}`); this.load.json(`kit-${k}`, `art/facade/kit-${k}.json?v=${__BUILD__}`); }
     for (const d of OW_DIRS) for (const f of OW_FRAMES) if (!this.textures.exists(`ow-${d}-${f}`)) this.load.image(`ow-${d}-${f}`, `art/hero/ow-${d}-${f}.webp`);
     for (const f of [...foesIn(this.town), bossOf(this.town)]) if (f && !this.textures.exists(`${f.art}-idle`)) this.load.image(`${f.art}-idle`, `art/enemy/${f.art}-idle.webp`);
     this.load.on('loaderror', () => { /* missing art falls back to placeholders */ });
@@ -706,6 +712,7 @@ export class TownScene extends Phaser.Scene {
       [C.building]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc }, [100 + C.promenade]: { tex: 'p-planks', tile: 2.5, tint: 0xd8c8b8 }, [C.out]: { tex: 'p-slabs', tile: 4, tint: 0xd0c4bc },
     };
     if (this.tf.kit === 'shin') for (const k of [C.walk, C.building, C.out]) LOOK[k] = { tex: 'p-granite', tile: 3, tint: 0xe6d8c8 };      // pale square paving, unlike Dōtonbori's slabs
+    if (this.tf.kit === 'fuk') for (const k of [C.walk, C.building, C.out, C.bridge]) LOOK[k] = { tex: 'p-granite', tile: 3, tint: 0xb4a09a };      // worn dark river stone
     const meshes: Record<number, { V: number[]; I: number[] }> = {};
     for (let y = y0; y < Math.min(this.H, y0 + CH); y++) {
       let x = x0;
@@ -1158,7 +1165,7 @@ export class TownScene extends Phaser.Scene {
         im.setScale(HERO_PX * 0.95 / (im.height * 0.985)); rec.staff = im;
       }
     }
-    this.streetThings(x0, y0, extra);
+    this.streetThings(x0, y0, extra); this.riverThings(x0, y0, extra);
     // street-name signs
     for (const l of this.tf.labels) if (l.x >= x0 && l.x < x0 + CH && l.y >= y0 && l.y < y0 + CH) {
       const p = iso(l.x, l.y, 4.2);
@@ -1173,9 +1180,10 @@ export class TownScene extends Phaser.Scene {
   private streetThings(x0: number, y0: number, extra: Phaser.GameObjects.GameObject[]) {
     const inC = (x: number, y: number) => x >= x0 && x < x0 + CH && y >= y0 && y < y0 + CH, kit = this.tf.kit, list = kit ? this.kitList(kit, 'obj') : [];
     for (const [k, x, y, w, flip] of this.tf.objects ?? []) {
-      const o = OBJ[k], r = o && list[o.i]; if (!r || !inC(x, y)) continue;
+      const o = this.objs()[k], r = o && list[o.i]; if (!r || !inC(x, y)) continue;
       const tex = this.textures.get(`kit-${kit}`), key = `obj-${o.i}`; if (!tex.has(key)) { const TW = tex.source[0].width, TH = tex.source[0].height; tex.add(key, 0, r.u0 * TW, r.v0 * TH, (r.u1 - r.u0) * TW, (r.v1 - r.v0) * TH); }
       const p = iso(x, y), im = this.add.image(p.x, p.y, `kit-${kit}`, key).setOrigin(0.5, k === 'gate' ? 0.98 : k === 'lamp' ? 0.97 : 0.86).setDepth(depthOf(x, y) + (k === 'gate' ? 0.6 : 0)).setFlipX(!!flip); im.setScale(w * T / (k === 'lamp' ? 1.2 : 2 ** 0.5) / im.width * (k === 'gate' ? 1.1 : 1)).setTint(0xf0e6e2); extra.push(im);
+      if (k.startsWith('yatai')) { const gl = this.add.image(p.x, p.y - 1.1 * T / 2, 'soft').setTint(0xffa850).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / 26).setAlpha(0.34).setDepth(depthOf(x, y) + 1); this.tweens.add({ targets: gl, alpha: 0.24, duration: 1500 + hash(x) * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(gl); }
       if (k === 'lamp' || k === 'cart') { const gl = this.add.image(p.x, p.y - (k === 'lamp' ? 4 : 1.6) * T / 2, 'soft').setTint(0xffc46a).setBlendMode(Phaser.BlendModes.ADD).setScale(HERO_PX / (k === 'lamp' ? 34 : 46)).setAlpha(0.32).setDepth(depthOf(x, y) + 1); extra.push(gl); }
     }
     // paper lanterns strung across the street, red and cream by turns, swaying a little
@@ -1189,24 +1197,24 @@ export class TownScene extends Phaser.Scene {
     // the covered lane: a painted gate across its mouth, turned to face the main street, and an arched glass roof behind it
     const ln = this.tf.lane;
     if (ln) {
-      const [xa, ya, xb, yb] = ln, w = yb - ya, arch = (t: number) => 5.1 + 1.25 * Math.sin(Math.PI * t);
+      const [xa, ya, xb, yb] = ln, w = yb - ya, arch = (t: number) => 5.1 + 1.25 * Math.sin(Math.PI * t), fuk = this.tf.kit === 'fuk', beam = fuk ? 0x3a2c30 : 0x1f5a55, rib = fuk ? 0x2c2230 : 0x24504c, glass = fuk ? [0x4a4458, 0x5c5068, 0x7a6478, 0xa88a86, 0xb8988a, 0x8a7080, 0x64566c, 0x4c465c] : [0x5f7f7c, 0x6f9490, 0x86aaa2, 0xb3c4ae, 0xc9c8a4, 0xa3b8a4, 0x7b9f98, 0x628480];
       for (let xs = Math.floor(x0 / 3) * 3; xs < x0 + CH; xs += 3) {
         if (xs < x0 || !(ya >= y0 && ya < y0 + CH) || xs + 3 <= xa || xs >= xb) continue;
         const l = Math.max(xa, xs), r = Math.min(xb - 0.25, xs + 3), g = this.add.graphics().setDepth(depthOf(r, yb) + 0.8), N = 8, c = 0xf6d9a0; extra.push(g);
-        for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N; this.quad(g, [[l, ya + w * t0, arch(t0)], [r, ya + w * t0, arch(t0)], [r, ya + w * t1, arch(t1)], [l, ya + w * t1, arch(t1)]], [0x5f7f7c, 0x6f9490, 0x86aaa2, 0xb3c4ae, 0xc9c8a4, 0xa3b8a4, 0x7b9f98, 0x628480][k], 0.94); }
-        g.lineStyle(1.5, 0x24504c, 0.9); for (let k = 1; k < N; k++) { const a = iso(l, ya + w * k / N, arch(k / N)), b = iso(r, ya + w * k / N, arch(k / N)); g.lineBetween(a.x, a.y, b.x, b.y); }
-        for (const x of [l, (l + r) / 2]) { g.lineStyle(x === l ? 4 : 1.5, 0x1f5a55, 1).beginPath(); for (let k = 0; k <= 14; k++) { const q = iso(x, ya + w * k / 14, arch(k / 14)); if (k) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); } g.strokePath(); }
+        for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N; this.quad(g, [[l, ya + w * t0, arch(t0)], [r, ya + w * t0, arch(t0)], [r, ya + w * t1, arch(t1)], [l, ya + w * t1, arch(t1)]], glass[k], 0.94); }
+        g.lineStyle(1.5, rib, 0.9); for (let k = 1; k < N; k++) { const a = iso(l, ya + w * k / N, arch(k / N)), b = iso(r, ya + w * k / N, arch(k / N)); g.lineBetween(a.x, a.y, b.x, b.y); }
+        for (const x of [l, (l + r) / 2]) { g.lineStyle(x === l ? 4 : 1.5, beam, 1).beginPath(); for (let k = 0; k <= 14; k++) { const q = iso(x, ya + w * k / 14, arch(k / 14)); if (k) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); } g.strokePath(); }
         // the near eave: a teal beam with warm bulbs, on posts, with the lit lane showing under it
-        this.quad(g, [[l, yb, 5.1], [r, yb, 5.1], [r, yb, 4.6], [l, yb, 4.6]], 0x1f5a55, 1); this.quad(g, [[l, yb, 4.6], [r, yb, 4.6], [r, yb, 3.4], [l, yb, 3.4]], c, 0.22);
-        const p0 = iso(l, yb, 4.6), p1 = iso(l, yb, 3.4); g.lineStyle(4, 0x1f5a55, 1).lineBetween(p0.x, p0.y, p1.x, p1.y);
+        this.quad(g, [[l, yb, 5.1], [r, yb, 5.1], [r, yb, 4.6], [l, yb, 4.6]], beam, 1); this.quad(g, [[l, yb, 4.6], [r, yb, 4.6], [r, yb, 3.4], [l, yb, 3.4]], c, 0.22);
+        const p0 = iso(l, yb, 4.6), p1 = iso(l, yb, 3.4); g.lineStyle(4, beam, 1).lineBetween(p0.x, p0.y, p1.x, p1.y);
         for (let k = 0; k < 4; k++) { const q = iso(l + (r - l) * (k + 0.5) / 4, yb, 4.85); g.fillStyle(0xffd27a, 0.3).fillCircle(q.x, q.y, 6); g.fillStyle(0xfff0c0, 1).fillCircle(q.x, q.y, 2.6); }
         this.laneRoof.add(g); g.once('destroy', () => this.laneRoof.delete(g));
       }
-      if (inC(xb, ya) && this.textures.exists('gate-shinsekai')) {
-        const im = this.textures.get('gate-shinsekai').getSourceImage(), over = 0.45, W = w + over * 2, H = W * im.height / im.width;
+      if (inC(xb, ya) && this.textures.exists(`gate-${this.town}`)) {
+        const im = this.textures.get(`gate-${this.town}`).getSourceImage(), over = 0.45, W = w + over * 2, H = W * im.height / im.width;
         for (const [x, tint] of [[xb - 0.45, 0x4a4650], [xb - 0.3, 0x5a5660], [xb - 0.15, 0x6a666e], [xb, 0xf4ece6]]) {      // a few dark copies behind give it thickness
           const a = iso(x, yb + over, H), b = iso(x, ya - over, H), c = iso(x, ya - over), d = iso(x, yb + over);
-          extra.push(this.add.mesh2d(0, 0, 'gate-shinsekai', [a.x, a.y, 0, 0, b.x, b.y, 1, 0, c.x, c.y, 1, 1, d.x, d.y, 0, 1], [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depthOf(xb, ya) + 0.9 + x * 0.0001).setTint(tint));
+          extra.push(this.add.mesh2d(0, 0, `gate-${this.town}`, [a.x, a.y, 0, 0, b.x, b.y, 1, 0, c.x, c.y, 1, 1, d.x, d.y, 0, 1], [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depthOf(xb, ya) + 0.9 + x * 0.0001).setTint(tint));
         }
       }
     }
@@ -1216,6 +1224,39 @@ export class TownScene extends Phaser.Scene {
       const glow = this.add.image(p.x, p.y - 1240, 'soft').setTint(0xffc878).setBlendMode(Phaser.BlendModes.ADD).setScale(5.2, 3).setAlpha(0.3).setDepth(im.depth + 1); this.tweens.add({ targets: glow, alpha: 0.18, duration: 2300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       this.towerArt = im; im.once('destroy', () => { this.towerArt = undefined; }); extra.push(back, im, glow);
     }
+  }
+  private waterDepth(x0: number, y0: number) { return -100000 + (Math.floor(x0 / CH) + Math.floor(y0 / CH)) * 8; }
+  private objs() { return this.tf.kit === 'fuk' ? OBJ_NAKASU : OBJ_SHIN; }
+  /** The river in front of the town: its stone wall, the railing you lean on, the neon broken up in the water, and the bridge. */
+  private riverThings(x0: number, y0: number, extra: Phaser.GameObjects.GameObject[]) {
+    const rv = this.tf.river; if (!rv) return; const X1 = Math.min(this.W, x0 + CH), [b0, b1] = rv.bridge, here = (y: number) => y >= y0 && y < y0 + CH;
+    const tex = (key: string, q: number[][], uv: number[], depth: number, tint: number) => { const V = q.flatMap(([x, y, z], i) => { const p = iso(x, y, z); return [p.x, p.y, uv[i * 2], uv[i * 2 + 1]]; }); const m = this.add.mesh2d(0, 0, key, V, [0, 1, 2, 0, 0, 2, 3, 0], true).setDepth(depth).setTint(tint); extra.push(m); return m; };
+    const rail = (xa: number, xb: number, y: number) => {
+      const g = this.add.graphics().setDepth(depthOf((xa + xb) / 2, y) + 0.4), L = (x: number, z: number, x2: number, z2: number, w: number, c: number) => { const a = iso(x, y, z), b = iso(x2, y, z2); g.lineStyle(w, c, 1).lineBetween(a.x, a.y, b.x, b.y); };
+      this.quad(g, [[xa, y - 0.45, 0.22], [xb, y - 0.45, 0.22], [xb, y, 0.22], [xa, y, 0.22]], 0x6a5e64); this.quad(g, [[xa, y, 0.22], [xb, y, 0.22], [xb, y, 0], [xa, y, 0]], 0x403740);
+      for (const [z, w] of [[1.12, 5], [0.68, 3]] as const) { L(xa, z, xb, z, w + 2, 0x140d12); L(xa, z, xb, z, w, 0x4a3a3e); if (z > 1) L(xa, z + 0.03, xb, z + 0.03, 1.4, 0x9a7a68); }
+      for (let x = Math.ceil(xa / 2) * 2; x < xb; x += 2) { const big = x % 6 === 0; L(x, 0.2, x, big ? 1.34 : 1.12, big ? 13 : 5, 0x140d12); L(x, 0.24, x, big ? 1.3 : 1.12, big ? 10 : 3, big ? 0x6e6068 : 0x4a3a3e); if (big) L(x - 0.05, 0.3, x - 0.05, 1.26, 2, 0x9a8a8c); } extra.push(g);
+    };
+    if (here(rv.y0)) {
+      for (let x = Math.floor(x0 / 4) * 4; x < X1; x += 4) { if (x < x0) continue; const e = Math.min(X1, x + 4); if (x >= b0 && x < b1) continue; const u = (x / 8) % 1; tex('p-bankwall', [[x, rv.y0, 0], [e, rv.y0, 0], [e, rv.y0, WATER_Z], [x, rv.y0, WATER_Z]], [u, 0, u + (e - x) / 8, 0, u + (e - x) / 8, 0.56, u, 0.56], this.waterDepth(x0, y0) + 0.8, 0x9a8e98); }
+      for (const [a, b] of [[x0, Math.min(X1, b0)], [Math.max(x0, b1), X1]]) if (b > a) rail(a, b, rv.y0);
+      // lamps, lanterns and neon on the water: broken strokes that shiver, brightest by the wall
+      const cols = [0xffa02c, 0xffb840, 0xff4a24, 0xff3c8c, 0xff9a20, 0xe8305c];
+      for (let i = 0; i < 2; i++) { const g = this.add.graphics().setDepth(this.waterDepth(x0, y0) + 17 + i * 0.1).setBlendMode(Phaser.BlendModes.ADD);
+        for (let x = x0 + 0.6; x < X1; x += 2.7) { if (x > b0 - 2 && x < b1 + 3) continue; const h = hash(x * 7.3 + 1), c = cols[Math.floor(hash(x * 3.1) * cols.length)], p = iso(x + h, rv.y0, WATER_Z), len = Math.min(8 + 11 * h, x < b0 ? Math.max(0, b0 - 3.2 - x - h) : 99) * T / 2;
+          for (let d = 14 + i * 9; d < len; d += 13 + hash(d + x) * 9) { const k = 1 - d / len, q = hash(d * 1.7 + x + i), w = (7 + 44 * q * q) * (0.5 + 0.7 * k); if (q < 0.12) continue; g.fillStyle(c, (0.16 + 0.6 * k) * (h > 0.3 ? 1 : 0.5)).fillEllipse(p.x + (hash(d + i * 5 + x) - 0.5) * (12 + 26 * (1 - k)), p.y + d, w, 2.6 + 3 * k * q); } }
+        this.tweens.add({ targets: g, alpha: { from: i ? 1 : 0.45, to: i ? 0.4 : 1 }, x: i ? 2.5 : -2.5, duration: 1500 + i * 420, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); extra.push(g); }
+      if (b0 >= x0 && b0 < x0 + CH) {      // the bridge: a stone side with three arches, and a low wall along each edge
+        const y1 = rv.y1, side = this.add.graphics().setDepth(this.waterDepth(x0, y0) + 17.6), n = 3, span = (y1 - rv.y0) / n;
+        for (let y = rv.y0; y < y1; y += 4) tex('p-bankwall', [[b1, Math.min(y1, y + 4), 0.1], [b1, y, 0.1], [b1, y, WATER_Z], [b1, Math.min(y1, y + 4), WATER_Z]], [0.5, 0, 0, 0, 0, 0.56, 0.5, 0.56], this.waterDepth(x0, y0) + 17.4, 0x857a88);
+        for (let k = 0; k < n; k++) { const c = rv.y0 + span * (k + 0.5), w = span * 0.36, pts: Phaser.Math.Vector2[] = [], rim: Phaser.Math.Vector2[] = []; const V2 = (y: number, z: number) => { const p = iso(b1, y, z); return new Phaser.Math.Vector2(p.x, p.y); }; pts.push(V2(c + w, WATER_Z)); rim.push(V2(c + w + 0.4, WATER_Z)); for (let a = 0; a <= 14; a++) { const t = Math.PI * a / 14; pts.push(V2(c + w * Math.cos(t), WATER_Z + 3.4 * Math.sin(t))); rim.push(V2(c + (w + 0.4) * Math.cos(t), WATER_Z + 3.75 * Math.sin(t))); } pts.push(V2(c - w, WATER_Z)); rim.push(V2(c - w - 0.4, WATER_Z)); side.fillStyle(0xa39488, 0.75).fillPoints(rim, true).fillStyle(0x0d0a18, 1).fillPoints(pts, true); }
+        extra.push(side);
+        for (const [x, th] of [[b0, 0.45], [b1 - 0.45, 0.45]] as const) for (let y = rv.y0; y < y1; y += 2) { const g = this.add.graphics().setDepth(depthOf(x + th, y + 1) + (x === b0 ? -0.2 : 0.4)), y2 = Math.min(y1, y + 2);
+          this.quad(g, [[x + th, y2, 0], [x + th, y, 0], [x + th, y, 0.95], [x + th, y2, 0.95]], 0x4f454c); this.quad(g, [[x, y, 0.95], [x + th, y, 0.95], [x + th, y2, 0.95], [x, y2, 0.95]], 0x74686a); this.quad(g, [[x, y2, 0], [x + th, y2, 0], [x + th, y2, 0.95], [x, y2, 0.95]], 0x5a4e55);
+          if ((y - rv.y0) % 6 === 0) { this.quad(g, [[x + th, y + 0.7, 0], [x + th, y, 0], [x + th, y, 1.4], [x + th, y + 0.7, 1.4]], 0x64575a); this.quad(g, [[x, y, 1.4], [x + th, y, 1.4], [x + th, y + 0.7, 1.4], [x, y + 0.7, 1.4]], 0x8a7a78); } extra.push(g); }
+      }
+    }
+    if (here(rv.y1)) for (const [a, b] of [[x0, Math.min(X1, b0)], [Math.max(x0, b1), X1]]) if (b > a) rail(a, b, rv.y1);
   }
   /** "Open": a lit box sign on the pavement by a door you can walk into, for shops with nobody calling you in. */
   private openSign(d: Door): Phaser.GameObjects.GameObject[] {
@@ -1394,7 +1435,7 @@ export class TownScene extends Phaser.Scene {
     // Midōsuji: the buildings on both sides of the boulevard (its centre line drifts west going south)
     if (this.town === 'dotonbori' && this.textures.exists('kit-avenue')) { const d = Math.abs(x - (673 - y * 0.02)); if (d > 12 && d < 42) return 'avenue'; }
     for (const z of KIT_ZONES[this.town] ?? []) if (Math.hypot(x - z.x, y - z.y) < z.r && (z.maxX === undefined || x < z.maxX) && this.textures.exists(`kit-${z.kit}`)) return z.kit;
-    return KITS.find(k => k !== 'shin' && this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`)) ?? 'neon';
+    return KITS.find(k => !TOWN_KIT[k] && this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`)) ?? 'neon';
   }
   private kitList(kit: string, kind: string): UV[] {
     const raw = this.cache.json.get(`kit-${kit}`) as Record<string, UV | UV[]> | undefined; const v = raw?.[kind];
@@ -1427,7 +1468,7 @@ export class TownScene extends Phaser.Scene {
    * (water tanks, AC units, billboards, stair huts, warning-light railings) on taller buildings. Full version only.
    */
   private roofTop(b: Bld): Phaser.GameObjects.GameObject[] {
-    const name = this.tf.kit ?? KITS.find(k => k !== 'shin' && this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
+    const name = this.tf.kit ?? KITS.find(k => !TOWN_KIT[k] && this.textures.exists(`kit-${k}`) && this.cache.json.get(`kit-${k}`));
     if (!name) return [];
     const raw = this.cache.json.get(`kit-${name}`) as Record<string, UV | UV[]>;
     const list = (k: string): UV[] => { const v = raw[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
@@ -1435,7 +1476,7 @@ export class TownScene extends Phaser.Scene {
     const seed = b.i * 131, H = b.h, P = b.p;
     if (roofs.length && P.length >= 3) {
       // mostly plain concrete and tar like real Dōtonbori roofs; green coating, gravel and metal now and then
-      const pick = hash(seed + 5), idx = this.tf.kit === 'shin' ? (pick < 0.5 ? 0 : pick < 0.72 ? 1 : pick < 0.9 ? 2 : 4) : pick < 0.45 ? 0 : pick < 0.75 ? 3 : pick < 0.85 ? 1 : pick < 0.93 ? 4 : 2;
+      const pick = hash(seed + 5), idx = TOWN_KIT[this.tf.kit ?? ''] ? (pick < 0.5 ? 0 : pick < 0.72 ? 1 : pick < 0.9 ? 2 : 4) : pick < 0.45 ? 0 : pick < 0.75 ? 3 : pick < 0.85 ? 1 : pick < 0.93 ? 4 : 2;
       const r = roofs[Math.min(idx, roofs.length - 1)];
       // tile at real scale: the roof is cut into TILE-metre squares, each mapped onto the texture once,
       // with a small inset so neighbouring atlas pieces never bleed in
@@ -1509,7 +1550,7 @@ export class TownScene extends Phaser.Scene {
     // apartment blocks (マンション) repeat one panel but break it now and then
     const zakkyo = hash(b.i * 31 + 7) < (b.k === 'shop' || b.k === 'food' ? 0.75 : 0.45);
     // accent panels (a blank billboard, a glowing brand screen) can be one floor, never a whole building
-    const ACCENT: Record<string, number[]> = { avenue: [3, 8], shin: [0, 5], neon: [6], trendy: [2, 6, 9], arcade: [1, 9] };
+    const ACCENT: Record<string, number[]> = { fuk: [6, 9], avenue: [3, 8], shin: [0, 5], neon: [6], trendy: [2, 6, 9], arcade: [1, 9] };
     const acc = ACCENT[name] ?? [], plain = uppers.filter((_, i) => !acc.includes(i)), pool = plain.length ? plain : uppers;
     const home = pool[Math.floor(hash(seed) * pool.length)];
     const floorPanel = (fl: number) => {
@@ -1526,7 +1567,7 @@ export class TownScene extends Phaser.Scene {
       for (const [x, y, z, u, v] of [[ax, ay, z1, r.u0, v0], [bx, by, z1, r.u1, v0], [bx, by, z0, r.u1, r.v1], [ax, ay, z0, r.u0, r.v1]] as const) { const p = iso(x, y, z); V.push(p.x, p.y, u, v); }
       I.push(n, n + 1, n + 2, 0, n, n + 2, n + 3, 0);
     };
-    const TB = this.tf.buildings[b.i] as { f?: string; s?: number }, tall = name === 'shin', wide = (r: UV) => { const q = r as UV & { w?: number; h?: number }; return (q.w ?? 6) / (q.h ?? 3.4); };
+    const TB = this.tf.buildings[b.i] as { f?: string; s?: number }, tall = !!TOWN_KIT[name], wide = (r: UV) => { const q = r as UV & { w?: number; h?: number }; return (q.w ?? 6) / (q.h ?? 3.4); };
     const STORY = 3.4, shopish = b.k === 'shop' || b.k === 'food';
     // the longest visible face is the street front; the others are side walls, often blank in Japan
     let front = 0; faces.forEach((f, i) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L > Math.hypot(faces[front].b[0] - faces[front].a[0], faces[front].b[1] - faces[front].a[1])) front = i; });
@@ -1538,7 +1579,8 @@ export class TownScene extends Phaser.Scene {
       if (tall) {
         // Shinsekai's panels are drawn at their own shapes: a shopfront is two storeys with its sculpture on top, the floors
         // above are windows about as wide as they are high, and the sides are plain walls
-        let z = 0; const lay = (r: UV, h: number, list?: UV[]) => { const n = Math.max(1, Math.round(L / (h * wide(r)))); for (let i = 0; i < n; i++) { const p = list ? list[(list.indexOf(r) + i * 3) % list.length] : r, t0 = i / n, t1 = (i + 1) / n; quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, Math.min(H, z + h), p, Math.min(1, (H - z) / h)); } z += h; };
+        let z = 0; const lay = (r: UV, h: number, list?: UV[]) => { const n = Math.max(1, Math.round(L / (h * wide(r)))); for (let i = 0; i < n; i++) { let p = list ? list[(list.indexOf(r) + i * 3) % list.length] : r; if (name === 'fuk' && !list && uppers.length > 8 && [6, 9].includes(uppers.indexOf(r)) && (i !== Math.floor(n / 2) || (z > 0 && hash(seed + z) < 0.5))) p = uppers[[0, 4, 1, 8][b.i % 4]];      // one neon panel or billboard on a floor, not a row of them
+          const t0 = i / n, t1 = (i + 1) / n; quad(f.a[0] + (f.b[0] - f.a[0]) * t0, f.a[1] + (f.b[1] - f.a[1]) * t0, f.a[0] + (f.b[0] - f.a[0]) * t1, f.a[1] + (f.b[1] - f.a[1]) * t1, z, Math.min(H, z + h), p, Math.min(1, (H - z) / h)); } z += h; };
         const wall = walls[Math.floor(hash(seed + 3) * walls.length)];
         if (fi === front && groundShop && shopish && H >= 6.7) { lay(wall, 6.8); z = 0; if (TB.s !== undefined) lay(shops[TB.s % shops.length], 6.8, shops); else lay(shopFor(0), 6.8, shops); }
         while (z < H - 0.05) lay(fi === front || hash(seed + z * 5 + fi) < 0.3 ? floorPanel(Math.round(z / STORY) + flOffset) : wall, STORY);
@@ -2097,7 +2139,7 @@ export class TownScene extends Phaser.Scene {
       }
       if (level !== null) out.push({ town: this.town, x, y, what, low: level, lift });
     };
-    for (const [k, x, y] of this.tf.objects ?? []) if (OBJ[k]?.hide) add(x, y, OBJ[k].hide!, OBJ[k].lift ?? 1);
+    for (const [k, x, y] of this.tf.objects ?? []) { const o = this.objs()[k]; if (o?.hide) add(x, y, o.hide, o.lift ?? 1); }
     if (cn && gd) {
       for (const [x, y] of gd.lamps ?? []) add(x, y, 'street lamp', 4.2);
       for (const [x, y, k] of gd.furn ?? []) add(x, y, ['street lamp', 'street lamp', 'row of bikes', 'vending machine', 'menu board'][k] ?? 'street lamp', k === 3 ? 1.2 : 0.7);
