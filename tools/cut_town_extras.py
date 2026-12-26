@@ -19,7 +19,7 @@ def crop(c, a): x, y, w, h = cv2.boundingRect((a > 8).astype(np.uint8)); return 
 
 # ---- stations: outlines measured in a 1024-wide grid; each town's own name on the sign
 font = ImageFont.truetype(sys.argv[1], 200)
-for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '恵美須町駅'}.items():
+for town, name in {'dotonbori': 'なんば駅', 'shinsekai': '動物園前駅'}.items():
     im = cv2.imread(first(f'{A}/v3_station.png', '/tmp/concepts/station.jpg')); s = im.shape[1] / 1024; im = cv2.flip(im, 1); W = im.shape[1]
     t = Image.new('L', (260, len(name) * 215 + 40), 0); d = ImageDraw.Draw(t)
     for i, ch in enumerate(name): d.text((130, 20 + i * 215 + 100), ch, font=font, fill=255, anchor='mm')

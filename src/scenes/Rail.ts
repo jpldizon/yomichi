@@ -69,7 +69,7 @@ export class RailScene extends Phaser.Scene {
     if (this.textures.exists('ow-se-idle')) { this.hero = this.add.image(0, 2, 'ow-se-idle').setOrigin(0.5, 0.994); this.hero.setScale(P.hero / (this.hero.height * 0.985)).setTint(P.light); kids.push(this.hero); }
     this.player = this.add.container(0, 0, kids);
     this.joyG = this.add.graphics(); this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height); this.cameras.main.ignore(this.joyG); this.uiCam.ignore(this.children.list.filter(o => o !== this.joyG));
-    this.events.on('addedtoscene', (o: Phaser.GameObjects.GameObject) => { if (o !== this.joyG) this.uiCam.ignore(o); });
+    this.events.off('addedtoscene'); this.events.on('addedtoscene', (o: Phaser.GameObjects.GameObject) => { if (o !== this.joyG) this.uiCam.ignore(o); });
     this.layout(); this.scale.on('resize', this.layout, this);
     const el = this.acts = document.createElement('div'); el.className = 'shop-acts'; document.body.appendChild(el); this.dom.push(el);
     this.dom.push(phoneButton(() => void this.phone()));
