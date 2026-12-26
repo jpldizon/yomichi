@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { getUI } from '../ui/instance';
 import { at as idx, SANYO, station } from '../world/rail';
+import { say } from '../audio/voice';
 import { purseNow, setPurse } from '../world/purse';
 import { kiosk } from '../ui/shinPanels';
 import { R, speak, stopBar, type RailKey } from '../ui/railPanels';
@@ -93,7 +94,7 @@ export class ShinScene extends RailScene {
 
   // ---------- the ride ----------
   private leg() { const i = idx(SANYO, this.st); return this.dir ? i - 1 : i; }
-  private say(k: RailKey) { const now = this.st + this.phase; this.talk = this.talk.then(() => this.scene.isActive() && this.st + this.phase === now && !this.fast ? speak(k, 'vv-whitecul') : undefined); }
+  private say(k: RailKey) { const now = this.st + this.phase; this.talk = this.talk.then(() => this.scene.isActive() && this.st + this.phase === now && !this.fast ? new Promise<void>(r => { setTimeout(r, 25000); void say(R(k).ja, { speaker: 'vv-whitecul', onEnd: () => r() }); }) : undefined); }
   private outside(): View { const L = OUTSIDE[Math.max(0, Math.min(4, this.leg()))]; if (this.phase === 'open') return this.st === 'xk' ? 'fields' : 'city'; const k = Math.min(1, this.t / LEGS[this.leg()]), w = this.dir ? 1 - k : k; return (L.find(q => w <= q[0]) ?? L[L.length - 1])[1]; }
   private look2(rate: number) { const on = LAYERS[this.outside()]; for (const [k, s] of Object.entries(this.views)) { const to = on.includes(k) ? 1 : 0; s.setAlpha(s.alpha + (to - s.alpha) * rate); if (Math.abs(s.alpha - to) < 0.02) s.setAlpha(to); } }
   protected override ride(dt: number) {

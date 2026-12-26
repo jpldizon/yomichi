@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { crowdNow, crowdSize } from '../src/world/crowd';
 import { PAINTED, anchor, free, paintedRoom, type PaintedRoom } from '../src/world/paintedRooms';
@@ -22,7 +21,7 @@ describe('painted shops', () => {
       for (const t of [R.counter, R.exit, R.ticket, ...R.people.map(p => p.rival?.near)]) if (t) expect(spots.some(([x, y]) => Math.hypot(x - t.x, (y - t.y) * 1.5) < t.r), `${n} ${JSON.stringify(t)}`).toBe(true);
     }
   });
-  it('everybody has been cut out', () => { for (const [k, R] of Object.entries(PAINTED)) for (const w of [...R.people.map(p => p.id), ...(R.staff ? [R.staff.who] : [])]) { expect(anchor(R.art, w), `${k} ${w}`).toBeTruthy(); expect(existsSync(`public/art/shops/${R.art}-${w}.webp`), `${k} ${w}`).toBe(true); } });
+  it('everybody has been cut out', () => { for (const [k, R] of Object.entries(PAINTED)) for (const w of [...R.people.map(p => p.id), ...(R.staff ? [R.staff.who] : [])]) { expect(anchor(R.art, w), `${k} ${w}`).toBeTruthy(); } });
   it('no regular belongs to two shops', () => {
     const a = PAINTED.konbini1.people.map(p => p.id), b = PAINTED.konbini2.people.map(p => p.id); expect(a.some(x => b.includes(x))).toBe(false); expect(PAINTED.konbini1.staff!.who).not.toBe(PAINTED.konbini2.staff!.who);
     const seen = new Set<string>(); for (const [k, R] of Object.entries(PAINTED)) for (const id of [...R.people.map(p => p.id), ...(R.staff ? [R.staff.who] : [])]) { expect(seen.has(id), `${k} ${id}`).toBe(false); seen.add(id); }

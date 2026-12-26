@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MIDOSUJI, TOWN_STATION, dirTo, fare, faresFrom, nextStop, routes, station } from '../src/world/rail';
-import { buyCard, buyTicket, cancelEntry, charge, enter, leave, purseNow, resetPurse, setPurse, settle, shortfall } from '../src/world/purse';
+import { KUKO, MIDOSUJI, SANYO, transferAt, TOWN_STATION, dirTo, fare, faresFrom, nextStop, routes, station } from '../src/world/rail';
+import { buyCard, buyTicket, cancelEntry, charge, enter, leave, purseNow, resetPurse, setPurse, settle, shortfall, enterShin, leaveShin } from '../src/world/purse';
 
 describe('the Midosuji Line', () => {
   it('runs in order with real numbers', () => {
@@ -28,4 +28,19 @@ describe('getting through the gates', () => {
   it('asks for the difference on a cheap ticket', () => { buyTicket('nb', 190); enter('nb', 'ticket'); expect(leave('um')).toEqual({ ok: false, why: 'ticketshort' }); expect(settle('um')).toBe(true); expect(leave('um').ok).toBe(true); expect(purseNow().ticket).toBeNull(); });
 it('lets you back out where you came in, for nothing', () => { buyCard(); enter('nb', 'ic'); expect(leave('nb')).toEqual({ ok: true, left: 1500 }); expect(purseNow()).toMatchObject({ ic: 1500, inside: null }); buyTicket('nb', 190); enter('nb', 'ticket'); expect(leave('nb').ok).toBe(true); expect(purseNow().ticket).toEqual({ from: 'nb', yen: 190 }); enter('nb', 'ic'); expect(cancelEntry('dz')).toBe(false); expect(cancelEntry('nb')).toBe(true); });
   it('stops you when cash runs out, once cash counts', () => { setPurse({ cash: 100 }); expect(buyTicket('nb', 190)).toBe(false); expect(buyCard()).toBe(false); expect(purseNow().cash).toBe(100); });
+});
+
+describe('to Fukuoka and back', () => {
+  beforeEach(resetPurse);
+  it('keeps both new lines in order', () => { for (const l of [SANYO, KUKO]) l.stops.forEach((q, i) => { if (i) { expect(q.km).toBeGreaterThan(l.stops[i - 1].km); expect(q.min).toBeGreaterThan(0); } }); expect(SANYO.stops.reduce((n, q) => n + q.min, 0)).toBe(148); expect(new Set([MIDOSUJI, SANYO, KUKO].flatMap(l => l.stops.map(q => q.id))).size).toBe(MIDOSUJI.stops.length + SANYO.stops.length + KUKO.stops.length); });
+  it('charges Fukuoka’s own subway fares', () => { expect(fare('k11', 'k9')).toBe(210); expect(fare('k11', 'k13')).toBe(260); expect(fare('k1', 'k13')).toBe(340); expect(fare('xo', 'xf')).toBe(16020); });
+  it('changes at Shin-Osaka and Hakata, both ways', () => {
+    expect(transferAt('so')).toBe('xo'); expect(transferAt('xf')).toBe('k11'); expect(transferAt('nb')).toBeUndefined();
+    const [a] = routes('dotonbori', 'nakasu'), [b] = routes('nakasu', 'shinsekai'); expect(a.legs!.map(l => [l.from, l.to, l.dir])).toEqual([['nb', 'so', 1], ['xo', 'xf', 0], ['k11', 'k9', 1]]); expect(b.legs!.map(l => [l.from, l.to, l.dir])).toEqual([['k9', 'k11', 0], ['xf', 'xo', 1], ['so', 'dz', 0]]);
+    expect(a.fare).toBe(fare('nb', 'so') + 16020 + 210);
+  });
+  it('wants a ticket at the Shinkansen gates, and keeps it when you get out', () => {
+    expect(enterShin('xo').ok).toBe(false); const t = { from: 'xo', to: 'xf', no: 1, dep: '', arr: '', car: 15, row: 7, seat: 'E' as const }; setPurse({ shin: t }); expect(enterShin('xf').ok).toBe(false); expect(enterShin('xo').ok).toBe(true); expect(leaveShin('xo').ok).toBe(true); expect(purseNow().shin).toBeTruthy();
+    enterShin('xo'); expect(leaveShin('xf').ok).toBe(true); expect(purseNow().shin).toBeNull();
+  });
 });

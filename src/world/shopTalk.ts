@@ -3,7 +3,7 @@
 // questions differently from visit to visit, and you answer however you like.
 import DATA from '../content/shopTalk.json';
 
-export interface Said { ja: string; en: string }
+export interface Said { ja: string; en: string; /** said in these pieces, when the whole has too many versions to record */ parts?: string[] }
 export interface Reply extends Said { means: string }
 export type TalkId = 'ramen' | 'konbini' | 'kushi' | 'udon' | 'teishoku' | 'sweets' | 'boutique' | 'standing' | 'shogi' | 'arcade' | 'coffee' | 'yatai' | 'hakata' | 'market' | 'nightramen' | 'dolls' | 'motsunabe';
 const LINES = DATA.lines as Record<string, Said>;
@@ -158,7 +158,7 @@ export function* visit(id: TalkId, r: R = Math.random, bowl = 'miso', n = 0, mor
     const slip = (yield { say: null, replies: [], any: [], form: { title: LINES.NRF, note: LINES.NRF0, rows: ['NRF1', 'NRF2', 'NRF3', 'NRF4', 'NRF5'].map(q => ({ label: LINES[q], opts: REPLIES[q] })) }, order: m => m.split('|').map((x, i) => WANT[`NRF${i + 1}`][x]).join(', ') }).split('|');
     yield ask('NR2p', null); yield tell(LINES.NR2);
     const row = (i: number) => REPLIES[`NRF${i + 1}`].find(o => o.means === slip[i])!;
-    yield tell(['味', '脂', '蒜', '葱', '麺'].reduce((s, h, i) => ({ ja: s.ja.replace(`{${h}}`, row(i).ja), en: s.en.replace(`{${h}}`, row(i).en) }), LINES.NR2t));
+    yield tell(['味', '脂', '蒜', '葱', '麺'].reduce((s, h, i) => ({ ja: s.ja.replace(`{${h}}`, row(i).ja), en: s.en.replace(`{${h}}`, row(i).en), parts: [...(s.parts ?? []), readBack(i, row(i).ja)] }), LINES.NR2t as Said));
     const c = yield ask('NR3', line('NR3', 'NR3b'), [...(slip[2] === 'none' ? ['nogarlic'] : []), ...(slip[4] === 'kata' ? ['kata'] : [])]);
     if (c !== 'yes') yield tell(LINES[c === 'kata' ? 'NR3k' : 'NR3g']);
     yield ask('NR4', line('NR4', 'NR4b')); yield tell(LINES[(yield ask('NR5', line('NR5', 'NR5b'))) === 'strong' ? 'NR5s' : 'NR5y']);
@@ -222,6 +222,8 @@ export const saidBy = (s: Said): string | undefined => ['HD1m', 'HD6', 'HD6s', '
 export const smallTalk = (who: string): Said[] => [SMALLTALK[who] ?? []].flat().map(id => LINES[id]);
 
 /** What you hear as you walk in, and as you leave (3: after ordering, 2: without). Each shop talks like that kind of shop in that town. */
+/** One item of the order slip, read back. */
+export const readBack = (i: number, ja: string) => `${['味{あじ}', 'こってり度{ど}', 'にんにく', 'ねぎ', '麺{めん}'][i]}は${ja}${i === 4 ? '。' : '、'}`;
 const DOOR: Record<TalkId, string> = { ramen: 'RE', konbini: 'KE', kushi: 'TE', udon: 'UE', teishoku: 'HE', sweets: 'FE', boutique: 'GE', standing: 'SE', shogi: 'JE', arcade: 'AE', coffee: 'CE', yatai: 'YTE', hakata: 'HRE', market: 'MCE', nightramen: 'NRE', dolls: 'HDE', motsunabe: 'MNE' };
 export function doorLine(id: TalkId, n: number, r: R = Math.random): Said { return LINES[DOOR[id] + (n === 0 ? '1a' : id === 'coffee' ? (n > 3 ? '1b' : '1c') : pick(['1b', '1c'], r))]; }
 export const partingLine = (id: TalkId, served: boolean): Said => LINES[DOOR[id] + (served ? '3' : '2')];

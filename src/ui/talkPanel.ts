@@ -20,16 +20,19 @@ export async function talkPanel(id: TalkId, who: string, voice: string, bowl?: s
   const $ = (q: string) => el.querySelector(q) as HTMLElement, line = $('.talk-line'), msg = $('.talk-msg'), box = $('.talk-replies'), card = $('.talk-order');
   let quit = false; const left = new Promise<'quit'>(r => $('.talk-x').addEventListener('click', () => { quit = true; r('quit'); }));
   const speech = settings.speakingMode ? await import('../speech/service') : null, canSpeak = !!speech?.speechSupported(); if (canSpeak) void speech!.loadSpeech().catch(() => undefined);
+  let saying = 0;
   const show = (t: Step) => {
+    saying++;
     msg.textContent = '';
     if (!t.say) { line.innerHTML = '<i>You speak first this time.</i>'; return; }
-    const s = t.say, draw = (hidden: boolean) => {
+    const s = t.say, hear = (i = 0, n = ++saying) => { const p = s.parts ?? [s.ja]; if (p[i] && line.isConnected && n === saying) void say(p[i], { speaker: saidBy(s) ?? voice, onEnd: () => hear(i + 1, n) }); };
+    const draw = (hidden: boolean) => {
       line.innerHTML = `<button class="talk-play" aria-label="Hear it again">▶</button><div>${hidden ? '<button class="talk-peek">Listen first · show the words</button>' : `<p lang="ja">${ja(s.ja)}</p><button class="talk-en">English</button>`}</div>`;
-      line.querySelector('.talk-play')!.addEventListener('click', () => void say(s.ja, { speaker: saidBy(s) ?? voice }));
+      line.querySelector('.talk-play')!.addEventListener('click', () => hear());
       line.querySelector('.talk-peek')?.addEventListener('click', () => draw(false));
       line.querySelector('.talk-en')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).outerHTML = `<small>${esc(s.en)}</small>`; });
     };
-    draw(listenFirst && t.replies.length > 1); void say(s.ja, { speaker: saidBy(s) ?? voice });
+    draw(listenFirst && t.replies.length > 1); hear();
   };
   const choose = (t: Step) => new Promise<Reply>(res => {
     let over = false; const give = (r: Reply) => { if (!over) { over = true; res(r); } };

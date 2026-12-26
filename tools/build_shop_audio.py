@@ -38,8 +38,20 @@ for who, sp, p, v in (('SP1', 'vv-benizakura', -.06, .9), ('SP2', 'vv-metan', .0
 for k, sp, p, v, i in (('RE', 'vv-aoyama', 0, 1.05, 1.0), ('TE', 'vv-metan', -.06, 1.08, 1.15), ('UE', 'vv-kurono', -.05, .9, 1.0), ('HE', 'vv-whitecul', 0, 1.05, 1.0), ('FE', 'vv-whitecul', -.05, .94, 1.0), ('GE', 'vv-kurono', .02, 1.0, 1.0), ('KE', 'vv-kurono', 0, 1.12, 1.0), ('KE', 'vv-whitecul', -.05, 1.0, 1.0),
     ('KN', 'vv-metan', -.02, 1.08, 1.25), ('DB', 'vv-whitecul', -.08, 1.02, 1.5), ('NB', 'vv-benizakura', -.12, .84, 1.4)): add(sp, [x for x in L if re.fullmatch(k + r'\d\w*', x)], p, v, i)
 add('vv-benizakura', ['DO1'], .02, 1.1, 1.3); add('vv-aoyama', ['DO4'], .02, 1.1, 1.25); add('vv-tsumugi', ['DO2', 'DO3'], 0, 1.1, 1.2)
+# Fukuoka (26 December): six shops, their regulars, the old doll master, the teacher and the princess of the river
+YEN = open('src/world/shopTalk.ts').read(); YEN = YEN[YEN.index('const YEN'):]; YEN = {k: v.replace("'", '').replace(' ', '').split(',') for k, v in re.findall(r"(\w+): \[(.*?)\]", YEN[:YEN.index(';')])}
+OLD = ['HD1m', 'HD6', 'HD6s', 'HD7']
+for k, shop, sp, p, v, i in (('YT', 'yatai', 'vv-tsumugi', -.06, 1.08, 1.25), ('HR', 'hakata', 'vv-metan', -.05, 1.0, .8), ('MC', 'market', 'vv-benizakura', -.12, .9, .85), ('NR', 'nightramen', 'vv-kurono', -.04, .86, 1.3), ('HD', 'dolls', 'vv-metan', .03, 1.05, 1.2), ('MN', 'motsunabe', 'vv-whitecul', -.02, .96, 1.05)):
+    for x in own(k):
+        if x in OLD or x == 'NR2t': continue
+        add(sp, [L[x].replace('{円}', y) for y in YEN[shop]] if '{円}' in L[x] else [x], p, v, i)
+add('vv-benizakura', OLD, -.1, .84, 1.0)
+for i, (w, o) in enumerate(zip(('味{あじ}', 'こってり度{ど}', 'にんにく', 'ねぎ', '麺{めん}'), (T['replies'][f'NRF{n}'] for n in range(1, 6)))): add('vv-kurono', [f"{w}は{q['ja']}{'。' if i == 4 else '、'}" for q in o], -.04, .9, 1.2)
+for who, sp, p, v in (('YP1', 'vv-metan', -.05, .98), ('YP2', 'vv-aoyama', -.05, 1.02), ('YP3', 'vv-whitecul', -.07, .88), ('HP1', 'vv-aoyama', 0, 1.1), ('HP2', 'vv-kurono', .04, 1.14), ('HP3', 'vv-whitecul', -.09, .86), ('MP1', 'vv-tsumugi', -.02, 1.12), ('MP2', 'vv-kurono', -.04, .96), ('NP1', 'vv-whitecul', -.03, .95), ('NP2', 'vv-aoyama', .02, .95), ('DP1', 'vv-kurono', .02, .86), ('DP2', 'vv-metan', -.08, .9), ('LP1', 'vv-aoyama', -.06, .92), ('LP2', 'vv-kurono', -.06, .9), ('LP3', 'vv-benizakura', .02, 1.1)): add(sp, [who + x for x in 'abc'], p, v)
+add('vv-whitecul', [x for x in L if re.fullmatch(r'MB\d\w*', x)], -.04, .82, 1.5)
+of = open('src/learn/ofuda.ts').read(); of = of[of.index('  nakasu: { name'):]; add('vv-aoyama', [re.search(r"greet: '([^']+)'", of)[1], re.search(r"call: '([^']+)'", of)[1]], 0, 1.05, 1.2)
 ch = open('src/world/challengers.ts').read()
-for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95), 'shinsekai-student': ('vv-kurono', .03, 1.12), 'shinsekai-novelist': ('vv-kurono', -.05, .9), 'shinsekai-porter': ('vv-aoyama', -.05, 1.05), 'shinsekai-master': ('vv-benizakura', -.1, .82)}.items():
+for who, (sp, p, v) in {'dotonbori-student': ('vv-kurono', .05, 1.12), 'dotonbori-office': ('vv-aoyama', .02, 1.05), 'dotonbori-regular': ('vv-benizakura', -.03, 1.05), 'dotonbori-ramen': ('vv-aoyama', -.03, .95), 'shinsekai-student': ('vv-kurono', .03, 1.12), 'shinsekai-novelist': ('vv-kurono', -.05, .9), 'shinsekai-porter': ('vv-aoyama', -.05, 1.05), 'shinsekai-master': ('vv-benizakura', -.1, .82), 'nakasu-courier': ('vv-kurono', .04, 1.14), 'nakasu-collector': ('vv-metan', -.08, .9), 'nakasu-auctioneer': ('vv-tsumugi', -.02, 1.12), 'nakasu-hostess': ('vv-whitecul', -.07, .88)}.items():
     block = ch[ch.index(f"id: '{who}'"):]; block = block[:block.index("} },")]
     add(sp, re.findall(r"(?:greet|loses|wins): \{ ja: '([^']+)'", block), p, v)
 m = load_manifest(); n = 0; odd = []
