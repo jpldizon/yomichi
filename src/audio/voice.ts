@@ -63,29 +63,37 @@ function buffer(file: string): Promise<AudioBuffer> {
   return b;
 }
 
-export interface SayOptions { speaker?: string; rate?: number; avoid?: string; volume?: number }
+export interface SayOptions { speaker?: string; rate?: number; avoid?: string; volume?: number;
+  /** A goodbye: nothing on the street may cut it off or talk over it. `onEnd` fires when it has been said in full. */
+  farewell?: boolean; onEnd?: () => void;
+  /** A passing remark on the street: skipped while a goodbye is still being said. */
+  ambient?: boolean }
+let farewell = false;
 /**
  * Speak a line. With clips: the requested speaker, else a random one (not `avoid`, so a replay can be a
  * different voice when wanted). Resolves with the speaker used, or 'phone' for the fallback voice.
  */
 export async function say(text: string, o: SayOptions = {}): Promise<string> {
+  if (o.ambient && farewell) return 'skipped';
+  if (!o.ambient) farewell = !!o.farewell;
   await loadAudioManifest();
   const clips = manifest.clips[lineKey(text)];
   const ids = clips ? Object.keys(clips) : [];
-  if (!ids.length) { phoneVoice(toReading(text)); return 'phone'; }
+  if (!ids.length) { phoneVoice(toReading(text)); if (o.farewell) farewell = false; o.onEnd?.(); return 'phone'; }
   const pool = ids.filter(i => i !== o.avoid);
   const id = o.speaker && clips![o.speaker] ? o.speaker : (pool.length ? pool : ids)[Math.floor(Math.random() * (pool.length || ids.length))];
   try {
     const buf = await buffer(clips![id]), c = audioCtx();
     if (c.state !== 'running') await c.resume();
-    stopVoice();
+    if (o.ambient && farewell) return 'skipped';                       // a goodbye began while this was loading
+    cutVoice();
     const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate ?? 1;
     const gain = c.createGain(); gain.gain.value = Math.pow(10, (manifest.speakers[id]?.gainDb ?? 0) / 20) * (o.volume ?? 1);
     src.connect(gain).connect(output(c)); src.start(); playing = src;
-    src.onended = () => { if (playing === src) playing = null; };
+    src.onended = () => { if (playing === src) { playing = null; if (o.farewell) farewell = false; } o.onEnd?.(); };
     return id;
   } catch {
-    phoneVoice(toReading(text)); return 'phone';
+    phoneVoice(toReading(text)); if (o.farewell) farewell = false; o.onEnd?.(); return 'phone';
   }
 }
 /** Pick a different voice for a line's replay and start loading it now, so the replay plays at once. */
@@ -99,7 +107,9 @@ export async function warmReplay(text: string, avoid?: string): Promise<string |
   void buffer(clips[id]).catch(() => undefined);
   return id;
 }
-export function stopVoice() { try { playing?.stop(); } catch { /* already stopped */ } playing = null; }
+/** Silence whoever is talking, unless it is a shopkeeper's goodbye: those are always heard to the end. */
+export function stopVoice() { if (!farewell) cutVoice(); }
+function cutVoice() { try { playing?.stop(); } catch { /* already stopped */ } playing = null; }
 
 /**
  * Shop door chimes, synthesised (original tunes, not the chains' real jingles): a bell-like tone per note with a

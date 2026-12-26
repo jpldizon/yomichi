@@ -80,10 +80,16 @@ export class UI {
 
   toast(msg: string, ms = 1500) {
     const el = $('#toast');
-    el.innerHTML = msg;
+    el.innerHTML = msg; el.dataset.msg = msg;
     el.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /** Let a message that is still up go after `ms`; a newer message is left alone. */
+  toastUntil(msg: string, ms: number) {
+    const el = $('#toast'); if (el.dataset.msg !== msg) return;
+    clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => el.classList.remove('show'), ms);
   }
 
   /** Full-screen card for intros and results. Resolves when tapped (or after ms if no button). */

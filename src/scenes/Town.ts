@@ -1658,7 +1658,7 @@ export class TownScene extends Phaser.Scene {
         const said = leaving ? null : lineOf(CALLS[r.dr.poi.n]), line = said ? toWritten(said.ja) : ''; if (!said) { r.step = -1; continue; }      // on the way out you've just heard them inside
         r.bubble?.destroy(); r.bubble = this.add.text(q.x, q.y, line, { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2200, () => { r.bubble?.destroy(); r.bubble = undefined; });
-        void say(said.ja, { speaker: r.dr.type === 'izakaya' ? 'vv-benizakura' : 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
+        void say(said.ja, { speaker: r.dr.type === 'izakaya' ? 'vv-benizakura' : 'vv-aoyama', volume: 0.55, ambient: true }).catch(() => undefined);
       }
       if (r.step >= 0 && now > r.until) { r.step++; r.until = now + 1300; if (r.step >= greet.length) r.step = -1; }
       const key = r.step >= 0 ? greet[r.step] : chef ? 'staff-chef-idle' : 'staff-clerk-idle';
@@ -1745,7 +1745,7 @@ export class TownScene extends Phaser.Scene {
         se.said = true;
         const q = iso(se.x, se.y, 2.4), t = this.add.text(q.x, q.y, toWritten(keeperOf(this.town).call ?? '練習{れんしゅう}しましょう！'), { fontFamily: '"Noto Serif JP", serif', fontSize: `${Math.round(HERO_PX * 0.3)}px`, color: '#2a2026', backgroundColor: '#f6efe2', padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9e8);
         this.time.delayedCall(2400, () => t.destroy());
-        void say(keeperOf(this.town).call ?? '練習しましょう！', { speaker: keeperOf(this.town).voice ?? 'vv-aoyama', volume: 0.55 }).catch(() => undefined);
+        void say(keeperOf(this.town).call ?? '練習しましょう！', { speaker: keeperOf(this.town).voice ?? 'vv-aoyama', volume: 0.55, ambient: true }).catch(() => undefined);
       }
     }
 
