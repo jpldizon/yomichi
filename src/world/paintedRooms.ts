@@ -12,7 +12,7 @@ export interface PaintedRoom {
   art: RoomArt; day?: boolean;               // has a daylight painting too (same layout)
   crowd: CrowdKind;
   floor: Pt[]; blocks: Pt[][]; things: Thing[];
-  start: Pt; exit: { x: number; y: number; r: number };
+  start: Pt; /** out of doors: no doorway to walk through, so the way out is always on offer */ open?: boolean; exit: { x: number; y: number; r: number };
   hero: number;                                        // a standing adult's height
   people: (Regular & { spots?: Spot[]; /** plays Warlords (world/challengers.ts): always here, and you can sit down with them from `near` */ /** always here, whatever the hour */ fixed?: boolean; rival?: { near: { x: number; y: number; r: number } } })[]; seats?: Spot[];     // people with a fixed place, or free seats anyone takes
   size: number; staffSize?: number;                    // painting pixels per pixel of the people sheet; staff may come from another sheet
@@ -166,7 +166,7 @@ const YATAI: PaintedRoom = {
   floor: [[60, 655], [440, 530], [600, 486], [645, 600], [690, 655], [1090, 735], [1205, 728], [1260, 690], [1410, 662], [1480, 645], [1600, 606], [1655, 612], [1378, 886], [656, 886], [36, 680]],
   blocks: [[[292, 765], [308, 725], [420, 676], [560, 690], [680, 718], [682, 762], [565, 806], [500, 830], [428, 812]]],
   things: [thing('yatai', 'counter', [[710, 560], [1200, 650]], 440), thing('yatai', 'table', [[310, 752], [440, 800], [545, 806], [665, 742]], 780)],
-  start: [900, 800], exit: { x: 1500, y: 690, r: 66 },
+  start: [900, 800], open: true, exit: { x: 1500, y: 690, r: 66 },
   people: [{ id: 'mama', hours: always, spots: [{ x: 1141, y: 603, depth: 712 }], rival: { near: { x: 1160, y: 770, r: 100 } } }, { id: 'otsukare', hours: [[18, 24]], spots: [{ x: 702, y: 527, depth: 625 }] }, { id: 'ryoshi', hours: [[4, 10], [17, 22]], spots: [{ x: 916, y: 563, depth: 667 }] }], seats: seats([362, 678, 775]),
   staff: { who: 'chiyo', spot: { x: 965, y: 548, depth: 420 } }, counter: { x: 850, y: 745, r: 130 }, steam: [[1090, 385], [1130, 372]],
 };
@@ -181,8 +181,8 @@ const HAKATA: PaintedRoom = {
 };
 const MARKET: PaintedRoom = {
   art: 'market', crowd: 'ramen', light: 0xf4e6d4, hero: 236, size: 0.4,
-  floor: [[92, 668], [232, 608], [452, 532], [600, 522], [640, 512], [648, 540], [900, 640], [1255, 585], [1575, 628], [1640, 628], [1322, 878], [1030, 904], [56, 692]],
-  blocks: [[[640, 575], [700, 520], [1255, 578], [1260, 640], [1140, 682], [1080, 696], [860, 645]], [[398, 768], [440, 732], [520, 690], [1100, 740], [1100, 788], [945, 842], [855, 854], [640, 812]]],
+  floor: [[92, 668], [232, 608], [452, 532], [600, 522], [640, 512], [900, 540], [1255, 585], [1575, 628], [1640, 628], [1322, 878], [1030, 904], [56, 692]],
+  blocks: [[[672, 572], [690, 500], [1250, 570], [1242, 622], [1130, 662], [1078, 676], [860, 626]], [[412, 768], [452, 742], [545, 716], [1078, 756], [1082, 782], [945, 832], [858, 844], [640, 806]]],
   things: [thing('market', 'counter', [[945, 545], [1575, 612]], 540), thing('market', 'table1', [[680, 575], [1075, 682], [1130, 670], [1240, 632]], 662), thing('market', 'table2', [[418, 762], [850, 842], [945, 828], [1082, 772]], 820)],
   start: [380, 640], exit: { x: 262, y: 646, r: 60 },
   people: [{ id: 'seri', hours: always, spots: [{ x: 620, y: 712, depth: 825 }], rival: { near: { x: 480, y: 660, r: 95 } } }, { id: 'crane', hours: [[4, 11], [19, 24]], spots: [{ x: 960, y: 592, depth: 668 }] }], seats: [],
@@ -199,7 +199,7 @@ const NIGHTRAMEN: PaintedRoom = {
 const DOLLS: PaintedRoom = {
   art: 'dolls', crowd: 'boutique', light: 0xffe2c0, hero: 236, size: 0.4, standing: true,
   floor: [[72, 722], [172, 684], [452, 578], [572, 584], [704, 530], [950, 560], [1118, 578], [1128, 656], [1548, 704], [1640, 652], [1340, 892], [1052, 920], [60, 738]],
-  blocks: [[[348, 772], [555, 652], [640, 606], [1036, 648], [1232, 690], [1232, 722], [1008, 902], [352, 798]]],
+  blocks: [[[348, 772], [555, 652], [640, 606], [1036, 648], [1232, 690], [1232, 722], [1008, 880], [352, 776]]],
   things: [thing('dolls', 'counter', [[1128, 640], [1548, 690]], 600)],
   start: [420, 650], exit: { x: 305, y: 652, r: 58 },
   people: [{ id: 'collector', hours: always, spots: [{ x: 1430, y: 778, depth: 778 }], rival: { near: { x: 1330, y: 810, r: 95 } } }, { id: 'master2', fixed: true, hours: always, spots: [{ x: 1052, y: 712, depth: 700 }] }, { id: 'brazil', fixed: true, hours: always, spots: [{ x: 724, y: 796, depth: 796 }] }], seats: [],
@@ -228,6 +228,8 @@ export const PAINTED = { kushi: KUSHI, teishoku: TEISHOKU, udon: UDON, sweets: S
 /** Which painting to show: daylight through the windows while the sun is up. */
 export const paintingOf = (R: PaintedRoom, hour: number) => R.day && hour >= 6.25 && hour < 17.25 ? `${R.art}-day` : R.art;
 
+/** How far you are from the doorway: it runs along the left wall, not just one spot in it. */
+export function fromDoor(R: PaintedRoom, x: number, y: number): number { const e = R.exit, k = R.open ? 0 : Math.max(-75, Math.min(75, ((x - e.x) * 0.935 - (y - e.y) * 0.355))); return Math.hypot(x - e.x - k * 0.935, (y - e.y + k * 0.355) * 1.5); }
 export const inside = (poly: Pt[], x: number, y: number) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [d, e] = poly[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 export const lineAt = (l: Pt[], x: number) => { if (x <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (x <= l[i][0]) { const [a, b] = l[i - 1], [c, d] = l[i]; return b + (d - b) * (x - a) / (c - a); } return l[l.length - 1][1]; };
 /** Feet are an oval; people standing in the way block it too. */

@@ -9,7 +9,7 @@ import { BOWLS, doorLine, partingLine, smallTalk, visitsDone, type Said } from '
 import { say } from '../audio/voice';
 import { toWritten } from '../language/furigana';
 import { generateRoom, shopSeed, type Room, type ShopPoi } from '../world/interiors';
-import { anchor, free, lineAt, paintedRoom, paintingOf, type PaintedRoom, type RoomArt, type Spot } from '../world/paintedRooms';
+import { anchor, free, fromDoor, lineAt, paintedRoom, paintingOf, type PaintedRoom, type RoomArt, type Spot } from '../world/paintedRooms';
 import { crowdNow } from '../world/crowd';
 import { challengerIn, wins, type Challenger } from '../world/challengers';
 import { challengeMatch } from '../world/challengeMatch';
@@ -130,6 +130,7 @@ export class PaintedShopScene extends Phaser.Scene {
   private makeActs() {
     const el = this.acts = document.createElement('div'); el.className = 'shop-acts'; const S = SERVICE[this.R.art], c = this.master;
     el.innerHTML = `<button class="mg-panel order">${S.act}</button>${c ? `<button class="mg-panel duel">Play Warlords with the ${c.name.toLowerCase()}</button>` : ''}`; document.body.appendChild(el);
+    const w = this.wayOut = document.createElement('button'); w.className = 'mg-panel way-out'; w.textContent = 'Leave'; w.addEventListener('click', () => { if (!this.playing && !this.panel) this.leave(); }); document.body.appendChild(w); this.events.once('shutdown', () => w.remove());
     el.querySelector('.order')!.addEventListener('click', () => void this.serve()); el.querySelector('.duel')?.addEventListener('click', () => void this.play());
   }
   private get voice() { return this.R.staff?.who === 'clerk2' ? 'vv-whitecul' : SERVICE[this.R.art].voice; }
@@ -185,15 +186,17 @@ export class PaintedShopScene extends Phaser.Scene {
       const v = this.joyVec.clone().normalize(), sp = SPEED * dt * Math.min(1, (mag - 0.12) / 0.6 + 0.35), dx = v.x * sp, dy = v.y * sp * 0.62; moved = { x: dx, y: dy };
       const ok = (a: number, b: number) => free(this.R, this.pos.x + a, this.pos.y + b, this.standing);
       // slide along walls: straight on, else turned a little either way
-      const c = [[dx, dy], ...[0.5, -0.5, 1, -1].map(a => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)])].find(([a, b]) => ok(a, b)); if (c) { this.pos.x += c[0]; this.pos.y += c[1]; }
+      const c = [[dx, dy], ...[0.5, -0.5, 1, -1, 1.35, -1.35].map(a => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)])].find(([a, b]) => ok(a, b)); if (c) { this.pos.x += c[0]; this.pos.y += c[1]; }
       const o = OCTANTS[((Math.round(Math.atan2(v.y, v.x) / (Math.PI / 4)) % 8) + 8) % 8]; this.dir = FALLBACK[o.d].find(k => this.textures.exists(`ow-${k}-idle`)) ?? 'se'; this.hero?.setFlipX(o.flip);
       this.walkT += dt * (6 + 5 * mag); this.frame(`walk${1 + (Math.floor(this.walkT) % 4)}`);
     } else { this.walkT = 0; this.frame('idle'); }
     this.place();
-    const { x, y } = this.pos, e = this.R.exit, de = Math.hypot(x - e.x, (y - e.y) * 1.5);
+    const { x, y } = this.pos, e = this.R.exit, de = fromDoor(this.R, x, y);
     if (mag <= 0.12 || de > e.r * 2.2) this.exitArmed = true;            // still holding the stick from outside: don't bounce back out
-    if (!this.leaving && this.exitArmed && de < e.r && moved.x < 0) this.leave();
-    const t = this.R.ticket; if (t) { const d = Math.hypot(x - t.x, (y - t.y) * 1.5); if (d > t.r * 1.7) this.ticketArmed = true; if (d < t.r && this.ticketArmed && !this.panel) { this.ticketArmed = false; this.joyId = -1; this.joyVec.set(0, 0); this.panel = ticketPanel(this.info.menu ?? [], bowl => { this.panel?.remove(); this.panel = undefined; if (bowl) { this.bowl = bowl; getUI().toast(`Ticket: <span lang="ja">${ja(BOWLS.find(b => b.id === bowl)!.ja)}</span>. Take it to the counter`, 2600); } }); } }
+    if (!this.leaving && this.exitArmed && de < e.r && (this.R.open ? moved.x > 0 : moved.x * 0.355 + moved.y * 0.935 < -0.05)) this.leave();
+    this.wayOut?.classList.toggle('show', !this.leaving && !this.playing && !this.panel && (!!this.R.open || de < e.r * 1.6) && !document.querySelector('.talk'));
+    const t = this.R.ticket; if (t) { const d = Math.hypot(x - t.x, (y - t.y) * 1.5); if (d > t.r * 1.7) this.ticketArmed = true; if (d < t.r && this.ticketArmed && !this.panel && !this.leaving && (!(this.served || this.bowl) || mag <= 0.12)) {   // on your way out it only opens if you stop at it
+       this.ticketArmed = false; this.joyId = -1; this.joyVec.set(0, 0); this.panel = ticketPanel(this.info.menu ?? [], bowl => { this.panel?.remove(); this.panel = undefined; if (bowl) { this.bowl = bowl; getUI().toast(`Ticket: <span lang="ja">${ja(BOWLS.find(b => b.id === bowl)!.ja)}</span>. Take it to the counter`, 2600); } }); } }
     if (this.acts) {
       const at = (k: { x: number; y: number; r: number }) => Math.hypot(x - k.x, (y - k.y) * 1.5) < k.r && !this.playing && !this.panel && !this.leaving, near = this.R.people.find(p => p.rival)?.rival?.near;
       const order = at(this.R.counter), duel = !!this.master && (this.R.owner ? order : !!near && at(near)), was = this.acts.classList.contains('show');
@@ -205,7 +208,9 @@ export class PaintedShopScene extends Phaser.Scene {
   }
   private frame(f: string) { const k = `ow-${this.dir}-${f}`; if (this.hero && this.textures.exists(k) && this.hero.texture.key !== k) { this.hero.setTexture(k); this.hero.setScale(this.R.hero / (this.hero.height * 0.985)); } }
   private async play() { if (!this.master || this.playing) return; this.playing = true; this.joyId = -1; this.joyVec.set(0, 0); this.acts?.classList.remove('show'); this.hush(); try { await challengeMatch(this.game, this.master); } finally { this.playing = false; } }
+  private wayOut?: HTMLButtonElement;
   private leave() {
+    if (this.leaving) return;
     this.leaving = true; getUI().banner(null); const bye = partingLine(this.R.art, this.served); const ui = getUI(), t0 = performance.now(), text = `「${toWritten(bye.ja)}」`;
     // the words stay up until they have been said in full, and a moment longer to read them
     ui.toast(text, 8000); void say(bye.ja, { speaker: this.voice, farewell: true, onEnd: () => ui.toastUntil(text, Math.max(1200, 3400 - (performance.now() - t0))) });

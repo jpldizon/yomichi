@@ -21,7 +21,7 @@ unlockSpeechOnFirstTap();
 // Render at device resolution (capped at 2x) for crisp text on iPhone,
 // while the canvas fills the CSS viewport.
 const dpr = Math.min(2, window.devicePixelRatio || 1);
-const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });
+const size = () => { const g = document.getElementById('game'); return { w: Math.round(Math.max(window.innerWidth, g?.clientWidth ?? 0) * dpr), h: Math.round(Math.max(window.innerHeight, g?.clientHeight ?? 0) * dpr) }; };
 const s = size();
 
 // learner model and progress from IndexedDB, before anything asks for a challenge
@@ -83,6 +83,7 @@ if (location.search.includes('test')) {
   });
 }
 window.addEventListener('resize', onResize);
+setInterval(() => { const n = size(); if (Math.abs(n.w - game.scale.width) > 1 || Math.abs(n.h - game.scale.height) > 1) onResize(); }, 700);   // iPads sometimes change size without saying so
 window.visualViewport?.addEventListener('resize', onResize);
 
 reliableTaps();

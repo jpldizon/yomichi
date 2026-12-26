@@ -71,6 +71,8 @@ sid = lot(SX - 6.5, CY0 - D, SX + 6.5, CY0, k='shrine', shrine=True); sid['h'] =
 if SX - 6.5 - x0 > 2: lot(x0, CY0 - D, SX - 6.5, CY0, k='shop', f='s')
 if x1 - SX - 6.5 > 2: lot(SX + 6.5, CY0 - D, x1, CY0, k='shop', f='s')
 fill(SX - 1.5, CY0 - 4.5, SX + 1.5, CY0, 'walk')
+# beside it, off the road: the open bay where the shrine's kazariyama float stands on show (at the real one, all year but June)
+bay = next(b for b in B if b.get('f') == 's' and abs(b['p'][2][1] - CY0) < .6 and b['p'][1][0] <= SX - 6 and b['p'][1][0] > SX - 9); BX = bay['p'][0][0]; bay['p'] = [[BX, CY0 - D], [SX - 6.5, CY0 - D], [SX - 6.5, CY0 - 5.6], [BX, CY0 - 5.6]]; bay['k'] = 'other'; bay.pop('f'); fill(BX, CY0 - 5.6, SX - 6.5, CY0, 'walk')
 shrine = {'x': SX, 'y': CY0 - 4, 'door': [SX, CY0 - 3.6], 'name': '櫛田神社', 'en': 'Kushida Shrine', 'building': sid['id'], 'path': [SX - 1.5, CY0 - 4.5, SX + 1.5, CY0]}
 # ---- things in the street: kind, x, y (the point its front stands on), width in metres; solid ones block the way
 obj = []; solid = []
@@ -82,14 +84,14 @@ for x in [q + .8 for q in YATAI] + [148, 278]: put('lamp', x, 229, 1.5, .3)
 for x in (146, 216.5, 280): put('willow', x, 221.5, 4.6, 1.2)
 for y in (104, 122, 138, 166, 196): put('lamp', 211.2 if (y // 2) % 2 else 201, y, 1.5, .3)
 for x in (150, 176, 226, 238, 262, 280): put('lamp', x, 157.2, 1.5, .3)
-put('float', 241, 153.6, 4.4, 1.7)                                   # a kazariyama float stands by the shrine
+put('float', (BX + SX - 6.5) / 2, 148.6, 4.4, 1.7)
 for x, y in ((211, 146), (201.3, 173), (170, 184.2), (222, 218.2), (268, 151.2), (180, 218)): put('scooter', x, y, 1.9, .5)
 for x, y, r in solid:
     for yy in range(int(y - r), int(y + r) + 1):
         for xx in range(int(x - r), int(x + r) + 1):
             if abs(xx + .5 - x) <= r + .3 and abs(yy + .5 - y) <= r + .3 and g[yy, xx] == CODE['walk']: g[yy, xx] = CODE['building']
 strings = [[MX0, y, MX1] for y in range(164, 212, 8)]
-play = [[MX0, 98, MX1, FAR - 3], [150, CY0, 284, CY1], [LANE[0] + 2, LANE[1], MX0, LANE[3]], [142, WALK0, 284, BANK], [SX - 1.5, CY0 - 4.5, SX + 1.5, CY0 + 1]]
+play = [[MX0, 98, MX1, FAR - 3], [150, CY0, 284, CY1], [LANE[0] + 2, LANE[1], MX0, LANE[3]], [142, WALK0, 284, BANK], [SX - 1.5, CY0 - 4.5, SX + 1.5, CY0 + 1], [BX, CY0 - 5.6, SX - 6.5, CY0 + 1]]
 # ---- which shopfront where: 0 ramen, 1 dolls, 2 mentaiko, 3 motsunabe, 4 bar, 5 zenzai, 6 gyoza, 7 festival goods; none of the last three again
 rows = {}
 for b in B:

@@ -177,8 +177,8 @@ export class RailScene extends Phaser.Scene {
   protected ride(dt: number) {
     const f = this.fast && this.phase === 'run' ? 7 : 1; this.t += dt * f; const nx = this.next();
     if (this.phase === 'open') {
-      this.open = Math.min(1, this.open + dt * 1.6); this.speed = 0; if (!nx) { this.once('end', () => this.auto(this.line.op === 'fukuoka' ? 'FK_END' : 'END')); return; }
-      if (this.t > STOP - 2.4) this.once('dep', () => this.auto(this.line.op === 'fukuoka' ? 'FK_DOOR' : 'DEP')); if (this.t > STOP) { this.phase = 'run'; this.t = 0; this.said.clear(); this.showBar(); }
+      this.open = Math.min(1, this.open + dt * 1.6); this.speed = 0; if (!nx) { this.once('end', () => this.auto(this.line.op === 'fukuoka' ? 'FK_END' : 'END')); }
+      else if (this.t > STOP - 2.4) this.once('dep', () => this.auto(this.line.op === 'fukuoka' ? 'FK_DOOR' : 'DEP')); if (nx && this.t > STOP) { this.phase = 'run'; this.t = 0; this.said.clear(); this.showBar(); }
     } else {
       this.open = Math.max(0, this.open - dt * 1.4); const k = this.t / RIDE; this.speed = this.open > 0.05 ? 0 : Math.min(1, this.t / 5, Math.max(0.04, (RIDE - this.t) / 5)) * (this.fast ? 2.2 : 1); this.far += this.speed * dt * 1500;
       if (this.t > 2.2) this.once('next', () => this.auto((nx!.id === 'um' && this.dir ? 'NEXT_um_N' : `NEXT_${nx!.id}`) as RailKey)); if (this.t > 13 && !this.fast && idx(this.line, this.st) % 3 === 2) this.once('manner', () => this.auto('MANNER')); if (this.t > RIDE - 3) this.once('now', () => this.auto(`NOW_${nx!.id}` as RailKey));
